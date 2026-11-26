@@ -55,6 +55,10 @@ Done when: `parchment.css` lists every token a brand can set, and nothing a bran
 
 Done when: mcknny's components page shows Loupe's components looking like mcknny, with no Parchment colour left.
 
+Status: built on mcknny's `claude/mcknny-brand` branch as `src/styles/brands/mcknny.css`. It sets every token Parchment's brand sets, and a sweep of mcknny's Loupe stories in both themes finds no Parchment colour. Primary is avocado lifted to 0.66 lightness with ink on it (5.8:1), quiet is harp, the tones, tints and ray come from the site's palette, and the reds are Parchment's, as the site has none. To get there, Loupe's tones, danger fill, avatar tints and ray became brand roles, as components read Parchment's palette for them.
+
+Left: release Loupe so mcknny can install it, then merge mcknny's branch. The brand's palette steps repeat values from mcknny's `properties.css`, so a change to one is a change to both, until the site's Tailwind theme reads them from the brand.
+
 ## Phase 4: Loupe as the host
 
 The host is the existing preview app, `packages/ui/preview`, deployed at loupe.parchment.studio. The navigation has a root per area:
