@@ -187,8 +187,12 @@ const write = (value, prefix = '') => {
   return value.amount ? `opacity(${name}, ${value.amount}%)` : name
 }
 
+// A button's shadow reads the brand's own first, as var(--button-secondary-shadow, …), so Elyx takes the recipe. The
+// filled buttons' are drawn in colours each button works out from its fill, which Elyx can't, so they're left out
+const recipe = (value) => /^var\(--button-[\w-]+,\s*([\s\S]*)\)$/.exec(value.trim())?.[1] ?? value
 const shadows = declarations(block('@theme inline'))
-  .filter(({ name }) => name.startsWith('shadow-'))
+  .filter(({ name }) => name.startsWith('shadow-') && !/^shadow-button-(?:primary|quiet|danger)/.test(name))
+  .map(({ name, value }) => ({ name, value: recipe(value) }))
   .map(({ name, value }) => {
     const level = levels[name.slice('shadow-'.length)]
     if (!level) throw new Error(`Add --${name} to the levels in scripts/elyx-tokens.mjs`)
@@ -225,7 +229,13 @@ const isLook = (name) => /--(?:font-weight|letter-spacing)$/.test(name)
 const look = (style, property) => themeTokens.find(({ name }) => name === `text-${style}--${property}`)?.value.trim()
 // Elza Round's desktop styles by weight, and tracking as Elyx takes it, a percentage of the size
 const weights = { 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' }
-const fontStyle = (weight) => {
+// A weight the theme reads from the brand, as var(--weight-bold), is the brand's number
+const brandWeight = (value) => {
+  const read = /^var\(--(weight-[\w-]+)\)$/.exec(value ?? '')?.[1]
+  return read ? declarations(block(':root')).find(({ name }) => name === read)?.value : value
+}
+const fontStyle = (token) => {
+  const weight = brandWeight(token)
   if (weight === undefined) return undefined
   if (!weights[weight]) throw new Error(`Add font weight ${weight}’s desktop style to the weights in scripts/elyx-tokens.mjs`)
   return `"${weights[weight]}"`

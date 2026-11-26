@@ -180,8 +180,8 @@ A site imports `tokens.css`, which only gathers five files in `styles`, each wit
 
 | File | What goes in it |
 |---|---|
-| `brands/parchment.css` | Parchment's colours: the palette, the value of every role, the layers' bleed and the shadows' colours. Another brand is a copy of it, imported in its place |
-| `theme.css` | What every brand shares, and only values: the roles' names, type, shadows, corners, spacing and motion |
+| `brands/parchment.css` | Parchment's look: the palette, the value of every role, the layers' bleed, the shadows' colours, the weights and the motion. Another brand is a copy of it, imported in its place |
+| `theme.css` | What every brand shares, and only values: the roles' and motion's names, type, shadows, corners, spacing and the overlays' keyframes |
 | `code-themes.css` | Code coloured as another of Parchment’s sites colours it, with `data-code-theme` |
 | `prose.css` | Styles for HTML no component renders, through the `prose` and `quote` classes. The only file with rules for elements |
 | `components.css` | Each component’s own tokens, such as `--button-radius`, in the sidebar’s order. Each starts at a value from the brand or `theme.css`, so a value they lack goes there first. A colour is listed but left unset, and read with that value as its fallback, so it follows a section that re-sets the roles |
@@ -245,7 +245,7 @@ import { Button, Chip, ChipGroup } from '@parchment/ui'
 </ChipGroup>
 ```
 
-Each token is one of Tailwind’s own variables, named in `styles/theme.css`, so `--color-ink` is `bg-ink` and `text-ink`, and `--text-label` is `text-label`. A colour's value is set in the brand, `styles/brands/parchment.css`, and the rest in `theme.css`. To change one, set its variable on `:root`, such as `--text-body`. A colour takes both modes, as in `--color-ink: light-dark(var(--color-pine-20), var(--color-cream-99))`, or one value for both. The type is Elza Round Variable, with Auger Mono for small labels, both from Adobe Fonts: load a kit with both, or set `--font-sans` and `--font-mono` to your own.
+Each token is one of Tailwind’s own variables, named in `styles/theme.css`, so `--color-ink` is `bg-ink` and `text-ink`, and `--text-label` is `text-label`. A colour's value is set in the brand, `styles/brands/parchment.css`, and the rest in `theme.css`. The brand also sets the weights, `--weight-regular`, `--weight-medium` and `--weight-bold`, and the motion, `--duration-fast`, `-base` and `-slow` with `--ease-standard`, `-move`, `-exit` and `-spring`, as `duration-fast` and `ease-standard`. A brand replaces a button's shadow with `--button-secondary-shadow`, `--button-primary-shadow` and the like, with `-shadow-lifted` for its hover and, on a filled button, `-bevel` for the light inside it, or sets them to `none` for a flat button. Each recipe is in `styles/theme.css`, the variants side by side. To change one, set its variable on `:root`, such as `--text-body`. A colour takes both modes, as in `--color-ink: light-dark(var(--color-pine-20), var(--color-cream-99))`, or one value for both. The type is Elza Round Variable, with Auger Mono for small labels, both from Adobe Fonts: load a kit with both, or set `--font-sans` and `--font-mono` to your own.
 
 ### Code
 
