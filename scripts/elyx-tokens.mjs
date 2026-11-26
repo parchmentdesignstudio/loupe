@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Writes Parchment’s colours, type, corners, spacing and elevation from packages/ui/styles/theme.css into the Elyx design
+// Writes Parchment’s colours, type, corners, spacing and elevation from packages/ui/styles/brands/parchment.css and
+// styles/theme.css into the Elyx design
 // project: colour, type and length tokens in design/tokens, and a component per shadow and per text style in
 // design/components. The CSS is the source, so edit it and run this again. --check writes nothing, and fails when
 // the files are out of date, or a component uses a tint, corner or spacing step the tokens don’t have
@@ -11,8 +12,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const root = path.join(import.meta.dirname, '..')
-// Without its P3 colours, as Elyx keeps each colour in sRGB
-const css = withoutGamut(fs.readFileSync(path.join(root, 'packages/ui/styles/theme.css'), 'utf8'))
+// The brand's colours, then the scales and shadows, without the P3 colours, as Elyx keeps each colour in sRGB
+const sheets = ['packages/ui/styles/brands/parchment.css', 'packages/ui/styles/theme.css']
+const css = withoutGamut(sheets.map((sheet) => fs.readFileSync(path.join(root, sheet), 'utf8')).join('\n'))
 function withoutGamut(text) {
   const at = text.indexOf('@media (color-gamut')
   if (at === -1) return text
@@ -164,7 +166,7 @@ function colour(value) {
   }
 }
 
-// The colours and type are Tailwind’s variables in @theme static, and the bleeds and shadows’ colours sit in :root.
+// The brand sets every colour in :root: the palette, the roles, the bleeds and the shadows' colours.
 // Elyx names a colour without Tailwind’s prefix, so --color-pine-26 is pine-26
 const unprefix = (text) => text.replaceAll('--color-', '--')
 const themeTokens = declarations(block('@theme static'))
@@ -330,7 +332,7 @@ const paragraph = (text) =>
 const members = (list, value) => list.map((item) => `${lines(item.comment ?? [])}  ${item.name}: ${value(item)}`).join(',\n')
 const tints = (group) =>
   bleeds.flatMap((bleed) => strengths.map((strength) => ({ name: `${bleed.name.replace(/-bleed$/, '')}-${strength}`, value: `opacity(${group}.${bleed.name}, ${strength}%)` })))
-const source = 'Written from packages/ui/styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.'
+const source = 'Written from packages/ui/styles/brands/parchment.css and styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.'
 
 // A component, with its properties in the order Elyx writes them
 const component = (kind, name, properties) => {
@@ -494,7 +496,7 @@ for (const [name, text] of Object.entries(files)) {
   const file = path.join(root, 'design', name)
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''
   if (current === text) continue
-  if (check) problems.push(`design/${name} is out of date with styles/theme.css. Run pnpm elyx:tokens`)
+  if (check) problems.push(`design/${name} is out of date with the styles. Run pnpm elyx:tokens`)
   else {
     fs.writeFileSync(file, text)
     console.log(`Wrote design/${name}`)
@@ -505,4 +507,4 @@ if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)
 }
-if (check) console.log('The Elyx tokens match styles/theme.css')
+if (check) console.log('The Elyx tokens match the styles')

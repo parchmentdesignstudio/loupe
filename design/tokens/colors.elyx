@@ -1,14 +1,14 @@
 import "./colors-dark.elyx" as dark
 
 // Parchment’s colours: the palette, and the roles components use. colors-dark.elyx holds the roles’ dark values.
-// Written from packages/ui/styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.
+// Written from packages/ui/styles/brands/parchment.css and styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.
 file {}
 
 @variants(dark.dark-colors)
 export colors = tokens {
   // The palette: the raw colours, named by hue and lightness, so pine-26 is oklch(0.26 …). The further apart
-  // two numbers, the stronger the contrast. Components use the roles below rather than these, though each is a
-  // utility too, as in bg-teal-48. First the colours the roles work out from, then Parchment's own
+  // two numbers, the stronger the contrast. Components use the roles below rather than these, and they aren't
+  // utilities, so a site keeps its own palette's names. First the colours the roles work out from, then Parchment's own
   white: .white,
   black: .black,
   cream-95: #f3eee6,

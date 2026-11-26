@@ -24,15 +24,16 @@ Add this script to the project's `package.json`. It installs all three packages,
 
 Then `npm run loupe`, and commit the lockfile, which pins each package to its release. A plain `npm install` or `npm update` keeps what the lockfile has, so a new release only arrives through `npm run loupe`. In a pnpm project, swap `npm install` for `pnpm add`.
 
-The UI's components need React 19 and Tailwind 4. Import its theme and components in the site's CSS, and point Tailwind at its classes:
+The UI's components need React 19 and Tailwind 4. Import a brand, its theme and components in the site's CSS, and point Tailwind at its classes:
 
 ```css
+@import "@parchment/ui/styles/brands/parchment.css";
 @import "@parchment/ui/styles/theme.css";
 @import "@parchment/ui/styles/components.css";
 @source "../../node_modules/@parchment/ui/lib";
 ```
 
-The `@source` path is relative to that CSS file. `styles/prose.css` and `styles/code-themes.css` are there too, for a site that wants Loupe's prose and code styles.
+The brand sets every colour, and `theme.css` only names them, so a site with a look of its own imports its own brand file in Parchment's place. The `@source` path is relative to that CSS file. `styles/prose.css` and `styles/code-themes.css` are there too, for a site that wants Loupe's prose and code styles.
 
 ## Tokens
 
@@ -175,22 +176,23 @@ A dialog or drawer with a field puts focus in the first one: give it `autoFocus`
 
 ### Where the styles live
 
-A site imports `tokens.css`, which only gathers four files in `styles`, each with one job:
+A site imports `tokens.css`, which only gathers five files in `styles`, each with one job:
 
 | File | What goes in it |
 |---|---|
-| `theme.css` | The values everything is built from, and only values: the palette, roles, bleed, shadows, type, corners, spacing and motion |
+| `brands/parchment.css` | Parchment's colours: the palette, the value of every role, the layers' bleed and the shadows' colours. Another brand is a copy of it, imported in its place |
+| `theme.css` | What every brand shares, and only values: the roles' names, type, shadows, corners, spacing and motion |
 | `code-themes.css` | Code coloured as another of Parchment’s sites colours it, with `data-code-theme` |
 | `prose.css` | Styles for HTML no component renders, through the `prose` and `quote` classes. The only file with rules for elements |
-| `components.css` | Each component’s own tokens, such as `--button-radius`, in the sidebar’s order. Each starts at a value from `theme.css`, so a value the theme lacks goes there first. A colour is listed but left unset, and read with that value as its fallback, so it follows a section that re-sets the roles |
+| `components.css` | Each component’s own tokens, such as `--button-radius`, in the sidebar’s order. Each starts at a value from the brand or `theme.css`, so a value they lack goes there first. A colour is listed but left unset, and read with that value as its fallback, so it follows a section that re-sets the roles |
 
 ### Colours and elevation
 
 Dark mode follows the system, with no toggle. Each colour is a role set with `light-dark()`, so the tokens alone give a site both modes. To keep a site light, set `color-scheme: light` on `:root`, and `scheme-light` or `scheme-dark` sets one for part of a page. `light-dark()` needs Safari 17.5 or later.
 
-`styles/theme.css` has two tiers. The palette holds the raw colours, named by hue and lightness, so `pine-26` is `oklch(0.26 …)`, and the further apart two numbers, the stronger the contrast. Parchment’s own five are `cream-99`, `blush-95`, `pine-26`, `rust-60` and `lime-91`, and the roles work out the rest of their colours from them. The roles are what components use, and each points at one palette colour in the light and another in the dark.
+`styles/brands/parchment.css` has two tiers. The palette holds the raw colours, named by hue and lightness, so `pine-26` is `oklch(0.26 …)`, and the further apart two numbers, the stronger the contrast. Parchment’s own five are `cream-99`, `blush-95`, `pine-26`, `rust-60` and `lime-91`, and the roles work out the rest of their colours from them. The roles are what components use, and each points at one palette colour in the light and another in the dark.
 
-The palette also has nine hues, `red`, `orange`, `yellow`, `green`, `teal`, `sky`, `blue`, `violet` and `pink`, each light, mid and dark, such as `teal-88`, `teal-69` and `teal-48`. Two greys come at the same ten steps, from 97 to 26: `sand` for the cream ground, in the light yellow’s hue, warming a little as it darkens, and `grey`, a neutral one for white. On the layer each is for, 56 and darker pass 4.5:1 for text, and 66 and darker 3:1 for a control’s edge. No role uses them yet, so take one as it is, as in `var(--sand-56)`. The preview’s Colour page shows the whole palette.
+The palette also has nine hues, `red`, `orange`, `yellow`, `green`, `teal`, `sky`, `blue`, `violet` and `pink`, each light, mid and dark, such as `teal-88`, `teal-69` and `teal-48`. Two greys come at the same ten steps, from 97 to 26: `sand` for the cream ground, in the light yellow’s hue, warming a little as it darkens, and `grey`, a neutral one for white. On the layer each is for, 56 and darker pass 4.5:1 for text, and 66 and darker 3:1 for a control’s edge. No role uses them yet, so take one as it is, as in `var(--color-sand-56)`. The palette isn't a set of utilities, so a site keeps its own palette's names, and reads one of Parchment's as a variable. The preview’s Colour page shows the whole palette.
 
 | Role | What it’s for |
 |---|---|
@@ -243,7 +245,7 @@ import { Button, Chip, ChipGroup } from '@parchment/ui'
 </ChipGroup>
 ```
 
-Each token is one of Tailwind’s own variables, set once in `styles/theme.css`, so `--color-ink` is `bg-ink` and `text-ink`, and `--text-label` is `text-label`. To change one, set its variable on `:root`, such as `--text-body`. A colour takes both modes, as in `--color-ink: light-dark(var(--color-pine-20), var(--color-cream-99))`, or one value for both. The type is Elza Round Variable, with Auger Mono for small labels, both from Adobe Fonts: load a kit with both, or set `--font-sans` and `--font-mono` to your own.
+Each token is one of Tailwind’s own variables, named in `styles/theme.css`, so `--color-ink` is `bg-ink` and `text-ink`, and `--text-label` is `text-label`. A colour's value is set in the brand, `styles/brands/parchment.css`, and the rest in `theme.css`. To change one, set its variable on `:root`, such as `--text-body`. A colour takes both modes, as in `--color-ink: light-dark(var(--color-pine-20), var(--color-cream-99))`, or one value for both. The type is Elza Round Variable, with Auger Mono for small labels, both from Adobe Fonts: load a kit with both, or set `--font-sans` and `--font-mono` to your own.
 
 ### Code
 
@@ -269,7 +271,7 @@ import { codeTheme, codeTransformers } from '@parchment/ui/shiki'
 
 Lines can be marked out, and `Code` styles each mark. `{6-8}` in a fence's meta highlights lines 6 to 8, and `/gap/` a word. In the code, a comment ending a line marks it: `// [!code highlight]`, `[!code ++]` and `[!code --]` for a diff, `[!code focus]` to fade the rest until the block's hovered, and `[!code error]` or `[!code warning]`. Copy leaves the notes out. In the browser, pass the meta as `useHighlight(source, { meta: '{6-8}' })`. The marks come from `@shikijs/transformers`.
 
-The theme names roles, not colours: `--color-code-keyword`, `-string`, `-quote`, `-constant`, `-number`, `-function`, `-type`, `-builtin`, `-tag`, `-attribute`, `-comment` and `-text`, each a `light-dark()` in `styles/theme.css`, so one theme covers both modes. In the light, Loupe's follows Nova's rules: one hue for keywords, tags and booleans, the rest a walk round the wheel from it at one lightness, and a string's quotes a darker shade of the string. The ground is a control's fill, white in the light and a step above the page in the dark, unless `--code-ground` sets another. Marked lines take `--color-code-mark`, `-add` and `-remove` for their ground, and the same with `-edge` for the line's bar, its number and the diff's counts. A removal is striped as well as tinted, so it reads apart from an addition by more than its colour, and a word marked on a changed line takes the line's tint again. To restyle code, set those tokens, or use iamsteve's or mcknny's with `theme="iamsteve"` on a `Code` or `data-code-theme="mcknny"` on anything around it. Loupe's transformers highlight Tailwind's `@theme` and bare custom properties as CSS, and number lines with `showLineNumbers` in a code fence's meta, or `showLineNumbers=12` to start at 12.
+The theme names roles, not colours: `--color-code-keyword`, `-string`, `-quote`, `-constant`, `-number`, `-function`, `-type`, `-builtin`, `-tag`, `-attribute`, `-comment` and `-text`, each a `light-dark()` in the brand, so one theme covers both modes. In the light, Loupe's follows Nova's rules: one hue for keywords, tags and booleans, the rest a walk round the wheel from it at one lightness, and a string's quotes a darker shade of the string. The ground is a control's fill, white in the light and a step above the page in the dark, unless `--code-ground` sets another. Marked lines take `--color-code-mark`, `-add` and `-remove` for their ground, and the same with `-edge` for the line's bar, its number and the diff's counts. A removal is striped as well as tinted, so it reads apart from an addition by more than its colour, and a word marked on a changed line takes the line's tint again. To restyle code, set those tokens, or use iamsteve's or mcknny's with `theme="iamsteve"` on a `Code` or `data-code-theme="mcknny"` on anything around it. Loupe's transformers highlight Tailwind's `@theme` and bare custom properties as CSS, and number lines with `showLineNumbers` in a code fence's meta, or `showLineNumbers=12` to start at 12.
 
 ### Writing a component
 
@@ -303,7 +305,7 @@ Size bars, headers and rows by padding around their content, not a fixed height,
 | Command | What it does |
 |---|---|
 | `pnpm ui` | The preview page, the palette and every component in its states, at localhost:5199 |
-| `pnpm test` | Vitest across the workspace, with an axe check for each component, then a check that the Elyx tokens match `styles/theme.css` |
+| `pnpm test` | Vitest across the workspace, with an axe check for each component, then a check that the Elyx tokens match the brand and `styles/theme.css` |
 | `pnpm lint` | oxlint, with the accessibility rules on. The icons package and device aren’t linted yet |
 | `pnpm --filter @parchment/ui build` | Builds `lib`, which is committed so releases can install it |
 | `pnpm --filter @parchment/ui site` | Builds the preview and puts it up at loupe.parchment.studio, with Wrangler signed in to Parchment Studio’s Cloudflare |
@@ -312,7 +314,7 @@ Size bars, headers and rows by padding around their content, not a fixed height,
 
 `design/` is the Elyx project, with `packages/ui` and `packages/icons` as its dependencies. `foundations.elyx` shows the colour roles, elevation, type, corners and spacing together, as the components use them: switch the theme to see them in the dark, and the pointer to coarse to see control text as it is on a touch screen.
 
-Its colours, type, corners, spacing and shadows are written from `packages/ui/styles/theme.css`, so change the CSS, then run:
+Its colours are written from `packages/ui/styles/brands/parchment.css`, and its type, corners, spacing and shadows from `styles/theme.css`, so change the CSS, then run:
 
 ```sh
 pnpm elyx:tokens
