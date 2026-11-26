@@ -14,6 +14,26 @@ Parchment’s shared design library, used by mcknny, iamsteve.me and parchment. 
 | `tools/device` | Lays out devices and their screens, for mockups | `pnpm device` |
 | `tools/favicon` | Makes the favicons, app icons and Open Graph image a site needs | `pnpm favicon` |
 
+## Use Loupe in a project
+
+Add this script to the project's `package.json`. It installs all three packages, and running it again picks up the latest release:
+
+```json
+"loupe": "npm install @parchment/ui@github:parchmentdesignstudio/loupe#ui @parchment/icons@github:parchmentdesignstudio/loupe#icons @parchment/logos@github:parchmentdesignstudio/loupe#logos"
+```
+
+Then `npm run loupe`, and commit the lockfile, which pins each package to its release. A plain `npm install` or `npm update` keeps what the lockfile has, so a new release only arrives through `npm run loupe`. In a pnpm project, swap `npm install` for `pnpm add`.
+
+The UI's components need React 19 and Tailwind 4. Import its theme and components in the site's CSS, and point Tailwind at its classes:
+
+```css
+@import "@parchment/ui/styles/theme.css";
+@import "@parchment/ui/styles/components.css";
+@source "../../node_modules/@parchment/ui/lib";
+```
+
+The `@source` path is relative to that CSS file. `styles/prose.css` and `styles/code-themes.css` are there too, for a site that wants Loupe's prose and code styles.
+
 ## Tokens
 
 Planned. The primitives every other part draws from: colour, type, spacing, radius, shadow and motion. They’ll live in `packages/tokens` as plain CSS variables with a Tailwind `@theme` file over them, so an Astro site or a tool can use them without React. `@parchment/ui` will import them rather than define its own, and the tokens now in `packages/ui/tokens.css` move across.
