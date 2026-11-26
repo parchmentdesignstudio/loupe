@@ -192,7 +192,7 @@ Dark mode follows the system, with no toggle. Each colour is a role set with `li
 
 `styles/brands/parchment.css` has two tiers. The palette holds the raw colours, named by hue and lightness, so `pine-26` is `oklch(0.26 …)`, and the further apart two numbers, the stronger the contrast. Parchment’s own five are `cream-99`, `blush-95`, `pine-26`, `rust-60` and `lime-91`, and the roles work out the rest of their colours from them. The roles are what components use, and each points at one palette colour in the light and another in the dark.
 
-The palette also has nine hues, `red`, `orange`, `yellow`, `green`, `teal`, `sky`, `blue`, `violet` and `pink`, each light, mid and dark, such as `teal-88`, `teal-69` and `teal-48`. Two greys come at the same ten steps, from 97 to 26: `sand` for the cream ground, in the light yellow’s hue, warming a little as it darkens, and `grey`, a neutral one for white. On the layer each is for, 56 and darker pass 4.5:1 for text, and 66 and darker 3:1 for a control’s edge. No role uses them yet, so take one as it is, as in `var(--color-sand-56)`. The palette isn't a set of utilities, so a site keeps its own palette's names, and reads one of Parchment's as a variable. The preview’s Colour page shows the whole palette.
+The palette also has nine hues, `red`, `orange`, `yellow`, `green`, `teal`, `sky`, `blue`, `violet` and `pink`, each light, mid and dark, such as `teal-88`, `teal-69` and `teal-48`. Two greys come at the same ten steps, from 97 to 26: `sand` for the cream ground, in the light yellow’s hue, warming a little as it darkens, and `grey`, a neutral one for white. On the layer each is for, 56 and darker pass 4.5:1 for text, and 66 and darker 3:1 for a control’s edge. Only the brand's roles read them, so a component never does, and another brand has its own. Take one as it is, as in `var(--color-sand-56)`. The palette isn't a set of utilities, so a site keeps its own palette's names, and reads one of Parchment's as a variable. The preview’s Colour page shows the whole palette.
 
 | Role | What it’s for |
 |---|---|
@@ -208,6 +208,10 @@ The palette also has nine hues, `red`, `orange`, `yellow`, `green`, `teal`, `sky
 | `inverse` | Ink as a surface, such as a toast or a tooltip, with paper text |
 | `knob` | A switch’s handle when it’s off, and a slider’s thumb, so they stay lighter than their track |
 | `scrim` | Behind a drawer |
+| `tone-neutral`, `-info`, `-success`, `-warning`, `-danger` | A status, an alert or an avatar's dot, each with `on-tone-*` for the text on it and `tone-*-mark` for an icon or a line on the ground |
+| `danger-fill`, `on-danger-fill` | A danger button, and the text on it |
+| `tint-1` to `tint-7` | An avatar's colour behind its initials, picked by name |
+| `ray-1` to `ray-5` | The ray TextEffect draws across text |
 
 The layers go from the page up: ground, panel, raised and overlay. In the light, panel, raised and overlay are all white, and shadows part them. In the dark, each is lighter than the one below.
 

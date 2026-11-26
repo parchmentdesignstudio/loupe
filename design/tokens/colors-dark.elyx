@@ -48,6 +48,42 @@ export dark-colors = tokens : base.colors {
   on-chosen-tint: base.colors.pink-70,
   // Behind a drawer
   scrim: opacity(base.colors.black, 48%),
+  // The tones a status, an alert or an avatar's dot takes: sand for nothing to act on, blue for worth knowing, green for
+  // done, yellow for needs a look and red for gone wrong. Each fill is the same in both themes, with the text on it,
+  // and a mark, a tone's colour for an icon or a line on the ground, darker in the light and lighter in the dark
+  tone-neutral: base.colors.sand-66,
+  tone-info: base.colors.blue-56,
+  tone-success: base.colors.green-68,
+  tone-warning: base.colors.yellow-76,
+  tone-danger: base.colors.red-67,
+  on-tone-neutral: base.colors.pine-20,
+  on-tone-info: base.colors.white,
+  on-tone-success: base.colors.pine-20,
+  on-tone-warning: base.colors.pine-20,
+  on-tone-danger: base.colors.white,
+  tone-neutral-mark: base.colors.sand-84,
+  tone-info-mark: base.colors.blue-82,
+  tone-success-mark: base.colors.green-89,
+  tone-warning-mark: base.colors.yellow-91,
+  tone-danger-mark: base.colors.red-81,
+  // A danger button's fill, red in both themes, and the white on it
+  danger-fill: base.colors.red-50,
+  on-danger-fill: base.colors.white,
+  // An avatar's tint behind its initials, picked by name. Soft, light steps, a few calm hues rather than the whole
+  // wheel, as Avatar lifts each to one lightness in the light and darkens it in the dark
+  tint-1: base.colors.olive-91,
+  tint-2: base.colors.teal-88,
+  tint-3: base.colors.sky-85,
+  tint-4: base.colors.violet-82,
+  tint-5: base.colors.orange-89,
+  tint-6: base.colors.red-87,
+  tint-7: base.colors.yellow-91,
+  // The ray TextEffect draws across text, from its leading edge to its trailing one
+  ray-1: base.colors.red-81,
+  ray-2: base.colors.orange-89,
+  ray-3: base.colors.green-89,
+  ray-4: base.colors.sky-85,
+  ray-5: base.colors.pink-87,
   // Code, by what each part of it is rather than its grammar, so Loupe's Shiki theme (lib/shiki.js) only names these,
   // and a site restyles its code by setting them, or with data-code-theme, below. Comments and line numbers share one
   code-text: base.colors.cream-95,
