@@ -4,8 +4,10 @@
 file {}
 
 export fonts = tokens {
+  // The typefaces. Every component sets its own, so a page set in another face doesn't reach Loupe's text: body
+  // for everything, mono for code, keys and figures that line up, and quote for quotes, in italic. Loupe only
+  // uses Livory's italic, so a kit needs no more of it
   sans: "Elza Round Variable",
   mono: "Auger Mono",
-  // Quotes, in italic. Loupe only uses Livory's italic, so a kit needs no more of it
   serif: "Livory"
 }

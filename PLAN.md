@@ -38,8 +38,8 @@ Today a brand can set colour roles, fonts, type sizes and corners. It can't set 
 1. **Motion:** `--duration-fast`, `--duration-base` and `--ease-standard`. Components hard-code `duration-150` 29 times and `ease-out` 33 times, and the `--animate-*` timings are literal.
 2. **Button's depth:** a shadow token per variant, so a brand can have a flat button. Today the recipes are in `src/Button.tsx`.
 3. **Font weights:** a token wherever a weight is hard-coded (19 places).
-4. **Type on its own:** components carry the brand's body font, so sites stop adding `font-body` to every demo.
-5. **Loupe's own scale names.** `--radius-*`, `--spacing`, `--font-sans` and `--text-*` are also each site's Tailwind utilities, so a brand can't change Loupe's corners without changing the site's. Until this lands, component tokens such as `--button-radius` are the safe handle.
+4. **Type on its own:** components carry the brand's body font, so sites stop adding `font-body` to every demo. Done: the brand sets `--typeface-body`, `--typeface-mono` and `--typeface-quote`, and every element that sets a Loupe text size sets `font-(family-name:--typeface-body)` beside it. Loupe no longer sets `--font-sans`, `--font-mono` or `--font-serif`, so a site's own stay its own.
+5. **Loupe's own scale names.** `--radius-*`, `--spacing` and `--text-*` are also each site's Tailwind utilities. Decided: they stay on Tailwind's names, as Loupe's values are Tailwind's defaults and its text names (body, control, label, title) don't clash with Tailwind's. A brand changes its corners through component tokens such as `--button-radius`. Revisit if a site needs its own corners or spacing to differ from Loupe's.
 
 Done when: `parchment.css` lists every token a brand can set, and nothing a brand would want is hard-coded in `src/`.
 

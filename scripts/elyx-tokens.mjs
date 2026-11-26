@@ -46,7 +46,7 @@ const levels = {
   shell: { fill: 'panel', corners: 'radius-xl', caption: 'The docs shell’s card, a panel catching the light along its top' },
 }
 
-// The families styles/theme.css names, from their Adobe Fonts web names to the names the same fonts have on the desktop,
+// The families the brand names, from their Adobe Fonts web names to the names the same fonts have on the desktop,
 // which is where Elyx finds them
 const families = { 'elza-round-variable': 'Elza Round Variable', 'auger-mono': 'Auger Mono', livory: 'Livory' }
 
@@ -273,12 +273,16 @@ const typography = typeDeclarations.map((declaration) => {
   const comment = line ? [...declaration.comment, `${number(declaration.value)}px in the CSS, and a multiple of ${line.size} here, as Elyx takes line height`] : declaration.comment
   return { ...declaration, comment, value: String(baseType.get(declaration.name)) }
 })
-const fonts = themeTokens
-  .filter(({ name }) => name.startsWith('font-'))
+// The brand's typefaces, under the names Elyx's files already use for them
+const faces = { body: 'sans', mono: 'mono', quote: 'serif' }
+const fonts = declarations(block(':root'))
+  .filter(({ name }) => name.startsWith('typeface-'))
   .map((declaration) => {
     const first = split(declaration.value)[0].replace(/['"]/g, '')
     if (!families[first]) throw new Error(`Add ${first}’s desktop name to the families in scripts/elyx-tokens.mjs`)
-    return { ...declaration, name: declaration.name.slice('font-'.length), value: `"${families[first]}"` }
+    const name = faces[declaration.name.slice('typeface-'.length)]
+    if (!name) throw new Error(`Name --${declaration.name} for Elyx in the faces in scripts/elyx-tokens.mjs`)
+    return { ...declaration, name, value: `"${families[first]}"` }
   })
 const face = 'sans'
 
