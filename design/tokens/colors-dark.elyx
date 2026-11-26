@@ -37,7 +37,7 @@ export dark-colors = tokens : base.colors {
   // Popovers, menus, dialogs, drawers and floating toolbars. In the dark it's a control's fill, and its edges and shadow lift it
   overlay: base.colors.pine-24,
   // Ink as a surface, such as a toast or a tooltip, with paper text
-  inverse: ink,
+  inverse: base.colors.cream-95,
   // A switch's handle and a slider's thumb: white in both themes, so it's the brightest thing on its track
   knob: base.colors.white,
   // What marks the one chosen in a segmented control, white in the light, and in the dark a step lighter than raised,
@@ -50,8 +50,8 @@ export dark-colors = tokens : base.colors {
   scrim: opacity(base.colors.black, 48%),
   // Code, by what each part of it is rather than its grammar, so Loupe's Shiki theme (lib/shiki.js) only names these,
   // and a site restyles its code by setting them, or with data-code-theme, below. Comments and line numbers share one
-  code-text: ink,
-  code-comment: muted,
+  code-text: base.colors.cream-95,
+  code-comment: base.colors.linen-90,
   // Keywords, and storage such as const and function
   code-keyword: base.colors.violet-82,
   code-string: base.colors.green-89,
@@ -81,13 +81,14 @@ export dark-colors = tokens : base.colors {
   raised-bleed: base.colors.pine-95,
   overlay-bleed: base.colors.pine-95,
   inverse-bleed: base.colors.umber-30,
-  bleed: ground-bleed,
+  // The ground's, until a layer sets its own
+  bleed: base.colors.pine-95,
   // Shadows have their own colours, so they stay dark in the dark. In the light, the edge is the ground's line
   // colour, and the shadows take the ground's hue, as the tints do. In the dark, the edge is a shade darker than
   // what's behind it, so it's crisp without being bright. A component that sets its own edge takes --dark-edge for
-  // the dark
+  // the dark, which is the same black as the edge's dark side
   dark-edge: opacity(base.colors.black, 32%),
-  edge: dark-edge,
+  edge: opacity(base.colors.black, 32%),
   // In the dark, a faint light line just inside the edge, and on controls a little more along the top, as if lit
   // from above. They're shadows, so they go when something is disabled or pressed flat
   sheen: opacity(bleed, 5%),
@@ -96,6 +97,10 @@ export dark-colors = tokens : base.colors {
   // coloured fill, such as a primary button, the light is a lighter tint of it
   glow: opacity(base.colors.white, 6%),
   shade: opacity(base.colors.black, 16%),
+  // The shell card's top. White in the light, as the panel is near white and a tint of it would barely show. In
+  // the dark, the same light a control's top catches, as --toplight and --glow have it
+  shell-toplight: opacity(bleed, 6%),
+  shell-glow: opacity(base.colors.white, 6%),
   shadow-raised-color: opacity(base.colors.black, 24%),
   shadow-floating-color: opacity(base.colors.black, 32%),
   // Only in the dark, a wide soft shade under an overlay, as fills there are too close together to part it

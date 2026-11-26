@@ -17,7 +17,7 @@
     "bump": "node scripts/bump.mjs",
     "release": "node scripts/release.mjs",
     "elyx:tokens": "node scripts/elyx-tokens.mjs",
-    "lint": "oxlint && node packages/ui/lint/misuse.mjs",
+    "lint": "oxlint && node packages/ui/lint/misuse.mjs && node packages/ui/lint/tokens.mjs",
     "test": "pnpm -r test && node scripts/elyx-tokens.mjs --check"
   },
   "devDependencies": {

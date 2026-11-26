@@ -137,7 +137,7 @@ export colors = tokens {
   // Popovers, menus, dialogs, drawers and floating toolbars. In the dark it's a control's fill, and its edges and shadow lift it
   overlay: white,
   // Ink as a surface, such as a toast or a tooltip, with paper text
-  inverse: ink,
+  inverse: pine-26,
   // A switch's handle and a slider's thumb: white in both themes, so it's the brightest thing on its track
   knob: white,
   // What marks the one chosen in a segmented control, white in the light, and in the dark a step lighter than raised,
@@ -150,8 +150,8 @@ export colors = tokens {
   scrim: opacity(pine-26, 32%),
   // Code, by what each part of it is rather than its grammar, so Loupe's Shiki theme (lib/shiki.js) only names these,
   // and a site restyles its code by setting them, or with data-code-theme, below. Comments and line numbers share one
-  code-text: ink,
-  code-comment: muted,
+  code-text: pine-26,
+  code-comment: pine-50,
   // Keywords, and storage such as const and function
   code-keyword: jade-49,
   code-string: plum-55,
@@ -181,11 +181,12 @@ export colors = tokens {
   raised-bleed: pine-26,
   overlay-bleed: pine-26,
   inverse-bleed: white,
-  bleed: ground-bleed,
+  // The ground's, until a layer sets its own
+  bleed: linen-30,
   // Shadows have their own colours, so they stay dark in the dark. In the light, the edge is the ground's line
   // colour, and the shadows take the ground's hue, as the tints do. In the dark, the edge is a shade darker than
   // what's behind it, so it's crisp without being bright. A component that sets its own edge takes --dark-edge for
-  // the dark
+  // the dark, which is the same black as the edge's dark side
   dark-edge: opacity(black, 32%),
   edge: opacity(bleed, 12%),
   // In the dark, a faint light line just inside the edge, and on controls a little more along the top, as if lit
@@ -196,6 +197,10 @@ export colors = tokens {
   // coloured fill, such as a primary button, the light is a lighter tint of it
   glow: opacity(black, 0%),
   shade: opacity(black, 0%),
+  // The shell card's top. White in the light, as the panel is near white and a tint of it would barely show. In
+  // the dark, the same light a control's top catches, as --toplight and --glow have it
+  shell-toplight: white,
+  shell-glow: opacity(white, 50%),
   shadow-raised-color: opacity(bleed, 12%),
   shadow-floating-color: opacity(bleed, 12%),
   // Only in the dark, a wide soft shade under an overlay, as fills there are too close together to part it
