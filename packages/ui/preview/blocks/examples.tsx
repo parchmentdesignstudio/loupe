@@ -24,9 +24,12 @@ import {
 	ColorSwatchPickerItem,
 	Column,
 	ComboBox,
+	Activity,
+	Approval,
 	Composer,
 	Message,
 	MessageList,
+	Reasoning,
 	Suggestion,
 	Suggestions,
 	TextEffect,
@@ -264,12 +267,30 @@ export const examples: Record<string, () => ReactNode> = {
 			<ListBoxItem id="sentinel">Sentinel</ListBoxItem>
 		</ComboBox>
 	),
+	Activity: () => (
+		<div className="flex flex-col gap-3">
+			<Activity>Read the forms guide</Activity>
+			<Activity state="working">Drawing the view</Activity>
+		</div>
+	),
+	Approval: () => (
+		<div className="w-56">
+			<Approval>Save this view?</Approval>
+		</div>
+	),
 	Composer: () => <Composer aria-label="Your message" submitIcon={<Icon name="arrow-up" />} onSubmit={() => {}} className="w-56" />,
 	Message: () => (
 		<MessageList aria-label="Conversation" className="w-56">
 			<Message from="user">What can I make with leeks?</Message>
 			<Message from="assistant">A leek and potato soup, in about 40 minutes</Message>
 		</MessageList>
+	),
+	Reasoning: () => (
+		<div className="w-56">
+			<Reasoning defaultExpanded>
+				<p>Five invoices is few enough to show whole, so a table.</p>
+			</Reasoning>
+		</div>
 	),
 	Suggestions: () => (
 		<Suggestions aria-label="Suggested questions" className="w-56">

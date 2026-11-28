@@ -10,7 +10,7 @@ What is it?
  ├── Code → Code
  ├── Detail to open and close → Disclosure
  ├── A line between groups → Separator
- └── A conversation → MessageList, Message, Composer, Suggestions
+ └── A conversation → MessageList, Message, Composer, Suggestions, and in a reply: Activity, Reasoning, Approval
 ```
 
 ## Prose
@@ -50,3 +50,39 @@ send button under them: Enter sends, Shift-Enter starts a line. Its `context` ho
 about, above the text, and its `actions` holds controls for how it's sent, such as a ghost Button opening a Menu of
 models, under the field. `Suggestions` holds `Suggestion`s to ask, with variants `starter` (before the first message)
 and `follow-up` (after a reply).
+
+A reply from an assistant that does more than write holds these between its paragraphs, in the order they happened:
+
+```
+What is this part of the reply?
+ ├── The answer's words → a <p> in the Message
+ ├── Something it did, such as a tool it called → Activity
+ ├── What the model thought before answering → Reasoning
+ └── A question before it does something that can't be taken back → Approval
+```
+
+`Activity` is one line saying what was done, with a `state`: `working` while it's under way, `done` (the default),
+`failed` when it went wrong, and `stopped` when it was turned down or cancelled. Write its words for the state:
+"Reading the forms guide" while working, "Read the forms guide" once done, and say so in words when it failed or was
+stopped, as the cross alone doesn't. Never use it for the reply's own words, or as a general status, which is `Status`.
+
+`Reasoning` holds the thinking as paragraphs, shut unless `defaultExpanded`. Set `isThinking` while the model is still
+thinking. Never open it by default in a product, as it's how the answer was reached, not the answer.
+
+`Approval` asks one yes-or-no question as its children, with `onApprove` and `onDeny`. Set `isPending` from when an
+answer is sent until it's settled, then `outcome` to `approved`, `denied` or `ended`, which turns it into a line. Use
+it only where the action can't be undone or reaches outside the conversation, such as writing a file or sending an
+email. A question with more than two answers is `Suggestions`, not an Approval.
+
+```tsx
+// Correct: the steps in the order they happened, then the answer
+<Message from="assistant">
+	<Activity>Read the collections guide</Activity>
+	<Activity state="working">Drawing the view</Activity>
+</Message>
+
+// Incorrect: a step written as part of the answer, which a reader can't tell from it
+<Message from="assistant">
+	<p>Reading the collections guide…</p>
+</Message>
+```

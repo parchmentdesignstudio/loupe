@@ -65,7 +65,10 @@ import { ColorSwatchPickerPlayground } from './playgrounds/color-swatch-picker.j
 import { ComboBoxPlayground } from './playgrounds/combo-box.js';
 import { ComposerPlayground } from './playgrounds/composer.js';
 import { TextEffectPlayground, Thinking } from './playgrounds/text-effect.js';
+import { ActivityPlayground, Steps } from './playgrounds/activity.js';
+import { Answering, ApprovalPlayground } from './playgrounds/approval.js';
 import { MessagePlayground } from './playgrounds/message.js';
+import { ReasoningPlayground } from './playgrounds/reasoning.js';
 import { SuggestionsPlayground } from './playgrounds/suggestions.js';
 import { DialogPlayground } from './playgrounds/dialog.js';
 import { DisclosurePlayground } from './playgrounds/disclosure.js';
@@ -635,6 +638,33 @@ const groups: Group[] = [
 				stories: [{ name: 'Build one', render: MessagePlayground }],
 			},
 			{
+				id: 'activity',
+				name: 'Activity',
+				description: 'One thing an assistant did on the way to a reply, such as a tool it called, as a line. A pen writes beside it while it’s under way, then a tick, or a cross when it failed or was stopped',
+				exports: ['Activity'],
+				stories: [
+					{ name: 'Build one', render: ActivityPlayground },
+					{ name: 'Steps', render: Steps },
+				],
+			},
+			{
+				id: 'reasoning',
+				name: 'Reasoning',
+				description: 'What a model thought before it answered, shut under a small heading that opens it, and quieter than the reply',
+				exports: ['Reasoning'],
+				stories: [{ name: 'Build one', render: ReasoningPlayground }],
+			},
+			{
+				id: 'approval',
+				name: 'Approval',
+				description: 'A question an assistant asks before it does something that can’t be taken back, with a button for yes and one for no. Once answered it’s a line saying how it ended',
+				exports: ['Approval'],
+				stories: [
+					{ name: 'Build one', render: ApprovalPlayground },
+					{ name: 'Answering', render: Answering },
+				],
+			},
+			{
 				id: 'suggestions',
 				name: 'Suggestions',
 				description: 'Questions to press: raised starters for what to ask first, or plain follow-ups after a reply. Each fades in after the last, and a ray crosses a question as it changes',
@@ -1198,7 +1228,7 @@ const regrouped: Record<string, string[]> = {
 	Data: ['Avatar', 'Card', 'Code', 'Grid list', 'List', 'Swatch', 'Table', 'Tag group'],
 	Feedback: ['Alert', 'Empty state', 'Progress bar', 'Scribble', 'Status', 'Toast'],
 	Writing: ['Aside', 'Quote'],
-	Conversation: ['Composer', 'Message', 'Suggestions'],
+	Conversation: ['Activity', 'Approval', 'Composer', 'Message', 'Reasoning', 'Suggestions'],
 	Overlays: ['Dialog', 'Menu', 'Popover', 'Preview trigger', 'Drawer', 'Tooltip'],
 	Navigation: ['Breadcrumbs', 'Disclosure', 'Link', 'Navigation', 'Navigation tree', 'Pagination', 'Tabs'],
 };

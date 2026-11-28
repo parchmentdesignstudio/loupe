@@ -38,6 +38,9 @@ export { List, ListItem, list, listItem, type ListItemProps, type ListProps } fr
 export { ListBox, ListBoxItem, ListBoxSection, listBoxItem, type ListBoxItemProps, type ListBoxProps, type ListBoxSectionProps } from './ListBox.js';
 export { Menu, MenuItem, MenuSection, MenuSeparator, MenuTrigger, SubmenuTrigger, type MenuItemProps, type MenuProps, type MenuSectionProps } from './Menu.js';
 export { Message, MessageList, message, messageList, type MessageListProps, type MessageProps } from './Message.js';
+export { Activity, activity, type ActivityProps } from './Activity.js';
+export { Approval, approval, type ApprovalProps } from './Approval.js';
+export { Reasoning, reasoning, type ReasoningProps } from './Reasoning.js';
 export { Navigation, type NavigationProps } from './Navigation.js';
 export { NavigationTree, NavigationTreeHeader, NavigationTreeItem, NavigationTreeItemContent, NavigationTreeSection, navigationTreeLink, type NavigationTreeHeaderProps, type NavigationTreeItemContentProps, type NavigationTreeItemProps, type NavigationTreeProps, type NavigationTreeSectionProps } from './NavigationTree.js';
 export { NumberField, type NumberFieldProps } from './NumberField.js';

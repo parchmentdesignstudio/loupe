@@ -765,6 +765,38 @@
 		/* The space between starter rows */
 		--suggestions-gap: --spacing(2);
 
+		/* Activity */
+
+		/* Space */
+
+		/* The space between its mark and its words */
+		--activity-gap: --spacing(2);
+
+		/* Reasoning */
+
+		/* Space */
+
+		/* The space between its paragraphs */
+		--reasoning-gap: --spacing(2);
+		/* How far the thinking is set in from its rule */
+		--reasoning-indent: --spacing(3);
+		/* The space between the heading and the thinking */
+		--reasoning-padding-top: --spacing(1);
+
+		/* Approval */
+
+		/* Shape */
+
+		/* The card's corners */
+		--approval-radius: var(--radius-xl);
+
+		/* Space */
+
+		/* The padding inside the card */
+		--approval-padding: --spacing(3);
+		/* The space between the question and its buttons */
+		--approval-gap: --spacing(3);
+
 		/* Options: each choice in a menu, a select or a combo box, shared so they change together */
 
 		/* Shape */
