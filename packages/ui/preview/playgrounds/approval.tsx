@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Approval, Button } from '../../src/index.js';
+import { Approval, Button, Code } from '../../src/index.js';
 import { Choice, ControlGroup, Playground, SwitchControl, TextControl, longWords, useRemembered } from '../playground.js';
+
+const invoice = `{\n\t"title": "Overdue invoices",\n\t"filter": { "status": "overdue" },\n\t"columns": ["client", "due", "amount"]\n}`;
 
 const stages = ['asking', 'pending', 'approved', 'denied', 'ended'] as const;
 
@@ -8,6 +10,7 @@ export function ApprovalPlayground() {
 	const [stage, setStage] = useRemembered('stage', 'asking', stages);
 	const [prompt, setPrompt] = useRemembered('prompt', 'Save this view as invoices.json?');
 	const [isLong, setLong] = useRemembered('isLong', false);
+	const [hasDetails, setDetails] = useRemembered('hasDetails', false);
 	return (
 		<Playground
 			box="flex-col items-start"
@@ -16,6 +19,7 @@ export function ApprovalPlayground() {
 					<ControlGroup label="Content">
 						<TextControl label="Question" value={prompt} onChange={setPrompt} />
 						<SwitchControl label="Long question" value={isLong} onChange={setLong} />
+						<SwitchControl label="Details" value={hasDetails} onChange={setDetails} />
 					</ControlGroup>
 					<ControlGroup label="State">
 						<Choice label="Stage" options={stages} value={stage} onChange={setStage} />
@@ -24,7 +28,7 @@ export function ApprovalPlayground() {
 			}
 		>
 			<div className="w-full max-w-sm">
-				<Approval isPending={stage === 'pending'} outcome={stage === 'approved' || stage === 'denied' || stage === 'ended' ? stage : undefined} onApprove={() => setStage('approved')} onDeny={() => setStage('denied')}>
+				<Approval isPending={stage === 'pending'} outcome={stage === 'approved' || stage === 'denied' || stage === 'ended' ? stage : undefined} onApprove={() => setStage('approved')} onDeny={() => setStage('denied')} details={hasDetails ? <Code title="invoices.json" code={invoice} isCopyable={false} /> : undefined}>
 					{isLong ? `${longWords}?` : prompt}
 				</Approval>
 			</div>
@@ -51,6 +55,15 @@ export function Answering() {
 					Ask again
 				</Button>
 			)}
+		</div>
+	);
+}
+
+// What it would write, under the question, so it's answered knowing
+export function WithDetails() {
+	return (
+		<div className="w-full max-w-sm">
+			<Approval details={<Code title="invoices.json" code={invoice} isCopyable={false} />}>Save this view as invoices.json?</Approval>
 		</div>
 	);
 }

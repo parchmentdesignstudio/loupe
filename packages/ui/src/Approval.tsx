@@ -7,10 +7,12 @@ import { tv } from './tv.js';
 // An assistant asking before it does something that can't be taken back, such as writing a file. It's a raised card
 // in the reply, as it's the one part of a reply that waits on the person, with the yes as the primary button. Once
 // answered, the buttons give way to a line saying the answer's on its way, so it can't be answered twice. Once it's
-// settled, the card gives way to an Activity line, as by then it's one more thing that happened
+// settled, the card gives way to an Activity line, as by then it's one more thing that happened. What it would do, such
+// as the file it would write, sits under the question, so it's answered knowing
 export const approval = tv({
 	slots: {
-		base: 'flex flex-col gap-(--approval-gap) rounded-(--approval-radius) bg-raised p-(--approval-padding) font-(family-name:--typeface-body) text-ink shadow-raised [--bleed:var(--raised-bleed)]',
+		base: 'flex flex-col gap-(--approval-gap) rounded-(--approval-radius) bg-raised p-(--approval-padding) font-(family-name:--typeface-body) text-ink shadow-raised transition-[opacity,translate] duration-300 ease-standard [--bleed:var(--raised-bleed)] motion-reduce:transition-none starting:translate-y-1 starting:opacity-0',
+		details: 'min-w-0',
 		prompt: 'text-body text-pretty',
 		actions: 'flex flex-wrap gap-2',
 	},
@@ -21,6 +23,8 @@ const endings = { approved: 'Approved', denied: 'Denied', ended: 'Ended without 
 export interface ApprovalProps {
 	/** What's being asked, as a question, such as Save this view as invoices.json? */
 	children: ReactNode;
+	/** What it would do, such as a Code with the file it would write or the values it would send, under the question */
+	details?: ReactNode;
 	onApprove?: () => void;
 	onDeny?: () => void;
 	/** The yes, Approve unless set */
@@ -40,9 +44,9 @@ export interface ApprovalProps {
 }
 
 /** A question an assistant asks before it acts, with a button for yes and one for no */
-export function Approval({ children, onApprove, onDeny, approveLabel = 'Approve', denyLabel = 'Deny', isPending = false, pendingLabel = 'Sending your answer', outcome, outcomeLabel, className }: ApprovalProps) {
+export function Approval({ children, details, onApprove, onDeny, approveLabel = 'Approve', denyLabel = 'Deny', isPending = false, pendingLabel = 'Sending your answer', outcome, outcomeLabel, className }: ApprovalProps) {
 	const id = useId();
-	const { base, prompt, actions } = approval();
+	const { base, prompt, details: detailsSlot, actions } = approval();
 	if (outcome) {
 		return (
 			<Activity state={outcome === 'approved' ? 'done' : 'stopped'} className={className}>
@@ -55,6 +59,11 @@ export function Approval({ children, onApprove, onDeny, approveLabel = 'Approve'
 			<p id={id} className={prompt()}>
 				{children}
 			</p>
+			{details && (
+				<div className={detailsSlot()}>
+					{details}
+				</div>
+			)}
 			{isPending ? (
 				<Activity state="working">{pendingLabel}</Activity>
 			) : (

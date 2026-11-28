@@ -25,6 +25,7 @@ import {
 	Column,
 	ComboBox,
 	Activity,
+	ActivityGroup,
 	Approval,
 	Composer,
 	Message,
@@ -271,6 +272,14 @@ export const examples: Record<string, () => ReactNode> = {
 		<div className="flex flex-col gap-3">
 			<Activity>Read the forms guide</Activity>
 			<Activity state="working">Drawing the view</Activity>
+		</div>
+	),
+	'Activity group': () => (
+		<div className="w-56">
+			<ActivityGroup label="Read 2 guides and drew a view" defaultExpanded>
+				<Activity>Read the forms guide</Activity>
+				<Activity>Drew the view</Activity>
+			</ActivityGroup>
 		</div>
 	),
 	Approval: () => (

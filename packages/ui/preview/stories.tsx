@@ -66,7 +66,8 @@ import { ComboBoxPlayground } from './playgrounds/combo-box.js';
 import { ComposerPlayground } from './playgrounds/composer.js';
 import { TextEffectPlayground, Thinking } from './playgrounds/text-effect.js';
 import { ActivityPlayground, Steps } from './playgrounds/activity.js';
-import { Answering, ApprovalPlayground } from './playgrounds/approval.js';
+import { ActivityGroupPlayground, Folding } from './playgrounds/activity-group.js';
+import { Answering, ApprovalPlayground, WithDetails } from './playgrounds/approval.js';
 import { MessagePlayground } from './playgrounds/message.js';
 import { ReasoningPlayground } from './playgrounds/reasoning.js';
 import { SuggestionsPlayground } from './playgrounds/suggestions.js';
@@ -648,6 +649,16 @@ const groups: Group[] = [
 				],
 			},
 			{
+				id: 'activity-group',
+				name: 'Activity group',
+				description: 'A run of Activity lines, all in view while they’re under way, that fold into one line saying what came of them once they’re done',
+				exports: ['ActivityGroup'],
+				stories: [
+					{ name: 'Build one', render: ActivityGroupPlayground },
+					{ name: 'Folding', render: Folding },
+				],
+			},
+			{
 				id: 'reasoning',
 				name: 'Reasoning',
 				description: 'What a model thought before it answered, shut under a small heading that opens it, and quieter than the reply',
@@ -662,6 +673,7 @@ const groups: Group[] = [
 				stories: [
 					{ name: 'Build one', render: ApprovalPlayground },
 					{ name: 'Answering', render: Answering },
+					{ name: 'With details', render: WithDetails },
 				],
 			},
 			{
@@ -1228,7 +1240,7 @@ const regrouped: Record<string, string[]> = {
 	Data: ['Avatar', 'Card', 'Code', 'Grid list', 'List', 'Swatch', 'Table', 'Tag group'],
 	Feedback: ['Alert', 'Empty state', 'Progress bar', 'Scribble', 'Status', 'Toast'],
 	Writing: ['Aside', 'Quote'],
-	Conversation: ['Activity', 'Approval', 'Composer', 'Message', 'Reasoning', 'Suggestions'],
+	Conversation: ['Activity', 'Activity group', 'Approval', 'Composer', 'Message', 'Reasoning', 'Suggestions'],
 	Overlays: ['Dialog', 'Menu', 'Popover', 'Preview trigger', 'Drawer', 'Tooltip'],
 	Navigation: ['Breadcrumbs', 'Disclosure', 'Link', 'Navigation', 'Navigation tree', 'Pagination', 'Tabs'],
 };

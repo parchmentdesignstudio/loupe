@@ -1,12 +1,15 @@
 import { type ReactNode } from 'react';
 export declare const approval: import("tailwind-variants").TVReturnType<{}, {
     base: string;
+    details: string;
     prompt: string;
     actions: string;
 }, undefined, undefined, undefined, undefined>;
 export interface ApprovalProps {
     /** What's being asked, as a question, such as Save this view as invoices.json? */
     children: ReactNode;
+    /** What it would do, such as a Code with the file it would write or the values it would send, under the question */
+    details?: ReactNode;
     onApprove?: () => void;
     onDeny?: () => void;
     /** The yes, Approve unless set */
@@ -25,4 +28,4 @@ export interface ApprovalProps {
     className?: string;
 }
 /** A question an assistant asks before it acts, with a button for yes and one for no */
-export declare function Approval({ children, onApprove, onDeny, approveLabel, denyLabel, isPending, pendingLabel, outcome, outcomeLabel, className }: ApprovalProps): import("react").JSX.Element;
+export declare function Approval({ children, details, onApprove, onDeny, approveLabel, denyLabel, isPending, pendingLabel, outcome, outcomeLabel, className }: ApprovalProps): import("react").JSX.Element;

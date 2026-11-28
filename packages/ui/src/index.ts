@@ -39,6 +39,7 @@ export { ListBox, ListBoxItem, ListBoxSection, listBoxItem, type ListBoxItemProp
 export { Menu, MenuItem, MenuSection, MenuSeparator, MenuTrigger, SubmenuTrigger, type MenuItemProps, type MenuProps, type MenuSectionProps } from './Menu.js';
 export { Message, MessageList, message, messageList, type MessageListProps, type MessageProps } from './Message.js';
 export { Activity, activity, type ActivityProps } from './Activity.js';
+export { ActivityGroup, activityGroup, type ActivityGroupProps } from './ActivityGroup.js';
 export { Approval, approval, type ApprovalProps } from './Approval.js';
 export { Reasoning, reasoning, type ReasoningProps } from './Reasoning.js';
 export { Navigation, type NavigationProps } from './Navigation.js';

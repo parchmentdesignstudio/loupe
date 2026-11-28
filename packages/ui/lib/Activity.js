@@ -7,11 +7,11 @@ import { tv } from './tv.js';
 // smaller and quieter than the reply's words, as it's how the answer was reached rather than the answer. While it's
 // under way a pen writes beside it and a ray runs over its words. Once it's done, the pen gives way to a tick, and to a
 // cross when it failed or was stopped. Only a failure takes the danger colour, so one that was turned down or stopped
-// on purpose doesn't read as an error
+// on purpose doesn't read as an error. It rises into place as it arrives, as a reply does, and its tick fades in
 export const activity = tv({
     slots: {
-        base: 'flex min-w-0 items-center gap-(--activity-gap) font-(family-name:--typeface-body) text-label text-muted',
-        mark: 'size-4 shrink-0 fill-none stroke-current stroke-[1.5]',
+        base: 'flex min-w-0 items-center gap-(--activity-gap) font-(family-name:--typeface-body) text-label text-muted transition-[opacity,translate] duration-300 ease-standard motion-reduce:transition-none starting:translate-y-1 starting:opacity-0',
+        mark: 'size-4 shrink-0 fill-none stroke-current stroke-[1.5] transition-opacity duration-base motion-reduce:transition-none starting:opacity-0',
         label: 'min-w-0 truncate',
     },
     variants: {

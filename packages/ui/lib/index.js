@@ -39,6 +39,7 @@ export { ListBox, ListBoxItem, ListBoxSection, listBoxItem } from './ListBox.js'
 export { Menu, MenuItem, MenuSection, MenuSeparator, MenuTrigger, SubmenuTrigger } from './Menu.js';
 export { Message, MessageList, message, messageList } from './Message.js';
 export { Activity, activity } from './Activity.js';
+export { ActivityGroup, activityGroup } from './ActivityGroup.js';
 export { Approval, approval } from './Approval.js';
 export { Reasoning, reasoning } from './Reasoning.js';
 export { Navigation } from './Navigation.js';

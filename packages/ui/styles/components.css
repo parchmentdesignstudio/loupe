@@ -772,6 +772,17 @@
 		/* The space between its mark and its words */
 		--activity-gap: --spacing(2);
 
+		/* Activity group */
+
+		/* Space */
+
+		/* The space between its lines */
+		--activity-group-gap: --spacing(1.5);
+		/* How far the folded lines are set in from their rule */
+		--activity-group-indent: --spacing(3);
+		/* The space between the folded line and the lines under it */
+		--activity-group-padding-top: --spacing(1.5);
+
 		/* Reasoning */
 
 		/* Space */

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 export declare const reasoning: import("tailwind-variants").TVReturnType<{}, {
+    base: string;
     header: string;
     content: string;
 }, undefined, undefined, undefined, undefined>;
