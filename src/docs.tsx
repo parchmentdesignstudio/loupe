@@ -250,7 +250,7 @@ export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, placeho
 					<Autocomplete filter={contains}>
 						<SearchField aria-label="Search" placeholder={placeholder} autoFocus />
 						<ListBox
-							aria-label="Pages"
+							aria-label={commands.length > 0 ? 'Commands and pages' : 'Pages'}
 							items={[...commands.map((command) => ({ href: `command:${command.id}`, name: command.name, group: command.group ?? '' })), ...pages]}
 							onAction={(key) => {
 								close();

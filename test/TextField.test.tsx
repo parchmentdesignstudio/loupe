@@ -27,8 +27,9 @@ describe('TextField', () => {
 
 	it('puts an icon before the value, and starts the text after it', () => {
 		render(<TextField aria-label="Gap" variant="filled" size="small" start={<svg data-testid="icon" aria-hidden="true" />} />);
-		expect(screen.getByTestId('icon').parentElement?.className).toContain('start-2');
-		expect(screen.getByRole('textbox', { name: 'Gap' }).className).toContain('ps-7');
+		// Both from the field's padding, so a brand that changes it keeps the icon and the text in step
+		expect(screen.getByTestId('icon').parentElement?.className).toContain('start-[calc(var(--field-small-padding-x)-2px)]');
+		expect(screen.getByRole('textbox', { name: 'Gap' }).className).toContain('ps-[calc(var(--field-small-padding-x)+1.125rem)]');
 	});
 
 	it('labels its input and describes it', () => {

@@ -218,7 +218,12 @@ export const examples: Record<string, () => ReactNode> = {
 	),
 
 	// Writing
-	Code: () => <CodeExample />,
+	// A little under its size, so its lines fit the narrowest card
+	Code: () => (
+		<Shrink by={0.85}>
+			<CodeExample />
+		</Shrink>
+	),
 	Prose: () => <Page part="prose" />,
 	Quote: () => (
 		<Shrink by={0.8}>

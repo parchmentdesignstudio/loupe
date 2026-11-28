@@ -84,6 +84,14 @@ export function Layout() {
 	useEffect(() => {
 		if (wanted === isOn) setWanted(null);
 	}, [wanted, isOn]);
+	// Where Compose can't be fetched, the switch goes back to off rather than saying it's on
+	useEffect(() => {
+		const onChange = (event: Event) => {
+			if ((event as CustomEvent<{ failed?: boolean } | null>).detail?.failed) setWanted(null);
+		};
+		window.addEventListener('compose:change', onChange);
+		return () => window.removeEventListener('compose:change', onChange);
+	}, []);
 
 	return (
 		<section className="flex flex-col gap-2">

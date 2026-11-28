@@ -1,4 +1,4 @@
-import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { SolidIconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
@@ -310,11 +310,15 @@ function Stories({ entry, heading: Heading }: { entry: Entry; heading: 'h2' | 'h
 // waiting for its tables, which hold a preview for every option, and a press isn't kept waiting by them either
 function Later({ children }: { children: ReactNode }) {
 	const [isDue, setDue] = useState(false);
-	useEffect(() => {
+	const place = useRef<HTMLSpanElement>(null);
+	useLayoutEffect(() => {
+		// Under a page with little above it, it's on screen from the start, so it's drawn with the page rather than
+		// arriving a moment after and moving what's below
+		if ((place.current?.getBoundingClientRect().top ?? Infinity) < window.innerHeight) return setDue(true);
 		const frame = requestAnimationFrame(() => startTransition(() => setDue(true)));
 		return () => cancelAnimationFrame(frame);
 	}, []);
-	return isDue ? children : null;
+	return isDue ? children : <span ref={place} />;
 }
 
 // A part of the page's introduction, headed as a story is
