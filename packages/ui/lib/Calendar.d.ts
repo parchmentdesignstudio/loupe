@@ -91,7 +91,7 @@ export interface CalendarProps<T extends DateValue> extends Omit<AriaCalendarPro
  * A month of days to pick one from, with buttons for the months either side. Today has a dot under it. Dates
  * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through. With one
  * month showing, the days of the months either side fill its first and last weeks, dimmed, and pressing one chooses it
- * and turns to its month
+ * and turns to its month. One month is always six weeks tall
  */
 export declare function Calendar<T extends DateValue>({ errorMessage, visibleDuration, ...props }: CalendarProps<T>): import("react").JSX.Element;
 export interface RangeCalendarProps<T extends DateValue> extends Omit<AriaRangeCalendarProps<T>, 'visibleDuration'> {

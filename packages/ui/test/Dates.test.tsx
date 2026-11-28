@@ -115,6 +115,21 @@ describe('Calendar', () => {
 describe('The days either side of a month', () => {
 	const outside = (grid: HTMLElement) => within(grid).getAllByRole('button').filter((cell) => cell.hasAttribute('data-outside-month'));
 
+	it('fill a month out to six weeks, whatever it needs itself', () => {
+		// February 2027 is four whole weeks, from a Monday to a Sunday, so two weeks of March follow it
+		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2027-02-10')} />);
+		const grid = screen.getByRole('grid');
+		// The weekdays' row is hidden from screen readers, so these are the weeks
+		expect(within(grid).getAllByRole('row').length).toBe(6);
+		expect(outside(grid).map((cell) => cell.textContent)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14']);
+	});
+
+	it('leave months side by side at their own weeks', () => {
+		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2027-02-10')} visibleDuration={{ months: 2 }} />);
+		const [february] = screen.getAllByRole('grid');
+		expect(within(february).getAllByRole('row').length).toBe(4);
+	});
+
 	it('show beside one month', () => {
 		// November 2026 begins on a Sunday and ends on a Monday, so six days of October lead it and six of December follow
 		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-11-14')} />);

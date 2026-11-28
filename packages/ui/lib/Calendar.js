@@ -22,8 +22,9 @@ export const calendar = tv({
 });
 // A day is a 32px square. In a range, the cell carries the band, rounded where a week or the range begins or ends, and
 // the mark inside it the number, the hover and the filled ends, so the band runs unbroken between them. With one month
-// showing, the days of the months either side fill its first and last weeks, dimmed, so every week is whole. Pressing
-// one chooses it and turns to its month, and a range that runs on into them keeps its band. With more than one month
+// showing, the days of the months either side fill its first and last weeks, dimmed, so every week is whole, and it
+// always shows six weeks, so it's the same height whichever month it turns to. Pressing one of those days chooses it
+// and turns to its month, and a range that runs on into them keeps its band. With more than one month
 // they stay hidden, as each would show twice, and the band rounds off at the month's ends. Today has a dot under its number. For data-show-focus
 // on the calendar, the ring goes on the day focus would land on, the one React Aria gives tabindex 0
 export const calendarDay = tv({
@@ -142,15 +143,19 @@ function Day({ date, isRange, range, showsOutside, calendar }) {
             return (_jsx("span", { className: calendarDay({ ...dayState(state, isRange), isChoosable }).mark(), onClick: isChoosable ? choose : undefined, children: state.formattedDate }));
         } }));
 }
+// One month is always six weeks, the most a month can cover, with the weeks it doesn't need filled by the month after.
+// A calendar, or the popover it's in, then keeps its height from month to month. Side by side, months show only their
+// own weeks, as the days either side are hidden there and a sixth would be an empty row
+const weeksFor = (months) => (months === 1 ? 6 : undefined);
 /**
  * A month of days to pick one from, with buttons for the months either side. Today has a dot under it. Dates
  * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through. With one
  * month showing, the days of the months either side fill its first and last weeks, dimmed, and pressing one chooses it
- * and turns to its month
+ * and turns to its month. One month is always six weeks tall
  */
 export function Calendar({ errorMessage, visibleDuration, ...props }) {
     const count = visibleDuration?.months ?? 1;
-    return (_jsx(AriaCalendar, { ...props, visibleDuration: { months: count }, className: composeClassName(props.className, root()), children: ({ state, isInvalid }) => (_jsxs(_Fragment, { children: [_jsx("div", { className: months(), children: Array.from({ length: count }, (_, offset) => (_jsx(Month, { state: state, offset: offset, count: count, isRange: false }, offset))) }), isInvalid && errorMessage && (_jsx(Text, { slot: "errorMessage", className: error(), children: errorMessage }))] })) }));
+    return (_jsx(AriaCalendar, { ...props, visibleDuration: { months: count }, weeksInMonth: props.weeksInMonth ?? weeksFor(count), className: composeClassName(props.className, root()), children: ({ state, isInvalid }) => (_jsxs(_Fragment, { children: [_jsx("div", { className: months(), children: Array.from({ length: count }, (_, offset) => (_jsx(Month, { state: state, offset: offset, count: count, isRange: false }, offset))) }), isInvalid && errorMessage && (_jsx(Text, { slot: "errorMessage", className: error(), children: errorMessage }))] })) }));
 }
 /**
  * A range of days, picked by choosing its first and last. The days between fill in as a band as you move to the
@@ -158,5 +163,5 @@ export function Calendar({ errorMessage, visibleDuration, ...props }) {
  */
 export function RangeCalendar({ errorMessage, visibleDuration, ...props }) {
     const count = visibleDuration?.months ?? 1;
-    return (_jsx(AriaRangeCalendar, { ...props, visibleDuration: { months: count }, className: composeClassName(props.className, root()), children: ({ state, isInvalid }) => (_jsxs(_Fragment, { children: [_jsx("div", { className: months(), children: Array.from({ length: count }, (_, offset) => (_jsx(Month, { state: state, offset: offset, count: count, isRange: true }, offset))) }), isInvalid && errorMessage && (_jsx(Text, { slot: "errorMessage", className: error(), children: errorMessage }))] })) }));
+    return (_jsx(AriaRangeCalendar, { ...props, visibleDuration: { months: count }, weeksInMonth: props.weeksInMonth ?? weeksFor(count), className: composeClassName(props.className, root()), children: ({ state, isInvalid }) => (_jsxs(_Fragment, { children: [_jsx("div", { className: months(), children: Array.from({ length: count }, (_, offset) => (_jsx(Month, { state: state, offset: offset, count: count, isRange: true }, offset))) }), isInvalid && errorMessage && (_jsx(Text, { slot: "errorMessage", className: error(), children: errorMessage }))] })) }));
 }
