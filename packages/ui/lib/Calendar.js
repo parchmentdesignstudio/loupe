@@ -22,9 +22,9 @@ export const calendar = tv({
 });
 // A day is a 32px square. In a range, the cell carries the band, rounded where a week or the range begins or ends, and
 // the mark inside it the number, the hover and the filled ends, so the band runs unbroken between them. With one month
-// showing, the days of the months either side fill its first and last weeks, dimmed, so every week is whole. They can't
-// be chosen, and a range that runs on into them keeps its band. With more than one month they stay hidden, as each
-// would show twice, and the band rounds off at the month's ends. Today has a dot under its number. For data-show-focus
+// showing, the days of the months either side fill its first and last weeks, dimmed, so every week is whole. Pressing
+// one chooses it and turns to its month, and a range that runs on into them keeps its band. With more than one month
+// they stay hidden, as each would show twice, and the band rounds off at the month's ends. Today has a dot under its number. For data-show-focus
 // on the calendar, the ring goes on the day focus would land on, the one React Aria gives tabindex 0
 export const calendarDay = tv({
     slots: {
@@ -68,6 +68,11 @@ export const calendarDay = tv({
         isOutside: {
             true: '',
         },
+        // A day of the month either side that a press chooses. React Aria has it disabled, as it's outside the month it
+        // shows, so its hover and press are the pointer's own
+        isChoosable: {
+            true: '',
+        },
         isFocusVisible: {
             false: { mark: 'outline-0' },
             true: { mark: 'outline-2' },
@@ -79,8 +84,9 @@ export const calendarDay = tv({
         { isEnd: true, isHovered: true, class: { mark: 'bg-(--calendar-selected-fill,var(--color-ink))/88' } },
         { isEnd: true, isToday: true, class: { mark: 'after:bg-(--calendar-selected-text,var(--color-paper))' } },
         { isEnd: true, isInvalid: true, class: { mark: 'bg-danger' } },
+        { isChoosable: true, isEnd: false, class: { mark: 'hover:bg-bleed/8 active:bg-bleed/12' } },
         // A range's end among the days either side is filled too, so it's told from a band that runs on past the week, but
-        // more quietly, as it can't be chosen from here
+        // more quietly, as it's in another month
         { isEnd: true, isOutside: true, class: { mark: 'bg-(--calendar-selected-fill,var(--color-ink))/70 font-(--weight-regular) text-(color:--calendar-selected-text,var(--color-paper))' } },
         { isBand: true, isInvalid: true, class: { cell: 'bg-danger/12' } },
     ],
@@ -98,14 +104,14 @@ function MonthHeading({ state, offset }) {
 function Month({ state, offset, count, isRange }) {
     // The range as it stands, or as it's being dragged out, for the days either side that it runs on into
     const range = isRange ? state.highlightedRange : null;
-    return (_jsxs("div", { className: month(), children: [_jsxs("div", { className: header(), children: [offset === 0 ? (_jsx(Button, { slot: "previous", variant: "ghost", size: "small", className: "text-muted", children: _jsx(ChevronLeft, { className: "size-4 shrink-0 fill-none stroke-current stroke-[1.5] rtl:rotate-180" }) })) : (_jsx("span", { className: spacer() })), _jsx(MonthHeading, { state: state, offset: offset }), offset === count - 1 ? (_jsx(Button, { slot: "next", variant: "ghost", size: "small", className: "text-muted", children: _jsx(ChevronRight, { className: "size-4 shrink-0 fill-none stroke-current stroke-[1.5] rtl:rotate-180" }) })) : (_jsx("span", { className: spacer() }))] }), _jsxs(CalendarGrid, { offset: { months: offset }, className: grid(), children: [_jsx(CalendarGridHeader, { children: (day) => _jsx(CalendarHeaderCell, { className: weekday(), children: day }) }), _jsx(CalendarGridBody, { children: (date) => _jsx(Day, { date: date, isRange: isRange, range: range, showsOutside: count === 1 }) })] })] }));
+    return (_jsxs("div", { className: month(), children: [_jsxs("div", { className: header(), children: [offset === 0 ? (_jsx(Button, { slot: "previous", variant: "ghost", size: "small", className: "text-muted", children: _jsx(ChevronLeft, { className: "size-4 shrink-0 fill-none stroke-current stroke-[1.5] rtl:rotate-180" }) })) : (_jsx("span", { className: spacer() })), _jsx(MonthHeading, { state: state, offset: offset }), offset === count - 1 ? (_jsx(Button, { slot: "next", variant: "ghost", size: "small", className: "text-muted", children: _jsx(ChevronRight, { className: "size-4 shrink-0 fill-none stroke-current stroke-[1.5] rtl:rotate-180" }) })) : (_jsx("span", { className: spacer() }))] }), _jsxs(CalendarGrid, { offset: { months: offset }, className: grid(), children: [_jsx(CalendarGridHeader, { children: (day) => _jsx(CalendarHeaderCell, { className: weekday(), children: day }) }), _jsx(CalendarGridBody, { children: (date) => _jsx(Day, { date: date, isRange: isRange, range: range, showsOutside: count === 1, calendar: state }) })] })] }));
 }
 // Unavailable and disabled days don't answer to the pointer
 const dayState = (state, isRange) => {
     const isInert = state.isUnavailable || state.isDisabled;
     return { ...state, isOutside: state.isOutsideMonth, isEnd: isRange ? state.isSelectionStart || state.isSelectionEnd : state.isSelected, isHovered: state.isHovered && !isInert, isPressed: state.isPressed && !isInert };
 };
-function Day({ date, isRange, range, showsOutside }) {
+function Day({ date, isRange, range, showsOutside, calendar }) {
     // With the days either side hidden, the band rounds off at each end of the month, where the next day is hidden or in
     // the next grid. With them showing it runs on into them, and only rounds where the range itself begins or ends. The
     // ends of each week round off in the cell's own classes
@@ -114,6 +120,16 @@ function Day({ date, isRange, range, showsOutside }) {
     const begins = range != null && date.compare(range.start) === 0;
     const ends = range != null && date.compare(range.end) === 0;
     const isWithin = range != null && date.compare(range.start) >= 0 && date.compare(range.end) <= 0;
+    // A day of the month either side is chosen by a press, which also turns to its month, as moving past the month's
+    // end with the arrow keys does. Not one outside the limits or unavailable, nor in a disabled calendar. A read-only
+    // one turns to the month without choosing
+    const canChoose = showsOutside && !calendar.isDisabled && !calendar.isInvalid(date) && !calendar.isCellUnavailable(date);
+    const choose = () => {
+        if (!calendar.isReadOnly)
+            calendar.selectDate(date);
+        calendar.setFocusedDate(date);
+        calendar.setFocused(true);
+    };
     return (_jsx(CalendarCell, { date: date, className: (state) => calendarDay({
             ...dayState(state, isRange),
             isHidden: state.isOutsideMonth && !showsOutside,
@@ -121,12 +137,16 @@ function Day({ date, isRange, range, showsOutside }) {
             isBand: isRange && (state.isSelected || (state.isOutsideMonth && showsOutside && isWithin)),
             roundsStart: isRange && (state.isSelectionStart || begins || isFirst),
             roundsEnd: isRange && (state.isSelectionEnd || ends || isLast),
-        }).cell(), children: (state) => _jsx("span", { className: calendarDay(dayState(state, isRange)).mark(), children: state.formattedDate }) }));
+        }).cell(), children: (state) => {
+            const isChoosable = state.isOutsideMonth && canChoose;
+            return (_jsx("span", { className: calendarDay({ ...dayState(state, isRange), isChoosable }).mark(), onClick: isChoosable ? choose : undefined, children: state.formattedDate }));
+        } }));
 }
 /**
  * A month of days to pick one from, with buttons for the months either side. Today has a dot under it. Dates
  * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through. With one
- * month showing, the days of the months either side fill its first and last weeks, dimmed
+ * month showing, the days of the months either side fill its first and last weeks, dimmed, and pressing one chooses it
+ * and turns to its month
  */
 export function Calendar({ errorMessage, visibleDuration, ...props }) {
     const count = visibleDuration?.months ?? 1;

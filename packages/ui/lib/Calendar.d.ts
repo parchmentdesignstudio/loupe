@@ -62,6 +62,9 @@ export declare const calendarDay: import("tailwind-variants").TVReturnType<{
     isOutside: {
         true: string;
     };
+    isChoosable: {
+        true: string;
+    };
     isFocusVisible: {
         false: {
             mark: string;
@@ -87,7 +90,8 @@ export interface CalendarProps<T extends DateValue> extends Omit<AriaCalendarPro
 /**
  * A month of days to pick one from, with buttons for the months either side. Today has a dot under it. Dates
  * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through. With one
- * month showing, the days of the months either side fill its first and last weeks, dimmed
+ * month showing, the days of the months either side fill its first and last weeks, dimmed, and pressing one chooses it
+ * and turns to its month
  */
 export declare function Calendar<T extends DateValue>({ errorMessage, visibleDuration, ...props }: CalendarProps<T>): import("react").JSX.Element;
 export interface RangeCalendarProps<T extends DateValue> extends Omit<AriaRangeCalendarProps<T>, 'visibleDuration'> {

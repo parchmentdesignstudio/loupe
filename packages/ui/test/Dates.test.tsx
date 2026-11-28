@@ -115,16 +115,55 @@ describe('Calendar', () => {
 describe('The days either side of a month', () => {
 	const outside = (grid: HTMLElement) => within(grid).getAllByRole('button').filter((cell) => cell.hasAttribute('data-outside-month'));
 
-	it('show beside one month, and can’t be chosen', async () => {
-		const user = userEvent.setup();
-		const onChange = vi.fn();
+	it('show beside one month', () => {
 		// November 2026 begins on a Sunday and ends on a Monday, so six days of October lead it and six of December follow
-		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-11-14')} onChange={onChange} />);
+		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-11-14')} />);
 		const days = outside(screen.getByRole('grid'));
 		expect(days.map((cell) => cell.textContent)).toEqual(['26', '27', '28', '29', '30', '31', '1', '2', '3', '4', '5', '6']);
 		expect(days.every((cell) => !cell.className.includes('invisible'))).toBe(true);
-		await user.click(days[0]);
+	});
+
+	it('are chosen by a press, which turns to their month', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-11-14')} onChange={onChange} />);
+		// 3 December, among the days after November
+		await user.click(within(outside(screen.getByRole('grid'))[8]).getByText('3'));
+		expect(onChange).toHaveBeenLastCalledWith(new CalendarDate(2026, 12, 3));
+		expect(screen.getByRole('grid').getAttribute('aria-label')).toMatch(/December 2026/);
+		expect(day(screen.getByRole('grid'), 3).hasAttribute('data-selected')).toBe(true);
+	});
+
+	it('aren’t chosen outside the limits, or where they’re unavailable', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-11-14')} maxValue={parseDate('2026-12-02')} isDateUnavailable={(date) => date.day === 1} onChange={onChange} />);
+		const days = outside(screen.getByRole('grid'));
+		await user.click(within(days[6]).getByText('1'));
+		await user.click(within(days[8]).getByText('3'));
 		expect(onChange).not.toHaveBeenCalled();
+		await user.click(within(days[7]).getByText('2'));
+		expect(onChange).toHaveBeenLastCalledWith(new CalendarDate(2026, 12, 2));
+	});
+
+	it('turn to their month without choosing, in a read-only calendar', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-11-14')} isReadOnly onChange={onChange} />);
+		await user.click(within(outside(screen.getByRole('grid'))[8]).getByText('3'));
+		expect(onChange).not.toHaveBeenCalled();
+		expect(screen.getByRole('grid').getAttribute('aria-label')).toMatch(/December 2026/);
+	});
+
+	it('begin a range from the month before', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		british(<RangeCalendar aria-label="Away" defaultFocusedValue={parseDate('2026-11-14')} onChange={onChange} />);
+		// 28 October, then 1 November once the calendar has turned to October, where it's the one day after
+		await user.click(within(outside(screen.getByRole('grid'))[2]).getByText('28'));
+		expect(screen.getByRole('grid').getAttribute('aria-label')).toMatch(/October 2026/);
+		await user.click(within(outside(screen.getByRole('grid')).find((cell) => cell.textContent === '1')!).getByText('1'));
+		expect(onChange).toHaveBeenLastCalledWith({ start: new CalendarDate(2026, 10, 28), end: new CalendarDate(2026, 11, 1) });
 	});
 
 	it('are hidden between two months, as each would show twice', () => {
