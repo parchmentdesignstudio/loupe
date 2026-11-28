@@ -3,6 +3,8 @@ import { parseDate } from '@internationalized/date';
 import { Menu as MenuList } from 'react-aria-components';
 import { Icon } from '@parchment/icons/react';
 import {
+	Alert,
+	Aside,
 	Avatar,
 	AvatarGroup,
 	Breadcrumb,
@@ -13,6 +15,7 @@ import {
 	Checkbox,
 	Chip,
 	ChipGroup,
+	Code,
 	ColorArea,
 	ColorField,
 	ColorPicker,
@@ -55,13 +58,16 @@ import {
 	NumberField,
 	Pagination,
 	ProgressBar,
+	Quote,
 	Radio,
 	RadioGroup,
 	Row,
+	Scribble,
 	SearchField,
 	Select,
 	Slider,
 	Status,
+	Swatch,
 	Switch,
 	Tab,
 	TabList,
@@ -78,6 +84,7 @@ import {
 	Toolbar,
 	popover,
 } from '../../src/index.js';
+import { useHighlight } from '../../src/shiki.js';
 
 // Each component small enough for a card's image area. They're drawn live but sit in an inert box, so nothing in them
 // needs to work. The tall ones are scaled down to fit, and the overlays are drawn open, in place, with their own surfaces
@@ -94,6 +101,54 @@ const day = parseDate('2026-11-14');
 // The library's own overlay surfaces, drawn where they'd float, as the overlays themselves only open from a trigger
 const tooltip = 'rounded-lg bg-inverse px-2.5 py-1.5 text-label text-paper';
 const toast = 'flex w-64 items-start gap-3 rounded-lg bg-inverse py-3 pr-2 pl-4 text-paper shadow-overlay';
+
+// What a drawing is made of, as the preview-cards skill sets out: bars in place of text, on a surface, with the accent on
+// what the card is about
+const bar = 'rounded-full bg-bleed/12';
+const mark = 'rounded-full bg-accent';
+const sheet = 'bg-raised shadow-panel [--bleed:var(--raised-bleed)]';
+
+/** A small page, for something page-sized: its text in the accent for prose, or a chat panel down its end edge */
+function Page({ part }: { part: 'prose' | 'chat' }) {
+	return (
+		<div className={`relative flex aspect-[4/3] w-3/4 max-w-60 flex-col gap-2.5 overflow-hidden rounded-lg p-3 ${sheet}`}>
+			<div className="flex items-center gap-1.5">
+				<span className={`h-1.5 w-8 ${bar}`} />
+				<span className="flex-1" />
+				{[0, 1, 2, 3].map((each) => (
+					<span key={each} className={`h-1.5 w-4 ${bar}`} />
+				))}
+			</div>
+			<div className="flex flex-1 flex-col gap-1.5">
+				<span className={`mb-1 h-2.5 w-1/2 ${bar}`} />
+				{['w-full', 'w-11/12', 'w-full', 'w-3/4', 'w-full', 'w-2/3'].map((width, index) => (
+					<span key={index} className={`h-1 ${width} ${part === 'prose' ? mark : bar}`} />
+				))}
+			</div>
+			<div className="flex gap-1.5">
+				{['w-10', 'w-6', 'w-8'].map((width) => (
+					<span key={width} className={`h-1 ${width} ${bar}`} />
+				))}
+			</div>
+			{part === 'chat' && (
+				<div className={`absolute inset-y-0 end-0 flex w-2/5 flex-col gap-1.5 p-2.5 ${sheet}`}>
+					<span className={`ms-auto h-3 w-3/4 ${mark}`} />
+					{['w-full', 'w-5/6', 'w-full'].map((width, index) => (
+						<span key={index} className={`h-1 ${width} ${bar}`} />
+					))}
+					<span className={`mt-auto h-4 ${mark}`} />
+				</div>
+			)}
+		</div>
+	);
+}
+
+const snippet = "<Button variant=\"primary\">\n\tNew project\n</Button>";
+
+/** A hook needs a component of its own, as an example is called where the card is drawn */
+function CodeExample() {
+	return <Code code={snippet} html={useHighlight(snippet)} isCopyable={false} className="w-56" />;
+}
 
 export const examples: Record<string, () => ReactNode> = {
 	// Foundations
@@ -162,6 +217,18 @@ export const examples: Record<string, () => ReactNode> = {
 		</Toolbar>
 	),
 
+	// Writing
+	Code: () => <CodeExample />,
+	Prose: () => <Page part="prose" />,
+	Quote: () => (
+		<Shrink by={0.8}>
+			<Quote cite="Doris Hart" className="w-60">
+				It finally looks like us
+			</Quote>
+		</Shrink>
+	),
+	Aside: () => <Aside className="w-56">You’ll need a certificate for both domains</Aside>,
+
 	// Forms
 	Calendar: () => (
 		<Shrink by={0.6}>
@@ -188,8 +255,8 @@ export const examples: Record<string, () => ReactNode> = {
 		</ColorSwatchPicker>
 	),
 	'Combo box': () => (
-		<ComboBox label="Typeface" defaultInputValue="Literata" className="w-48">
-			<ListBoxItem id="literata">Literata</ListBoxItem>
+		<ComboBox label="Typeface" defaultInputValue="Sentinel" className="w-48">
+			<ListBoxItem id="sentinel">Sentinel</ListBoxItem>
 		</ComboBox>
 	),
 	Composer: () => <Composer aria-label="Your message" submitIcon={<Icon name="arrow-up" />} onSubmit={() => {}} className="w-56" />,
@@ -276,12 +343,22 @@ export const examples: Record<string, () => ReactNode> = {
 	),
 	'Tag group': () => (
 		<TagGroup aria-label="Typefaces" className="w-56">
-			<Tag>Fraunces</Tag>
-			<Tag>Literata</Tag>
-			<Tag>Work Sans</Tag>
+			<Tag>Elza</Tag>
+			<Tag>Sentinel</Tag>
+			<Tag>Helvetica</Tag>
 		</TagGroup>
 	),
 
+	Swatch: () => (
+		<div className="flex flex-col gap-2">
+			<span className="flex items-center gap-2">
+				<Swatch color="var(--color-marigold-83)" size="medium" /> Marigold
+			</span>
+			<span className="flex items-center gap-2">
+				<Swatch color="var(--color-pine-26)" size="medium" /> Pine
+			</span>
+		</div>
+	),
 	List: () => (
 		<List className="w-48">
 			<ListItem end="£144.00">Team plan</ListItem>
@@ -298,12 +375,18 @@ export const examples: Record<string, () => ReactNode> = {
 	),
 
 	// Feedback
+	Alert: () => <Alert className="w-56">Your trial ends on 1 December</Alert>,
 	'Empty state': () => (
 		<Shrink by={0.8}>
 			<EmptyState icon={<Icon name="square-on-square" />} title="No projects yet" />
 		</Shrink>
 	),
 	'Progress bar': () => <ProgressBar label="Uploading" value={64} className="w-48" />,
+	Scribble: () => (
+		<p className="flex items-center gap-2 text-body text-muted">
+			<Scribble /> Setting type…
+		</p>
+	),
 	Status: () => (
 		<div className="flex flex-col items-start gap-2">
 			<Status tone="success">Paid</Status>
@@ -426,6 +509,16 @@ export const examples: Record<string, () => ReactNode> = {
 			<TabPanel id="files" />
 		</Tabs>
 	),
+
+	// Blocks
+	'Media card': () => (
+		<div className={`flex w-40 flex-col gap-2 rounded-lg p-2 ${sheet}`}>
+			<span className="aspect-[4/3] rounded-sm bg-accent" />
+			<span className={`h-2 w-1/2 ${bar}`} />
+			<span className={`h-1 w-5/6 ${bar}`} />
+		</div>
+	),
+	Chat: () => <Page part="chat" />,
 };
 
 function NavTree() {

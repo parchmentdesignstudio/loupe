@@ -10,7 +10,7 @@ type Count = keyof typeof counts;
 const selections = ['none', 'single', 'multiple'] as const;
 const texts = ['short', 'long'] as const;
 const widths = ['narrow', 'wide'] as const;
-const words = ['Fraunces', 'Literata', 'Newsreader', 'Work Sans', 'Serif', 'Sans', 'Display', 'Italic', 'Bold', 'Condensed', 'Variable', 'Mono', 'Old style', 'Small caps', 'Ligatures', 'Swash'];
+const words = ['Elza', 'Sentinel', 'Roc Grotesk', 'Helvetica', 'Serif', 'Sans', 'Display', 'Italic', 'Bold', 'Condensed', 'Variable', 'Mono', 'Old style', 'Small caps', 'Ligatures', 'Swash'];
 
 const tagsFor = (count: Count, text: 'short' | 'long') => words.slice(0, counts[count]).map((word, index) => (text === 'long' && index % 3 === 1 ? `${word}: ${longWords.toLowerCase()}` : word));
 
@@ -22,7 +22,7 @@ export function TagGroupPlayground() {
 	const [text, setText] = useRemembered('text', 'short', texts);
 	const [width, setWidth] = useRemembered('width', 'narrow', widths);
 	const [tags, setTags] = useState(() => tagsFor(count, text));
-	const [selected, setSelected] = useState<Selection>(new Set(['Literata']));
+	const [selected, setSelected] = useState<Selection>(new Set(['Sentinel']));
 	const [isRemovable, setRemovable] = useRemembered('isRemovable', false);
 	const [hasIcons, setIcons] = useRemembered('hasIcons', false);
 	const [icon, setIcon] = useState<IconName>('checkmark');

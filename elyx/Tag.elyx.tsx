@@ -1,6 +1,6 @@
 import { Tag as UiTag, TagGroup } from '../lib/TagGroup.js';
 
-const names = ['Fraunces', 'Literata', 'Newsreader', 'Work Sans'];
+const names = ['Elza', 'Sentinel', 'Roc Grotesk', 'Helvetica'];
 
 export function Tags({ label = 'Typefaces to compare', description = '', count = 4 }: { label?: string; description?: string; count?: number }) {
 	return (
