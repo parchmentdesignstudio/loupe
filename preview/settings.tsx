@@ -1,5 +1,5 @@
 import { Icon } from '@parchment/icons/react';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ShadowSettings } from './shadows.js';
 import { ThemeSettings } from './theme.js';
 import { type Appearance as Scheme, DialogHeading, Drawer, Switch, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger, useAppearance, useOnOffLabels } from '../src/index.js';
@@ -67,6 +67,40 @@ export function OnOffLabels() {
 	);
 }
 
+// Compose, which rearranges the page's layout, is on the page in development, from its Vite plugin. Only its loader
+// is there until it's turned on, so a preview that never uses it never fetches it
+type ComposeWindow = { parchmentCompose?: { toggle(on?: boolean): void; readonly active: boolean } };
+const compose = () => (window as ComposeWindow).parchmentCompose;
+const followCompose = (onChange: () => void) => {
+	window.addEventListener('compose:change', onChange);
+	return () => window.removeEventListener('compose:change', onChange);
+};
+const useHasCompose = () => useSyncExternalStore(followCompose, () => Boolean(compose()), () => false);
+
+/** Turns Compose on and off. The switch stays where it was put while Compose is fetched, the first time it's turned on */
+export function Layout() {
+	const isOn = useSyncExternalStore(followCompose, () => compose()?.active ?? false, () => false);
+	const [wanted, setWanted] = useState<boolean | null>(null);
+	useEffect(() => {
+		if (wanted === isOn) setWanted(null);
+	}, [wanted, isOn]);
+
+	return (
+		<section className="flex flex-col gap-2">
+			<h2 className="text-label text-muted">Layout</h2>
+			<Switch
+				isSelected={wanted ?? isOn}
+				onChange={(on) => {
+					setWanted(on);
+					compose()?.toggle(on);
+				}}
+			>
+				Compose
+			</Switch>
+		</section>
+	);
+}
+
 // One section at a time, as an inspector, so the column has room for more of them. Icons, as the names don't fit the
 // column side by side, with each name in a tooltip
 const panels = [
@@ -74,13 +108,18 @@ const panels = [
 	{ id: 'accessibility', name: 'Accessibility', icon: 'accessibility' },
 	{ id: 'theme', name: 'Theme', icon: 'paintpalette' },
 	{ id: 'shadows', name: 'Shadows', icon: 'square-on-square' },
+	{ id: 'layout', name: 'Layout', icon: 'rectangle-split-3x1' },
 ] as const;
 
 type Panel = (typeof panels)[number]['id'];
 
 /** The settings sections behind a row of icons */
 export function SettingsPanels() {
-	const [panel, setPanel] = useState<Panel>(() => remembered('settings-panel', 'appearance'));
+	const [remembers, setPanel] = useState<Panel>(() => remembered('settings-panel', 'appearance'));
+	// Layout is only there with Compose, so a build, which has none, shows the first section in its place
+	const hasCompose = useHasCompose();
+	const shown = panels.filter(({ id }) => id !== 'layout' || hasCompose);
+	const panel = shown.some(({ id }) => id === remembers) ? remembers : 'appearance';
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -98,7 +137,7 @@ export function SettingsPanels() {
 					remember('settings-panel', next);
 				}}
 			>
-				{panels.map(({ id, name, icon }) => (
+				{shown.map(({ id, name, icon }) => (
 					<TooltipTrigger key={id}>
 						<ToggleButton id={id} aria-label={name}>
 							<Icon name={icon} />
@@ -111,6 +150,7 @@ export function SettingsPanels() {
 			{panel === 'accessibility' && <OnOffLabels />}
 			{panel === 'theme' && <ThemeSettings />}
 			{panel === 'shadows' && <ShadowSettings />}
+			{panel === 'layout' && <Layout />}
 		</div>
 	);
 }
