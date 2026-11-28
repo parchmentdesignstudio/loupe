@@ -13,18 +13,20 @@ function r(e) {
 }
 function i({ launcher: e = !0, shortcut: i = "alt+g", onToggle: a } = {}) {
 	if (window.parchmentCompose) return window.parchmentCompose;
-	let o = t(i), s = null, c = null, l = () => c ??= import("./compose-client.js").then(({ start: t }) => (removeEventListener("keydown", u, !0), s = t({
+	let o = t(i), s = null, c = null, l = () => c ??= import("./compose-client.js").then(({ start: t }) => (removeEventListener("keydown", d, !0), s = t({
 		launcher: e,
 		shortcut: i,
 		onToggle: a
-	}), s));
-	function u(e) {
-		o?.matches(e) && (e.preventDefault(), l().then(() => s.toggle(!0)));
+	}), s)), u = () => l().then(() => s.toggle(!0), (e) => {
+		c = null, console.warn("Compose couldn’t be loaded", e), dispatchEvent(new CustomEvent("compose:change", { detail: { failed: !0 } }));
+	});
+	function d(e) {
+		o?.matches(e) && (e.preventDefault(), u());
 	}
-	addEventListener("keydown", u, !0);
-	let d = {
+	addEventListener("keydown", d, !0);
+	let f = {
 		toggle(e) {
-			s ? s.toggle(e) : e !== !1 && l().then(() => s.toggle(!0));
+			s ? s.toggle(e) : e !== !1 && u();
 		},
 		get active() {
 			return s?.active ?? !1;
@@ -37,9 +39,9 @@ function i({ launcher: e = !0, shortcut: i = "alt+g", onToggle: a } = {}) {
 			id: "compose",
 			name: "Compose this page",
 			keys: o?.shown,
-			run: () => d.toggle(!0)
+			run: () => f.toggle(!0)
 		}]
 	};
-	return window.parchmentCompose = d, dispatchEvent(new CustomEvent("compose:change")), (e || n()) && r(l), d;
+	return window.parchmentCompose = f, dispatchEvent(new CustomEvent("compose:change")), (e || n()) && r(() => l().catch(() => c = null)), f;
 }
 export { i as mount };

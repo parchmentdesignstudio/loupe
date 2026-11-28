@@ -168,7 +168,7 @@ function Panel({ api }) {
   const key = (keys) => (touch ? null : <Keyboard>{keys}</Keyboard>)
   return (
     <div className="relative flex max-h-full w-72 flex-col rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]">
-      <header className="flex cursor-grab touch-none items-center gap-1 p-2">
+      <header className="flex cursor-grab touch-none items-center gap-1 p-2 active:cursor-grabbing">
         <div className="flex min-w-0 flex-1 items-center overflow-hidden pl-1">
           {!primary && <span className="px-1 font-medium">Compose</span>}
           {path.slice(-2).map((node, index) => (
