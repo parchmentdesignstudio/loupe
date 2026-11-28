@@ -104,7 +104,7 @@ import { ToggleButtonGroupPlayground } from './playgrounds/toggle-button-group.j
 import { ToolbarPlayground } from './playgrounds/toolbar.js';
 import { TooltipPlayground } from './playgrounds/tooltip.js';
 import { hexOf } from './palette.js';
-import { skillStories } from './skills.js';
+import { skillIndex } from './skills.js';
 
 export interface Story {
 	name: string;
@@ -142,7 +142,7 @@ const services = [
 	{ id: 'illustration', name: 'Illustration' },
 ];
 
-const typefaces = ['Field Gothic', 'Fraunces', 'IBM Plex Sans', 'Instrument Serif', 'Literata', 'Newsreader', 'Nimbus Sans', 'Public Sans', 'Source Serif 4', 'Work Sans'].map((name) => ({ id: name, name }));
+const typefaces = ['Elza', 'Helvetica', 'Roc Grotesk', 'Sentinel'].map((name) => ({ id: name, name }));
 
 // Tools, history and zoom, as in the device tool's toolbar
 function Editing({ className }: { className?: string }) {
@@ -1366,7 +1366,7 @@ export const areas: Entry[] = [
 	{
 		id: 'skills',
 		name: 'Skills',
-		description: 'What an agent needs to know to build with loupe: which component to use over its alternative, which variant applies where, and which tokens are allowed. It’s skills/loupe in the ui package, to be shipped as a plugin',
-		stories: skillStories,
+		description: 'What an agent reads before it works on Loupe. Each skill is Markdown kept in the package it’s about, and these pages are drawn from those files, so the two can’t drift',
+		stories: skillIndex,
 	},
 ].filter((area) => area.id !== 'screens' || import.meta.env.DEV);
