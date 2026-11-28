@@ -8,7 +8,8 @@ describe('Scribble', () => {
 		const { container } = render(<Scribble />);
 		const svg = container.querySelector('svg');
 		expect(svg?.getAttribute('aria-hidden')).toBe('true');
-		expect(svg?.querySelector('path')?.getAttribute('stroke')).toBe('currentColor');
+		// Once it's measured its loops it's ink, filled rather than stroked
+		expect(svg?.querySelector('path')?.getAttribute('fill')).toBe('currentColor');
 	});
 
 	it('has nothing for axe to flag', async () => {
