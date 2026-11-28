@@ -33,13 +33,15 @@ export const textFieldInput = tv({
     compoundVariants: [{ variant: 'filled', isDisabled: true, class: 'bg-bleed/4' }],
     defaultVariants: { variant: 'raised', size: 'medium' },
 });
-// The icon sits over the input's start, and the input's text begins after it: the icon's 16px, its inset and 6px
+// The icon sits over the input's start, 2px nearer the edge than text would, as an icon's own space makes it look
+// further in. The input's text begins after it: the icon's 16px and a gap of 6px, or 4px when small. Both from the
+// field's padding, so a brand that changes that keeps them in step
 const startIcon = tv({
     base: 'pointer-events-none absolute inset-y-0 flex items-center text-muted',
-    variants: { size: { medium: 'start-2.5', small: 'start-2' } },
+    variants: { size: { medium: 'start-[calc(var(--field-padding-x)-2px)]', small: 'start-[calc(var(--field-small-padding-x)-2px)]' } },
     defaultVariants: { size: 'medium' },
 });
-const afterStart = { medium: 'ps-8', small: 'ps-7' };
+const afterStart = { medium: 'ps-[calc(var(--field-padding-x)+1.25rem)]', small: 'ps-[calc(var(--field-small-padding-x)+1.125rem)]' };
 /** A labelled text input, with an optional description and the error React Aria's validation gives it */
 export function TextField({ label, description, errorMessage, placeholder, isMultiline = false, rows = 4, variant, size, start, ...props }) {
     return (_jsxs(AriaTextField, { ...props, className: composeClassName(props.className, boxField), children: [label && _jsx(Label, { className: boxLabel, children: label }), isMultiline ? (_jsx(TextArea, { placeholder: placeholder, rows: rows, className: (state) => textFieldInput({ ...state, variant, size, className: 'resize-y leading-[1.5]' }) })) : start ? (_jsxs("span", { className: "relative flex", children: [_jsx("span", { className: startIcon({ size }), children: start }), _jsx(Input, { placeholder: placeholder, className: (state) => textFieldInput({ ...state, variant, size, className: afterStart[size ?? 'medium'] }) })] })) : (_jsx(Input, { placeholder: placeholder, className: (state) => textFieldInput({ ...state, variant, size }) })), description && _jsx(Description, { children: description }), _jsx(FieldError, { children: errorMessage })] }));
