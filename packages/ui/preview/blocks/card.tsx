@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '../../src/index.js';
 import { type Name, hex, surface } from '../brand.js';
 import { Choice, ControlGroup, Playground, TextControl, pick, useRemembered } from '../playground.js';
@@ -151,6 +151,54 @@ export function CardPlayground() {
 // A card has room for two lines, so it takes a description's first sentence, or a summary where that's still too long
 const firstSentence = (description: ReactNode) => (typeof description === 'string' ? description.split(/(?<=[a-z])\. /)[0] : description);
 
+// One observer for each thing the cards scroll in, shared by every card, with what to do as each comes near
+const watchers = new Map<Element | null, { observer: IntersectionObserver; found: Map<Element, () => void> }>();
+
+function whenNear(element: Element, onNear: () => void) {
+	// The page scrolls inside its panel on wider screens, and with the window on phones
+	const panel = element.closest('[data-docs-page]');
+	const root = panel && /auto|scroll/.test(getComputedStyle(panel).overflowY) ? panel : null;
+	let watcher = watchers.get(root);
+	if (!watcher) {
+		const found = new Map<Element, () => void>();
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					found.get(entry.target)?.();
+					found.delete(entry.target);
+					observer.unobserve(entry.target);
+				}
+			},
+			// A screen's height either way, so an example is there before its card scrolls into view
+			{ root, rootMargin: '800px 0px' },
+		);
+		watcher = { observer, found };
+		watchers.set(root, watcher);
+	}
+	watcher.found.set(element, onNear);
+	watcher.observer.observe(element);
+	const { observer, found } = watcher;
+	return () => {
+		found.delete(element);
+		observer.unobserve(element);
+	};
+}
+
+/**
+ * An example that's only drawn once its card is near the screen. The index has sixty of them and shows eight, and drawing
+ * them all at once held the page up. A card's image area keeps its shape without one, so nothing moves as it arrives
+ */
+function Near({ children }: { children: ReactNode }) {
+	const [isNear, setNear] = useState(typeof IntersectionObserver === 'undefined');
+	const place = useRef<HTMLSpanElement>(null);
+	useEffect(() => {
+		if (isNear || !place.current) return;
+		return whenNear(place.current, () => setNear(true));
+	}, [isNear]);
+	return isNear ? children : <span ref={place} className="size-full" />;
+}
+
 /** A group of the library under its name, each component in a card with itself drawn in the image area */
 export const categoryId = (name: string) => name.toLowerCase().replace(/\s+/g, '-');
 
@@ -171,7 +219,15 @@ export function Category({ name = 'Actions', fill = 'raised', id }: { name?: str
 						<Card
 							key={entry.id}
 							fill={fill}
-							media={Example ? <Example /> : <span className="text-muted">{entry.name}</span>}
+							media={
+								Example ? (
+									<Near>
+										<Example />
+									</Near>
+								) : (
+									<span className="text-muted">{entry.name}</span>
+								)
+							}
 							title={entry.name}
 							description={entry.summary ?? firstSentence(entry.description)}
 							href={`#/ui/${entry.id}`}
