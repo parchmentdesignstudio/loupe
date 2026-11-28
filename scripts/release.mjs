@@ -40,7 +40,8 @@ let release = split
 if (manifest.devDependencies) {
   delete manifest.devDependencies
   const blob = execSync('git hash-object -w --stdin', { input: `${JSON.stringify(manifest, null, 2)}\n`, encoding: 'utf8' }).trim()
-  const index = { ...process.env, GIT_INDEX_FILE: `.git/release-${name}.index` }
+  // Asked of git, as in a worktree .git is a file that points elsewhere, not the folder
+  const index = { ...process.env, GIT_INDEX_FILE: read(`git rev-parse --git-path release-${name}.index`) }
   execSync(`git read-tree ${split}`, { env: index })
   execSync(`git update-index --cacheinfo 100644,${blob},package.json`, { env: index })
   const tree = execSync('git write-tree', { env: index, encoding: 'utf8' }).trim()
