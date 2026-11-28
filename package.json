@@ -1,6 +1,6 @@
 {
   "name": "@parchment/compose",
-  "version": "0.11.0",
+  "version": "0.13.0",
   "description": "Rearrange a page’s layout in the browser, on its own CSS grid, and hand the changes to whoever writes the source",
   "type": "module",
   "files": [
