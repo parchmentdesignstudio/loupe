@@ -27,7 +27,7 @@ import { forward, href, pageAt } from './routes.js';
 import { screenAt } from './screens/index.js';
 import { Evals } from './genui/evals/gallery.js';
 import { type Entry, areas, blocks, library } from './stories.js';
-import { skillPages } from './skills.js';
+import { drawingSkill, loupeSkill, skillPages, uiSkills } from './skills.js';
 import { Category, categoryId } from './blocks/card.js';
 import { useBuilt } from './playground.js';
 import { highlight, useHighlight } from '../src/shiki.js';
@@ -77,6 +77,16 @@ const navIcons: Record<string, SolidIconName> = {
 };
 const navIcon = (name: string) => (navIcons[name] ? <Icon name={navIcons[name]} /> : undefined);
 
+// Icons and Skills are folders among Loupe's pages, and the Loupe skill is a folder within Skills. Icons holds two pages,
+// so it starts open and the icons stay one press away. The others start open when the page you land on is inside them
+const loupeSkillKey = groupKey('Loupe skill');
+function openFolders(current: string) {
+	const icons = groupKey('Icons');
+	if (current.split('/')[0] !== 'skills') return [icons];
+	const inLoupe = current === 'skills/loupe' || skillPages.some((entry) => href(entry) === `#/${current}`);
+	return inLoupe ? [icons, groupKey('Skills'), loupeSkillKey] : [icons, groupKey('Skills')];
+}
+
 // Three titles that fold: Loupe's own pages, the components in their groups and the blocks. Components and Blocks are
 // pages too, so their titles link to them. The titles start open and the folders closed, bar the one holding the page
 // you land on, so the list is short and you can still see where you are
@@ -88,7 +98,7 @@ function Tree({ current }: { current: string }) {
 			hasFolderTriangles={false}
 			aria-label="Loupe"
 			selectedRoute={`#/${current}`}
-			defaultExpandedKeys={['loupe', 'components', 'blocks', ...library.filter((group) => group.components.some((entry) => href(entry) === `#/${current}`)).map((group) => groupKey(group.name)), ...(current.split('/')[0] === 'skills' ? [groupKey('Skills')] : [])]}
+			defaultExpandedKeys={['loupe', 'components', 'blocks', ...library.filter((group) => group.components.some((entry) => href(entry) === `#/${current}`)).map((group) => groupKey(group.name)), ...openFolders(current)]}
 		>
 			<NavigationTreeItem id="loupe" textValue="Loupe">
 				<NavigationTreeItemContent>Loupe</NavigationTreeItemContent>
@@ -100,14 +110,35 @@ function Tree({ current }: { current: string }) {
 								<Page key={entry.id} entry={entry} />
 							))}
 						</NavigationTreeItem>
-					) : page.id === 'skills' ? (
-						// The skill's rules, then a page for each of its references, as the whole skill is too long for one
+					) : page.id === 'icons' ? (
+						// The icons, then how they're drawn, which is the skill an agent draws them with, so it's under Skills too
 						<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
 							<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
-							<NavigationTreeItem id="skills" href="#/skills" textValue="Rules">
-								<NavigationTreeItemContent>Rules</NavigationTreeItemContent>
+							<NavigationTreeItem id="icons" href="#/icons" textValue="Library">
+								<NavigationTreeItemContent>Library</NavigationTreeItemContent>
 							</NavigationTreeItem>
-							{skillPages.map((entry) => (
+							<NavigationTreeItem id="icons-drawing" href="#/icons/drawing" textValue="Drawing">
+								<NavigationTreeItemContent>Drawing</NavigationTreeItemContent>
+							</NavigationTreeItem>
+						</NavigationTreeItem>
+					) : page.id === 'skills' ? (
+						// Each skill under its own name. Loupe's is a folder, its rules then a page for each of its references, as the
+						// whole skill is too long for one
+						<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
+							<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
+							<NavigationTreeItem id="skills" href="#/skills" textValue="Overview">
+								<NavigationTreeItemContent>Overview</NavigationTreeItemContent>
+							</NavigationTreeItem>
+							<NavigationTreeItem id={loupeSkillKey} textValue={loupeSkill.name}>
+								<NavigationTreeItemContent>{loupeSkill.name}</NavigationTreeItemContent>
+								<NavigationTreeItem id="skills-loupe" href={href(loupeSkill)} textValue="Rules">
+									<NavigationTreeItemContent>Rules</NavigationTreeItemContent>
+								</NavigationTreeItem>
+								{skillPages.map((entry) => (
+									<Page key={entry.id} entry={entry} />
+								))}
+							</NavigationTreeItem>
+							{[drawingSkill, ...uiSkills].map((entry) => (
 								<Page key={entry.id} entry={entry} />
 							))}
 						</NavigationTreeItem>

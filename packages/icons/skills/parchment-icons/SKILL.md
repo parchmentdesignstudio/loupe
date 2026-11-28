@@ -63,6 +63,10 @@ The radii in rule 6 and rule 7 are for right angles. A fixed radius reads differ
 - Judge the result at 1×. The table is a starting point, not a substitute for looking.
 - Leave shipped icons as they are unless asked. `moon` keeps 0.5 on its narrow tips.
 
+### Roundness goes by size
+
+Shapes that sit together should look equally round, and that means the radius follows the size of the part, not one number for all: 0.5 on narrow bars (up to 5 across, as in `books-vertical`, `autolayout-h` and `chart-bar`), 0.75 on mid-sized parts (the 6px shapes in `shapes`), and 1 on full shapes and containers (`square`, `diamond`). A radius of 1 on a 4px bar reads as a pill.
+
 ### Checkmarks
 
 A checkmark is the angle block turned 45°, with the corner at the bottom, the short arm up to the left and the long arm up to the right. The long arm is 1.875 times the short one. Pick the block by the space it has, and don't scale one to fit:
