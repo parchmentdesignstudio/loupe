@@ -1,4 +1,4 @@
-import { type ReactNode, createContext, useContext, useState } from 'react';
+import { type ReactNode, createContext, useContext, useMemo, useRef, useState } from 'react';
 import {
 	Button as AriaButton,
 	Link as AriaLink,
@@ -39,14 +39,20 @@ export function NavigationTree<T extends object>({ hasTitles = false, hasIcons =
 	const [pressed, setPressed] = useState<{ href: string; from: string | null | undefined } | null>(null);
 	const selectedRoute = pressed && pressed.from === props.selectedRoute ? pressed.href : props.selectedRoute;
 
-	const press = (event: PressEvent) => {
-		const href = event.target.getAttribute('href');
-		const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.getAttribute('target') === '_blank';
-		if (href && props.selectedRoute !== undefined && !opensElsewhere) setPressed({ href, from: props.selectedRoute });
-	};
+	// What every item reads is the same from one page to the next, so moving to a page doesn't draw them all again
+	const route = useRef(props.selectedRoute);
+	route.current = props.selectedRoute;
+	const context = useMemo(() => {
+		const press = (event: PressEvent) => {
+			const href = event.target.getAttribute('href');
+			const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.getAttribute('target') === '_blank';
+			if (href && route.current !== undefined && !opensElsewhere) setPressed({ href, from: route.current });
+		};
+		return { press, hasTitles, hasIcons, hasFolderTriangles };
+	}, [hasTitles, hasIcons, hasFolderTriangles]);
 
 	return (
-		<TreeContext.Provider value={{ press, hasTitles, hasIcons, hasFolderTriangles }}>
+		<TreeContext.Provider value={context}>
 			<AriaNavigationTree {...props} selectedRoute={selectedRoute} className={composeClassName(props.className, 'flex flex-col gap-0.5 outline-0')} />
 		</TreeContext.Provider>
 	);
