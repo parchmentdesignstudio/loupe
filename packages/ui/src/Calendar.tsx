@@ -36,16 +36,21 @@ export const calendar = tv({
 	},
 });
 
-// A day is a 32px square. In a range, the cell carries the band, rounded where a week, a month or the range begins or
-// ends, and the mark inside it the number, the hover and the filled ends, so the band runs unbroken between them. Days
-// from the months either side stay hidden, as their dates show in their own month. Today has a dot under its number.
-// For data-show-focus on the calendar, the ring goes on the day focus would land on, the one React Aria gives tabindex 0
+// A day is a 32px square. In a range, the cell carries the band, rounded where a week or the range begins or ends, and
+// the mark inside it the number, the hover and the filled ends, so the band runs unbroken between them. With one month
+// showing, the days of the months either side fill its first and last weeks, dimmed, so every week is whole. They can't
+// be chosen, and a range that runs on into them keeps its band. With more than one month they stay hidden, as each
+// would show twice, and the band rounds off at the month's ends. Today has a dot under its number. For data-show-focus
+// on the calendar, the ring goes on the day focus would land on, the one React Aria gives tabindex 0
 export const calendarDay = tv({
 	slots: {
-		cell: 'size-8 cursor-default font-(family-name:--typeface-body) text-control tabular-nums outline-0 data-[outside-month]:invisible [td:first-child_&]:rounded-s-(--calendar-day-radius) [td:last-child_&]:rounded-e-(--calendar-day-radius)',
+		cell: 'size-8 cursor-default font-(family-name:--typeface-body) text-control tabular-nums outline-0 [td:first-child_&]:rounded-s-(--calendar-day-radius) [td:last-child_&]:rounded-e-(--calendar-day-radius)',
 		mark: 'relative flex size-full items-center justify-center rounded-(--calendar-day-radius) outline-offset-2 outline-ink transition-[background-color,color] duration-fast ease-standard forced-color-adjust-none motion-reduce:transition-none forced-colors:outline-[Highlight] [[data-show-focus]_[tabindex="0"]>&]:outline-2',
 	},
 	variants: {
+		isHidden: {
+			true: { cell: 'invisible' },
+		},
 		isBand: {
 			true: { cell: 'bg-bleed/8 forced-colors:bg-[Highlight]/40' },
 		},
@@ -76,6 +81,9 @@ export const calendarDay = tv({
 		isInvalid: {
 			true: '',
 		},
+		isOutside: {
+			true: '',
+		},
 		isFocusVisible: {
 			false: { mark: 'outline-0' },
 			true: { mark: 'outline-2' },
@@ -87,6 +95,9 @@ export const calendarDay = tv({
 		{ isEnd: true, isHovered: true, class: { mark: 'bg-(--calendar-selected-fill,var(--color-ink))/88' } },
 		{ isEnd: true, isToday: true, class: { mark: 'after:bg-(--calendar-selected-text,var(--color-paper))' } },
 		{ isEnd: true, isInvalid: true, class: { mark: 'bg-danger' } },
+		// A range's end among the days either side is filled too, so it's told from a band that runs on past the week, but
+		// more quietly, as it can't be chosen from here
+		{ isEnd: true, isOutside: true, class: { mark: 'bg-(--calendar-selected-fill,var(--color-ink))/70 font-(--weight-regular) text-(color:--calendar-selected-text,var(--color-paper))' } },
 		{ isBand: true, isInvalid: true, class: { cell: 'bg-danger/12' } },
 	],
 });
@@ -108,6 +119,8 @@ function MonthHeading({ state, offset }: { state: CalendarState | RangeCalendarS
 }
 
 function Month({ state, offset, count, isRange }: { state: CalendarState | RangeCalendarState; offset: number; count: number; isRange: boolean }) {
+	// The range as it stands, or as it's being dragged out, for the days either side that it runs on into
+	const range = isRange ? (state as RangeCalendarState).highlightedRange : null;
 	return (
 		<div className={month()}>
 			<div className={header()}>
@@ -129,32 +142,38 @@ function Month({ state, offset, count, isRange }: { state: CalendarState | Range
 			</div>
 			<CalendarGrid offset={{ months: offset }} className={grid()}>
 				<CalendarGridHeader>{(day) => <CalendarHeaderCell className={weekday()}>{day}</CalendarHeaderCell>}</CalendarGridHeader>
-				<CalendarGridBody>{(date) => <Day date={date} isRange={isRange} />}</CalendarGridBody>
+				<CalendarGridBody>{(date) => <Day date={date} isRange={isRange} range={range} showsOutside={count === 1} />}</CalendarGridBody>
 			</CalendarGrid>
 		</div>
 	);
 }
 
 // Unavailable and disabled days don't answer to the pointer
-const dayState = <S extends { isSelected: boolean; isSelectionStart: boolean; isSelectionEnd: boolean; isHovered: boolean; isPressed: boolean; isUnavailable: boolean; isDisabled: boolean }>(state: S, isRange: boolean) => {
+const dayState = <S extends { isSelected: boolean; isSelectionStart: boolean; isSelectionEnd: boolean; isHovered: boolean; isPressed: boolean; isUnavailable: boolean; isDisabled: boolean; isOutsideMonth: boolean }>(state: S, isRange: boolean) => {
 	const isInert = state.isUnavailable || state.isDisabled;
-	return { ...state, isEnd: isRange ? state.isSelectionStart || state.isSelectionEnd : state.isSelected, isHovered: state.isHovered && !isInert, isPressed: state.isPressed && !isInert };
+	return { ...state, isOutside: state.isOutsideMonth, isEnd: isRange ? state.isSelectionStart || state.isSelectionEnd : state.isSelected, isHovered: state.isHovered && !isInert, isPressed: state.isPressed && !isInert };
 };
 
-function Day({ date, isRange }: { date: CalendarDate; isRange: boolean }) {
-	// The band rounds off at each end of the month too, where the next day is hidden or in the next grid. The ends of
-	// each week round off in the cell's own classes
-	const isFirst = date.day === 1;
-	const isLast = date.day === date.calendar.getDaysInMonth(date);
+function Day({ date, isRange, range, showsOutside }: { date: CalendarDate; isRange: boolean; range: { start: CalendarDate; end: CalendarDate } | null; showsOutside: boolean }) {
+	// With the days either side hidden, the band rounds off at each end of the month, where the next day is hidden or in
+	// the next grid. With them showing it runs on into them, and only rounds where the range itself begins or ends. The
+	// ends of each week round off in the cell's own classes
+	const isFirst = !showsOutside && date.day === 1;
+	const isLast = !showsOutside && date.day === date.calendar.getDaysInMonth(date);
+	const begins = range != null && date.compare(range.start) === 0;
+	const ends = range != null && date.compare(range.end) === 0;
+	const isWithin = range != null && date.compare(range.start) >= 0 && date.compare(range.end) <= 0;
 	return (
 		<CalendarCell
 			date={date}
 			className={(state) =>
 				calendarDay({
 					...dayState(state, isRange),
-					isBand: isRange && state.isSelected,
-					roundsStart: isRange && (state.isSelectionStart || isFirst),
-					roundsEnd: isRange && (state.isSelectionEnd || isLast),
+					isHidden: state.isOutsideMonth && !showsOutside,
+					// A day of the month either side isn't selected, as it can't be chosen here, but the band still covers it
+					isBand: isRange && (state.isSelected || (state.isOutsideMonth && showsOutside && isWithin)),
+					roundsStart: isRange && (state.isSelectionStart || begins || isFirst),
+					roundsEnd: isRange && (state.isSelectionEnd || ends || isLast),
 				}).cell()
 			}
 		>
@@ -175,7 +194,8 @@ export interface CalendarProps<T extends DateValue> extends Omit<AriaCalendarPro
 
 /**
  * A month of days to pick one from, with buttons for the months either side. Today has a dot under it. Dates
- * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through
+ * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through. With one
+ * month showing, the days of the months either side fill its first and last weeks, dimmed
  */
 export function Calendar<T extends DateValue>({ errorMessage, visibleDuration, ...props }: CalendarProps<T>) {
 	const count = visibleDuration?.months ?? 1;

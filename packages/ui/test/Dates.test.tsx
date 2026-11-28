@@ -10,7 +10,7 @@ import { expectAccessible } from './accessible.js';
 // In the UK, so dates read day first whatever the machine's locale
 const british = (children: ReactNode) => render(<I18nProvider locale="en-GB">{children}</I18nProvider>);
 
-// A day's cell in the calendar, by its number, leaving out the hidden days of the months either side
+// A day's cell in the calendar, by its number, leaving out the days of the months either side
 const day = (grid: HTMLElement, number: number) => within(grid).getAllByRole('button').find((cell) => cell.textContent === String(number) && !cell.hasAttribute('data-outside-month'))!;
 
 describe('DateField', () => {
@@ -109,6 +109,35 @@ describe('Calendar', () => {
 		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-06-10')} minValue={parseDate('2026-06-05')} onChange={onChange} />);
 		await user.click(day(screen.getByRole('grid'), 2));
 		expect(onChange).not.toHaveBeenCalled();
+	});
+});
+
+describe('The days either side of a month', () => {
+	const outside = (grid: HTMLElement) => within(grid).getAllByRole('button').filter((cell) => cell.hasAttribute('data-outside-month'));
+
+	it('show beside one month, and can’t be chosen', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		// November 2026 begins on a Sunday and ends on a Monday, so six days of October lead it and six of December follow
+		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-11-14')} onChange={onChange} />);
+		const days = outside(screen.getByRole('grid'));
+		expect(days.map((cell) => cell.textContent)).toEqual(['26', '27', '28', '29', '30', '31', '1', '2', '3', '4', '5', '6']);
+		expect(days.every((cell) => !cell.className.includes('invisible'))).toBe(true);
+		await user.click(days[0]);
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('are hidden between two months, as each would show twice', () => {
+		british(<Calendar aria-label="Delivery" defaultFocusedValue={parseDate('2026-11-14')} visibleDuration={{ months: 2 }} />);
+		const [november] = screen.getAllByRole('grid');
+		expect(outside(november).every((cell) => cell.className.includes('invisible'))).toBe(true);
+	});
+
+	it('carry the band of a range that runs on into them', () => {
+		british(<RangeCalendar aria-label="Away" defaultValue={{ start: parseDate('2026-11-24'), end: parseDate('2026-12-03') }} defaultFocusedValue={parseDate('2026-11-24')} />);
+		const days = outside(screen.getByRole('grid'));
+		const banded = days.filter((cell) => cell.className.includes('bg-bleed/8')).map((cell) => cell.textContent);
+		expect(banded).toEqual(['1', '2', '3']);
 	});
 });
 
