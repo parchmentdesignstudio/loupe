@@ -371,11 +371,11 @@ function Root() {
 		if (screen) document.title = `${screen.name} · loupe`;
 	}, [screen]);
 	if (address === 'evals') return <Evals />;
-	return screen ? <screen.render /> : <Preview />;
+	return screen ? <screen.render /> : <Preview asked={address} />;
 }
 
-function Preview() {
-	const asked = useAddress();
+// The address comes from Root, which already follows it. Following it here as well drew every page twice, once for each
+function Preview({ asked }: { asked: string }) {
 	const address = forward(asked) ?? asked;
 	const page = pageAt(address);
 	const entry = page?.entry;
