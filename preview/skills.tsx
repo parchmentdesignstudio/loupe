@@ -1,4 +1,4 @@
-import { marked } from 'marked';
+import { Suspense, lazy } from 'react';
 import { Icon } from '@parchment/icons/react';
 import type { Entry, Story } from './stories.js';
 import { Code, Link, Prose } from '../src/index.js';
@@ -23,13 +23,23 @@ const aboutOf = (source: string) => (source.match(/^description: (.*)$/m)?.[1] ?
 const firstSentence = (text: string) => text.split(/\. /)[0];
 
 // A link to another reference opens its page here. Anything else, such as another skill, is for the agent, so it's plain text
-const html = (source: string) =>
-	marked
-		.parse(source, { async: false })
+const html = (parse: (source: string) => string, source: string) =>
+	parse(source)
 		.replace(/<a href="(?:references\/)?([\w-]+)\.md(?:#[^"]*)?">(.*?)<\/a>/g, (_, id: string, text: string) => (id in pages ? `<a href="#/skills/${id}">${text}</a>` : text))
 		.replace(/<a href="[^"#][^"]*\.md[^"]*">(.*?)<\/a>/g, '$1');
 
-const render = (source: string) => () => <Prose className="w-full max-w-160" dangerouslySetInnerHTML={{ __html: html(source) }} />;
+// marked is only fetched on a skill's page, as nothing else in the preview is written in Markdown
+const Markdown = lazy(async () => {
+	const { marked } = await import('marked');
+	const parse = (source: string) => marked.parse(source, { async: false });
+	return { default: ({ source }: { source: string }) => <Prose className="w-full max-w-160" dangerouslySetInnerHTML={{ __html: html(parse, source) }} /> };
+});
+
+const render = (source: string) => () => (
+	<Suspense fallback={null}>
+		<Markdown source={source} />
+	</Suspense>
+);
 
 // Each section is a story, so a long file reads in parts. What comes before the first section is its introduction
 function sections(source: string, intro: string): Story[] {
