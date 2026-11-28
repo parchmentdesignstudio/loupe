@@ -97,7 +97,9 @@ export const styles = `
 .panel { top: 16px; right: 16px; display: flex; max-height: calc(100dvh - 32px); user-select: none; }
 .launcher { left: 16px; bottom: 16px; }
 .handle, .badge, .grip { touch-action: none; }
+/* On a touch screen each takes a finger: 44px to press, whatever its size to look at */
 @media (pointer: coarse) {
   .handle { width: 18px; height: 18px; border-radius: 5px; }
+  .handle::after, .grip::after, .badge::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -50%; }
 }
 `

@@ -37,17 +37,29 @@ export function mount({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       return tool
     }))
 
+  // Fetches the tool and opens it. Where it can't be fetched, as when the dev server has stopped, the next try starts
+  // afresh, and whatever shows Compose as on, such as a switch, is told it isn't
+  const open = () =>
+    load().then(
+      () => tool.toggle(true),
+      (error) => {
+        loading = null
+        console.warn('Compose couldn’t be loaded', error)
+        dispatchEvent(new CustomEvent('compose:change', { detail: { failed: true } }))
+      },
+    )
+
   function onKeyDown(event) {
     if (!keys?.matches(event)) return
     event.preventDefault()
-    void load().then(() => tool.toggle(true))
+    void open()
   }
   addEventListener('keydown', onKeyDown, true)
 
   const compose = {
     toggle(on) {
       if (tool) tool.toggle(on)
-      else if (on !== false) void load().then(() => tool.toggle(true))
+      else if (on !== false) void open()
     },
     get active() {
       return tool?.active ?? false
@@ -57,6 +69,6 @@ export function mount({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
   window.parchmentCompose = compose
   dispatchEvent(new CustomEvent('compose:change'))
-  if (launcher || kept()) whenIdle(load)
+  if (launcher || kept()) whenIdle(() => load().catch(() => (loading = null)))
   return compose
 }

@@ -48,6 +48,26 @@ describe('mount', () => {
     expect(compose.changes().count).toBe(2)
   })
 
+  it('says so when the tool can’t be loaded, and tries afresh the next time', async () => {
+    const { mount } = await import('../src/loader.js')
+    const compose = mount({ launcher: false })
+    const heard = []
+    addEventListener('compose:change', (event) => heard.push(event.detail))
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    start.mockImplementationOnce(() => {
+      throw new Error('No server')
+    })
+    compose.toggle(true)
+    await vi.dynamicImportSettled()
+    await Promise.resolve()
+    expect(heard).toContainEqual({ failed: true })
+    expect(compose.active).toBe(false)
+    compose.toggle(true)
+    await vi.dynamicImportSettled()
+    expect(start).toHaveBeenCalledTimes(2)
+    expect(compose.active).toBe(true)
+  })
+
   it('loads the tool by its shortcut, once', async () => {
     const { mount } = await import('../src/loader.js')
     mount({ launcher: false })

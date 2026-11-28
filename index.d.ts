@@ -13,7 +13,7 @@ export interface Compose {
   readonly active: boolean
   /** The changes so far: how many, and the text Copy changes gives */
   changes(): { count: number; text: string }
-  /** What Compose can be asked to do just now, for a site's own menu of commands. A compose:change event on the window says when to ask again */
+  /** What Compose can be asked to do just now, for a site's own menu of commands. A compose:change event on the window says when to ask again, and its detail is { failed: true } where Compose couldn't be loaded */
   commands(): ComposeCommand[]
 }
 
