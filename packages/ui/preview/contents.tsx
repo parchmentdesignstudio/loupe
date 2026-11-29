@@ -65,15 +65,20 @@ export function Contents({ headings, scroller }: { headings: Heading[]; scroller
 }
 
 // Whether the page has room for the column, as its @4xl/page query has it: 56rem. The menu sits in the bar, outside the
-// page, so it can't ask the page's container in CSS and measures it instead
+// page, so it can't ask the page's container in CSS and measures it instead. It's measured as the page resizes, from
+// the size the observer hands over, and kept, as measuring each time React asked forced a layout on every render
 const page = () => document.querySelector('[data-docs-page]');
+let fits = false;
 const subscribe = (onChange: () => void) => {
-	const observer = new ResizeObserver(onChange);
+	const observer = new ResizeObserver(([entry]) => {
+		fits = entry.contentRect.width >= 56 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+		onChange();
+	});
 	const element = page();
 	if (element) observer.observe(element);
 	return () => observer.disconnect();
 };
-const hasRoom = () => (page()?.clientWidth ?? 0) >= 56 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+const hasRoom = () => fits;
 
 /** The same sections as a menu, beside the breadcrumbs where there's no room for the column */
 export function ContentsMenu({ headings }: { headings: Heading[] }) {
