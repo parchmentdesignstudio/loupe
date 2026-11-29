@@ -39,9 +39,9 @@ jobs:
             # The device tool's tests load its Vite config, which takes Compose's plugin by path, not as a dependency
             device=
             if grep -q '^packages/compose/' <<< "$changed"; then device=--filter=@parchment/device; fi
-            pnpm --filter "...[$base]" $device test
+            pnpm --filter "...[$base]" $device --parallel --no-bail test
           else
-            pnpm -r test
+            pnpm -r --parallel --no-bail test
           fi
       - run: pnpm elyx:tokens --check
       - name: Built lib matches its source
