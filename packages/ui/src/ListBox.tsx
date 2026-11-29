@@ -11,20 +11,15 @@ export function ListBox<T extends object>(props: ListBoxProps<T>) {
 	return <AriaListBox {...props} className={composeClassName(props.className, 'max-h-[inherit] overflow-auto p-(--option-list-padding) outline-0')} />;
 }
 
-// One option in a list or menu. Keyboard and pointer both move the highlight, so focus shows as a fill
+// One option in a list or menu. Keyboard and pointer both move the highlight, so focus shows as a fill, which a press
+// deepens. The focus is React Aria's data-focused alone: in a combo box it marks the option the arrow keys are on while
+// the field keeps the browser's focus, so :focus wouldn't follow it, and an option does nothing before hydration anyway
 export const listBoxItem = tv({
-	base: 'group flex cursor-default items-center gap-3 rounded-(--option-radius) px-(--option-padding-x) py-(--option-padding-y) font-(family-name:--typeface-body) text-control text-(color:--option-text,var(--color-ink)) outline-0 select-none forced-color-adjust-none',
-	variants: {
-		isFocused: {
-			true: 'bg-bleed/8 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
-		},
-		isPressed: {
-			true: 'bg-bleed/12',
-		},
-		isDisabled: {
-			true: 'text-muted',
-		},
-	},
+	base: [
+		'group flex cursor-default items-center gap-3 rounded-(--option-radius) px-(--option-padding-x) py-(--option-padding-y) font-(family-name:--typeface-body) text-control text-(color:--option-text,var(--color-ink)) outline-0 select-none forced-color-adjust-none',
+		'data-focused:not-data-pressed:bg-bleed/8 forced-colors:data-focused:bg-[Highlight] forced-colors:data-focused:text-[HighlightText] data-pressed:bg-bleed/12',
+		'data-disabled:text-muted',
+	],
 });
 
 // Text runs straight in a flex row can't take an ellipsis, so each gets a span that can, beside any icon
@@ -36,7 +31,7 @@ export function truncateText(children: ReactNode) {
 export function ListBoxItem(props: ListBoxItemProps) {
 	const textValue = props.textValue ?? (typeof props.children === 'string' ? props.children : undefined);
 	return (
-		<AriaListBoxItem {...props} textValue={textValue} className={composeRenderProps(props.className, (className, state) => listBoxItem({ ...state, className }))}>
+		<AriaListBoxItem {...props} textValue={textValue} className={composeRenderProps(props.className, (className) => listBoxItem({ className }))}>
 			{composeRenderProps(props.children, (children, { isSelected }) => (
 				<>
 					<span className="flex min-w-0 flex-1 items-center gap-2 group-data-[selected]:font-(--option-selected-font-weight)">{truncateText(children)}</span>

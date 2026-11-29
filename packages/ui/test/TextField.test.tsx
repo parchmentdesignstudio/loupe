@@ -22,7 +22,9 @@ describe('TextField', () => {
 		expect(filled).toContain('py-(--field-small-padding-y)');
 		expect(filled).not.toContain('bg-(--field-fill,var(--color-raised))');
 		// Filled is already grey, so disabled goes lighter
-		expect(screen.getByRole('textbox', { name: 'Height' }).className).toContain('bg-bleed/4');
+		const height = screen.getByRole('textbox', { name: 'Height' });
+		expect(height.hasAttribute('data-disabled')).toBe(true);
+		expect(height.className.split(' ')).toContain('data-disabled:not-in-data-readonly:bg-bleed/4');
 	});
 
 	it('puts an icon before the value, and starts the text after it', () => {

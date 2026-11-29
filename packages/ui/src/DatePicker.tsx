@@ -12,13 +12,18 @@ import { Popover } from './Popover.js';
 import { composeClassName, tv } from './tv.js';
 
 // The field, with its button inside at the end as the combo box has its chevron: 4px in, so 4px corners inside the
-// field's 8px. A range's two dates sit at their own widths with an en dash between, and the button keeps to the end
+// field's 8px. A range's two dates sit at their own widths with an en dash between, and the button keeps to the end.
+// The button shows keyboard focus as a fill, which a hover's lighter one wins over, and a press over both, with the
+// browser's own :hover and :focus-visible standing in until React Aria hydrates
 export const datePicker = tv({
 	slots: {
 		group: 'pr-1',
 		input: 'flex min-w-0',
 		dash: 'px-1 text-muted',
-		button: 'ms-auto flex shrink-0 cursor-default items-center justify-center rounded-sm p-1 text-muted outline-0 data-[disabled]:text-bleed/24 data-[hovered]:bg-bleed/4 data-[pressed]:bg-bleed/12 data-[focus-visible]:bg-bleed/12',
+		button: [
+			'ms-auto flex shrink-0 cursor-default items-center justify-center rounded-sm p-1 text-muted outline-0 data-disabled:text-bleed/24',
+			'data-focus-visible:bg-bleed/12 focus-visible:not-data-focused:bg-bleed/12 data-hovered:not-data-pressed:bg-bleed/4 hover:enabled:not-data-pressed:bg-bleed/4 data-pressed:bg-bleed/12',
+		],
 	},
 });
 
@@ -41,7 +46,7 @@ export function DatePicker<T extends DateValue>({ label, description, errorMessa
 	return (
 		<AriaDatePicker {...props} className={composeClassName(props.className, boxField)}>
 			{label && <Label className={boxLabel}>{label}</Label>}
-			<Group className={(state) => dateInput({ ...state, className: slots.group() })}>
+			<Group className={dateInput({ className: slots.group() })}>
 				<DateSegments className={slots.input()} />
 				<Button className={slots.button()}>
 					<CalendarGlyph />
@@ -74,7 +79,7 @@ export function DateRangePicker<T extends DateValue>({ label, description, error
 	return (
 		<AriaDateRangePicker {...props} className={composeClassName(props.className, boxField)}>
 			{label && <Label className={boxLabel}>{label}</Label>}
-			<Group className={(state) => dateInput({ ...state, className: slots.group() })}>
+			<Group className={dateInput({ className: slots.group() })}>
 				<DateSegments slot="start" className={slots.input()} />
 				<span aria-hidden="true" className={slots.dash()}>
 					–

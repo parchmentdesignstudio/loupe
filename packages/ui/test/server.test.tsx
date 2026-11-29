@@ -8,9 +8,40 @@ import { userEvent } from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { Button, Chip, ChipGroup, Link, ToggleButton, ToggleButtonGroup } from '../src/index.js';
+import { CalendarDate } from '@internationalized/date';
+import {
+	Button,
+	Checkbox,
+	CheckboxGroup,
+	Chip,
+	ChipGroup,
+	ColorField,
+	ComboBox,
+	Composer,
+	DateField,
+	DatePicker,
+	DateRangePicker,
+	Header,
+	Link,
+	ListBox,
+	ListBoxItem,
+	ListBoxSection,
+	NumberField,
+	Radio,
+	RadioGroup,
+	SearchField,
+	Select,
+	Switch,
+	SwitchGroup,
+	TextField,
+	TimeField,
+	ToggleButton,
+	ToggleButtonGroup,
+	Toolbar,
+} from '../src/index.js';
 
 const icon = <svg aria-hidden="true" viewBox="0 0 16 16" />;
+const day = new CalendarDate(2026, 3, 14);
 
 const cases: Record<string, ReactElement> = {
 	Button: (
@@ -68,6 +99,109 @@ const cases: Record<string, ReactElement> = {
 			<ToggleButton>Grid</ToggleButton>
 		</>
 	),
+	Toolbar: (
+		<Toolbar aria-label="Tools" orientation="vertical">
+			<Button variant="ghost" aria-label="Undo">
+				{icon}
+			</Button>
+		</Toolbar>
+	),
+	Checkbox: (
+		<CheckboxGroup label="Services" defaultValue={['identity']}>
+			<Checkbox value="identity">Brand identity</Checkbox>
+			<Checkbox value="website" isIndeterminate>
+				Website
+			</Checkbox>
+			<Checkbox value="print" isDisabled>
+				Print
+			</Checkbox>
+			<Checkbox value="type" isInvalid>
+				Type
+			</Checkbox>
+		</CheckboxGroup>
+	),
+	RadioGroup: (
+		<RadioGroup label="Budget" defaultValue="small" isInvalid>
+			<Radio value="small">Under £5k</Radio>
+			<Radio value="large">Over £5k</Radio>
+			<Radio value="none" isDisabled>
+				None
+			</Radio>
+		</RadioGroup>
+	),
+	Switch: (
+		<>
+			<Switch defaultSelected>Autosave</Switch>
+			<Switch shape="full" isDisabled>
+				Sync
+			</Switch>
+			<SwitchGroup label="Email">
+				<Switch description="Once a week">Digest</Switch>
+			</SwitchGroup>
+		</>
+	),
+	TextField: (
+		<>
+			<TextField label="Name" defaultValue="Ada" />
+			<TextField label="Width" variant="filled" size="small" start={icon} isInvalid />
+			<TextField label="Notes" isMultiline isDisabled />
+			<TextField label="Set" isReadOnly defaultValue="Fixed" />
+		</>
+	),
+	Select: (
+		<>
+			<Select label="Service" placeholder="Choose one">
+				<ListBoxItem id="identity">Brand identity</ListBoxItem>
+			</Select>
+			<Select label="Size" variant="filled" size="small" isInvalid isDisabled defaultSelectedKey="s" start={icon}>
+				<ListBoxItem id="s">Small</ListBoxItem>
+			</Select>
+		</>
+	),
+	ComboBox: (
+		<ComboBox label="Typeface" isInvalid>
+			<ListBoxItem id="elza">Elza</ListBoxItem>
+		</ComboBox>
+	),
+	SearchField: (
+		<>
+			<SearchField label="Search" />
+			<SearchField label="Search" defaultValue="Leeks" isDisabled />
+		</>
+	),
+	NumberField: (
+		<>
+			<NumberField label="Columns" defaultValue={3} />
+			<NumberField aria-label="Gap" variant="filled" size="small" start={icon} isInvalid defaultValue={2} />
+		</>
+	),
+	Dates: (
+		<>
+			<DateField label="Date" />
+			<TimeField label="Time" isInvalid />
+			<DatePicker label="Due" defaultValue={day} />
+			<DateRangePicker label="Stay" isDisabled defaultValue={{ start: day, end: day.add({ days: 2 }) }} />
+		</>
+	),
+	ColorField: (
+		<>
+			<ColorField label="Colour" defaultValue="#ff8800" />
+			<ColorField label="Red" channel="red" colorSpace="rgb" defaultValue="#ff8800" isInvalid />
+		</>
+	),
+	Composer: <Composer aria-label="Your message" placeholder="Tell me" submitIcon={icon} onSubmit={() => {}} />,
+	ListBox: (
+		<ListBox aria-label="Fruit" selectionMode="multiple" defaultSelectedKeys={['banana']}>
+			<ListBoxSection>
+				<Header>Some</Header>
+				<ListBoxItem id="apple">Apple</ListBoxItem>
+				<ListBoxItem id="banana">Banana</ListBoxItem>
+			</ListBoxSection>
+			<ListBoxItem id="cherry" isDisabled>
+				Cherry
+			</ListBoxItem>
+		</ListBox>
+	),
 };
 
 /** Every element's classes, in the order they sit */
@@ -120,13 +254,18 @@ function withoutTwin(classes: string) {
 // What React Aria can put in a state: what it renders, apart from the hidden inputs a label stands for
 const interactive = (root: Element) => [...root.querySelectorAll<HTMLElement>('[data-rac]')].filter((el) => el.getAttribute('role') !== 'presentation');
 
-// What a keyboard can reach in the server's HTML, and what draws its ring: itself, or the component React Aria renders
-// round it, such as a checkbox's label, and what's inside that, such as its box
-const focusable = (root: Element) => [...root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([type=hidden]):not([disabled]), textarea, [tabindex="0"]')];
+// What Tab reaches in the server's HTML, and what draws its ring: itself, the box it sits in, such as a field's, or
+// what's inside the component React Aria renders round it, such as a checkbox's box inside its label. A list that
+// shows focus as a fill on the option React Aria marks has no ring of its own, so it's left out
+const tabbable = 'button, a[href], input, textarea, select, [tabindex]';
+const lists = '[role=listbox], [role=menu], [role=grid], [role=treegrid]';
+const focusable = (root: Element) => [...root.querySelectorAll<HTMLElement>(tabbable)].filter((el) => !el.matches('[disabled], [hidden], [type=hidden], [tabindex="-1"]') && !el.matches(lists));
 const answersToFocus = (classes: string) => classes.split(/\s+/).some((token) => parse(token).variants.some((variant) => /^(?:group-|peer-|in-)?(?:has-)?focus(?:-visible|-within)?(?:\/[\w-]+)?$/.test(variant)));
 function ringOf(el: HTMLElement) {
-	const component = el.closest('[data-rac]') ?? el;
-	return [el, component, ...component.querySelectorAll('*')].some((one) => answersToFocus(one.getAttribute('class') ?? ''));
+	const around: Element[] = [];
+	for (let node: Element | null = el; node && around.length < 4; node = node.parentElement) around.push(node);
+	const component = el.parentElement?.closest('[data-rac]') ?? el;
+	return [...around, ...component.querySelectorAll('*')].some((one) => answersToFocus(one.getAttribute('class') ?? ''));
 }
 
 describe('On the server', () => {

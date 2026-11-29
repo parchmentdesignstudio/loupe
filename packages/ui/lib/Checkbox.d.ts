@@ -2,22 +2,12 @@ import type { ReactNode } from 'react';
 import { type CheckboxProps } from 'react-aria-components/Checkbox';
 import { type CheckboxGroupProps as AriaCheckboxGroupProps } from 'react-aria-components/CheckboxGroup';
 import { type FieldTextProps } from './Field.js';
-export declare const choice: import("tailwind-variants").TVReturnType<{
-    isDisabled: {
-        true: string;
-    };
-}, undefined, "group relative flex cursor-default items-start gap-2 py-1 font-(family-name:--typeface-body) text-control text-ink [-webkit-tap-highlight-color:transparent]", undefined, undefined, undefined>;
-export declare const checkboxBox: import("tailwind-variants").TVReturnType<{
-    isPressed: {
-        true: string;
-    };
-    isInvalid: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-}, undefined, "my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) bg-(--checkbox-fill,var(--color-raised)) text-(color:--checkbox-mark,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--checkbox-shadow)] transition-[scale] duration-fast ease-standard forced-colors:border forced-colors:border-[ButtonText] motion-reduce:transition-none [[data-show-focus]>&]:outline-2", {
+export declare const choice: import("tailwind-variants").TVReturnType<{}, undefined, "group group/choice relative flex cursor-default items-start gap-2 py-1 font-(family-name:--typeface-body) text-control text-ink [-webkit-tap-highlight-color:transparent] data-disabled:text-muted forced-colors:data-disabled:text-[GrayText]", undefined, undefined, undefined>;
+/** The ring a choice's box, dot or track shows for keyboard focus on its label. Until React Aria hydrates, it shows for
+ * the browser's own :focus-visible on the hidden input inside, which gives way once React Aria marks the choice focused,
+ * as every control's ring does */
+export declare const choiceRing = "group-data-focus-visible/choice:outline-2 group-has-focus-visible/choice:group-not-data-focused/choice:outline-2";
+export declare const checkboxBox: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
     isFocusVisible: {
         true: string;
     };

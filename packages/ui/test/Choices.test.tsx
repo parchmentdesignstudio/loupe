@@ -99,12 +99,17 @@ describe('Choices', () => {
 		);
 		for (const name of ['Brand identity', 'Autosave']) {
 			const label = screen.getByText(name).closest('label')!;
-			expect(label.className).toContain('text-muted');
+			// Disabled is the label's data attribute, which its classes and the track's answer to
+			expect(label.hasAttribute('data-disabled')).toBe(true);
+			expect(label.className.split(' ')).toContain('data-disabled:text-muted');
 			expect(label.className).not.toContain('opacity-40');
 		}
 		const track = screen.getByText('Autosave').closest('label')!.querySelector('.w-7')!;
-		expect(track.className).toContain('bg-bleed/12');
-		expect(track.className).not.toContain('inset-shadow-well');
+		const classes = track.className.split(' ');
+		expect(classes).toContain('group-data-disabled/choice:bg-bleed/12');
+		// The well is only there while it isn't disabled
+		expect(classes).toContain('group-not-data-disabled/choice:inset-shadow-well');
+		expect(classes).not.toContain('inset-shadow-well');
 		expect(track.className).not.toContain('bg-green-68');
 	});
 

@@ -10,8 +10,13 @@ import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 const composer = tv({
     slots: {
-        // Context, when there is any, takes a row of its own above the text
-        group: 'flex flex-wrap items-end gap-x-2 rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) py-1 pr-2.5 pl-(--field-padding-x) shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
+        // Context, when there is any, takes a row of its own above the text. It rings while focus is anywhere in it, by
+        // React Aria's data-focus-within or the browser's own :focus-within, which are the same, and goes flat when
+        // disabled
+        group: [
+            'flex flex-wrap items-end gap-x-2 rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) py-1 pr-2.5 pl-(--field-padding-x) shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
+            'outline-0 data-focus-within:outline-2 focus-within:outline-2 data-disabled:bg-bleed/12 data-disabled:shadow-none',
+        ],
         // One line to begin with, growing with what's written up to about six, then it scrolls
         context: 'flex basis-full flex-wrap gap-1 pt-1.5',
         input: 'max-h-40 min-w-0 flex-1 resize-none bg-transparent py-2 font-(family-name:--typeface-body) text-control leading-6 text-(color:--field-text,var(--color-ink)) outline-none field-sizing-content placeholder:text-(color:--field-placeholder,var(--color-muted))',
@@ -29,13 +34,6 @@ const composer = tv({
     variants: {
         hasToolbar: {
             true: { input: 'basis-full', send: 'mb-0' },
-        },
-        isFocusWithin: {
-            false: { group: 'outline-0' },
-            true: { group: 'outline-2' },
-        },
-        isDisabled: {
-            true: { group: 'bg-bleed/12 shadow-none', input: 'text-muted' },
         },
     },
 });
@@ -80,5 +78,5 @@ export function Composer({ 'aria-label': label, placeholder, submitLabel = 'Send
             setDraft('');
     };
     const sendButton = (_jsx(Button, { type: "submit", variant: "secondary", "aria-label": submitLabel, size: "small", isDisabled: isDisabled, className: slots.send(), children: submitIcon }));
-    return (_jsx(Form, { onSubmit: send, className: className, children: _jsxs(AriaTextField, { "aria-label": label, value: message, onChange: change, maxLength: maxLength, isDisabled: isDisabled, children: [_jsxs(Group, { className: (state) => slots.group(state), children: [context && _jsx("div", { className: slots.context(), children: context }), _jsx(TextArea, { ref: field, rows: 1, placeholder: placeholder, enterKeyHint: "send", onKeyDown: sendOnEnter, className: slots.input() }), hasToolbar ? (_jsxs("div", { className: slots.toolbar(), children: [start && _jsx("div", { className: slots.start(), children: start }), _jsxs("div", { className: slots.actions(), children: [actions, sendButton] })] })) : (sendButton)] }), description && (_jsx(Text, { slot: "description", className: "sr-only", children: description }))] }) }));
+    return (_jsx(Form, { onSubmit: send, className: className, children: _jsxs(AriaTextField, { "aria-label": label, value: message, onChange: change, maxLength: maxLength, isDisabled: isDisabled, children: [_jsxs(Group, { className: slots.group(), children: [context && _jsx("div", { className: slots.context(), children: context }), _jsx(TextArea, { ref: field, rows: 1, placeholder: placeholder, enterKeyHint: "send", onKeyDown: sendOnEnter, className: slots.input() }), hasToolbar ? (_jsxs("div", { className: slots.toolbar(), children: [start && _jsx("div", { className: slots.start(), children: start }), _jsxs("div", { className: slots.actions(), children: [actions, sendButton] })] })) : (sendButton)] }), description && (_jsx(Text, { slot: "description", className: "sr-only", children: description }))] }) }));
 }

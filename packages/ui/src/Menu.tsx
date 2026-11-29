@@ -52,7 +52,7 @@ export interface MenuItemProps extends AriaMenuItemProps {
 export function MenuItem({ variant, ...props }: MenuItemProps) {
 	const textValue = props.textValue ?? (typeof props.children === 'string' ? props.children : undefined);
 	return (
-		<AriaMenuItem {...props} textValue={textValue} className={composeRenderProps(props.className, (className, state) => menuItem({ ...state, variant, className }))}>
+		<AriaMenuItem {...props} textValue={textValue} className={composeRenderProps(props.className, (className) => menuItem({ variant, className }))}>
 			{composeRenderProps(props.children, (children, { selectionMode, isSelected, hasSubmenu }) => (
 				<>
 					<span className="flex min-w-0 flex-1 items-center gap-2 group-data-[selected]:font-(--option-selected-font-weight) [&>kbd]:ms-auto [&>kbd]:shrink-0">{truncateText(children)}</span>
