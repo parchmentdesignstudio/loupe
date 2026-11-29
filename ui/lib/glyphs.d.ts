@@ -13,6 +13,12 @@ export declare const ChevronDown: ({ className }: {
 export declare const TriangleDown: ({ className }: {
     className?: string;
 }) => import("react").JSX.Element;
+export declare const ArrowTurnDownRight: ({ className }: {
+    className?: string;
+}) => import("react").JSX.Element;
+export declare const ScribbleGlyph: ({ className }: {
+    className?: string;
+}) => import("react").JSX.Element;
 export declare const ChevronRight: ({ className }: {
     className?: string;
 }) => import("react").JSX.Element;

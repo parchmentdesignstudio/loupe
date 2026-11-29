@@ -235,6 +235,10 @@
 		   the dark, which is the same black as the edge's dark side */
 		--dark-edge: color-mix(in oklab, var(--color-black) 32%, transparent);
 		--edge: light-dark(color-mix(in oklab, var(--bleed) 12%, transparent), color-mix(in oklab, var(--color-black) 32%, transparent));
+		/* A field's edge, which is a secondary button's: a full pixel of the edge in the light, and half a pixel of it in
+		   the dark, where a full pixel makes the box look a pixel smaller. Each is clear in the other theme */
+		--field-edge: light-dark(var(--edge), transparent);
+		--field-fine-edge: light-dark(transparent, var(--edge));
 		/* In the dark, a faint light line just inside the edge, and on controls a little more along the top, as if lit
 		   from above. They're shadows, so they go when something is disabled or pressed flat */
 		--sheen: light-dark(transparent, color-mix(in oklab, var(--bleed) 5%, transparent));

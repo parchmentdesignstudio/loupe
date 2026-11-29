@@ -15,7 +15,7 @@ export const numberField = tv({
     variants: {
         // As a text field's. Raised tints its steppers' hover from white's bleed, and filled keeps the layer's
         variant: {
-            raised: { group: 'bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] shadow-raised [--shadow-raised-color:var(--field-shadow)]' },
+            raised: { group: 'bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] shadow-field [--shadow-raised-color:var(--field-shadow)]' },
             filled: { group: 'bg-bleed/8 shadow-none' },
         },
         // As a text field's: 32px, or 28px when small

@@ -8,7 +8,7 @@ const twMergeConfig = {
         theme: {
             text: ['body', 'control', 'label', 'title'],
             ease: ['standard', 'move', 'exit', 'spring'],
-            shadow: ['raised', 'button', 'button-lifted', ...['primary', 'quiet', 'danger'].flatMap((variant) => [`button-${variant}`, `button-${variant}-lifted`, `button-${variant}-bevel`]), 'floating', 'overlay', 'invalid'],
+            shadow: ['raised', 'field', 'button', 'button-lifted', ...['primary', 'quiet', 'danger'].flatMap((variant) => [`button-${variant}`, `button-${variant}-lifted`, `button-${variant}-bevel`]), 'floating', 'overlay', 'invalid'],
         },
         classGroups: {
             duration: [{ duration: ['fast', 'base', 'slow'] }],

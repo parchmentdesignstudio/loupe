@@ -1,6 +1,6 @@
 {
   "name": "@parchment/loupe",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Loupe — Parchment’s design system: accessible React Aria UI components, tree-shakeable icons (React, Astro, SVG, CSS), brand logos, and Compose",
   "type": "module",
   "sideEffects": [

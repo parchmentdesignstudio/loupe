@@ -13,7 +13,7 @@ export const selectTrigger = tv({
     variants: {
         // As a text field's, before the states so theirs win
         variant: {
-            raised: 'bg-(--field-fill,var(--color-raised)) shadow-raised [--shadow-raised-color:var(--field-shadow)]',
+            raised: 'bg-(--field-fill,var(--color-raised)) shadow-field [--shadow-raised-color:var(--field-shadow)]',
             filled: 'bg-bleed/8 shadow-none',
         },
         size: {

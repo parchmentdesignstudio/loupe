@@ -766,6 +766,13 @@
 		/* The space between starter rows */
 		--suggestions-gap: --spacing(2);
 
+		/* Colour */
+
+		@media not all {
+			/* The arrow before a follow-up, which hangs it off the reply above */
+			--suggestions-follow-up-mark: var(--color-accent);
+		}
+
 		/* Sources */
 
 		/* Shape */
@@ -816,12 +823,16 @@
 
 		/* The space between its paragraphs */
 		--reasoning-gap: --spacing(2);
+		/* The space between its line's mark and its words, as an activity's */
+		--reasoning-mark-gap: --spacing(2);
 		/* The space between its line's words and the triangle that opens it, as an activity group's */
 		--reasoning-triangle-gap: --spacing(1);
-		/* How far the thinking is set in from its rule */
-		--reasoning-indent: --spacing(3);
-		/* The space between the heading and the thinking's cap height */
-		--reasoning-padding-top: --spacing(2);
+		/* How far the thinking is set in from its rule, which runs down from the middle of the mark: the rest of the
+		   mark and the gap after it, so the thinking starts under the heading's words */
+		--reasoning-indent: calc(var(--reasoning-mark-gap) + 7.5px);
+		/* The space between the heading and the thinking's cap height, where its rule starts: as far under the heading as
+		   an activity group's rule starts, which is its padding and the 3.75px to its first mark's stroke */
+		--reasoning-padding-top: calc(var(--activity-group-padding-top) + 3.75px);
 
 		/* Approval */
 

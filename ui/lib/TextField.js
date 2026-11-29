@@ -10,7 +10,7 @@ export const textFieldInput = tv({
     variants: {
         // Before the states, so invalid's ring and disabled's fill win over them
         variant: {
-            raised: 'bg-(--field-fill,var(--color-raised)) shadow-raised [--shadow-raised-color:var(--field-shadow)]',
+            raised: 'bg-(--field-fill,var(--color-raised)) shadow-field [--shadow-raised-color:var(--field-shadow)]',
             filled: 'bg-bleed/8 shadow-none',
         },
         // The 20px line and this padding make 32px, or 28px when small, as a button's do

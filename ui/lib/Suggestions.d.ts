@@ -12,7 +12,7 @@ export interface SuggestionsProps {
     /** Names the group for a screen reader, such as Suggested questions */
     'aria-label': string;
     /** Starter rows are raised, for what to ask first. Quiet ones are plain rows with icons, for a list under a greeting.
-        Follow-ups are plain and muted, for after a reply */
+        Follow-ups are plain and muted, for after a reply, each hung off it by an arrow */
     variant?: Variant;
     children: ReactNode;
     className?: string;
@@ -22,7 +22,8 @@ export declare function Suggestions({ variant, children, className, ...props }: 
 export interface SuggestionProps {
     /** The question. When it changes, a ray crosses it */
     children: string;
-    /** Before the question, such as an Icon in a colour of its own, to tell the questions apart at a glance */
+    /** Before the question, such as an Icon in a colour of its own, to tell the questions apart at a glance. A follow-up
+        has an arrow there unless this is set */
     icon?: ReactNode;
     onPress?: (event: PressEvent) => void;
     isDisabled?: boolean;
