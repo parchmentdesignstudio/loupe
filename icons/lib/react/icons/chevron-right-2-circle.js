@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ChevronRight2Circle = /*#__PURE__*/ createIcon("ChevronRight2Circle", "chevron-right-2-circle", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14m.155-6.735-2.122 2.122a.375.375 0 0 1-.53 0l-.353-.354a.375.375 0 0 1 0-.53L6.652 8 5.15 6.497a.375.375 0 0 1 0-.53l.353-.354a.375.375 0 0 1 .53 0l2.122 2.122a.375.375 0 0 1 0 .53m2.83 0-2.122 2.122a.375.375 0 0 1-.53 0l-.353-.354a.375.375 0 0 1 0-.53L9.482 8 7.98 6.497a.375.375 0 0 1 0-.53l.353-.354a.375.375 0 0 1 .53 0l2.122 2.122a.375.375 0 0 1 0 .53\"/>"}})
+export default ChevronRight2Circle

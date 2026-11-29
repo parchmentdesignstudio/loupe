@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const SidebarRightClosed = /*#__PURE__*/ createIcon("SidebarRightClosed", "sidebar-right-closed", {"line/24":{"viewBox":"0 0 24 24","body":"<path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-miterlimit=\"10\" stroke-width=\"2\" d=\"M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5zM15 4v15\"/>"},"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m8 1.5v9h1.5v-9z\"/>"}})
+export default SidebarRightClosed

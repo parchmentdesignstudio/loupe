@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ArrowUpArrowDown = /*#__PURE__*/ createIcon("ArrowUpArrowDown", "arrow-up-arrow-down", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"m13.682 11.146-.354-.353a.5.5 0 0 0-.707 0L10.5 12.914l-2.121-2.121a.5.5 0 0 0-.707 0l-.354.353a.5.5 0 0 0 0 .708l2.828 2.828a.5.5 0 0 0 .708 0l2.828-2.828a.5.5 0 0 0 0-.708\"/><rect width=\"1.5\" height=\"12\" x=\"9.75\" y=\"2\" rx=\".5\"/><path d=\"m8.682 4.854-.354.353a.5.5 0 0 1-.707 0L5.5 3.086 3.379 5.207a.5.5 0 0 1-.707 0l-.354-.353a.5.5 0 0 1 0-.708l2.828-2.828a.5.5 0 0 1 .708 0l2.828 2.828a.5.5 0 0 1 0 .708\"/><rect width=\"1.5\" height=\"12\" x=\"4.75\" y=\"2\" rx=\".5\"/></g>"}})
+export default ArrowUpArrowDown

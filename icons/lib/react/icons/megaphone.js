@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const Megaphone = /*#__PURE__*/ createIcon("Megaphone", "megaphone", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 5.75h2.25l5.506-3.083a.5.5 0 0 1 .744.436v8.291a.5.5 0 0 1-.248.431l-.001.001a.5.5 0 0 1-.496.004L7.348 9.923l.44 2.95a.5.5 0 0 1-.42.568l-.738.11a.5.5 0 0 1-.569-.42l-.6-4.006a.5.5 0 0 0-.1-.235l-.111-.14H3A.75.75 0 0 1 2.25 8V6.5A.75.75 0 0 1 3 5.75m9.25 6.5v-10A.75.75 0 0 1 13 1.5h.25a.75.75 0 0 1 .75.75v10a.75.75 0 0 1-.75.75H13a.75.75 0 0 1-.75-.75\"/>"}})
+export default Megaphone

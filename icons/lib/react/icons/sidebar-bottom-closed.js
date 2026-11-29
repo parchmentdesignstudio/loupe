@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const SidebarBottomClosed = /*#__PURE__*/ createIcon("SidebarBottomClosed", "sidebar-bottom-closed", {"line/24":{"viewBox":"0 0 24 24","body":"<g stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5z\" style=\"fill:var(--icon-fill-bg, color-mix(in oklab, Canvas 70%, currentColor))\"/><path fill=\"none\" d=\"M3 14h18\"/></g>"},"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 9v1.5h9V11z\"/>"}})
+export default SidebarBottomClosed

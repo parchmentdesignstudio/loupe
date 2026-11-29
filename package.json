@@ -1,0 +1,126 @@
+{
+  "name": "@parchment/loupe",
+  "version": "0.15.0",
+  "description": "Loupe — Parchment’s design system: accessible React Aria UI components, tree-shakeable icons (React, Astro, SVG, CSS), brand logos, and Compose",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./ui/lib/index.d.ts",
+      "default": "./ui/lib/index.js"
+    },
+    "./ui": {
+      "types": "./ui/lib/index.d.ts",
+      "default": "./ui/lib/index.js"
+    },
+    "./ui/docs": {
+      "types": "./ui/lib/docs.d.ts",
+      "default": "./ui/lib/docs.js"
+    },
+    "./ui/shiki": {
+      "types": "./ui/lib/shiki.d.ts",
+      "default": "./ui/lib/shiki.js"
+    },
+    "./docs": {
+      "types": "./ui/lib/docs.d.ts",
+      "default": "./ui/lib/docs.js"
+    },
+    "./shiki": {
+      "types": "./ui/lib/shiki.d.ts",
+      "default": "./ui/lib/shiki.js"
+    },
+    "./base.css": "./ui/base.css",
+    "./tokens.css": "./ui/tokens.css",
+    "./styles/*": "./ui/styles/*",
+    "./icons": {
+      "types": "./icons/lib/react/index.d.ts",
+      "default": "./icons/lib/react/index.js"
+    },
+    "./icons/core": {
+      "types": "./icons/lib/index.d.ts",
+      "default": "./icons/lib/index.js"
+    },
+    "./icons/dynamic": {
+      "types": "./icons/lib/react/dynamic.d.ts",
+      "default": "./icons/lib/react/dynamic.js"
+    },
+    "./icons/motion": {
+      "types": "./icons/lib/motion.d.ts",
+      "default": "./icons/lib/motion.js"
+    },
+    "./icons/react/motion": {
+      "types": "./icons/lib/react/motion.d.ts",
+      "default": "./icons/lib/react/motion.js"
+    },
+    "./icons/astro": "./icons/lib/astro/Icon.astro",
+    "./icons/css": "./icons/css/icons.css",
+    "./icons/icons.json": "./icons/icons.json",
+    "./icons/parts.json": "./icons/parts.json",
+    "./icons/svg/*": "./icons/svg/*",
+    "./icons/sprite/*": "./icons/sprite/*",
+    "./icons/*": {
+      "types": "./icons/lib/react/icons/*.d.ts",
+      "default": "./icons/lib/react/icons/*.js"
+    },
+    "./logos": {
+      "types": "./logos/lib/react/index.d.ts",
+      "default": "./logos/lib/react/index.js"
+    },
+    "./logos/core": {
+      "types": "./logos/lib/index.d.ts",
+      "default": "./logos/lib/index.js"
+    },
+    "./logos/astro": "./logos/lib/astro/Logo.astro",
+    "./logos/logos.json": "./logos/logos.json",
+    "./logos/svg/*": "./logos/svg/*",
+    "./compose": {
+      "types": "./compose/index.d.ts",
+      "default": "./compose/lib/compose.js"
+    },
+    "./compose/vite": {
+      "types": "./compose/index.d.ts",
+      "default": "./compose/vite.js"
+    },
+    "./compose/astro": {
+      "types": "./compose/index.d.ts",
+      "default": "./compose/astro.js"
+    },
+    "./compose/astro-app": "./compose/astro-app.js"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.12.4",
+    "react-aria": "^3.53.1",
+    "react-aria-components": "^1.22.1",
+    "tailwind-variants": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@shikijs/transformers": ">=4",
+    "astro": ">=4",
+    "react": ">=19",
+    "react-dom": ">=19",
+    "shiki": ">=4",
+    "vite": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "@shikijs/transformers": {
+      "optional": true
+    },
+    "astro": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "shiki": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  }
+}

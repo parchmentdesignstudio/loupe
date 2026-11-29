@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ArrowUturnRight = /*#__PURE__*/ createIcon("ArrowUturnRight", "arrow-uturn-right", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"m14.682 5.396-2.828-2.828a.5.5 0 0 0-.707 0l-.354.354a.5.5 0 0 0 0 .707l2.122 2.121-2.122 2.121a.5.5 0 0 0 0 .707l.354.354a.5.5 0 0 0 .707 0l2.828-2.828a.5.5 0 0 0 0-.708\"/><rect width=\"8.95\" height=\"1.5\" x=\"5.25\" y=\"5\" rx=\".5\"/><path d=\"M5.75 5a4.25 4.25 0 0 0 0 8.5V12a2.75 2.75 0 0 1 0-5.5z\"/><rect width=\"5.25\" height=\"1.5\" x=\"5.25\" y=\"12\" rx=\".5\"/></g>"}})
+export default ArrowUturnRight
