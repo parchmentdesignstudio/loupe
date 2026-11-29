@@ -4,12 +4,11 @@
 import { join } from 'node:path';
 import { parseAst } from 'vite';
 
-// Where a component can come from, and which of them wins where two give the same component different names, as the
-// library's own does over React Aria's
+// Where a component can come from. Of the icons only Icon, as a moving icon is drawn by the preview's own wrappers
 const sources = [
 	{ test: /\/src\/index\.js$/, from: 'ui' },
 	{ test: /^react-aria-components$/, from: 'aria' },
-	{ test: /^@parchment\/icons\/react$/, from: 'icons' },
+	{ test: /^@parchment\/icons\/react$/, from: 'icons', only: ['Icon'] },
 ];
 
 export function componentNames() {
@@ -33,12 +32,13 @@ export function componentNames() {
 			const found = new Map();
 			for (const statement of ast.body) {
 				if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type') continue;
-				const from = sources.find(({ test }) => test.test(statement.source.value))?.from;
-				if (!from) continue;
+				const source = sources.find(({ test }) => test.test(statement.source.value));
+				if (!source) continue;
+				const { from, only } = source;
 				for (const specifier of statement.specifiers) {
 					if (specifier.type !== 'ImportSpecifier' || specifier.importKind === 'type') continue;
 					const name = specifier.imported.type === 'Identifier' ? specifier.imported.name : specifier.imported.value;
-					if (!/^[A-Z]/.test(name)) continue;
+					if (!/^[A-Z]/.test(name) || (only && !only.includes(name))) continue;
 					found.set(specifier.local.name, { name, from });
 				}
 			}
