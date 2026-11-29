@@ -1,8 +1,9 @@
-import { type ReactNode, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react';
 import { type IconName, type IconVariant, iconNames, matchesIcon } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
 import { Button, ComboBox, ListBoxItem } from '../src/index.js';
 import { hex, surface } from './brand.js';
+import { setBuilt } from './built.js';
 import { Choice, ControlGroup, ControlRow } from './controls.js';
 
 // The rows of controls, in a module of their own so a view drawn elsewhere, as Claude's are, can use them without the
@@ -54,22 +55,6 @@ export function useRemembered<T>(name: string, initial: T, takes?: readonly T[] 
 	}, [key, value, initial]);
 	return [value, setValue] as const;
 }
-
-// What the page's playground builds, as JSX, for the Component section at the top of its page
-let built: string | undefined;
-const builders = new Set<() => void>();
-const setBuilt = (code: string | undefined) => {
-	built = code;
-	for (const listener of builders) listener();
-};
-export const useBuilt = () =>
-	useSyncExternalStore(
-		(listener) => {
-			builders.add(listener);
-			return () => builders.delete(listener);
-		},
-		() => built,
-	);
 
 /**
  * Shows the focus ring of what's in it, through data-show-focus, for a component that keeps its props off its own

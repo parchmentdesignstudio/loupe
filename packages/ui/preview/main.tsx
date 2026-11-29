@@ -1,4 +1,4 @@
-import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { SolidIconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
@@ -14,10 +14,10 @@ import {
 	Tooltip,
 	TooltipTrigger,
 } from '../src/index.js';
+import defaults from 'virtual:details/defaults';
 import { DocsBadge, DocsPage, DocsSearch, DocsSearchButton, DocsShell, type DocsSearchCommand } from '../src/docs.js';
 import { Contents, ContentsMenu, type Heading } from './contents.js';
-import { Inspector, hasInspector } from './inspector.js';
-import { Reference, hasReference } from './reference.js';
+import { lazily } from './lazily.js';
 import { Lockup, ParchmentLogo } from './logo.js';
 import { pages as searchPages } from './search.js';
 import { ChatDrawer } from './assistant.js';
@@ -25,22 +25,37 @@ import { useConversation } from './blocks/chat.js';
 import { SettingsDrawer, SettingsPanels, remember, remembered } from './settings.js';
 import { forward, href, pageAt } from './routes.js';
 import { screenAt } from './screens/index.js';
-import { type Entry, areas, blocks, library } from './stories.js';
+import { type Entry, areas, blocks, categoryId, library } from './stories.js';
 import { drawingSkill, loupeSkill, skillPages, uiSkills } from './skills.js';
-import { Category, categoryId } from './blocks/card.js';
-import { useBuilt } from './playground.js';
+import { useBuilt } from './built.js';
 import { highlight, useHighlight } from '../src/shiki.js';
 
 
 // The gallery of evals is a page few visits open, so it's fetched when one does
 const Evals = lazy(() => import('./genui/evals/gallery.js').then((module) => ({ default: module.Evals })));
 
-const subscribe = (onChange: () => void) => {
-	window.addEventListener('hashchange', onChange);
-	return () => window.removeEventListener('hashchange', onChange);
-};
+// What's under a page's stories, and the components page's cards, each drawn from what's fetched for the pages that show it
+const Reference = lazily(() => import('./reference.js'))('Reference');
+const Inspector = lazily(() => import('./inspector.js'))('Inspector');
+const Category = lazily(() => import('./blocks/card.js'))('Category');
 
-const useAddress = () => useSyncExternalStore(subscribe, () => window.location.hash.replace(/^#\/?/, ''));
+// Whether a page lists its exports under its stories, read from their defaults, or its tokens, as colour and typography do
+const hasReference = (entry?: Entry) => entry?.exports?.some((name) => name in defaults) ?? false;
+const hasInspector = (entry?: Entry) => entry?.id === 'colour' || entry?.id === 'typography';
+
+const read = () => window.location.hash.replace(/^#\/?/, '');
+
+// The address, followed in a transition, so the page you're leaving stays until the next one's stories have arrived
+function useAddress() {
+	const [address, setAddress] = useState(read);
+	useEffect(() => {
+		const follow = () => startTransition(() => setAddress(read()));
+		follow();
+		window.addEventListener('hashchange', follow);
+		return () => window.removeEventListener('hashchange', follow);
+	}, []);
+	return address;
+}
 
 const { version } = JSON.parse(manifest) as { version: string };
 
@@ -490,21 +505,26 @@ function Preview({ asked }: { asked: string }) {
 				scrollerRef={scroller}
 			>
 				<DocsPage header={<Title entry={entry} />} contents={headings.length > 0 && <Contents key={`contents-${address}`} headings={headings} scroller={scroller} />}>
-					{isComponents ? (
-						componentGroups.map((group) => <Category key={group.name} name={group.name} id={categoryId(group.name)} />)
-					) : listed ? (
-						<Overview entries={listed} />
-					) : entry ? (
-						<>
-							<Stories entry={entry} heading="h2" />
-							<Later key={address}>
-								<Reference entry={entry} />
-								<Inspector entry={entry} />
-							</Later>
-						</>
-					) : (
-						<p className="text-muted">Nothing at this address</p>
-					)}
+					{/* One boundary for every page, so moving to another keeps this one until the next one's stories arrive */}
+					<Suspense fallback={null}>
+						{isComponents ? (
+							componentGroups.map((group) => <Category key={group.name} name={group.name} id={categoryId(group.name)} />)
+						) : listed ? (
+							<Overview entries={listed} />
+						) : entry ? (
+							<>
+								<Stories entry={entry} heading="h2" />
+								<Later key={address}>
+									<Suspense fallback={null}>
+										<Reference entry={entry} />
+										<Inspector entry={entry} />
+									</Suspense>
+								</Later>
+							</>
+						) : (
+							<p className="text-muted">Nothing at this address</p>
+						)}
+					</Suspense>
 				</DocsPage>
 			</DocsShell>
 			<DocsSearch pages={searchPages} commands={commands} isOpen={isSearching} onOpenChange={setSearching} />

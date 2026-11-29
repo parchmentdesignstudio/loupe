@@ -93,3 +93,10 @@ export function Notifications() {
 		</div>
 	);
 }
+
+export const WithOnOffLabels = () => (
+	<div data-on-off-labels className="flex flex-col">
+		<Switch defaultSelected>On</Switch>
+		<Switch>Off</Switch>
+	</div>
+);

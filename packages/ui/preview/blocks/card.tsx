@@ -3,7 +3,7 @@ import { Button } from '../../src/index.js';
 import { type Name, hex, surface } from '../brand.js';
 import { named } from '../names.js';
 import { Choice, ControlGroup, Playground, TextControl, pick, useRemembered } from '../playground.js';
-import { library } from '../stories.js';
+import { categoryId, library } from '../stories.js';
 import { examples } from './examples.js';
 
 // A card: an image area, a title and a line under it, and a button or two. The image area sits inside the card's padding
@@ -204,8 +204,6 @@ function Near({ children }: { children: ReactNode }) {
 }
 
 /** A group of the library under its name, each component in a card with itself drawn in the image area */
-export const categoryId = (name: string) => name.toLowerCase().replace(/\s+/g, '-');
-
 export function Category({ name = 'Actions', fill = 'raised', id }: { name?: string; fill?: Fill; id?: string }) {
 	const group = library.find((each) => each.name === name);
 	if (!group) return null;

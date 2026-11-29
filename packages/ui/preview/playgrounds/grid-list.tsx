@@ -3,6 +3,7 @@ import type { Selection } from 'react-aria-components';
 import type { IconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
 import { Button, GridList, GridListHeader, GridListItem, GridListSection } from '../../src/index.js';
+import { ParchmentLogo } from '../logo.js';
 import { Choice, ControlGroup, Playground, SwitchControl, longWords, pick, useRemembered } from '../playground.js';
 
 const counts = { none: 0, few: 3, many: 12 } as const;
@@ -139,3 +140,23 @@ export function GridListPlayground() {
 		</Playground>
 	);
 }
+
+const appIcons = [
+	{ id: 'favicon-16', name: 'Favicon', size: '16 × 16', preview: 'size-8', mark: 16 },
+	{ id: 'favicon-32', name: 'Favicon', size: '32 × 32', preview: 'size-12', mark: 16 },
+	{ id: 'apple-touch', name: 'Apple touch icon', size: '180 × 180', preview: 'size-24', mark: 24 },
+	{ id: 'android', name: 'Android', size: '512 × 512', preview: 'size-32', mark: 24 },
+] as const;
+
+export const MixedSizes = () => (
+	<GridList aria-label="Icons" layout="grid" items={appIcons} selectionMode="single" disallowEmptySelection defaultSelectedKeys={['apple-touch']} className="flex w-full flex-wrap items-end">
+		{(icon) => (
+			<GridListItem textValue={`${icon.name}, ${icon.size}`}>
+				<span aria-hidden="true" className={`flex items-center justify-center bg-paper ${icon.preview}`}>
+					<ParchmentLogo size={icon.mark} />
+				</span>
+				<span className="font-mono text-label text-muted">{icon.size}</span>
+			</GridListItem>
+		)}
+	</GridList>
+);

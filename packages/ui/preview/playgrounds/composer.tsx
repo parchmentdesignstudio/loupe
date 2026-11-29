@@ -114,3 +114,13 @@ export function ComposerPlayground() {
 		</Playground>
 	);
 }
+
+export function Sending() {
+	const [sent, setSent] = useState<string[]>([]);
+	return (
+		<>
+			<Composer aria-label="Your message" placeholder="Tell me what you’re working on" submitIcon={<Icon name="arrow-up" />} onSubmit={(message) => setSent((list) => [...list, message])} className="w-full" />
+			{sent.length > 0 && <p className="font-mono text-label">Sent: {sent.join(', ')}</p>}
+		</>
+	);
+}

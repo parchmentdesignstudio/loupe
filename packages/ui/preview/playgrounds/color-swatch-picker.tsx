@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { type Color, parseColor } from 'react-aria-components';
-import { Button, ColorSwatchPicker, ColorSwatchPickerItem } from '../../src/index.js';
+import { Button, ColorSwatch, ColorSwatchPicker, ColorSwatchPickerItem } from '../../src/index.js';
 import { Choice, ControlGroup, ControlRow, NumberControl, Playground, SwitchControl, pick, useRemembered } from '../playground.js';
 import { extremes, randomColour } from './colour.js';
 
@@ -123,3 +123,17 @@ export function ColorSwatchPickerPlayground() {
 		</Playground>
 	);
 }
+
+// An artboard’s fills, as the device tool offers them: none, white, greys, cream and ink
+export const WithNone = () => (
+	<ColorSwatchPicker aria-label="Fill" defaultValue="#0000">
+		{palettes.fills.map((color) => (
+			<ColorSwatchPickerItem key={color} color={color} />
+		))}
+	</ColorSwatchPicker>
+);
+
+// Some of Parchment’s own: linen, marigold, apricot, claret, olive and pine
+const own = ['#fbfaf9', '#f5c03c', '#f68543', '#eea3a3', '#516426', '#0c2920'];
+
+export const SwatchesOnTheirOwn = () => own.map((color) => <ColorSwatch key={color} color={color} />);

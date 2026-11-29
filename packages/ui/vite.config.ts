@@ -19,10 +19,11 @@ export default defineConfig({
 		rolldownOptions: {
 			output: {
 				// What the preview is built on, apart from the preview itself. Two thirds of the script is React, React Aria and
-				// the icons, which a release of Loupe seldom changes, so a returning visitor fetches only what did change
+				// the icons, which a release of Loupe seldom changes, so a returning visitor fetches only what did change. Only
+				// the part of React Aria every page needs, as $initial says, so the rest comes with the pages that draw it
 				codeSplitting: {
 					groups: [
-						{ name: 'react-aria', test: /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react-aria|react-aria-components|react-stately|@react-aria|@react-stately|@react-types|@internationalized)[\\/]/ },
+						{ name: 'react-aria', tags: ['$initial'], test: /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react-aria|react-aria-components|react-stately|@react-aria|@react-stately|@react-types|@internationalized)[\\/]/ },
 						{ name: 'react', test: /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react|react-dom|scheduler)[\\/]/ },
 						{ name: 'icons', test: /packages[\\/]icons[\\/]/ },
 					],

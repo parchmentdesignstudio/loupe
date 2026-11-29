@@ -1,0 +1,28 @@
+import { type ComponentType, type ReactNode, use } from 'react';
+
+type PropsOf<T> = T extends ComponentType<infer P> ? P : never;
+
+/**
+ * A module that's fetched the first time something from it is drawn, rather than with the preview, as each page's
+ * stories are. Naming an export gives a component that draws it, with any props given here, and suspends until the
+ * module has arrived. Once it has, it draws at once, so a page that's fetched ahead with `preload` never waits
+ */
+export function lazily<M extends object>(load: () => Promise<M>) {
+	let module: M | undefined;
+	let loading: Promise<M> | undefined;
+	const preload = () =>
+		(loading ??= load().then(
+			(loaded) => (module = loaded),
+			(error: unknown) => {
+				// So Try again fetches it again, rather than failing as it did
+				loading = undefined;
+				throw error;
+			},
+		));
+	const named = <K extends keyof M>(name: K, given?: Partial<PropsOf<M[K]>>) =>
+		function Lazy(props?: Partial<PropsOf<M[K]>>): ReactNode {
+			const Component = (module ?? use(preload()))[name] as ComponentType<Partial<PropsOf<M[K]>>>;
+			return <Component {...given} {...props} />;
+		};
+	return Object.assign(named, { preload });
+}

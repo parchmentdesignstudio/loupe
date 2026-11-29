@@ -70,3 +70,14 @@ export function ColorAreaPlayground() {
 		</Playground>
 	);
 }
+
+// One colour shared by the area and the slider, so moving the hue recolours the area
+export function AreaAndHue() {
+	const [color, setColor] = useState(() => parseColor('#c6611f').toFormat('hsb'));
+	return (
+		<div className="flex w-56 flex-col gap-3">
+			<ColorArea aria-label="Colour" value={color} onChange={setColor} xChannel="saturation" yChannel="brightness" />
+			<ColorSlider value={color} onChange={setColor} channel="hue" />
+		</div>
+	);
+}

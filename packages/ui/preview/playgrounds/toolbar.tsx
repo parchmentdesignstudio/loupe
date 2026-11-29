@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import type { IconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
-import { Button, Separator, ToggleButton, ToggleButtonGroup, Toolbar } from '../../src/index.js';
+import { Button, Keyboard, Menu, MenuItem, MenuSeparator, MenuTrigger, Separator, ToggleButton, ToggleButtonGroup, Toolbar, Tooltip, TooltipTrigger } from '../../src/index.js';
 import { Choice, ControlGroup, Playground, SwitchControl, longWords, pick, sampleWords, solidIcons, useRemembered } from '../playground.js';
 
 const counts = { few: 3, some: 6, many: 14 } as const;
@@ -106,5 +106,72 @@ export function ToolbarPlayground() {
 				))}
 			</Toolbar>
 		</Playground>
+	);
+}
+
+// Tools, history and zoom, as in the device tool's toolbar
+export function Editing({ className }: { className?: string }) {
+	const [zoom, setZoom] = useState(100);
+	return (
+		<Toolbar aria-label="Editing" className={className}>
+			<ToggleButtonGroup aria-label="Tool" defaultSelectedKeys={['select']}>
+				<TooltipTrigger delay={300}>
+					<ToggleButton id="select" aria-label="Select">
+						<Icon name="cursorarrow" />
+					</ToggleButton>
+					<Tooltip>
+						Select
+						<Keyboard>V</Keyboard>
+					</Tooltip>
+				</TooltipTrigger>
+				<TooltipTrigger delay={300}>
+					<ToggleButton id="pan" aria-label="Pan">
+						<Icon name="arrow-up-and-down-and-arrow-left-and-right" />
+					</ToggleButton>
+					<Tooltip>
+						Pan
+						<Keyboard>H</Keyboard>
+					</Tooltip>
+				</TooltipTrigger>
+			</ToggleButtonGroup>
+			<Separator />
+			<TooltipTrigger delay={300}>
+				<Button variant="ghost" shape="full" aria-label="Undo">
+					<Icon name="arrow-uturn-left" />
+				</Button>
+				<Tooltip>
+					Undo
+					<Keyboard>⌘Z</Keyboard>
+				</Tooltip>
+			</TooltipTrigger>
+			<TooltipTrigger delay={300}>
+				<Button variant="ghost" shape="full" aria-label="Redo">
+					<Icon name="arrow-uturn-right" />
+				</Button>
+				<Tooltip>
+					Redo
+					<Keyboard>⇧⌘Z</Keyboard>
+				</Tooltip>
+			</TooltipTrigger>
+			<Separator />
+			<MenuTrigger>
+				<Button variant="ghost" aria-label={`Zoom, ${zoom}%`}>
+					<span className="tabular-nums">{zoom}%</span>
+				</Button>
+				<Menu placement="bottom" onAction={(key) => setZoom(key === 'fit' ? 64 : Number(key))}>
+					<MenuItem id="fit" textValue="Zoom to fit">
+						Zoom to fit
+						<Keyboard>⇧1</Keyboard>
+					</MenuItem>
+					<MenuSeparator />
+					<MenuItem id="50">50%</MenuItem>
+					<MenuItem id="100" textValue="100%">
+						100%
+						<Keyboard>⇧0</Keyboard>
+					</MenuItem>
+					<MenuItem id="200">200%</MenuItem>
+				</Menu>
+			</MenuTrigger>
+		</Toolbar>
 	);
 }
