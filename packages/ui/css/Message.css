@@ -1,0 +1,8 @@
+/* Tailwind reads Message.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/Message.js";
+@source "../lib/Button.js";
+@source "../lib/Field.js";
+@source "../lib/ProgressBar.js";
+@source "../lib/arriving.js";
+@source "../lib/tv.js";

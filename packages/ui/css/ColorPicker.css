@@ -1,0 +1,21 @@
+/* Tailwind reads ColorPicker.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/ColorPicker.js";
+@source "../lib/Button.js";
+@source "../lib/ColorArea.js";
+@source "../lib/ColorField.js";
+@source "../lib/ColorSlider.js";
+@source "../lib/ColorSwatch.js";
+@source "../lib/ColorThumb.js";
+@source "../lib/Dialog.js";
+@source "../lib/Field.js";
+@source "../lib/ListBox.js";
+@source "../lib/NumberField.js";
+@source "../lib/Popover.js";
+@source "../lib/ProgressBar.js";
+@source "../lib/Select.js";
+@source "../lib/Swatch.js";
+@source "../lib/TextField.js";
+@source "../lib/glyphs.js";
+@source "../lib/parseAnyColor.js";
+@source "../lib/tv.js";

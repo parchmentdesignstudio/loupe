@@ -8,6 +8,7 @@
   ],
   "files": [
     "lib",
+    "css",
     "styles",
     "base.css",
     "tokens.css"
@@ -27,10 +28,11 @@
     },
     "./base.css": "./base.css",
     "./tokens.css": "./tokens.css",
+    "./css/*": "./css/*",
     "./styles/*": "./styles/*"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node css.mjs",
     "check": "tsc -p tsconfig.json",
     "test": "vitest run",
     "dev": "vite --port 5199 --strictPort",

@@ -42,6 +42,17 @@ The UI’s components need React 19 and Tailwind 4. Import a brand, its theme an
 
 Or import Parchment’s own look directly with `@import "@parchment/loupe/tokens.css"`. `base.css` gathers `styles/theme.css`, `styles/components.css` and `@source "./lib"`, so a site with a brand of its own only imports its brand CSS alongside it. `styles/prose.css` and `styles/code-themes.css` are there too, for a site that wants Loupe’s prose and code styles. For zero-JS HTML/Markdown icons, import `@parchment/loupe/icons/css` and use `<span class="icon-arrow-up size-4" aria-hidden="true"></span>`.
 
+`@source "./lib"` has Tailwind read every component, so the site’s CSS has all their classes, whether it uses them or not: 177KB minified with Parchment’s tokens, or 28KB gzipped. To take only the components it uses, a site imports the same sheet from `css`, which leaves `lib` out, then the sheet in `css` for each component:
+
+```css
+@import "tailwindcss";
+@import "@parchment/loupe/css/tokens.css";
+@import "@parchment/loupe/css/Button.css";
+@import "@parchment/loupe/css/Select.css";
+```
+
+With a brand of its own, that’s `css/base.css` and the brand’s CSS. A component’s sheet is named for its file in `lib`, so `Dialog.css` covers `Modal` and `DialogTrigger` too, and `Field.css` covers `Label`, `Description` and `FieldError`. Each brings in what its component draws with, as `Select.css` does the list box and popover a select opens, so a site needs a sheet only for each component it imports. A component without its sheet has no styles, so add the sheet when the site starts to use it. Button on its own comes to 67KB, or 12KB gzipped, of which the tokens are 37KB and 7KB.
+
 Individual package branches (`#ui`, `#icons`, `#logos`, `#compose`) remain supported if a project only wants one standalone package.
 
 ## Tokens
@@ -262,6 +273,8 @@ The site needs React 19, and for Astro, `@astrojs/react`. Import the tokens afte
 @import '@parchment/ui/tokens.css';
 ```
 
+For only the components the site uses, import `@parchment/ui/css/tokens.css` in its place, then the sheet in `@parchment/ui/css` for each one, as [Use Loupe in a project](#use-loupe-in-a-project) sets out.
+
 ```jsx
 import { Button, Chip, ChipGroup } from '@parchment/ui'
 
@@ -334,7 +347,7 @@ Size bars, headers and rows by padding around their content, not a fixed height,
 | `pnpm ui` | The preview page, the palette and every component in its states, at localhost:5199 |
 | `pnpm test` | Vitest across the workspace, with an axe check for each component, then a check that the Elyx tokens match the brand and `styles/theme.css` |
 | `pnpm lint` | oxlint, with the accessibility rules on. The icons package and device aren’t linted yet |
-| `pnpm --filter @parchment/ui build` | Builds `lib`, which is committed so releases can install it |
+| `pnpm --filter @parchment/ui build` | Builds `lib`, then from its imports the sheets in `css`, a component at a time. Both are committed so releases can install them |
 | `pnpm --filter @parchment/ui site` | Builds the preview and puts it up at loupe.parchment.studio, with Wrangler signed in to Parchment Studio’s Cloudflare |
 
 ## Elyx
