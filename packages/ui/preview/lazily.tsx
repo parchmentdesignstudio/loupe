@@ -11,21 +11,29 @@ export type Fetched<P = object> = ((props?: P) => ReactNode) & { preload: () => 
  * module has arrived. Once it has, it draws at once, so a page that's fetched ahead with `preload` never waits
  */
 export function lazily<M extends object>(load: () => Promise<M>) {
-	let module: M | undefined;
 	let loading: Promise<M> | undefined;
-	const preload = () =>
-		(loading ??= load().then(
-			(loaded) => (module = loaded),
+	const preload = () => {
+		if (loading) return loading;
+		const fetching: Promise<M> = load().then(
+			(module) => {
+				// As React marks a promise it has waited for, so use() reads the module at once rather than suspending for a
+				// moment when it's already here, as it is for a page fetched ahead
+				Object.assign(fetching, { status: 'fulfilled', value: module });
+				return module;
+			},
 			(error: unknown) => {
 				// So Try again fetches it again, rather than failing as it did
 				loading = undefined;
 				throw error;
 			},
-		));
+		);
+		loading = fetching;
+		return fetching;
+	};
 	const named = <K extends keyof M>(name: K, given?: Partial<PropsOf<M[K]>>): Fetched<Partial<PropsOf<M[K]>>> =>
 		Object.assign(
 			function Lazy(props?: Partial<PropsOf<M[K]>>): ReactNode {
-				const Component = (module ?? use(preload()))[name] as ComponentType<Partial<PropsOf<M[K]>>>;
+				const Component = use(preload())[name] as ComponentType<Partial<PropsOf<M[K]>>>;
 				return <Component {...given} {...props} />;
 			},
 			{ preload },
