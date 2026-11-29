@@ -122,7 +122,7 @@ function Fill() {
 const gaps = { 0: '[--gap:0px]', 1: '[--gap:1px]', 2: '[--gap:2px]', 4: '[--gap:4px]' };
 /** A segmented control: a few toggle buttons side by side. With one choice, the default, one always stays chosen, and in a well a fill slides to it */
 export function ToggleButtonGroup({ size = 'medium', selectionMode = 'single', disallowEmptySelection = selectionMode === 'single', gap = 2, hasDividers = true, variant = selectionMode === 'multiple' ? 'raised' : 'well', width = 'hug', ...props }) {
-    return (_jsx(VariantContext, { value: variant, children: _jsx(AriaToggleButtonGroup, { "data-size": size, "data-divided": hasDividers || undefined, "data-width": width, selectionMode: selectionMode, disallowEmptySelection: disallowEmptySelection, ...props, className: composeRenderProps(props.className, (className) => toggleButtonGroup({ variant, width, className: [gaps[gap], className] })) }) }));
+    return (_jsx(VariantContext, { value: variant, children: _jsx(AriaToggleButtonGroup, { "data-size": size, "data-divided": hasDividers || undefined, "data-width": width, selectionMode: selectionMode, disallowEmptySelection: disallowEmptySelection, ...props, className: composeRenderProps(props.className, (className) => toggleButtonGroup({ orientation: props.orientation ?? 'horizontal', variant, width, className: [gaps[gap], className] })) }) }));
 }
 /** One button in a ToggleButtonGroup, where it needs an id, or a toggle on its own */
 export function ToggleButton(props) {

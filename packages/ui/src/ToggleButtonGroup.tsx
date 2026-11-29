@@ -163,7 +163,7 @@ export function ToggleButtonGroup({
 				selectionMode={selectionMode}
 				disallowEmptySelection={disallowEmptySelection}
 				{...props}
-				className={composeRenderProps(props.className, (className) => toggleButtonGroup({ variant, width, className: [gaps[gap], className] }))}
+				className={composeRenderProps(props.className, (className) => toggleButtonGroup({ orientation: props.orientation ?? 'horizontal', variant, width, className: [gaps[gap], className] }))}
 			/>
 		</VariantContext>
 	);
