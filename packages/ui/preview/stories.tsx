@@ -81,7 +81,8 @@ const modules = {
 
 export interface Story {
 	name: string;
-	render: () => ReactNode;
+	/** What it draws. One drawn from its page's module can fetch it ahead with `preload`, before the page is shown */
+	render: (() => ReactNode) & { preload?: () => Promise<unknown> };
 	/** Classes for the box it sits in, such as the layer a colour is for */
 	box?: string;
 	/** A ground of its own, such as the layer a colour is for. It's drawn as a padded, rounded area in place of the line above */

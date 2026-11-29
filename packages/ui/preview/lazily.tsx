@@ -2,6 +2,9 @@ import { type ComponentType, type ReactNode, use } from 'react';
 
 type PropsOf<T> = T extends ComponentType<infer P> ? P : never;
 
+/** A component from a module fetched when it's first drawn, which `preload` fetches ahead */
+export type Fetched<P = object> = ((props?: P) => ReactNode) & { preload: () => Promise<unknown> };
+
 /**
  * A module that's fetched the first time something from it is drawn, rather than with the preview, as each page's
  * stories are. Naming an export gives a component that draws it, with any props given here, and suspends until the
@@ -19,10 +22,13 @@ export function lazily<M extends object>(load: () => Promise<M>) {
 				throw error;
 			},
 		));
-	const named = <K extends keyof M>(name: K, given?: Partial<PropsOf<M[K]>>) =>
-		function Lazy(props?: Partial<PropsOf<M[K]>>): ReactNode {
-			const Component = (module ?? use(preload()))[name] as ComponentType<Partial<PropsOf<M[K]>>>;
-			return <Component {...given} {...props} />;
-		};
+	const named = <K extends keyof M>(name: K, given?: Partial<PropsOf<M[K]>>): Fetched<Partial<PropsOf<M[K]>>> =>
+		Object.assign(
+			function Lazy(props?: Partial<PropsOf<M[K]>>): ReactNode {
+				const Component = (module ?? use(preload()))[name] as ComponentType<Partial<PropsOf<M[K]>>>;
+				return <Component {...given} {...props} />;
+			},
+			{ preload },
+		);
 	return Object.assign(named, { preload });
 }

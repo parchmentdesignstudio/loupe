@@ -545,11 +545,26 @@ if (import.meta.hot) {
 	});
 }
 
-createRoot(document.getElementById('root')!).render(
-	<StrictMode>
-		<Root />
-	</StrictMode>,
-);
+// What a page draws, fetched before it's first drawn, so it comes up whole rather than its frame first and its stories
+// a moment later, which React would hold back while it shows a fallback
+function preloadPage(address: string) {
+	const path = forward(address) ?? address;
+	const entry = pageAt(path)?.entry;
+	const entries = entry?.id === 'blocks' ? blocks : entry ? [entry] : [];
+	return Promise.all([...(path === 'ui' ? [Category.preload()] : []), ...entries.flatMap(({ stories }) => stories.map((story) => story.render.preload?.()))]);
+}
+
+const root = createRoot(document.getElementById('root')!);
+// A page that can't be fetched is drawn all the same, as its stories show what went wrong
+void preloadPage(read())
+	.catch(() => {})
+	.then(() =>
+		root.render(
+			<StrictMode>
+				<Root />
+			</StrictMode>,
+		),
+	);
 
 // Shiki and its TSX grammar, which highlight only imports when it's first called, loaded once the page is idle, so the
 // first Code block to need them doesn't wait. Safari has no requestIdleCallback, so it waits a moment instead
