@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from 'react';
 import { Focusable } from 'react-aria-components';
 import details from 'virtual:details';
+import defaults from 'virtual:details/defaults';
 import { Popover, PreviewTrigger } from '../src/index.js';
 import type { Detail, Prop, Use } from './details.mjs';
 import { Aria, Header, Part, Source, groupBy } from './inspector.js';
@@ -12,8 +13,8 @@ type Sample = (props: Record<string, unknown>) => ReactNode;
 
 const documented = (detail?: Detail): detail is Detail => detail?.kind === 'component' && Boolean(detail.props?.length || detail.rest?.length);
 
-/** Whether a page has exports to list, for the contents beside it */
-export const hasReference = (entry?: Entry) => entry?.exports?.some((name) => details.components[name]) ?? false;
+/** Whether a page has exports to list, for the contents beside it, from the defaults alone so it needs none of the rest */
+export const hasReference = (entry?: Entry) => entry?.exports?.some((name) => name in defaults) ?? false;
 
 const chip = 'rounded-md bg-bleed/8 px-1.5 py-0.5 font-mono text-label text-ink';
 

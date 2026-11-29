@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, isValidElement } from 'react';
-import details from 'virtual:details';
+import defaults from 'virtual:details/defaults';
 import { nameOf } from './names.js';
 
 // A playground's component as JSX to paste, from the element it renders. Handlers and render functions are left out, as
@@ -10,7 +10,7 @@ import { nameOf } from './names.js';
 const outside: Record<string, Record<string, string>> = { Icon: { variant: "'solid'", size: '16' } };
 
 const isDefault = (component: string, prop: string, value: unknown) => {
-	const fallback = details.components[component]?.props?.find((entry) => entry.name === prop)?.default ?? outside[component]?.[prop];
+	const fallback = defaults[component]?.[prop] ?? outside[component]?.[prop];
 	return fallback !== undefined && fallback === (typeof value === 'string' ? `'${value}'` : String(value));
 };
 

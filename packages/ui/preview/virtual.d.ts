@@ -2,6 +2,11 @@ declare module 'virtual:details' {
 	const details: import('./details.mjs').Details;
 	export default details;
 }
+declare module 'virtual:details/defaults' {
+	/** Each export's props' defaults as written, such as 'medium', by its name. Every export with details is in it */
+	const defaults: Partial<Record<string, Partial<Record<string, string>>>>;
+	export default defaults;
+}
 declare module 'virtual:highlighted-code' {
 	/** Each Code playground sample as Shiki's HTML, by highlightKey */
 	const highlighted: Partial<Record<string, string>>;
