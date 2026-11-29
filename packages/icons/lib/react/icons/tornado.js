@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const Tornado = /*#__PURE__*/ createIcon("Tornado", "tornado", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M2 2h12a.5.5 0 0 1 .5.5V3a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5v-.5A.5.5 0 0 1 2 2m1.75 2.75h9.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5h-9.5a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5M6 7.5h6.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V8a.5.5 0 0 1 .5-.5m1 2.75h4a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5M9 13h1.75a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5H9a.5.5 0 0 1-.5-.5v-.5A.5.5 0 0 1 9 13\"/>"}})
+export default Tornado

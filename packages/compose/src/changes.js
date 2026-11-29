@@ -16,6 +16,7 @@ export function sourceOf(element) {
   const file = element.getAttribute('data-astro-source-file') ?? kept['data-astro-source-file']
   const place = element.getAttribute('data-astro-source-loc') ?? kept['data-astro-source-loc']
   if (!file) return null
+  // oxlint-disable-next-line eslint/no-underscore-dangle -- Astro's dev toolbar global name
   const root = globalThis.__astro_dev_toolbar__?.root ?? ''
   return `${root && file.startsWith(root) ? file.slice(root.length) : file}${place ? `:${place}` : ''}`
 }
@@ -45,35 +46,37 @@ export function describe(element, isNew = () => false) {
   return `${tag}>${text ? ` “${short(text, 48)}”` : ''} (${sourceOf(element) ?? pathOf(element, isNew)})`
 }
 
+const inDocument = (first, second) => (first.compareDocumentPosition(second) & 4 ? -1 : 1)
+
+const written = (values) =>
+  [...gatherPadding(values)]
+    .map(([property, value]) => {
+      const classes = spacingClasses(property, value)
+      const fills = property === 'font-size' && /cqi$|vw$/.test(value)
+      return `${property}: ${value}${classes ? ` (${classes})` : ''}${fills ? ' (sized so the text fills its width, which text-fit: grow does by itself in browsers that have it)' : ''}`
+    })
+    .join('; ')
+
 /**
  * The changes as a numbered list. `record` holds what Compose has touched: `groups`, the wrappers it added,
  * `removed`, the wrappers it took away, each described as it was, `moved`, the neighbours each reordered element began between, and `styles`, what it set, in `layers` by the breakpoint each applies from
  */
 export function summarise(record, { path = '/', width = 0, breakpoints = {} } = {}) {
-  const inDocument = (first, second) => (first.compareDocumentPosition(second) & 4 ? -1 : 1)
-  const groups = [...record.groups].filter((group) => group.isConnected).sort(inDocument)
-  const copies = [...(record.copies ?? [])].filter(([copy]) => copy.isConnected).sort(([first], [second]) => inDocument(first, second))
+  const groups = [...record.groups].filter((group) => group.isConnected).toSorted(inDocument)
+  const copies = [...(record.copies ?? [])].filter(([copy]) => copy.isConnected).toSorted(([first], [second]) => inDocument(first, second))
   const isNew = (element) => record.groups.has(element) || Boolean(record.copies?.has(element))
   const name = (element) => {
     if (record.groups.has(element)) return `the new <div> from ${groups.indexOf(element) + 1}`
     const copy = copies.findIndex(([made]) => made === element)
     return copy < 0 ? describe(element, isNew) : `the copy from ${groups.length + copy + 1}`
   }
-  const written = (values) =>
-    [...gatherPadding(values)]
-      .map(([property, value]) => {
-        const classes = spacingClasses(property, value)
-        const fills = property === 'font-size' && /cqi$|vw$/.test(value)
-        return `${property}: ${value}${classes ? ` (${classes})` : ''}${fills ? ' (sized so the text fills its width, which text-fit: grow does by itself in browsers that have it)' : ''}`
-      })
-      .join('; ')
   // What's set for every width first, then what only applies from a breakpoint up, narrowest first
   const declarations = (element) => {
     const entry = record.styles.get(element)
     const layers = [...(entry?.layers ?? [['base', entry?.set ?? new Map()]])].filter(([, values]) => values.size)
     return layers
-      .sort(([first], [second]) => (breakpoints[first] ?? 0) - (breakpoints[second] ?? 0))
-      .map(([name, values]) => (name === 'base' ? written(values) : `From ${name}${breakpoints[name] ? ` (${breakpoints[name]}px)` : ''}: ${written(values)}`))
+      .toSorted(([first], [second]) => (breakpoints[first] ?? 0) - (breakpoints[second] ?? 0))
+      .map(([layerName, values]) => (layerName === 'base' ? written(values) : `From ${layerName}${breakpoints[layerName] ? ` (${breakpoints[layerName]}px)` : ''}: ${written(values)}`))
       .join('\n   ')
   }
   const items = []
@@ -100,7 +103,7 @@ export function summarise(record, { path = '/', width = 0, breakpoints = {} } = 
     items.push(`Move ${name(element)} ${next ? `to before ${name(next)}` : `to the end of ${name(element.parentElement)}`}`)
   }
   // Siblings given the same thing, as the children of a new grid are, read as one change
-  const styled = [...record.styles.keys()].filter((element) => element.isConnected && !record.groups.has(element) && declarations(element)).sort(inDocument)
+  const styled = [...record.styles.keys()].filter((element) => element.isConnected && !record.groups.has(element) && declarations(element)).toSorted(inDocument)
   const alike = Map.groupBy(styled, (element) => element.parentElement)
   for (const [parent, siblings] of alike) {
     for (const [text, elements] of Map.groupBy(siblings, declarations)) {

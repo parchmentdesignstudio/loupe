@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type ButtonProps as AriaButtonProps } from 'react-aria-components';
+import { type ButtonProps as AriaButtonProps } from 'react-aria-components/Button';
 import type { VariantProps } from 'tailwind-variants';
 export declare const button: import("tailwind-variants").TVReturnType<{
     variant: {

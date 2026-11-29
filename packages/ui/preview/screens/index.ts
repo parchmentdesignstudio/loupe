@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { ChatScreen } from './chat.js';
 import { LeadsScreen } from './leads.js';
 
 // Whole screens built from loupe alone, each at its own address and filling the window, to see how the components hold
@@ -18,6 +19,12 @@ export const screens: Screen[] = !import.meta.env.DEV ? [] : [
 		name: 'Leads',
 		description: 'A CRM’s list of leads: a sidebar of sections, search, filters, tabs by status, a sortable table you can choose rows in, and pages',
 		render: LeadsScreen,
+	},
+	{
+		id: 'chat',
+		name: 'Chat',
+		description: 'An assistant in a bookkeeping app, with every part a chat uses in place: conversations that answer, ask first, are turned down, fail and are stopped, to step through or play',
+		render: ChatScreen,
 	},
 ];
 

@@ -1,20 +1,6 @@
-import { type ReactNode, createContext, useContext, useMemo, useRef, useState } from 'react';
-import {
-	Button as AriaButton,
-	Link as AriaLink,
-	NavigationTree as AriaNavigationTree,
-	NavigationTreeHeader as AriaNavigationTreeHeader,
-	type NavigationTreeHeaderProps,
-	NavigationTreeItem as AriaNavigationTreeItem,
-	NavigationTreeItemContent as AriaNavigationTreeItemContent,
-	type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps,
-	type NavigationTreeItemProps,
-	type NavigationTreeProps as AriaNavigationTreeProps,
-	NavigationTreeSection as AriaNavigationTreeSection,
-	type NavigationTreeSectionProps,
-	type Key,
-	type PressEvent,
-} from 'react-aria-components';
+import { type ReactNode, createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { PressEvent } from 'react-aria-components/Button';
+import { Button as AriaButton, Link as AriaLink, NavigationTree as AriaNavigationTree, NavigationTreeHeader as AriaNavigationTreeHeader, type NavigationTreeHeaderProps, NavigationTreeItem as AriaNavigationTreeItem, NavigationTreeItemContent as AriaNavigationTreeItemContent, type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps, type NavigationTreeItemProps, type NavigationTreeProps as AriaNavigationTreeProps, NavigationTreeSection as AriaNavigationTreeSection, type NavigationTreeSectionProps, type Key } from 'react-aria-components/NavigationTree';
 import { TriangleDown } from './glyphs.js';
 import { header } from './Header.js';
 import { composeClassName, focusRing, tv } from './tv.js';
@@ -41,7 +27,9 @@ export function NavigationTree<T extends object>({ hasTitles = false, hasIcons =
 
 	// What every item reads is the same from one page to the next, so moving to a page doesn't draw them all again
 	const route = useRef(props.selectedRoute);
-	route.current = props.selectedRoute;
+	useLayoutEffect(() => {
+		route.current = props.selectedRoute;
+	});
 	const context = useMemo(() => {
 		const press = (event: PressEvent) => {
 			const href = event.target.getAttribute('href');
@@ -127,7 +115,7 @@ function CurrentMark({ depth, hasIcons }: { depth: number; hasIcons: boolean }) 
 
 // The triangle is drawn at 12px rather than its 16px, so it sits quietly by the text. It points along the line while
 // closed, and turns down to open
-const triangle = 'size-3 shrink-0 fill-current transition-transform duration-fast ease-standard motion-reduce:transition-none';
+const triangle = 'size-3 shrink-0 fill-current transition-transform duration-fast ease-move motion-reduce:transition-none';
 
 /**
  * An item’s text, with the link React Aria gives each item laid over its row, so the text can sit beside the triangle that
@@ -181,7 +169,7 @@ export function NavigationTreeItemContent({ children, icon }: NavigationTreeItem
 								slot="chevron"
 								className={(state) =>
 									// The triangle sits right by the text, in its colour, with the space to press it reaching past it
-									focusRing({ ...state, className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1', isTitle ? 'text-muted' : 'text-ink'].join(' ') })
+									focusRing({ ...state, className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') })
 								}
 							>
 								<TriangleDown className={values.isExpanded ? triangle : `${triangle} -rotate-90 rtl:rotate-90`} />

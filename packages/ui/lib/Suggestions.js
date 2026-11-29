@@ -1,6 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { createContext, useContext } from 'react';
-import { Group } from 'react-aria-components';
+import { Group } from 'react-aria-components/Group';
 import { Button } from './Button.js';
 import { ChevronRight } from './glyphs.js';
 import { TextEffect } from './TextEffect.js';

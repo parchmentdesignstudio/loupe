@@ -1,23 +1,26 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
-const key = 'on-off-labels';
+const key = 'loupe:on-off-labels';
+const legacyKey = 'on-off-labels';
 const listeners = new Set<() => void>();
 
 // Kept between visits where the browser lets it, and forgotten quietly where it doesn't
-let current = (() => {
+function read() {
 	try {
-		return localStorage.getItem(key) === 'on';
+		return (localStorage.getItem(key) ?? localStorage.getItem(legacyKey)) === 'on';
 	} catch {
 		return false;
 	}
-})();
+}
+
+let current: boolean | null = null;
+const get = (): boolean => (current ??= read());
 
 // The on-off-labels variant reads the attribute on the root, and turns on by itself where the system asks for more contrast
 const apply = () => {
-	document.documentElement.toggleAttribute('data-on-off-labels', current);
+	if (typeof document === 'undefined') return;
+	document.documentElement.toggleAttribute('data-on-off-labels', get());
 };
-
-if (typeof document !== 'undefined') apply();
 
 export function setOnOffLabels(isOn: boolean) {
 	current = isOn;
@@ -36,8 +39,11 @@ export function useOnOffLabels() {
 			listeners.add(listener);
 			return () => listeners.delete(listener);
 		},
-		() => current,
+		get,
 		() => false,
 	);
+	useEffect(() => {
+		apply();
+	}, []);
 	return [isOn, setOnOffLabels] as const;
 }

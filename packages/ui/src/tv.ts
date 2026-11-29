@@ -1,13 +1,18 @@
 // Parchment's tv(), with the merge taught the tokens' class names. Otherwise it reads
-// text-body (a size) and text-ink (a colour) as the same thing, and drops one
-import { composeRenderProps } from 'react-aria-components';
+// text-body (a size) and text-ink (a colour) as the same thing, and drops one, and keeps both of duration-fast and
+// duration-base, leaving which wins to the stylesheet's order
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { createTV, extendTailwindMerge, type TWMergeConfig } from 'tailwind-variants/config';
 
 const twMergeConfig = {
 	extend: {
 		theme: {
 			text: ['body', 'control', 'label', 'title'],
+			ease: ['standard', 'move', 'exit', 'spring'],
 			shadow: ['raised', 'button', 'button-lifted', ...['primary', 'quiet', 'danger'].flatMap((variant) => [`button-${variant}`, `button-${variant}-lifted`, `button-${variant}-bevel`]), 'floating', 'overlay', 'invalid'],
+		},
+		classGroups: {
+			duration: [{ duration: ['fast', 'base', 'slow'] }],
 		},
 	},
 } satisfies TWMergeConfig;

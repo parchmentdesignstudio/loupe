@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Input, TextArea, TextField as AriaTextField } from 'react-aria-components';
+import { Input, TextArea, TextField as AriaTextField } from 'react-aria-components/TextField';
 import { boxField, boxLabel, Description, FieldError, Label, readOnly } from './Field.js';
 import { composeClassName, tv } from './tv.js';
 // Control text, which is 16px on touch screens, as iOS zooms into anything smaller. Like a button, the padding and the
@@ -23,10 +23,10 @@ export const textFieldInput = tv({
             true: 'outline-2',
         },
         isInvalid: {
-            true: 'outline-danger shadow-invalid',
+            true: 'outline-danger shadow-invalid forced-colors:outline-1 forced-colors:outline-[Mark]',
         },
         isDisabled: {
-            true: 'bg-bleed/12 text-muted shadow-none',
+            true: 'bg-bleed/12 text-muted shadow-none forced-colors:text-[GrayText]',
         },
     },
     // Filled is already grey, so disabled goes lighter rather than darker

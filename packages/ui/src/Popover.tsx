@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { OverlayArrow, Popover as AriaPopover, type PopoverProps as AriaPopoverProps, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { OverlayArrow, Popover as AriaPopover, type PopoverProps as AriaPopoverProps } from 'react-aria-components/Popover';
 import { tv } from './tv.js';
 
 // Shared by popovers and the lists of selects, combo boxes and menus

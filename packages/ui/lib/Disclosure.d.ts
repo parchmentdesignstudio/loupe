@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
-import { type DisclosureGroupProps as AriaDisclosureGroupProps, type DisclosurePanelProps as AriaDisclosurePanelProps, type DisclosureProps as AriaDisclosureProps } from 'react-aria-components';
+import { type DisclosurePanelProps as AriaDisclosurePanelProps, type DisclosureProps as AriaDisclosureProps } from 'react-aria-components/Disclosure';
+import { type DisclosureGroupProps as AriaDisclosureGroupProps } from 'react-aria-components/DisclosureGroup';
 import type { Size } from './Field.js';
 export interface DisclosureGroupProps extends AriaDisclosureGroupProps {
     /** Medium for questions and answers, divided by lines. Small for navigation, or a title over its description */
@@ -17,11 +18,14 @@ export interface DisclosureHeaderProps {
     children: ReactNode;
     /** The heading's level, 3 unless set */
     level?: number;
+    /** What turns as it opens: a chevron, or a triangle, as a navigation tree's folder has, for a line among others such
+        as a step in a reply */
+    indicator?: 'chevron' | 'triangle';
     /** Classes for the header's button, such as padding to line it up with what's beside it */
     className?: string;
 }
-/** A heading whose button opens and closes its disclosure, with a chevron that turns as it does */
-export declare function DisclosureHeader({ children, level, className }: DisclosureHeaderProps): import("react").JSX.Element;
+/** A heading whose button opens and closes its disclosure, with a chevron or triangle that turns as it does */
+export declare function DisclosureHeader({ children, level, indicator, className }: DisclosureHeaderProps): import("react").JSX.Element;
 export interface DisclosurePanelProps extends Omit<AriaDisclosurePanelProps, 'children'> {
     children: ReactNode;
 }

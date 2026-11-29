@@ -1,3 +1,4 @@
+import { User } from '@react-aria/test-utils';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -38,6 +39,35 @@ describe('Select', () => {
 		);
 		expect(screen.getByText('Choose a service')).toBeTruthy();
 	});
+
+	it('supports multiple selection', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		render(
+			<Select selectionMode="multiple" label="Services" items={services} onChange={onChange}>
+				{(item) => <ListBoxItem id={item.id}>{item.name}</ListBoxItem>}
+			</Select>,
+		);
+		await user.click(screen.getByRole('button', { name: /Services/ }));
+		const listbox = await screen.findByRole('listbox');
+		await user.click(within(listbox).getByRole('option', { name: 'Brand identity' }));
+		await user.click(within(listbox).getByRole('option', { name: 'Typeface' }));
+		expect(onChange).toHaveBeenLastCalledWith(['identity', 'type']);
+	});
+
+	it.each(['mouse', 'keyboard', 'touch'] as const)('selects an option via %s', async (interactionType) => {
+		const testUser = new User({ interactionType });
+		const onChange = vi.fn();
+		render(
+			<Select label="Service" placeholder="Choose a service" items={services} onChange={onChange}>
+				{(item) => <ListBoxItem id={item.id}>{item.name}</ListBoxItem>}
+			</Select>,
+		);
+		const select = testUser.createTester('Select', { root: screen.getByRole('button', { name: /Service/ }) });
+		await select.toggleOptionSelection({ option: 'Typeface' });
+		expect(onChange).toHaveBeenLastCalledWith('type');
+		expect(select.getTrigger().textContent).toContain('Typeface');
+	});
 });
 
 describe('ComboBox', () => {
@@ -51,6 +81,34 @@ describe('ComboBox', () => {
 		await user.type(screen.getByRole('combobox', { name: 'Service' }), 'type');
 		const listbox = await screen.findByRole('listbox');
 		expect(within(listbox).getAllByRole('option').map((o) => o.textContent)).toEqual(['Typeface']);
+	});
+
+	it('supports multiple selection', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		render(
+			<ComboBox selectionMode="multiple" label="Services" defaultItems={services} onChange={onChange}>
+				{(item) => <ListBoxItem id={item.id}>{item.name}</ListBoxItem>}
+			</ComboBox>,
+		);
+		await user.click(screen.getByRole('button', { name: /Show suggestions/ }));
+		const listbox = await screen.findByRole('listbox');
+		await user.click(within(listbox).getByRole('option', { name: 'Brand identity' }));
+		await user.click(within(listbox).getByRole('option', { name: 'Website' }));
+		expect(onChange).toHaveBeenLastCalledWith(['identity', 'website']);
+	});
+
+	it.each(['mouse', 'keyboard'] as const)('picks an option via %s', async (interactionType) => {
+		const testUser = new User({ interactionType });
+		const onChange = vi.fn();
+		render(
+			<ComboBox data-testid="service-combobox" label="Service" defaultItems={services} onChange={onChange}>
+				{(item) => <ListBoxItem id={item.id}>{item.name}</ListBoxItem>}
+			</ComboBox>,
+		);
+		const combobox = testUser.createTester('ComboBox', { root: screen.getByTestId('service-combobox') });
+		await combobox.toggleOptionSelection({ option: 'Website' });
+		expect(onChange).toHaveBeenLastCalledWith('website');
 	});
 });
 

@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useContext } from 'react';
-import { Cell as AriaCell, Collection, Column as AriaColumn, ResizableTableContainer, Row as AriaRow, Table as AriaTable, TableBody as AriaTableBody, TableHeader as AriaTableHeader, TableLoadMoreItem as AriaTableLoadMoreItem, TableStateContext, composeRenderProps, useTableOptions, } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Cell as AriaCell, Collection, Column as AriaColumn, ResizableTableContainer, Row as AriaRow, Table as AriaTable, TableBody as AriaTableBody, TableHeader as AriaTableHeader, TableLoadMoreItem as AriaTableLoadMoreItem, TableStateContext, useTableOptions } from 'react-aria-components/Table';
 import { Button } from './Button.js';
 import { Checkbox } from './Checkbox.js';
 import { ChevronDown, Ellipsis } from './glyphs.js';

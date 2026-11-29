@@ -214,6 +214,28 @@
 	--ease-spring: var(--ease-spring);
 }
 
+/* Where something starts as it arrives, as @starting-style, unless something around it is arriving too, which useArriving
+   marks with data-arriving for its first frames. So a reply that comes with its steps rises once, rather than each step
+   rising again inside it, and a conversation that opens with its history shows it in place */
+@custom-variant arrive {
+	&:not([data-arriving] *) {
+		@starting-style {
+			@slot;
+		}
+	}
+}
+
+/* For marks that say a state in more than colour, such as a switch's | and O. On where an app sets data-on-off-labels
+   on the root or around part of a page, as useOnOffLabels does, and wherever the system asks for more contrast */
+@custom-variant on-off-labels {
+	&:where([data-on-off-labels], [data-on-off-labels] *) {
+		@slot;
+	}
+	@media (prefers-contrast: more) {
+		@slot;
+	}
+}
+
 /* How overlays come and go. React Aria waits for an exit to finish before removing the overlay */
 @theme {
 	--animate-enter: enter 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
@@ -275,6 +297,9 @@
 @keyframes drawer-backdrop {
 	from {
 		opacity: 0;
+	}
+	to {
+		opacity: 1;
 	}
 }
 

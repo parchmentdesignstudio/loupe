@@ -1,6 +1,8 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useId } from 'react';
-import { Button, ColorPicker as AriaColorPicker, DialogTrigger } from 'react-aria-components';
+import { Button } from 'react-aria-components/Button';
+import { ColorPicker as AriaColorPicker } from 'react-aria-components/ColorPicker';
+import { DialogTrigger } from 'react-aria-components/Dialog';
 import { ColorArea } from './ColorArea.js';
 import { ColorField } from './ColorField.js';
 import { ColorSlider } from './ColorSlider.js';

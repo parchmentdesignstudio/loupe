@@ -1,6 +1,8 @@
 import { type ReactNode } from 'react';
-import { type DropZoneProps as AriaDropZoneProps, type FileTriggerProps } from 'react-aria-components';
-export { isFileDropItem, type FileTriggerProps } from 'react-aria-components';
+import { type DropZoneProps as AriaDropZoneProps } from 'react-aria-components/DropZone';
+import { type FileTriggerProps } from 'react-aria-components/FileTrigger';
+export { type FileTriggerProps } from 'react-aria-components/FileTrigger';
+export { isFileDropItem } from 'react-aria-components/useDrop';
 /** Opens the file picker from the Button inside it. In a DropZone, it takes the zone's acceptedFileTypes unless given its own */
 export declare function FileTrigger(props: FileTriggerProps): import("react").JSX.Element;
 export declare const dropZone: import("tailwind-variants").TVReturnType<{

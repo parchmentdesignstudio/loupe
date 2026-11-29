@@ -1,4 +1,4 @@
-import { type ListBoxItemProps, type ListBoxProps, type ListBoxSectionProps } from 'react-aria-components';
+import { type ListBoxItemProps, type ListBoxProps, type ListBoxSectionProps } from 'react-aria-components/ListBox';
 import { type ReactNode } from 'react';
 export type { ListBoxItemProps, ListBoxProps, ListBoxSectionProps };
 /** A list of options, as in a select or combo box */

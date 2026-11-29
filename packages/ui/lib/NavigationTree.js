@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { createContext, useContext, useMemo, useRef, useState } from 'react';
-import { Button as AriaButton, Link as AriaLink, NavigationTree as AriaNavigationTree, NavigationTreeHeader as AriaNavigationTreeHeader, NavigationTreeItem as AriaNavigationTreeItem, NavigationTreeItemContent as AriaNavigationTreeItemContent, NavigationTreeSection as AriaNavigationTreeSection, } from 'react-aria-components';
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Button as AriaButton, Link as AriaLink, NavigationTree as AriaNavigationTree, NavigationTreeHeader as AriaNavigationTreeHeader, NavigationTreeItem as AriaNavigationTreeItem, NavigationTreeItemContent as AriaNavigationTreeItemContent, NavigationTreeSection as AriaNavigationTreeSection } from 'react-aria-components/NavigationTree';
 import { TriangleDown } from './glyphs.js';
 import { header } from './Header.js';
 import { composeClassName, focusRing, tv } from './tv.js';
@@ -11,7 +11,9 @@ export function NavigationTree({ hasTitles = false, hasIcons = false, hasFolderT
     const selectedRoute = pressed && pressed.from === props.selectedRoute ? pressed.href : props.selectedRoute;
     // What every item reads is the same from one page to the next, so moving to a page doesn't draw them all again
     const route = useRef(props.selectedRoute);
-    route.current = props.selectedRoute;
+    useLayoutEffect(() => {
+        route.current = props.selectedRoute;
+    });
     const context = useMemo(() => {
         const press = (event) => {
             const href = event.target.getAttribute('href');
@@ -79,7 +81,7 @@ function CurrentMark({ depth, hasIcons }) {
 }
 // The triangle is drawn at 12px rather than its 16px, so it sits quietly by the text. It points along the line while
 // closed, and turns down to open
-const triangle = 'size-3 shrink-0 fill-current transition-transform duration-fast ease-standard motion-reduce:transition-none';
+const triangle = 'size-3 shrink-0 fill-current transition-transform duration-fast ease-move motion-reduce:transition-none';
 export function NavigationTreeItemContent({ children, icon }) {
     const tree = useContext(TreeContext);
     return (_jsx(AriaNavigationTreeItemContent, { children: (values) => {
@@ -98,6 +100,6 @@ export function NavigationTreeItemContent({ children, icon }) {
                                     : 'font-(family-name:--typeface-body) text-control font-(--weight-medium) text-ink',
                         ].join(' '), style: { paddingInlineStart: textAt(depth, tree?.hasIcons) }, children: [icon && _jsx("span", { className: isTitle ? 'flex shrink-0 [&>svg]:size-3' : 'flex shrink-0 [&>svg]:size-3.5', children: icon }), _jsx("span", { className: "min-w-0 truncate", children: text })] }), values.hasChildItems && (isTitle || tree?.hasFolderTriangles !== false) && (_jsx(AriaButton, { slot: "chevron", className: (state) => 
                         // The triangle sits right by the text, in its colour, with the space to press it reaching past it
-                        focusRing({ ...state, className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1', isTitle ? 'text-muted' : 'text-ink'].join(' ') }), children: _jsx(TriangleDown, { className: values.isExpanded ? triangle : `${triangle} -rotate-90 rtl:rotate-90` }) }))] }));
+                        focusRing({ ...state, className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') }), children: _jsx(TriangleDown, { className: values.isExpanded ? triangle : `${triangle} -rotate-90 rtl:rotate-90` }) }))] }));
         } }));
 }

@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from './Button.js';
 import { Tooltip, TooltipTrigger } from './Tooltip.js';
 import { tv } from './tv.js';
@@ -148,13 +148,20 @@ export function Code({ code: text, html, title, theme, isCopyable = true, copyIc
         return () => clearTimeout(timer);
     }, [isCopied]);
     const label = isCopied ? 'Copied' : 'Copy';
-    const onCopy = () => void navigator.clipboard.writeText(withoutNotes(text)).then(() => setCopied(true));
+    const onCopy = () => {
+        if (!navigator.clipboard?.writeText)
+            return;
+        void navigator.clipboard
+            .writeText(withoutNotes(text))
+            .then(() => setCopied(true))
+            .catch(() => { });
+    };
     const copy = isCopyable &&
-        (copyIcon ? (_jsxs(TooltipTrigger, { children: [_jsx(Button, { variant: title == null ? 'outline' : 'ghost', size: "small", "aria-label": label, onPress: onCopy, children: _jsxs("span", { className: swap(), children: [_jsx("span", { className: isCopied ? gone() : undefined, children: copyIcon }), _jsx("span", { className: isCopied ? undefined : gone(), children: copiedIcon ?? copyIcon })] }) }), _jsx(Tooltip, { children: label })] })) : (_jsx(Button, { variant: title == null ? 'outline' : 'ghost', size: "small", onPress: onCopy, children: label })));
-    const { removed, added } = changesIn(html);
+        (copyIcon ? (_jsxs(TooltipTrigger, { children: [_jsx(Button, { variant: title == null ? 'outline' : 'ghost', size: "small", "aria-label": label, onPress: onCopy, children: _jsxs("span", { className: swap(), children: [_jsx("span", { "aria-hidden": "true", className: isCopied ? gone() : undefined, children: copyIcon }), _jsx("span", { "aria-hidden": "true", className: isCopied ? undefined : gone(), children: copiedIcon ?? copyIcon })] }) }), _jsx(Tooltip, { children: label })] })) : (_jsx(Button, { variant: title == null ? 'outline' : 'ghost', size: "small", onPress: onCopy, children: label })));
+    const { removed, added } = useMemo(() => changesIn(html), [html]);
     const folders = typeof title === 'string' ? title.split('/') : [];
     const file = folders.pop();
     return (_jsxs("figure", { "data-code-theme": theme === 'loupe' ? undefined : theme, className: base({ className }), children: [title != null ? (_jsxs("figcaption", { className: bar(), children: [_jsxs("span", { className: name(), children: [file == null
                                 ? title
-                                : folders.map((each, i) => (_jsxs("span", { className: folder(), children: [each, " /", ' '] }, i))), file] }), (removed > 0 || added > 0) && (_jsxs("span", { className: changes(), children: [_jsxs("span", { className: "sr-only", children: [removed, " ", removed === 1 ? 'line' : 'lines', " removed, ", added, " added"] }), _jsxs("span", { "aria-hidden": true, className: "text-code-remove-edge", children: ["\u2212", removed] }), _jsxs("span", { "aria-hidden": true, className: "text-code-add-edge", children: ["+", added] })] })), copy] })) : null, html ? (_jsx("div", { className: body(), dangerouslySetInnerHTML: { __html: html } })) : (_jsx("div", { className: body(), children: _jsx("pre", { children: _jsx("code", { className: plain(), children: withoutNotes(text).replace(/\n$/, '') }) }) })), title == null && copy && (_jsx("div", { className: aside(), children: _jsx("div", { className: line(), children: _jsx("div", { className: ground(), children: copy }) }) }))] }));
+                                : folders.map((each, i) => (_jsxs("span", { className: folder(), children: [each, " /", ' '] }, i))), file] }), (removed > 0 || added > 0) && (_jsxs("span", { className: changes(), children: [_jsxs("span", { className: "sr-only", children: [removed, " ", removed === 1 ? 'line' : 'lines', " removed, ", added, " added"] }), _jsxs("span", { "aria-hidden": true, className: "text-code-remove-edge", children: ["\u2212", removed] }), _jsxs("span", { "aria-hidden": true, className: "text-code-add-edge", children: ["+", added] })] })), copy] })) : null, html ? (_jsx("div", { className: body(), dangerouslySetInnerHTML: { __html: html } })) : (_jsx("div", { className: body(), children: _jsx("pre", { children: _jsx("code", { className: plain(), children: withoutNotes(text).replace(/\n$/, '') }) }) })), title == null && copy && (_jsx("div", { className: aside(), children: _jsx("div", { className: line(), children: _jsx("div", { className: ground(), children: copy }) }) })), isCopyable && (_jsx("output", { "aria-live": "polite", className: "sr-only", children: isCopied ? 'Copied' : '' }))] }));
 }

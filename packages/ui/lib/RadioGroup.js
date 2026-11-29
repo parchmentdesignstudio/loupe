@@ -1,13 +1,14 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Radio as AriaRadio, RadioGroup as AriaRadioGroup, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Radio as AriaRadio, RadioGroup as AriaRadioGroup } from 'react-aria-components/RadioGroup';
 import { choice } from './Checkbox.js';
 import { Description, FieldError, Label } from './Field.js';
 import { composeClassName, focusRing, tv } from './tv.js';
 // White whether chosen or not, as a checkbox is, with an ink dot that grows in when it's chosen
 const dot = tv({
     slots: {
-        base: 'my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-full bg-(--radio-fill,var(--color-raised)) shadow-raised [--shadow-raised-color:var(--radio-shadow)] transition-[scale] duration-fast ease-standard motion-reduce:transition-none [[data-show-focus]>&]:outline-2',
-        mark: 'size-1.5 rounded-full bg-(--radio-dot,var(--color-ink)) transition-[scale] motion-reduce:transition-none',
+        base: 'my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-full bg-(--radio-fill,var(--color-raised)) shadow-raised [--shadow-raised-color:var(--radio-shadow)] transition-[scale] duration-fast ease-standard forced-colors:border forced-colors:border-[ButtonText] motion-reduce:transition-none [[data-show-focus]>&]:outline-2',
+        mark: 'size-1.5 rounded-full bg-(--radio-dot,var(--color-ink)) transition-[scale] forced-colors:bg-[ButtonText] motion-reduce:transition-none',
     },
     variants: {
         isSelected: {
@@ -18,10 +19,10 @@ const dot = tv({
             true: { base: 'scale-(--radio-press-scale)' },
         },
         isInvalid: {
-            true: { base: 'shadow-invalid', mark: 'bg-danger' },
+            true: { base: 'shadow-invalid forced-colors:border-[Mark]', mark: 'bg-danger forced-colors:bg-[Mark]' },
         },
         isDisabled: {
-            true: { base: 'bg-bleed/12 shadow-none', mark: 'bg-muted' },
+            true: { base: 'bg-bleed/12 shadow-none forced-colors:border-[GrayText]', mark: 'bg-muted forced-colors:bg-[GrayText]' },
         },
     },
 });

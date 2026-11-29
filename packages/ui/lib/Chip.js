@@ -1,5 +1,7 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { Button as AriaButton, composeRenderProps, Group } from 'react-aria-components';
+import { Button as AriaButton } from 'react-aria-components/Button';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Group } from 'react-aria-components/Group';
 import { composeClassName, focusRing, tv } from './tv.js';
 export const chip = tv({
     extend: focusRing,

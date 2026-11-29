@@ -1,16 +1,6 @@
 import { createContext, useContext } from 'react';
-import {
-	SelectionIndicator,
-	Tab as AriaTab,
-	TabList as AriaTabList,
-	type TabListProps,
-	TabPanel as AriaTabPanel,
-	type TabPanelProps,
-	type TabProps,
-	Tabs as AriaTabs,
-	type TabsProps,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { SelectionIndicator, Tab as AriaTab, TabList as AriaTabList, type TabListProps, TabPanel as AriaTabPanel, type TabPanelProps, type TabProps, Tabs as AriaTabs, type TabsProps } from 'react-aria-components/Tabs';
 import { focusRing, tv } from './tv.js';
 
 export type { TabListProps, TabPanelProps, TabProps, TabsProps };

@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
-import {
-	Meter as AriaMeter,
-	type MeterProps as AriaMeterProps,
-	ProgressBar as AriaProgressBar,
-	type ProgressBarProps as AriaProgressBarProps,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Meter as AriaMeter, type MeterProps as AriaMeterProps } from 'react-aria-components/Meter';
+import { ProgressBar as AriaProgressBar, type ProgressBarProps as AriaProgressBarProps } from 'react-aria-components/ProgressBar';
 import { Label } from './Field.js';
 import { tv } from './tv.js';
 

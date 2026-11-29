@@ -1,5 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useLayoutEffect, useRef, useState } from 'react';
+import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 // The ray: a band of light that splits into colours as it crosses text, as light through a prism, wiping what the text
 // said for what it says now. Where its light is, the text blurs, more towards its middle, which three blurred copies
@@ -48,7 +49,6 @@ const textEffect = tv({
     },
 });
 const slots = textEffect();
-const reducesMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * Text that changes with an effect, such as a ray of light that crosses it. With reduced motion, the text just changes
  */

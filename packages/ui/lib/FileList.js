@@ -1,6 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Children, useCallback } from 'react';
-import { composeRenderProps, useLocale } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { useLocale } from 'react-aria-components/I18nProvider';
 import { Button } from './Button.js';
 import { GridList, GridListItem } from './GridList.js';
 import { Check, Cross } from './glyphs.js';

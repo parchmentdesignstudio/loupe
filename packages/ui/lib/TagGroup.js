@@ -1,5 +1,6 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Button, Tag as AriaTag, TagGroup as AriaTagGroup, TagList, Text, composeRenderProps, } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Button, Tag as AriaTag, TagGroup as AriaTagGroup, TagList, Text } from 'react-aria-components/TagGroup';
 import { Description, Label, field } from './Field.js';
 import { Cross } from './glyphs.js';
 import { focusRing, tv } from './tv.js';

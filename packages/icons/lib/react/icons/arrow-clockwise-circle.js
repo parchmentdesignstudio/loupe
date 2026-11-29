@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ArrowClockwiseCircle = /*#__PURE__*/ createIcon("ArrowClockwiseCircle", "arrow-clockwise-circle", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14m.467-11.783 1.768 1.768a.375.375 0 0 1 0 .53L8.467 7.283a.375.375 0 0 1-.53 0l-.354-.354a.375.375 0 0 1 0-.53l.524-.524H8a2.375 2.375 0 1 0 2.373 2.482.375.375 0 0 1 .376-.357h.5c.214 0 .382.18.373.393A3.625 3.625 0 1 1 8 4.625h.107L7.583 4.1a.375.375 0 0 1 0-.53l.354-.354a.375.375 0 0 1 .53 0\"/>"}})
+export default ArrowClockwiseCircle

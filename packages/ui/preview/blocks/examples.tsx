@@ -31,6 +31,8 @@ import {
 	Message,
 	MessageList,
 	Reasoning,
+	Source,
+	Sources,
 	Suggestion,
 	Suggestions,
 	TextEffect,
@@ -300,6 +302,12 @@ export const examples: Record<string, () => ReactNode> = {
 				<p>Five invoices is few enough to show whole, so a table.</p>
 			</Reasoning>
 		</div>
+	),
+	Sources: () => (
+		<Sources className="w-56">
+			<Source href="#/ui/sources">Form builder</Source>
+			<Source href="#/ui/sources">CV</Source>
+		</Sources>
 	),
 	Suggestions: () => (
 		<Suggestions aria-label="Suggested questions" className="w-56">

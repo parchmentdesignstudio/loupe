@@ -1,10 +1,5 @@
-import {
-	ColorSwatchPicker as AriaColorSwatchPicker,
-	ColorSwatchPickerItem as AriaColorSwatchPickerItem,
-	type ColorSwatchPickerItemProps,
-	type ColorSwatchPickerProps,
-	composeRenderProps,
-} from 'react-aria-components';
+import { ColorSwatchPicker as AriaColorSwatchPicker, ColorSwatchPickerItem as AriaColorSwatchPickerItem, type ColorSwatchPickerItemProps, type ColorSwatchPickerProps } from 'react-aria-components/ColorSwatchPicker';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { ColorSwatch } from './ColorSwatch.js';
 import { composeClassName, focusRing, tv } from './tv.js';
 

@@ -1,15 +1,6 @@
 import { createContext, useContext } from 'react';
-import {
-	GridList as AriaGridList,
-	GridListHeader as AriaGridListHeader,
-	type GridListHeaderProps,
-	GridListItem as AriaGridListItem,
-	type GridListItemProps,
-	type GridListProps as AriaGridListProps,
-	GridListSection as AriaGridListSection,
-	type GridListSectionProps,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { GridList as AriaGridList, GridListHeader as AriaGridListHeader, type GridListHeaderProps, GridListItem as AriaGridListItem, type GridListItemProps, type GridListProps as AriaGridListProps, GridListSection as AriaGridListSection, type GridListSectionProps } from 'react-aria-components/GridList';
 import { Checkbox } from './Checkbox.js';
 import { focusRing, tv } from './tv.js';
 

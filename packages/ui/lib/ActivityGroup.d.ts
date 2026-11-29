@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 export declare const activityGroup: import("tailwind-variants").TVReturnType<{
     state: {
         working: {};

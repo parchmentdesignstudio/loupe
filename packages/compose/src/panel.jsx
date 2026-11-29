@@ -1,7 +1,7 @@
 // Compose's panel and its opening button, drawn with Loupe's components. `api` is what client.js lets it read and do.
 // The panel has no names beside its controls: each one says what it is, by its options, its icon or its label,
 // and what's done less often is in the menu
-import { Icon } from '@parchment/icons/react'
+import { ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUpAndDown, Ellipsis, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
 import { Button, Keyboard, ListBoxItem, Menu, MenuItem, MenuSeparator, MenuTrigger, NumberField, Select, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger } from '@parchment/ui'
 import { useState } from 'react'
 import { UNSAFE_PortalProvider } from 'react-aria'
@@ -19,7 +19,18 @@ const SELF = ['stretch', 'start', 'center', 'end']
 
 // The key starts it afresh when the value changes from outside, such as by a drag or an undo
 const Text = (props) => <TextInput key={props.value} {...props} />
-const glyph = (name) => <Icon name={name} />
+const ICONS = {
+  'arrow-left-and-right': ArrowLeftAndRight,
+  'arrow-left-arrow-right': ArrowLeftArrowRight,
+  'arrow-up-and-down': ArrowUpAndDown,
+  'line-3-horizontal': Line3Horizontal,
+  'rectangle-split-3x1': RectangleSplit3x1,
+  ruler: Ruler,
+}
+const glyph = (name) => {
+  const Glyph = ICONS[name]
+  return <Glyph />
+}
 
 // Text that's set when the field is left or Enter is pressed, and marked when CSS won't take it
 function TextInput({ label, icon, value, placeholder, onCommit }) {
@@ -183,7 +194,7 @@ function Panel({ api }) {
         </div>
         <MenuTrigger>
           <Button variant="ghost" size="small" aria-label="More">
-            <Icon name="ellipsis" />
+            <Ellipsis />
           </Button>
           <Menu>
             <MenuItem onAction={api.group}>Group {key(`${command}G`)}</MenuItem>
@@ -203,7 +214,7 @@ function Panel({ api }) {
         </MenuTrigger>
         <TooltipTrigger>
           <Button variant="ghost" size="small" aria-label="Close" onPress={() => api.toggle(false)}>
-            <Icon name="xmark" />
+            <Xmark />
           </Button>
           <Tooltip>Close</Tooltip>
         </TooltipTrigger>

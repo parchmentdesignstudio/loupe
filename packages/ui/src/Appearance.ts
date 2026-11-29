@@ -1,27 +1,30 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 export type Appearance = 'light' | 'auto' | 'dark';
 
-const key = 'scheme';
+const key = 'loupe:scheme';
+const legacyKey = 'scheme';
 const listeners = new Set<() => void>();
 
 // Kept between visits where the browser lets it, and forgotten quietly where it doesn't
-let current: Appearance = (() => {
+function read(): Appearance {
 	try {
-		const value = localStorage.getItem(key);
+		const value = localStorage.getItem(key) ?? localStorage.getItem(legacyKey);
 		return value === 'light' || value === 'dark' ? value : 'auto';
 	} catch {
 		return 'auto';
 	}
-})();
+}
+
+let current: Appearance | null = null;
+const get = (): Appearance => (current ??= read());
 
 // The tokens follow color-scheme, so setting it on the root is all it takes
 const apply = () => {
-	document.documentElement.style.colorScheme = current === 'auto' ? '' : current;
+	if (typeof document === 'undefined') return;
+	const value = get();
+	document.documentElement.style.colorScheme = value === 'auto' ? '' : value;
 };
-
-// As soon as the page loads, before any control for it shows
-if (typeof document !== 'undefined') apply();
 
 export function setAppearance(appearance: Appearance) {
 	current = appearance;
@@ -39,8 +42,11 @@ export function useAppearance() {
 			listeners.add(listener);
 			return () => listeners.delete(listener);
 		},
-		() => current,
+		get,
 		() => 'auto' as Appearance,
 	);
+	useEffect(() => {
+		apply();
+	}, []);
 	return [appearance, setAppearance] as const;
 }

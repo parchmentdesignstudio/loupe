@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { type FieldErrorProps, type LabelProps, type TextProps, type ValidationResult } from 'react-aria-components';
+import { type FieldErrorProps, type ValidationResult } from 'react-aria-components/FieldError';
+import { type LabelProps } from 'react-aria-components/Label';
+import { type TextProps } from 'react-aria-components/Text';
 export declare const field: import("tailwind-variants").TVReturnType<{}, {
     label: string;
     description: string;

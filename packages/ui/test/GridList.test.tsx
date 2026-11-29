@@ -1,3 +1,4 @@
+import { User } from '@react-aria/test-utils';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -77,6 +78,14 @@ describe('GridList', () => {
 	it('says when it’s empty', () => {
 		render(<GridList aria-label="Projects" items={[]} renderEmptyState={() => 'No projects yet'}>{() => <GridListItem>Never</GridListItem>}</GridList>);
 		expect(screen.getByText('No projects yet')).toBeTruthy();
+	});
+
+	it.each(['mouse', 'keyboard'] as const)('selects rows via %s', async (interactionType) => {
+		const testUser = new User({ interactionType });
+		render(projects);
+		const gridList = testUser.createTester('GridList', { root: screen.getByRole('grid', { name: 'Projects' }) });
+		await gridList.toggleRowSelection({ row: 'Loupe', checkboxSelection: false });
+		expect(gridList.getSelectedRows().map((r) => r.textContent)).toEqual(['Loupe']);
 	});
 
 	it('has nothing for axe to flag', async () => {

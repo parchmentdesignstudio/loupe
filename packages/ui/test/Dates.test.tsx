@@ -112,8 +112,9 @@ describe('Calendar', () => {
 	});
 });
 
+const outside = (grid: HTMLElement) => within(grid).getAllByRole('button').filter((cell) => cell.hasAttribute('data-outside-month'));
+
 describe('The days either side of a month', () => {
-	const outside = (grid: HTMLElement) => within(grid).getAllByRole('button').filter((cell) => cell.hasAttribute('data-outside-month'));
 
 	it('fill a month out to six weeks, whatever it needs itself', () => {
 		// February 2027 is four whole weeks, from a Monday to a Sunday, so two weeks of March follow it

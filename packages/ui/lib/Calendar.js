@@ -1,6 +1,8 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { DateFormatter } from '@internationalized/date';
-import { Calendar as AriaCalendar, CalendarCell, CalendarGrid, CalendarGridBody, CalendarGridHeader, CalendarHeaderCell, RangeCalendar as AriaRangeCalendar, Text, useLocale, } from 'react-aria-components';
+import { Calendar as AriaCalendar, CalendarCell, CalendarGrid, CalendarGridBody, CalendarGridHeader, CalendarHeaderCell, Text } from 'react-aria-components/Calendar';
+import { useLocale } from 'react-aria-components/I18nProvider';
+import { RangeCalendar as AriaRangeCalendar } from 'react-aria-components/RangeCalendar';
 import { Button } from './Button.js';
 import { field } from './Field.js';
 import { ChevronLeft, ChevronRight } from './glyphs.js';
@@ -112,7 +114,7 @@ const dayState = (state, isRange) => {
     const isInert = state.isUnavailable || state.isDisabled;
     return { ...state, isOutside: state.isOutsideMonth, isEnd: isRange ? state.isSelectionStart || state.isSelectionEnd : state.isSelected, isHovered: state.isHovered && !isInert, isPressed: state.isPressed && !isInert };
 };
-function Day({ date, isRange, range, showsOutside, calendar }) {
+function Day({ date, isRange, range, showsOutside, calendar: calendarState }) {
     // With the days either side hidden, the band rounds off at each end of the month, where the next day is hidden or in
     // the next grid. With them showing it runs on into them, and only rounds where the range itself begins or ends. The
     // ends of each week round off in the cell's own classes
@@ -124,12 +126,12 @@ function Day({ date, isRange, range, showsOutside, calendar }) {
     // A day of the month either side is chosen by a press, which also turns to its month, as moving past the month's
     // end with the arrow keys does. Not one outside the limits or unavailable, nor in a disabled calendar. A read-only
     // one turns to the month without choosing
-    const canChoose = showsOutside && !calendar.isDisabled && !calendar.isInvalid(date) && !calendar.isCellUnavailable(date);
+    const canChoose = showsOutside && !calendarState.isDisabled && !calendarState.isInvalid(date) && !calendarState.isCellUnavailable(date);
     const choose = () => {
-        if (!calendar.isReadOnly)
-            calendar.selectDate(date);
-        calendar.setFocusedDate(date);
-        calendar.setFocused(true);
+        if (!calendarState.isReadOnly)
+            calendarState.selectDate(date);
+        calendarState.setFocusedDate(date);
+        calendarState.setFocused(true);
     };
     return (_jsx(CalendarCell, { date: date, className: (state) => calendarDay({
             ...dayState(state, isRange),
@@ -146,7 +148,7 @@ function Day({ date, isRange, range, showsOutside, calendar }) {
 // One month is always six weeks, the most a month can cover, with the weeks it doesn't need filled by the month after.
 // A calendar, or the popover it's in, then keeps its height from month to month. Side by side, months show only their
 // own weeks, as the days either side are hidden there and a sixth would be an empty row
-const weeksFor = (months) => (months === 1 ? 6 : undefined);
+const weeksFor = (count) => (count === 1 ? 6 : undefined);
 /**
  * A month of days to pick one from, with buttons for the months either side. Today has a dot under it. Dates
  * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through. With one

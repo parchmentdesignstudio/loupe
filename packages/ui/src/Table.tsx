@@ -1,25 +1,6 @@
 import { type ReactNode, useContext } from 'react';
-import {
-	Cell as AriaCell,
-	type CellProps as AriaCellProps,
-	Collection,
-	Column as AriaColumn,
-	type ColumnProps as AriaColumnProps,
-	ResizableTableContainer,
-	Row as AriaRow,
-	type RowProps,
-	Table as AriaTable,
-	TableBody as AriaTableBody,
-	type TableBodyProps,
-	TableHeader as AriaTableHeader,
-	type TableHeaderProps,
-	TableLoadMoreItem as AriaTableLoadMoreItem,
-	type TableLoadMoreItemProps,
-	type TableProps as AriaTableProps,
-	TableStateContext,
-	composeRenderProps,
-	useTableOptions,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Cell as AriaCell, type CellProps as AriaCellProps, Collection, Column as AriaColumn, type ColumnProps as AriaColumnProps, ResizableTableContainer, Row as AriaRow, type RowProps, Table as AriaTable, TableBody as AriaTableBody, type TableBodyProps, TableHeader as AriaTableHeader, type TableHeaderProps, TableLoadMoreItem as AriaTableLoadMoreItem, type TableLoadMoreItemProps, type TableProps as AriaTableProps, TableStateContext, useTableOptions } from 'react-aria-components/Table';
 import { Button } from './Button.js';
 import { Checkbox } from './Checkbox.js';
 import { ChevronDown, Ellipsis } from './glyphs.js';

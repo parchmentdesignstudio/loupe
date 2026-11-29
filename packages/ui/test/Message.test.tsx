@@ -19,4 +19,24 @@ describe('Message', () => {
 		expect(screen.getByText('A leek and potato soup').parentElement?.className).not.toContain('self-end');
 		await expectAccessible(container);
 	});
+
+	it('gives a person’s bubble a button’s face when asked, and leaves a reply as text', async () => {
+		const { container } = render(
+			<MessageList aria-label="Conversation">
+				<Message from="user" variant="primary">
+					What can I make with leeks?
+				</Message>
+				<Message from="assistant" variant="primary">
+					<p>A leek and potato soup</p>
+				</Message>
+			</MessageList>,
+		);
+		const bubble = screen.getByText('What can I make with leeks?');
+		expect(bubble.className).toContain('shadow-button-primary');
+		expect(bubble.className).toContain('block');
+		expect(bubble.className).not.toContain('inline-flex');
+		expect(bubble.className).not.toContain('text-control');
+		expect(screen.getByText('A leek and potato soup').parentElement?.className).not.toContain('shadow-button');
+		await expectAccessible(container);
+	});
 });

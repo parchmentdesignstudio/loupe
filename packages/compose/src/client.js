@@ -14,6 +14,145 @@ const FRACTION = 'minmax(0, 1fr)'
 const REPLACED = /^(img|svg|video|canvas|picture|iframe|input|button|select|textarea|object|embed)$/
 const px = (value) => parseFloat(value) || 0
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high)
+const snapshotText = (saved) => JSON.stringify(saved.map(([, , values]) => [...values]))
+const isWholeNumber = (value) => /^-?\d+$/.test(value)
+const hasLooseText = (wrapper) => [...wrapper.childNodes].some((node) => node.nodeType === 3 && node.data.trim())
+const holdsText = (element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim())
+const innerWidthOf = (box) => box.clientWidth - px(getComputedStyle(box).paddingLeft) - px(getComputedStyle(box).paddingRight)
+const rectCentre = (rect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+const parseFraction = (size) => /^(?:minmax\(0(?:px)?,\s*)?(\d*\.?\d+)fr\)?$/.exec(size ?? '')?.[1]
+const rectOf = (node) => node.getBoundingClientRect()
+const gripInset = (size) => Math.max(size / 2, 7)
+const trackMidpoint = (tracks, index) => (tracks[index - 1].end + tracks[index].start) / 2
+const cssLength = (value) => (typeof value === 'number' ? `${value}px` : value)
+const announce = () => window.parchmentCompose && dispatchEvent(new CustomEvent('compose:change'))
+
+const childOf = (ancestor, element) => {
+  while (element.parentElement !== ancestor) element = element.parentElement
+  return element
+}
+
+// Tailwind's breakpoints, or the site's own where it has set them, as the width each starts at
+const breakpoints = () => {
+  const rootStyle = getComputedStyle(document.documentElement)
+  const widths = { base: 0 }
+  for (const [name, rem] of [['sm', 40], ['md', 48], ['lg', 64], ['xl', 80], ['2xl', 96]]) {
+    const own = rootStyle.getPropertyValue(`--breakpoint-${name}`).trim()
+    widths[name] = Math.round(own.endsWith('px') ? px(own) : (px(own) || rem) * px(rootStyle.fontSize))
+  }
+  return widths
+}
+
+function linesIn(item, grid) {
+  const style = getComputedStyle(item)
+  const rect = item.getBoundingClientRect()
+  return {
+    columns: linesOf(grid.columns.tracks, {
+      start: style.gridColumnStart,
+      end: style.gridColumnEnd,
+      from: rect.left - px(style.marginLeft),
+      to: rect.right + px(style.marginRight),
+    }),
+    rows: linesOf(grid.rows.tracks, {
+      start: style.gridRowStart,
+      end: style.gridRowEnd,
+      from: rect.top - px(style.marginTop),
+      to: rect.bottom + px(style.marginBottom),
+    }),
+  }
+}
+
+function geometry(element) {
+  const style = getComputedStyle(element)
+  if (!style.display.endsWith('grid')) return null
+  const rect = element.getBoundingClientRect()
+  const left = rect.left + px(style.borderLeftWidth) + px(style.paddingLeft)
+  const top = rect.top + px(style.borderTopWidth) + px(style.paddingTop)
+  const width = element.clientWidth - px(style.paddingLeft) - px(style.paddingRight)
+  const height = element.clientHeight - px(style.paddingTop) - px(style.paddingBottom)
+  const axis = (name, trackTemplate, gap, origin, extent, distribute) => {
+    if (trackTemplate.startsWith('subgrid')) {
+      const outer = element.parentElement && geometry(element.parentElement)
+      if (outer?.[name].tracks.length) {
+        const lines = linesIn(element, outer)[name]
+        return { tracks: outer[name].tracks.slice(lines.start - 1, lines.end - 1), names: outer[name].names.slice(lines.start - 1, lines.end), subgrid: true }
+      }
+    }
+    const parsed = parseTemplate(trackTemplate) ?? { sizes: [], names: [[]] }
+    const between = gap.endsWith('%') ? (extent * px(gap)) / 100 : px(gap)
+    return { tracks: placeTracks(parsed.sizes.map(px), { start: origin, extent, gap: between, distribute }), names: parsed.names, subgrid: false }
+  }
+  return {
+    element,
+    left,
+    top,
+    width,
+    height,
+    columns: axis('columns', style.gridTemplateColumns, style.columnGap, left, width, style.justifyContent),
+    rows: axis('rows', style.gridTemplateRows, style.rowGap, top, height, style.alignContent),
+  }
+}
+
+// What a stylesheet gives a property, as it was written. Computed tracks are in pixels, which is no use to edit.
+// The last rule that matches wins, which is right for utility classes and close enough for the rest
+function authored(element, property) {
+  if (element.style.getPropertyValue(property)) return element.style.getPropertyValue(property)
+  let found = ''
+  const visit = (rules) => {
+    for (const rule of rules) {
+      try {
+        if (rule instanceof CSSStyleRule) {
+          const value = rule.style.getPropertyValue(property)
+          if (value && element.matches(rule.selectorText)) found = value
+        } else if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue
+        if (rule.cssRules?.length) visit(rule.cssRules)
+      } catch {}
+    }
+  }
+  for (const styleSheet of document.styleSheets) {
+    try {
+      visit(styleSheet.cssRules)
+    } catch {}
+  }
+  return found
+}
+
+// What's dragged follows the pointer, though the page has it wherever it would land. `hold` shifts it there
+// without changing the layout, and `settle` lets it slide into the place it ends up
+function lift(element) {
+  const kept = ['translate', 'transition', 'opacity', 'z-index', 'position'].map((property) => [property, element.style.getPropertyValue(property)])
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const clear = () => {
+    for (const [property, value] of kept) {
+      if (value) element.style.setProperty(property, value)
+      else element.style.removeProperty(property)
+    }
+    if (!element.getAttribute('style')) element.removeAttribute('style')
+  }
+  return {
+    // Where it sits in the layout, without the shift
+    landed() {
+      element.style.translate = 'none'
+      return element.getBoundingClientRect()
+    },
+    hold(left, top) {
+      const rect = this.landed()
+      Object.assign(element.style, { translate: `${left - rect.left}px ${top - rect.top}px`, opacity: '0.85', transition: 'none' })
+      if (getComputedStyle(element).position === 'static') element.style.position = 'relative'
+      element.style.zIndex = '2147483000'
+      return rect
+    },
+    settle() {
+      const from = element.getBoundingClientRect()
+      const to = this.landed()
+      if (still || (from.left === to.left && from.top === to.top)) return clear()
+      element.style.translate = `${from.left - to.left}px ${from.top - to.top}px`
+      element.getBoundingClientRect()
+      Object.assign(element.style, { transition: 'translate 0.16s ease-out', translate: '0px 0px', opacity: '' })
+      setTimeout(clear, 180)
+    },
+  }
+}
 
 // A page's elements, as a few characters to tell one page from another by, rather than the 200,000 they come to
 function digest(text) {
@@ -59,16 +198,6 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
 
   // ——— Styles: what Compose set on each element, and what its style attribute held before
 
-  // Tailwind's breakpoints, or the site's own where it has set them, as the width each starts at
-  const breakpoints = () => {
-    const root = getComputedStyle(document.documentElement)
-    const widths = { base: 0 }
-    for (const [name, rem] of [['sm', 40], ['md', 48], ['lg', 64], ['xl', 80], ['2xl', 96]]) {
-      const own = root.getPropertyValue(`--breakpoint-${name}`).trim()
-      widths[name] = Math.round(own.endsWith('px') ? px(own) : (px(own) || rem) * px(root.fontSize))
-    }
-    return widths
-  }
   // What's set goes in the layer for the breakpoint chosen in the panel, unless the window is narrower than it
   const active = () => (breakpoints()[state.from] <= innerWidth ? state.from : 'base')
 
@@ -103,9 +232,9 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   function write(element, property, value, name = active()) {
     const { original } = entry(element)
     if (!original.has(property)) original.set(property, element.style.getPropertyValue(property))
-    const layer = layerOf(element, name)
-    if (value) layer.set(property, value)
-    else layer.delete(property)
+    const targetLayer = layerOf(element, name)
+    if (value) targetLayer.set(property, value)
+    else targetLayer.delete(property)
     show(element, property)
   }
 
@@ -137,9 +266,9 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
 
   // ——— History
 
-  function push(step) {
-    if (history.batch) return history.batch.push(step)
-    history.done.push(step)
+  function push(entryStep) {
+    if (history.batch) return history.batch.push(entryStep)
+    history.done.push(entryStep)
     history.undone = []
     save()
   }
@@ -152,13 +281,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       history.batch = null
     }
     if (!steps.length) return
-    push({ undo: () => steps.toReversed().forEach((step) => step.undo()), redo: () => steps.forEach((step) => step.redo()) })
+    push({ undo: () => steps.toReversed().forEach((item) => item.undo()), redo: () => steps.forEach((item) => item.redo()) })
   }
 
   function commit(before) {
     const after = snapshot(before.map(([element]) => element))
-    const text = (saved) => JSON.stringify(saved.map(([, , values]) => [...values]))
-    if (text(before) !== text(after)) push({ undo: () => restore(before), redo: () => restore(after) })
+    if (snapshotText(before) !== snapshotText(after)) push({ undo: () => restore(before), redo: () => restore(after) })
   }
 
   function change(elements, run) {
@@ -182,56 +310,6 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
 
   // ——— Grids: where the tracks are, and which lines an item is between
 
-  function geometry(element) {
-    const style = getComputedStyle(element)
-    if (!style.display.endsWith('grid')) return null
-    const rect = element.getBoundingClientRect()
-    const left = rect.left + px(style.borderLeftWidth) + px(style.paddingLeft)
-    const top = rect.top + px(style.borderTopWidth) + px(style.paddingTop)
-    const width = element.clientWidth - px(style.paddingLeft) - px(style.paddingRight)
-    const height = element.clientHeight - px(style.paddingTop) - px(style.paddingBottom)
-    const axis = (name, template, gap, start, extent, distribute) => {
-      if (template.startsWith('subgrid')) {
-        const outer = element.parentElement && geometry(element.parentElement)
-        if (outer?.[name].tracks.length) {
-          const lines = linesIn(element, outer)[name]
-          return { tracks: outer[name].tracks.slice(lines.start - 1, lines.end - 1), names: outer[name].names.slice(lines.start - 1, lines.end), subgrid: true }
-        }
-      }
-      const parsed = parseTemplate(template) ?? { sizes: [], names: [[]] }
-      const between = gap.endsWith('%') ? (extent * px(gap)) / 100 : px(gap)
-      return { tracks: placeTracks(parsed.sizes.map(px), { start, extent, gap: between, distribute }), names: parsed.names, subgrid: false }
-    }
-    return {
-      element,
-      left,
-      top,
-      width,
-      height,
-      columns: axis('columns', style.gridTemplateColumns, style.columnGap, left, width, style.justifyContent),
-      rows: axis('rows', style.gridTemplateRows, style.rowGap, top, height, style.alignContent),
-    }
-  }
-
-  function linesIn(item, grid) {
-    const style = getComputedStyle(item)
-    const rect = item.getBoundingClientRect()
-    return {
-      columns: linesOf(grid.columns.tracks, {
-        start: style.gridColumnStart,
-        end: style.gridColumnEnd,
-        from: rect.left - px(style.marginLeft),
-        to: rect.right + px(style.marginRight),
-      }),
-      rows: linesOf(grid.rows.tracks, {
-        start: style.gridRowStart,
-        end: style.gridRowEnd,
-        from: rect.top - px(style.marginTop),
-        to: rect.bottom + px(style.marginBottom),
-      }),
-    }
-  }
-
   function place(item, grid, lines) {
     if (lines.columns) write(item, 'grid-column', placement(grid.columns.names, lines.columns.start, lines.columns.end))
     if (lines.rows) write(item, 'grid-row', placement(grid.rows.names, lines.rows.start, lines.rows.end))
@@ -240,37 +318,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   // Gives every item the place it has now. An item the browser placed moves when another is put in its way, so
   // before one is moved by hand they all hold still, and can then overlap
   function pin(grid) {
-    const whole = (value) => /^-?\d+$/.test(value)
     const loose = [...grid.element.children].filter((child) => {
       const style = getComputedStyle(child)
-      return style.display !== 'none' && !/^(absolute|fixed)$/.test(style.position) && !(whole(style.gridColumnStart) && whole(style.gridRowStart))
+      return style.display !== 'none' && !/^(absolute|fixed)$/.test(style.position) && !(isWholeNumber(style.gridColumnStart) && isWholeNumber(style.gridRowStart))
     })
     const lines = loose.map((child) => linesIn(child, grid))
     loose.forEach((child, index) => place(child, grid, lines[index]))
-  }
-
-  // What a stylesheet gives a property, as it was written. Computed tracks are in pixels, which is no use to edit.
-  // The last rule that matches wins, which is right for utility classes and close enough for the rest
-  function authored(element, property) {
-    if (element.style.getPropertyValue(property)) return element.style.getPropertyValue(property)
-    let found = ''
-    const visit = (rules) => {
-      for (const rule of rules) {
-        try {
-          if (rule instanceof CSSStyleRule) {
-            const value = rule.style.getPropertyValue(property)
-            if (value && element.matches(rule.selectorText)) found = value
-          } else if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue
-          if (rule.cssRules?.length) visit(rule.cssRules)
-        } catch {}
-      }
-    }
-    for (const sheet of document.styleSheets) {
-      try {
-        visit(sheet.cssRules)
-      } catch {}
-    }
-    return found
   }
 
   // A track list to change a line at a time. One the browser can't hand over as written, such as auto-fill, comes
@@ -291,11 +344,6 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     while (element.ownerSVGElement) element = element.ownerSVGElement
     while (element.parentElement && getComputedStyle(element).display === 'inline' && !REPLACED.test(element.localName)) element = element.parentElement
     return element === document.documentElement ? document.body : element
-  }
-
-  const childOf = (ancestor, element) => {
-    while (element.parentElement !== ancestor) element = element.parentElement
-    return element
   }
 
   // A click stays at the level of what's selected: on something beside it, or on whatever holds the pointer among
@@ -335,9 +383,6 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   let signature = ''
 
   // ——— Keeping changes through a reload, and in a file for an agent
-
-  // Tells a site's menu of commands that what Compose offers may have changed
-  const announce = () => window.parchmentCompose && dispatchEvent(new CustomEvent('compose:change'))
 
   const idOf = (element, made) => origins.get(element)?.id ?? (made.has(element) ? `n${[...made.keys()].indexOf(element)}` : null)
 
@@ -402,7 +447,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const began = saved.layouts.map(([id]) => [byId.get(id), [...(byId.get(id)?.children ?? [])].filter((child) => child !== host)])
     const out = (list) => list.map(({ id, described }) => ({ element: byId.get(id), parent: origins.get(byId.get(id)).parent, described }))
     const [removed, deleted] = [out(saved.removed), out(saved.deleted)]
-    const redo = () => {
+    const redoResume = () => {
       for (const [node, kind, source] of made) {
         if (kind === 'copy') record.copies.set(node, source)
         else record.groups.add(node)
@@ -414,7 +459,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       for (const id of saved.moved) record.moved.set(byId.get(id), origins.get(byId.get(id)))
       for (const [id, layers] of saved.styles) for (const [name, values] of layers) for (const [property, value] of values) write(byId.get(id), property, value, name)
     }
-    const undo = () => {
+    const undoResume = () => {
       for (const [id, layers] of saved.styles) for (const [name, values] of layers) for (const [property] of values) write(byId.get(id), property, '', name)
       for (const [parent, children] of began) if (origins.has(parent)) parent.append(...children)
       for (const [node, kind] of made) {
@@ -425,12 +470,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       for (const list of [record.removed, record.deleted]) list.length = 0
       for (const id of saved.moved) record.moved.delete(byId.get(id))
     }
-    redo()
-    history.done.push({ undo, redo })
+    redoResume()
+    history.done.push({ undo: undoResume, redo: redoResume })
   }
 
   function group() {
-    const elements = [...state.selected].sort((first, second) => (first.compareDocumentPosition(second) & 4 ? -1 : 1))
+    const elements = state.selected.toSorted((first, second) => (first.compareDocumentPosition(second) & 4 ? -1 : 1))
     const parent = elements[0]?.parentElement
     if (!parent || elements.includes(document.body) || elements.some((element) => element.parentElement !== parent)) {
       return say('Elements need the same parent to be grouped')
@@ -473,8 +518,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   function ungroup() {
     const wrappers = state.selected.filter((element) => element !== document.body && element.parentElement && element.children.length)
     if (!wrappers.length) return say('Nothing here to ungroup')
-    const loose = (wrapper) => [...wrapper.childNodes].some((node) => node.nodeType === 3 && node.data.trim())
-    if (wrappers.some(loose)) return say('Text of its own would be left loose')
+    if (wrappers.some(hasLooseText)) return say('Text of its own would be left loose')
     const freed = []
     stamp()
     batch(() => {
@@ -554,20 +598,20 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     stamp()
     batch(() => {
       for (const source of sources) {
-        const copy = source.cloneNode(true)
+        const clone = source.cloneNode(true)
         const apply = () => {
-          source.after(copy)
-          record.copies.set(copy, describe(source, isNew))
+          source.after(clone)
+          record.copies.set(clone, describe(source, isNew))
         }
         apply()
         push({
           undo: () => {
-            copy.remove()
-            record.copies.delete(copy)
+            clone.remove()
+            record.copies.delete(clone)
           },
           redo: apply,
         })
-        copies.push(copy)
+        copies.push(clone)
       }
     })
     select(copies)
@@ -638,7 +682,6 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   // ——— Type that fills its width
 
   const fitted = (element) => /c(qi|qw)$|vw$/.test(composed(element, 'font-size'))
-  const holdsText = (element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim())
 
   // The size is a share of the nearest container's width, so the type keeps filling it as the page narrows. The
   // parent becomes that container unless something above already is one, or being one would change its own width,
@@ -653,13 +696,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       if (Math.abs(parent.getBoundingClientRect().width - width) > 1) write(parent, 'container-type', '')
       else container = parent
     }
-    const inner = (box) => box.clientWidth - px(getComputedStyle(box).paddingLeft) - px(getComputedStyle(box).paddingRight)
-    const basis = container ? inner(container) : innerWidth
+    const basis = container ? innerWidthOf(container) : innerWidth
     const words = document.createRange()
     words.selectNodeContents(element)
     // Twice, as the width of a line doesn't grow quite in step with its size
     for (let pass = 0; pass < 2; pass++) {
-      const size = (px(getComputedStyle(element).fontSize) * inner(element)) / words.getBoundingClientRect().width
+      const size = (px(getComputedStyle(element).fontSize) * innerWidthOf(element)) / words.getBoundingClientRect().width
       write(element, 'font-size', `${Math.floor((size / basis) * 10000) / 100}${container ? 'cqi' : 'vw'}`)
     }
   }
@@ -684,21 +726,21 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   // Dragging a grip changes a gap or one side's padding by steps of the spacing scale. With Alt held it takes the
   // other with it: the gap the other way, or the padding on the opposite side
   function dragSpacing(element, { space, side, axis }, press) {
-    const root = getComputedStyle(document.documentElement)
-    const token = root.getPropertyValue('--spacing').trim()
-    const step = token.endsWith('px') ? px(token) : (px(token) || 0.25) * px(root.fontSize)
+    const rootStyle = getComputedStyle(document.documentElement)
+    const token = rootStyle.getPropertyValue('--spacing').trim()
+    const spacingStep = token.endsWith('px') ? px(token) : (px(token) || 0.25) * px(rootStyle.fontSize)
     const opposite = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' }
     const property = space === 'padding' ? `padding-${side}` : axis === 'columns' ? 'column-gap' : 'row-gap'
     const other = space === 'padding' ? `padding-${opposite[side]}` : axis === 'columns' ? 'row-gap' : 'column-gap'
     const along = space === 'padding' ? side === 'left' || side === 'right' : axis === 'columns'
-    const start = px(getComputedStyle(element).getPropertyValue(property))
+    const initial = px(getComputedStyle(element).getPropertyValue(property))
     const before = snapshot([element])
     const drag = {
       spacing: true,
       sides: [],
       move(event) {
         const moved = (along ? event.clientX - press.x : event.clientY - press.y) * (side === 'right' || side === 'bottom' ? -1 : 1)
-        const steps = Math.max(0, Math.round((start + moved) / step))
+        const steps = Math.max(0, Math.round((initial + moved) / spacingStep))
         const value = gapValue(`${steps}`, Boolean(token))
         restore(before)
         write(element, property, value)
@@ -738,13 +780,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const element = state.selected.at(-1)
     if (!element?.parentElement || element === document.body) return
     const [x, y] = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[key]
-    const centre = (rect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
-    const from = centre(element.getBoundingClientRect())
+    const from = rectCentre(element.getBoundingClientRect())
     let nearest = null
     let least = Infinity
     for (const sibling of element.parentElement.children) {
       if (sibling === element || sibling === host || !sibling.getClientRects().length) continue
-      const to = centre(sibling.getBoundingClientRect())
+      const to = rectCentre(sibling.getBoundingClientRect())
       const ahead = (to.x - from.x) * x + (to.y - from.y) * y
       const aside = Math.abs((to.x - from.x) * y) + Math.abs((to.y - from.y) * x)
       if (ahead > 1 && ahead + aside * 2 < least) [nearest, least] = [sibling, ahead + aside * 2]
@@ -770,12 +811,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     }
     const axis = key === 'arrowleft' || key === 'arrowright' ? 'columns' : 'rows'
     const lines = linesIn(element, grid)
-    const { start, end } = lines[axis]
+    const { start: lineStart, end } = lines[axis]
     const last = grid[axis].tracks.length + (axis === 'rows' ? 2 : 1)
     const by = forward ? 1 : -1
-    if (resize) lines[axis] = { start, end: clamp(end + by, start + 1, last) }
-    else if (start + by >= 1 && end + by <= last) lines[axis] = { start: start + by, end: end + by }
-    if (lines[axis].start === start && lines[axis].end === end) return
+    if (resize) lines[axis] = { start: lineStart, end: clamp(end + by, lineStart + 1, last) }
+    else if (lineStart + by >= 1 && end + by <= last) lines[axis] = { start: lineStart + by, end: end + by }
+    if (lines[axis].start === lineStart && lines[axis].end === end) return
     change([...parent.children], () => {
       pin(grid)
       place(element, grid, lines)
@@ -783,43 +824,6 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   // ——— Dragging
-
-  // What's dragged follows the pointer, though the page has it wherever it would land. `hold` shifts it there
-  // without changing the layout, and `settle` lets it slide into the place it ends up
-  function lift(element) {
-    const kept = ['translate', 'transition', 'opacity', 'z-index', 'position'].map((property) => [property, element.style.getPropertyValue(property)])
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const clear = () => {
-      for (const [property, value] of kept) {
-        if (value) element.style.setProperty(property, value)
-        else element.style.removeProperty(property)
-      }
-      if (!element.getAttribute('style')) element.removeAttribute('style')
-    }
-    return {
-      // Where it sits in the layout, without the shift
-      landed() {
-        element.style.translate = 'none'
-        return element.getBoundingClientRect()
-      },
-      hold(left, top) {
-        const rect = this.landed()
-        Object.assign(element.style, { translate: `${left - rect.left}px ${top - rect.top}px`, opacity: '0.85', transition: 'none' })
-        if (getComputedStyle(element).position === 'static') element.style.position = 'relative'
-        element.style.zIndex = '2147483000'
-        return rect
-      },
-      settle() {
-        const from = element.getBoundingClientRect()
-        const to = this.landed()
-        if (still || (from.left === to.left && from.top === to.top)) return clear()
-        element.style.translate = `${from.left - to.left}px ${from.top - to.top}px`
-        element.getBoundingClientRect()
-        Object.assign(element.style, { transition: 'translate 0.16s ease-out', translate: '0px 0px', opacity: '' })
-        setTimeout(clear, 180)
-      },
-    }
-  }
 
   function dragOnGrid(element, press, handle) {
     const grid = geometry(element.parentElement)
@@ -857,7 +861,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         // Dropped on another item, it shares that item's row: the two take half each, three a third, in the order
         // they sit under the pointer. Alt leaves it free to overlap instead
         const over = !handle && !altKey && others.find(({ rect }) => clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom)
-        const mates = over ? others.filter((other) => other.lines.rows.start === over.lines.rows.start).sort((first, second) => first.lines.columns.start - second.lines.columns.start) : []
+        const mates = over ? others.filter((other) => other.lines.rows.start === over.lines.rows.start).toSorted((first, second) => first.lines.columns.start - second.lines.columns.start) : []
         if (over && mates.length < columns.length) {
           const order = [...mates]
           order.splice(mates.filter(({ rect }) => rect.left + rect.width / 2 < clientX).length, 0, null)
@@ -904,8 +908,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   function dragLine(grid, line, press) {
     const element = grid.element
     const tracks = template(element, COLUMNS)
-    const fraction = (size) => /^(?:minmax\(0(?:px)?,\s*)?(\d*\.?\d+)fr\)?$/.exec(size ?? '')?.[1]
-    const [first, second] = [fraction(tracks.sizes[line - 2]), fraction(tracks.sizes[line - 1])].map(Number)
+    const [first, second] = [parseFraction(tracks.sizes[line - 2]), parseFraction(tracks.sizes[line - 1])].map(Number)
     if (!first || !second) return null
     const wrapped = tracks.sizes[line - 2].startsWith('minmax')
     const widths = [grid.columns.tracks[line - 2], grid.columns.tracks[line - 1]].map((track) => track.end - track.start)
@@ -932,6 +935,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     }
   }
 
+  const holdsChildren = (node) => node === document.body || record.groups.has(node) || (node.children.length > 0 && !holdsText(node))
+
   // Where a dragged element would go if it were let go here: before a sibling, into a container, or beside
   // another element as a pair. It can be anywhere on the page, not only in the parent it came from
   function aim(element, { clientX, clientY, altKey }) {
@@ -939,20 +944,18 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const under = document.elementsFromPoint(clientX, clientY).find((node) => node !== host && node !== document.documentElement && !element.contains(node))
     const leaf = under && pick(under)
     if (!leaf || element.contains(leaf)) return null
-    const box = (node) => node.getBoundingClientRect()
-    const holds = (node) => node === document.body || record.groups.has(node) || (node.children.length > 0 && !holdsText(node))
     // Within a few pixels of a container's edge means beside it, not inside it. Not for a container the element is
     // already in, where the edge is as much the first or last place inside
     const atEdge = (node) => {
-      const rect = box(node)
+      const rect = rectOf(node)
       return !node.contains(element) && Math.min(clientX - rect.left, rect.right - clientX, clientY - rect.top, rect.bottom - clientY) < 10
     }
-    let sibling = holds(leaf) && !(leaf !== document.body && atEdge(leaf)) ? null : leaf
+    let sibling = holdsChildren(leaf) && !(leaf !== document.body && atEdge(leaf)) ? null : leaf
     let parent = sibling ? sibling.parentElement : leaf
     while (parent !== document.body && parent.parentElement && atEdge(parent)) [sibling, parent] = [parent, parent.parentElement]
     if (sibling === element) return null
     if (geometry(parent)) {
-      const rect = box(parent)
+      const rect = rectOf(parent)
       state.landing = { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
       return { parent, before: null }
     }
@@ -960,21 +963,21 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const across = style.display.endsWith('flex') && style.flexDirection.startsWith('row')
     const siblings = [...parent.children].filter((child) => child !== element && child !== host && child.getClientRects().length)
     // In a stack, the left or right third of another element puts the two side by side, half each
-    const within = sibling && !across && !altKey ? (clientX - box(sibling).left) / box(sibling).width : 0.5
+    const within = sibling && !across && !altKey ? (clientX - rectOf(sibling).left) / rectOf(sibling).width : 0.5
     if (within < 1 / 3 || within > 2 / 3) {
-      const rect = box(sibling)
+      const rect = rectOf(sibling)
       state.indicator = { left: (within > 2 / 3 ? rect.right : rect.left) - 1, top: rect.top, width: 2, height: rect.height }
       return { pair: sibling, after: within > 2 / 3 }
     }
     const middle = (rect) => (across ? rect.left + rect.width / 2 : rect.top + rect.height / 2)
-    const before = siblings.find((other) => (across ? clientX : clientY) < middle(box(other))) ?? null
+    const before = siblings.find((other) => (across ? clientX : clientY) < middle(rectOf(other))) ?? null
     const near = before ?? siblings.at(-1)
     if (!near) {
-      const rect = box(parent)
+      const rect = rectOf(parent)
       state.landing = { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
       return { parent, before }
     }
-    const rect = box(near)
+    const rect = rectOf(near)
     state.indicator = across
       ? { left: (before ? rect.left : rect.right) - 1, top: rect.top, width: 2, height: rect.height }
       : { left: rect.left, top: (before ? rect.top : rect.bottom) - 1, width: rect.width, height: 2 }
@@ -1011,7 +1014,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const wrapper = document.createElement('div')
     const inside = after ? [sibling, element] : [element, sibling]
     // Put back last to first as they stood, so each one's old neighbour is there to go before
-    const stood = [sibling, element].sort((first, second) => (first.compareDocumentPosition(second) & 4 ? 1 : -1)).map((node) => [node, node.parentElement, node.nextSibling])
+    const stood = [sibling, element].toSorted((first, second) => (first.compareDocumentPosition(second) & 4 ? 1 : -1)).map((node) => [node, node.parentElement, node.nextSibling])
     const apply = () => {
       parent.insertBefore(wrapper, sibling)
       wrapper.append(...inside)
@@ -1096,7 +1099,6 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       // In the middle of as much of it as is on screen, so a tall container's grips aren't a scroll away
       const middle = { x: (Math.max(edge.left, 0) + Math.min(edge.right, innerWidth)) / 2, y: (Math.max(edge.top, 0) + Math.min(edge.bottom, innerHeight)) / 2 }
       const grip = (left, top, upright, data) => parts.push({ kind: upright ? 'grip' : 'grip wide', left, top, ...data })
-      const inset = (size) => Math.max(size / 2, 7)
       for (const side of state.drag?.sides ?? []) {
         const upright = side === 'left' || side === 'right'
         box('band', {
@@ -1107,15 +1109,14 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         })
       }
       if (rect.width > 64 && rect.height > 64) {
-        grip(edge.left + inset(padding.left), middle.y, true, { space: 'padding', side: 'left' })
-        grip(edge.right - inset(padding.right), middle.y, true, { space: 'padding', side: 'right' })
-        grip(middle.x, edge.top + inset(padding.top), false, { space: 'padding', side: 'top' })
-        grip(middle.x, edge.bottom - inset(padding.bottom), false, { space: 'padding', side: 'bottom' })
+        grip(edge.left + gripInset(padding.left), middle.y, true, { space: 'padding', side: 'left' })
+        grip(edge.right - gripInset(padding.right), middle.y, true, { space: 'padding', side: 'right' })
+        grip(middle.x, edge.top + gripInset(padding.top), false, { space: 'padding', side: 'top' })
+        grip(middle.x, edge.bottom - gripInset(padding.bottom), false, { space: 'padding', side: 'bottom' })
       }
       if (own) {
-        const between = (tracks, index) => (tracks[index - 1].end + tracks[index].start) / 2
-        for (let index = 1; index < own.columns.tracks.length; index++) grip(between(own.columns.tracks, index), middle.y, true, { space: 'gap', axis: 'columns' })
-        for (let index = 1; index < own.rows.tracks.length; index++) grip(middle.x, between(own.rows.tracks, index), false, { space: 'gap', axis: 'rows' })
+        for (let index = 1; index < own.columns.tracks.length; index++) grip(trackMidpoint(own.columns.tracks, index), middle.y, true, { space: 'gap', axis: 'columns' })
+        for (let index = 1; index < own.rows.tracks.length; index++) grip(middle.x, trackMidpoint(own.rows.tracks, index), false, { space: 'gap', axis: 'rows' })
       } else if (style.display.endsWith('flex')) {
         const across = style.flexDirection.startsWith('row')
         const rects = [...primary.children].filter((child) => child.getClientRects().length).map((child) => child.getBoundingClientRect())
@@ -1134,9 +1135,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (text === drawn) return
     drawn = text
     layer.replaceChildren(
-      ...parts.map(({ kind, left, top, width, height, text, ...data }) => {
-        const size = (value) => (typeof value === 'number' ? `${value}px` : value)
-        const node = h('div', { class: kind, style: `left:${left}px;top:${top}px;${width === undefined ? '' : `width:${size(width)};height:${size(height)}`}` }, text ?? '')
+      ...parts.map(({ kind, left, top, width, height, text: labelText, ...data }) => {
+        const node = h('div', { class: kind, style: `left:${left}px;top:${top}px;${width === undefined ? '' : `width:${cssLength(width)};height:${cssLength(height)}`}` }, labelText ?? '')
         if (kind === 'handle') node.style.cursor = `${data.y < 0 ? 'n' : data.y > 0 ? 's' : ''}${data.x < 0 ? 'w' : data.x > 0 ? 'e' : ''}-resize`
         Object.assign(node.dataset, data)
         return node

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button, Select as AriaSelect, type SelectProps as AriaSelectProps, SelectValue } from 'react-aria-components';
+import { Button, Select as AriaSelect, type SelectProps as AriaSelectProps, SelectValue } from 'react-aria-components/Select';
 import { boxField, boxLabel, Description, FieldError, type Size, type FieldTextProps, type FieldVariant, Label } from './Field.js';
 import { ChevronDown } from './glyphs.js';
 import { ListBox } from './ListBox.js';
@@ -22,17 +22,17 @@ export const selectTrigger = tv({
 			small: 'py-(--field-small-padding-y) pr-1.5 pl-(--field-small-padding-x)',
 		},
 		isInvalid: {
-			true: 'shadow-invalid',
+			true: 'shadow-invalid forced-colors:outline-1 forced-colors:outline-[Mark]',
 		},
 		isDisabled: {
-			true: 'bg-bleed/12 text-muted shadow-none',
+			true: 'bg-bleed/12 text-muted shadow-none forced-colors:text-[GrayText]',
 		},
 	},
 	compoundVariants: [{ variant: 'filled', isDisabled: true, class: 'bg-bleed/4' }],
 	defaultVariants: { variant: 'raised', size: 'medium' },
 });
 
-export interface SelectProps<T extends object> extends Omit<AriaSelectProps<T>, 'children'>, FieldTextProps {
+export interface SelectProps<T extends object, M extends 'single' | 'multiple' = 'single'> extends Omit<AriaSelectProps<T, M>, 'children'>, FieldTextProps {
 	items?: Iterable<T>;
 	/** ListBoxItems, or a function that makes one from each of items */
 	children: ReactNode | ((item: T) => ReactNode);
@@ -44,8 +44,8 @@ export interface SelectProps<T extends object> extends Omit<AriaSelectProps<T>, 
 	start?: ReactNode;
 }
 
-/** Picks one option from a list that opens below it */
-export function Select<T extends object>({ label, description, errorMessage, items, children, variant, size, start, ...props }: SelectProps<T>) {
+/** Picks one or more options from a list that opens below it */
+export function Select<T extends object, M extends 'single' | 'multiple' = 'single'>({ label, description, errorMessage, items, children, variant, size, start, ...props }: SelectProps<T, M>) {
 	return (
 		<AriaSelect {...props} className={composeClassName(props.className, boxField)}>
 			{({ isInvalid }) => (

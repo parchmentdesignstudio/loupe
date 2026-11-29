@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type NumberFieldProps as AriaNumberFieldProps } from 'react-aria-components';
+import { type NumberFieldProps as AriaNumberFieldProps } from 'react-aria-components/NumberField';
 import { type FieldTextProps, type Size, type FieldVariant } from './Field.js';
 export declare const numberField: import("tailwind-variants").TVReturnType<{
     variant: {

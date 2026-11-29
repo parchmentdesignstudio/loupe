@@ -1,13 +1,21 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Menu as AriaMenu, MenuItem as AriaMenuItem, MenuSection as AriaMenuSection, Separator, composeRenderProps } from 'react-aria-components';
+import { createContext, useContext } from 'react';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Menu as AriaMenu, MenuItem as AriaMenuItem, MenuSection as AriaMenuSection, Separator, SubmenuTrigger as AriaSubmenuTrigger } from 'react-aria-components/Menu';
 import { Check, ChevronRight } from './glyphs.js';
 import { listBoxItem, section, truncateText } from './ListBox.js';
 import { Popover } from './Popover.js';
-import { tv } from './tv.js';
-export { MenuTrigger, SubmenuTrigger } from 'react-aria-components';
+import { composeClassName, tv } from './tv.js';
+export { MenuTrigger } from 'react-aria-components/Menu';
+// Marks a Menu opened by SubmenuTrigger so its Popover sits flush against the parent menu rather than 8px away
+const IsSubmenuContext = createContext(false);
+export function SubmenuTrigger(props) {
+    return (_jsx(IsSubmenuContext.Provider, { value: true, children: _jsx(AriaSubmenuTrigger, { ...props }) }));
+}
 /** A menu of actions, opened by the Button beside it in a MenuTrigger */
 export function Menu({ placement, ...props }) {
-    return (_jsx(Popover, { placement: placement, className: "min-w-52", children: _jsx(AriaMenu, { ...props, className: "max-h-[inherit] overflow-auto p-(--option-list-padding) outline-0" }) }));
+    const isSubmenu = useContext(IsSubmenuContext);
+    return (_jsx(Popover, { placement: placement, offset: isSubmenu ? -2 : undefined, crossOffset: isSubmenu ? -4 : undefined, className: "min-w-52", children: _jsx(AriaMenu, { ...props, className: composeClassName(props.className, 'max-h-[inherit] overflow-auto p-(--option-list-padding) outline-0') }) }));
 }
 const menuItem = tv({
     extend: listBoxItem,
@@ -26,6 +34,6 @@ export function MenuItem({ variant, ...props }) {
 export function MenuSection(props) {
     return _jsx(AriaMenuSection, { ...props, className: section({ className: props.className }) });
 }
-export function MenuSeparator() {
-    return _jsx(Separator, { className: "mx-3 my-1.5 border-b border-bleed/8" });
+export function MenuSeparator(props) {
+    return _jsx(Separator, { ...props, className: ['mx-3 my-1.5 border-b border-bleed/8', props.className].filter(Boolean).join(' ') });
 }

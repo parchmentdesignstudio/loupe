@@ -1,4 +1,4 @@
-import { Header as AriaHeader, type HeaderProps } from 'react-aria-components';
+import { Header as AriaHeader, type HeaderProps } from 'react-aria-components/Header';
 import { tv } from './tv.js';
 
 export const header = tv({

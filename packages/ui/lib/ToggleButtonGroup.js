@@ -1,6 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { createContext, useContext, useLayoutEffect, useRef } from 'react';
-import { SelectionIndicator, ToggleButton as AriaToggleButton, ToggleButtonGroup as AriaToggleButtonGroup, ToggleGroupStateContext, composeRenderProps, } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { SelectionIndicator, ToggleButton as AriaToggleButton, ToggleButtonGroup as AriaToggleButtonGroup, ToggleGroupStateContext } from 'react-aria-components/ToggleButtonGroup';
 import { focusRing, tv } from './tv.js';
 // The track pads its buttons by --inset, and each button's corners are the track's less that inset, so they stay concentric.
 // A well is darker than the fill that marks a choice in it: in the light, a tint under a white button, and in the dark,
@@ -9,7 +10,7 @@ import { focusRing, tv } from './tv.js';
 // two chosen side by side don't share an edge, and a hairline divides each from the next, as macOS's segmented controls
 // do, unless it's turned off
 export const toggleButtonGroup = tv({
-    base: 'group/toggle isolate inline-flex w-fit gap-(--gap) rounded-(--toggle-button-group-radius) p-(--inset) [--divider:light-dark(color-mix(in_oklab,var(--bleed)_14%,transparent),color-mix(in_oklab,white_10%,transparent))] [--chosen-tint:var(--toggle-button-group-raised-chosen-fill,var(--color-chosen-tint))] [--chosen-edge:light-dark(color-mix(in_oklab,var(--bleed)_16%,transparent),var(--dark-edge))] [--chosen:var(--toggle-button-group-chosen-fill,var(--color-chosen))] [--inset:var(--toggle-button-group-inset)]',
+    base: 'group/toggle isolate inline-flex w-fit gap-(--gap) rounded-(--toggle-button-group-radius) p-(--inset) [--divider:light-dark(color-mix(in_oklab,var(--bleed)_14%,transparent),color-mix(in_oklab,white_10%,transparent))] [--chosen-tint:var(--toggle-button-group-raised-chosen-fill,var(--color-chosen-tint))] [--chosen-edge:light-dark(color-mix(in_oklab,var(--bleed)_16%,transparent),var(--dark-edge))] [--chosen:var(--toggle-button-group-chosen-fill,var(--color-chosen))] [--inset:var(--toggle-button-group-inset)] forced-colors:border forced-colors:border-[ButtonBorder]',
     variants: {
         orientation: {
             horizontal: '',
@@ -55,13 +56,13 @@ export const toggleButton = tv({
     base: 'relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] px-2.5 py-1 font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none',
     variants: {
         isSelected: {
-            true: 'text-ink',
+            true: 'text-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
         },
         isHovered: {
             true: 'text-ink',
         },
         isDisabled: {
-            true: 'text-muted',
+            true: 'text-muted forced-colors:text-[GrayText]',
         },
         // In a group, the track's inset adds to the padding, so text sits 12px in, or 10px when small, as on a button.
         // On its own, a toggle is a button's 32px

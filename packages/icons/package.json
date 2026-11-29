@@ -1,13 +1,16 @@
 {
   "name": "@parchment/icons",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Line and solid icons at 16 and 24px, as SVG files, sprites, and Astro and React components",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "lib",
     "svg",
     "sprite",
+    "css",
     "data.js",
     "data.d.ts",
     "terms.js",
@@ -24,9 +27,22 @@
       "default": "./lib/motion.js"
     },
     "./astro": "./lib/astro/Icon.astro",
+    "./css": "./css/icons.css",
     "./react": {
       "types": "./lib/react/index.d.ts",
       "default": "./lib/react/index.js"
+    },
+    "./react/dynamic": {
+      "types": "./lib/react/dynamic.d.ts",
+      "default": "./lib/react/dynamic.js"
+    },
+    "./react/motion": {
+      "types": "./lib/react/motion.d.ts",
+      "default": "./lib/react/motion.js"
+    },
+    "./react/*": {
+      "types": "./lib/react/icons/*.d.ts",
+      "default": "./lib/react/icons/*.js"
     },
     "./icons.json": "./icons.json",
     "./parts.json": "./parts.json",

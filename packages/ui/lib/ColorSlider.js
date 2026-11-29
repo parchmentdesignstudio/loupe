@@ -1,5 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { ColorSlider as AriaColorSlider, SliderOutput, SliderTrack, composeRenderProps, useLocale } from 'react-aria-components';
+import { ColorSlider as AriaColorSlider, SliderOutput, SliderTrack } from 'react-aria-components/ColorSlider';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { useLocale } from 'react-aria-components/I18nProvider';
 import { checkerboard } from './ColorSwatch.js';
 import { ColorThumb } from './ColorThumb.js';
 import { Label } from './Field.js';

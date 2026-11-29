@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { type PressEvent } from 'react-aria-components';
+import type { PressEvent } from 'react-aria-components/Button';
 export declare const suggestions: import("tailwind-variants").TVReturnType<{
     variant: {
         starter: string;

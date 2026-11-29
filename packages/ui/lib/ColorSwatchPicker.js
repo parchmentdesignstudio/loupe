@@ -1,5 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { ColorSwatchPicker as AriaColorSwatchPicker, ColorSwatchPickerItem as AriaColorSwatchPickerItem, composeRenderProps, } from 'react-aria-components';
+import { ColorSwatchPicker as AriaColorSwatchPicker, ColorSwatchPickerItem as AriaColorSwatchPickerItem } from 'react-aria-components/ColorSwatchPicker';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { ColorSwatch } from './ColorSwatch.js';
 import { composeClassName, focusRing, tv } from './tv.js';
 /** A colour picked from a few set ones, each a ColorSwatchPickerItem. Give it an aria-label, or aria-labelledby */

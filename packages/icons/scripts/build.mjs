@@ -327,7 +327,7 @@ function build() {
     icons[key] = { variant, size: Number(size), name, viewBox, body, ...(found.parts.length ? { parts: found.parts } : {}) }
   }
 
-  for (const dir of ['svg', 'sprite']) fs.rmSync(path.join(ROOT, dir), { recursive: true, force: true })
+  for (const dir of ['svg', 'sprite', 'css']) fs.rmSync(path.join(ROOT, dir), { recursive: true, force: true })
 
   const sprites = {}
   for (const [key, icon] of Object.entries(icons)) {
@@ -369,6 +369,109 @@ function build() {
       '',
     ].join('\n'),
   )
+
+  // One tree-shakeable ESM component module per icon, like lucide-react, so React bundles only ship the icons they import
+  const pascalOf = (name) => name.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('')
+  const reactIconsDir = path.join(ROOT, 'lib/react/icons')
+  fs.rmSync(reactIconsDir, { recursive: true, force: true })
+  const byName = new Map()
+  for (const icon of Object.values(icons)) {
+    if (!byName.has(icon.name)) byName.set(icon.name, {})
+    byName.get(icon.name)[`${icon.variant}/${icon.size}`] = { viewBox: icon.viewBox, body: icon.body }
+  }
+  const reactExports = []
+  const reactTypes = []
+  for (const name of names) {
+    const component = pascalOf(name)
+    const variants = byName.get(name)
+    write(
+      path.join(reactIconsDir, `${name}.js`),
+      [
+        `import { createIcon } from '../create-icon.js'`,
+        `export const ${component} = /*#__PURE__*/ createIcon(${JSON.stringify(component)}, ${JSON.stringify(name)}, ${JSON.stringify(variants)})`,
+        `export default ${component}`,
+        '',
+      ].join('\n'),
+    )
+    write(
+      path.join(reactIconsDir, `${name}.d.ts`),
+      [
+        `import type { IconComponent } from '../create-icon.js'`,
+        `export declare const ${component}: IconComponent`,
+        `export default ${component}`,
+        '',
+      ].join('\n'),
+    )
+    reactExports.push(`export { ${component} } from './icons/${name}.js'`)
+    reactTypes.push(`export { ${component} } from './icons/${name}.js'`)
+  }
+  write(
+    path.join(ROOT, 'lib/react/index.js'),
+    [
+      `export { createIcon } from './create-icon.js'`,
+      `export { Icon, default } from './dynamic.js'`,
+      `export { MotionIcon } from './motion.js'`,
+      ...reactExports,
+      '',
+    ].join('\n'),
+  )
+  write(
+    path.join(ROOT, 'lib/react/index.d.ts'),
+    [
+      `export { createIcon, type IconComponent, type NamedIconProps } from './create-icon.js'`,
+      `export { Icon, default, type IconProps } from './dynamic.js'`,
+      `export { MotionIcon, type MotionIconProps } from './motion.js'`,
+      ...reactTypes,
+      '',
+    ].join('\n'),
+  )
+
+  // Zero-JS Tailwind v4 CSS mask utilities: only icons referenced in HTML/templates are emitted into the built stylesheet
+  const maskUri = (icon) => {
+    const body = icon.body
+      .replace(/style="fill:var\(--icon-[^"]+\)"/g, 'fill="none"')
+      .replace(/currentColor/g, '#000')
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${icon.viewBox}" fill="none">${body}</svg>`
+    const encoded = svg
+      .replace(/\s+/g, ' ')
+      .replace(/"/g, "'")
+      .replace(/%/g, '%25')
+      .replace(/#/g, '%23')
+      .replace(/</g, '%3C')
+      .replace(/>/g, '%3E')
+    return `url("data:image/svg+xml,${encoded}")`
+  }
+  const maskUtility = (utilityName, icon) => {
+    const uri = maskUri(icon)
+    return [
+      `@utility ${utilityName} {`,
+      `  --icon-mask: ${uri};`,
+      `  display: inline-block;`,
+      `  flex-shrink: 0;`,
+      `  vertical-align: middle;`,
+      `  background-color: currentColor;`,
+      `  -webkit-mask: var(--icon-mask) no-repeat center / 100% 100%;`,
+      `  mask: var(--icon-mask) no-repeat center / 100% 100%;`,
+      `  :where(&) {`,
+      `    width: 1em;`,
+      `    height: 1em;`,
+      `  }`,
+      `}`,
+    ].join('\n')
+  }
+  const cssBlocks = [
+    '/* Zero-JS Tailwind v4 icon mask utilities. Only icons used in your templates are emitted into the built CSS. */',
+  ]
+  for (const name of names) {
+    const variants = byName.get(name)
+    const fallback = variants['solid/16'] ?? variants['line/16'] ?? variants['line/24'] ?? Object.values(variants)[0]
+    if (fallback) cssBlocks.push(maskUtility(`icon-${name}`, fallback))
+    if (variants['solid/16']) cssBlocks.push(maskUtility(`icon-solid-${name}`, variants['solid/16']))
+    if (variants['solid/24']) cssBlocks.push(maskUtility(`icon-solid-24-${name}`, variants['solid/24']))
+    if (variants['line/16']) cssBlocks.push(maskUtility(`icon-line-${name}`, variants['line/16']))
+    if (variants['line/24']) cssBlocks.push(maskUtility(`icon-line-24-${name}`, variants['line/24']))
+  }
+  write(path.join(ROOT, 'css/icons.css'), cssBlocks.join('\n\n') + '\n')
 
   const cells = Object.entries(icons)
     .map(([key, i]) => `<figure title="${key}"><svg width="${i.size * 2}" height="${i.size * 2}" viewBox="${i.viewBox}" fill="none">${i.body}</svg><figcaption>${i.name}</figcaption></figure>`)

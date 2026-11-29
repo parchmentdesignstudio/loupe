@@ -1,4 +1,4 @@
-import { type ColorSwatchPickerItemProps, type ColorSwatchPickerProps } from 'react-aria-components';
+import { type ColorSwatchPickerItemProps, type ColorSwatchPickerProps } from 'react-aria-components/ColorSwatchPicker';
 export type { ColorSwatchPickerItemProps, ColorSwatchPickerProps };
 /** A colour picked from a few set ones, each a ColorSwatchPickerItem. Give it an aria-label, or aria-labelledby */
 export declare function ColorSwatchPicker(props: ColorSwatchPickerProps): import("react").JSX.Element;

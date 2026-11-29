@@ -315,8 +315,8 @@ function Later({ children }: { children: ReactNode }) {
 		// Under a page with little above it, it's on screen from the start, so it's drawn with the page rather than
 		// arriving a moment after and moving what's below
 		if ((place.current?.getBoundingClientRect().top ?? Infinity) < window.innerHeight) return setDue(true);
-		const frame = requestAnimationFrame(() => startTransition(() => setDue(true)));
-		return () => cancelAnimationFrame(frame);
+		const handle = requestAnimationFrame(() => startTransition(() => setDue(true)));
+		return () => cancelAnimationFrame(handle);
 	}, []);
 	return isDue ? children : <span ref={place} />;
 }
@@ -536,11 +536,11 @@ whenIdle(() => void highlight('', { language: 'tsx' }));
 // Compose is on the page in development, from its Vite plugin, and says what it can do. Listing that in search opens
 // it from ⌘K, with no button of its own on the page
 type ComposeWindow = { parchmentCompose?: { commands(): { id: string; name: string; keys?: string; run(): void }[] } };
+const readComposeCommands = (): DocsSearchCommand[] => ((window as ComposeWindow).parchmentCompose?.commands() ?? []).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Compose', onAction: run }));
 function useComposeCommands(): DocsSearchCommand[] {
-	const read = () => ((window as ComposeWindow).parchmentCompose?.commands() ?? []).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Compose', onAction: run }));
-	const [commands, setCommands] = useState<DocsSearchCommand[]>(read);
+	const [commands, setCommands] = useState<DocsSearchCommand[]>(readComposeCommands);
 	useEffect(() => {
-		const update = () => setCommands(read());
+		const update = () => setCommands(readComposeCommands());
 		update();
 		window.addEventListener('compose:change', update);
 		return () => window.removeEventListener('compose:change', update);

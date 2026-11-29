@@ -1,5 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { DateField as AriaDateField, DateInput, DateSegment, TimeField as AriaTimeField, } from 'react-aria-components';
+import { DateField as AriaDateField, DateInput, DateSegment } from 'react-aria-components/DateField';
+import { TimeField as AriaTimeField } from 'react-aria-components/TimeField';
 import { boxField, boxLabel, Description, FieldError, Label, readOnly } from './Field.js';
 import { composeClassName, tv } from './tv.js';
 // The box a date sits in, sized and lifted like a text field. Each segment pads 2px for its focus fill, so the box pads

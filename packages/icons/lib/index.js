@@ -1,6 +1,8 @@
 import data from '../data.js'
 import terms from '../terms.js'
+import { iconAttributes } from './attributes.js'
 
+export { iconAttributes }
 export const variants = ['line', 'solid']
 export const sizes = [16, 24]
 
@@ -8,17 +10,6 @@ export const sizes = [16, 24]
 export function resolveIcon(name, { variant = 'solid', size = 16 } = {}) {
   const icon = data[`${variant}/${size}/${name}`]
   return icon ? { ...icon, name, variant, size } : null
-}
-
-export function iconAttributes({ size = 16, label } = {}) {
-  return {
-    xmlns: 'http://www.w3.org/2000/svg',
-    width: size,
-    height: size,
-    fill: 'none',
-    focusable: 'false',
-    ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }),
-  }
 }
 
 function escape(value) {

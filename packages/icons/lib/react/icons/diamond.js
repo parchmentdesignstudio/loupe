@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const Diamond = /*#__PURE__*/ createIcon("Diamond", "diamond", {"line/16":{"viewBox":"0 0 16 16","body":"<path stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M7.293 1.636a1 1 0 0 1 1.414 0l5.657 5.657a1 1 0 0 1 0 1.414l-5.657 5.657a1 1 0 0 1-1.414 0L1.636 8.707a1 1 0 0 1 0-1.414z\" style=\"fill:var(--icon-fill, Canvas)\"/>"},"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"m8.708 1.418 5.874 5.876a1 1 0 0 1 0 1.414l-5.874 5.874a1 1 0 0 1-1.414 0L1.418 8.708a1 1 0 0 1 0-1.414l5.876-5.876a1 1 0 0 1 1.414 0\"/>"}})
+export default Diamond

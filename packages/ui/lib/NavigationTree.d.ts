@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { type NavigationTreeHeaderProps, type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps, type NavigationTreeItemProps, type NavigationTreeProps as AriaNavigationTreeProps, type NavigationTreeSectionProps } from 'react-aria-components';
+import { type NavigationTreeHeaderProps, type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps, type NavigationTreeItemProps, type NavigationTreeProps as AriaNavigationTreeProps, type NavigationTreeSectionProps } from 'react-aria-components/NavigationTree';
 export type { NavigationTreeHeaderProps, NavigationTreeItemProps, NavigationTreeSectionProps };
 export interface NavigationTreeProps<T extends object> extends AriaNavigationTreeProps<T> {
     /** The top-level items are small titles that fold what's under them, and what's under them starts at the edge */

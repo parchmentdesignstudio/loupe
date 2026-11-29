@@ -1,4 +1,5 @@
-import { ColorThumb as AriaColorThumb, type ColorThumbProps, composeRenderProps } from 'react-aria-components';
+import { ColorThumb as AriaColorThumb, type ColorThumbProps } from 'react-aria-components/ColorThumb';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { tv } from './tv.js';
 
 export type { ColorThumbProps };

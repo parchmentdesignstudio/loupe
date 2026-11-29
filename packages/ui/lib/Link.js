@@ -1,5 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { Link as AriaLink, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Link as AriaLink } from 'react-aria-components/Link';
 import { focusRing, tv } from './tv.js';
 export const link = tv({
     extend: focusRing,

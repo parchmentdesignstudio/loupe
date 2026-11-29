@@ -1,4 +1,4 @@
-import { type GridListHeaderProps, type GridListItemProps, type GridListProps as AriaGridListProps, type GridListSectionProps } from 'react-aria-components';
+import { type GridListHeaderProps, type GridListItemProps, type GridListProps as AriaGridListProps, type GridListSectionProps } from 'react-aria-components/GridList';
 export type { GridListHeaderProps, GridListItemProps, GridListSectionProps };
 type Layout = 'stack' | 'grid';
 export declare const gridList: import("tailwind-variants").TVReturnType<{

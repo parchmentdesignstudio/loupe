@@ -1,5 +1,6 @@
 import { type ComponentProps, createContext, type ReactNode, useContext } from 'react';
-import { Keyboard as AriaKeyboard, KeyboardContext, useSlottedContext } from 'react-aria-components';
+import { Keyboard as AriaKeyboard, KeyboardContext } from 'react-aria-components/Keyboard';
+import { useSlottedContext } from 'react-aria-components/slots';
 import { tv } from './tv.js';
 
 export interface KeyboardProps extends ComponentProps<typeof AriaKeyboard> {

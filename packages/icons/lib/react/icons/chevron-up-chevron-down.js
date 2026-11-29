@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ChevronUpChevronDown = /*#__PURE__*/ createIcon("ChevronUpChevronDown", "chevron-up-chevron-down", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"m8.354 2.604 2.474 2.474a.5.5 0 0 1 0 .708l-.353.353a.5.5 0 0 1-.707 0L8 4.371 6.232 6.14a.5.5 0 0 1-.707 0l-.353-.353a.5.5 0 0 1 0-.708l2.474-2.474a.5.5 0 0 1 .708 0m-.708 10.791-2.474-2.474a.5.5 0 0 1 0-.708l.353-.353a.5.5 0 0 1 .707 0L8 11.629 9.768 9.86a.5.5 0 0 1 .707 0l.353.353a.5.5 0 0 1 0 .708l-2.474 2.474a.5.5 0 0 1-.708 0\"/>"}})
+export default ChevronUpChevronDown

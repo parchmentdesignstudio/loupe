@@ -20,14 +20,3 @@
 
 /* Tailwind reads the components' classes from the package */
 @source "./lib";
-
-/* For marks that say a state in more than colour, such as a switch's | and O. On where an app sets data-on-off-labels
-   on the root or around part of a page, as useOnOffLabels does, and wherever the system asks for more contrast */
-@custom-variant on-off-labels {
-	&:where([data-on-off-labels], [data-on-off-labels] *) {
-		@slot;
-	}
-	@media (prefers-contrast: more) {
-		@slot;
-	}
-}

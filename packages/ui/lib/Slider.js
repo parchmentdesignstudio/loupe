@@ -1,6 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useId } from 'react';
-import { Slider as AriaSlider, SliderFill, SliderOutput, SliderThumb, SliderTrack, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Slider as AriaSlider, SliderFill, SliderOutput, SliderThumb, SliderTrack } from 'react-aria-components/Slider';
 import { Description, Label } from './Field.js';
 import { focusRing, tv } from './tv.js';
 // The track is the area that takes a press, as tall as the thumb, with the rail drawn thin through its middle
@@ -10,8 +11,8 @@ const slider = tv({
         header: 'flex flex-wrap items-baseline justify-between gap-x-3',
         output: 'ms-auto font-(family-name:--typeface-body) text-control whitespace-nowrap text-muted tabular-nums',
         track: 'relative',
-        rail: 'absolute rounded-full bg-bleed/12',
-        fill: 'rounded-full bg-(--slider-fill,var(--color-ink))',
+        rail: 'absolute rounded-full bg-bleed/12 forced-colors:border forced-colors:border-[ButtonBorder]',
+        fill: 'rounded-full bg-(--slider-fill,var(--color-ink)) forced-colors:bg-[Highlight]',
     },
     variants: {
         orientation: {
@@ -28,10 +29,10 @@ const slider = tv({
 // React Aria sets the thumb's left and a translate of -50% both ways, so top-1/2 is all it takes to centre it on the rail
 const thumb = tv({
     extend: focusRing,
-    base: 'w-3 h-5 rounded-sm bg-(--slider-thumb,var(--color-knob)) shadow-handle',
+    base: 'w-3 h-5 rounded-sm bg-(--slider-thumb,var(--color-knob)) shadow-handle forced-colors:border forced-colors:border-[ButtonText] forced-colors:bg-[ButtonFace]',
     variants: {
         isDisabled: {
-            true: 'bg-bleed/24 shadow-none',
+            true: 'bg-bleed/24 shadow-none forced-colors:border-[GrayText]',
         },
         orientation: {
             horizontal: 'top-1/2',

@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const SunHorizon = /*#__PURE__*/ createIcon("SunHorizon", "sun-horizon", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><rect width=\"13.5\" height=\"1.5\" x=\"1.25\" y=\"11.5\" rx=\".5\"/><rect width=\"1.5\" height=\"1.5\" x=\"1.25\" y=\"8.75\" rx=\".5\"/><rect width=\"1.5\" height=\"1.5\" x=\"13.25\" y=\"8.75\" rx=\".5\"/><rect width=\"1.5\" height=\"1.5\" x=\"3\" y=\"5\" rx=\".5\"/><path d=\"M12 10a4 4 0 1 0-8 0v.25a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5z\"/><rect width=\"1.5\" height=\"1.5\" x=\"11.5\" y=\"5\" rx=\".5\"/><rect width=\"1.5\" height=\"1.5\" x=\"7.25\" y=\"3.25\" rx=\".5\"/></g>"}})
+export default SunHorizon

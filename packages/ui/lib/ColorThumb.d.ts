@@ -1,4 +1,4 @@
-import { type ColorThumbProps } from 'react-aria-components';
+import { type ColorThumbProps } from 'react-aria-components/ColorThumb';
 export type { ColorThumbProps };
 export declare const colorThumb: import("tailwind-variants").TVReturnType<{
     isFocusVisible: {

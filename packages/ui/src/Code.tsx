@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { Button } from './Button.js';
 import { Tooltip, TooltipTrigger } from './Tooltip.js';
 import { tv } from './tv.js';
@@ -170,15 +170,25 @@ export function Code({ code: text, html, title, theme, isCopyable = true, copyIc
 		return () => clearTimeout(timer);
 	}, [isCopied]);
 	const label = isCopied ? 'Copied' : 'Copy';
-	const onCopy = () => void navigator.clipboard.writeText(withoutNotes(text)).then(() => setCopied(true));
+	const onCopy = () => {
+		if (!navigator.clipboard?.writeText) return;
+		void navigator.clipboard
+			.writeText(withoutNotes(text))
+			.then(() => setCopied(true))
+			.catch(() => {});
+	};
 	const copy =
 		isCopyable &&
 		(copyIcon ? (
 			<TooltipTrigger>
 				<Button variant={title == null ? 'outline' : 'ghost'} size="small" aria-label={label} onPress={onCopy}>
 					<span className={swap()}>
-						<span className={isCopied ? gone() : undefined}>{copyIcon}</span>
-						<span className={isCopied ? undefined : gone()}>{copiedIcon ?? copyIcon}</span>
+						<span aria-hidden="true" className={isCopied ? gone() : undefined}>
+							{copyIcon}
+						</span>
+						<span aria-hidden="true" className={isCopied ? undefined : gone()}>
+							{copiedIcon ?? copyIcon}
+						</span>
 					</span>
 				</Button>
 				<Tooltip>{label}</Tooltip>
@@ -188,7 +198,7 @@ export function Code({ code: text, html, title, theme, isCopyable = true, copyIc
 				{label}
 			</Button>
 		));
-	const { removed, added } = changesIn(html);
+	const { removed, added } = useMemo(() => changesIn(html), [html]);
 	const folders = typeof title === 'string' ? title.split('/') : [];
 	const file = folders.pop();
 	return (
@@ -237,6 +247,11 @@ export function Code({ code: text, html, title, theme, isCopyable = true, copyIc
 						<div className={ground()}>{copy}</div>
 					</div>
 				</div>
+			)}
+			{isCopyable && (
+				<output aria-live="polite" className="sr-only">
+					{isCopied ? 'Copied' : ''}
+				</output>
 			)}
 		</figure>
 	);

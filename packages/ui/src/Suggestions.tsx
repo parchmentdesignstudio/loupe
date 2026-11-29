@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext } from 'react';
-import { Group, type PressEvent } from 'react-aria-components';
+import type { PressEvent } from 'react-aria-components/Button';
+import { Group } from 'react-aria-components/Group';
 import { Button } from './Button.js';
 import { ChevronRight } from './glyphs.js';
 import { TextEffect } from './TextEffect.js';

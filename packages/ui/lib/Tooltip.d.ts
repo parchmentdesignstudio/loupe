@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { type TooltipProps as AriaTooltipProps } from 'react-aria-components';
-export { TooltipTrigger } from 'react-aria-components';
+import { type TooltipProps as AriaTooltipProps } from 'react-aria-components/Tooltip';
+export { TooltipTrigger } from 'react-aria-components/Tooltip';
 export interface TooltipProps extends Omit<AriaTooltipProps, 'children'> {
     /** Points at the control it labels */
     showArrow?: boolean;

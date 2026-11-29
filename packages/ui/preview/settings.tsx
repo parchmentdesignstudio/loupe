@@ -1,8 +1,9 @@
 import { Icon } from '@parchment/icons/react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Choice, ControlGroup, SwitchControl } from './controls.js';
 import { ShadowSettings } from './shadows.js';
 import { ThemeSettings } from './theme.js';
-import { type Appearance as Scheme, DialogHeading, Drawer, Switch, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger, useAppearance, useOnOffLabels } from '../src/index.js';
+import { type Appearance as Scheme, DialogHeading, Drawer, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger, useAppearance, useOnOffLabels } from '../src/index.js';
 
 // Kept between visits where the browser lets it, and forgotten quietly where it doesn't
 export function remembered<T extends string>(key: string, fallback: T): T {
@@ -19,54 +20,6 @@ export function remember(key: string, value: string) {
 	} catch {}
 }
 
-// Each as an icon alone, so the three fit the column at any text size, with its name in a tooltip
-const schemes = [
-	{ id: 'light', name: 'Light', icon: 'sun-max' },
-	{ id: 'auto', name: 'Auto', icon: 'display' },
-	{ id: 'dark', name: 'Dark', icon: 'moon' },
-] as const;
-
-/** Light, dark, or as the system has it, for the whole preview */
-export function Appearance() {
-	const [appearance, setAppearance] = useAppearance();
-
-	return (
-		<section className="flex flex-col gap-2">
-			<h2 className="text-label text-muted">Appearance</h2>
-			<ToggleButtonGroup
-				aria-label="Appearance"
-				selectionMode="single"
-				disallowEmptySelection
-				selectedKeys={[appearance]}
-				onSelectionChange={(keys) => setAppearance([...keys][0] as Scheme)}
-			>
-				{schemes.map(({ id, name, icon }) => (
-					<TooltipTrigger key={id}>
-						<ToggleButton id={id} aria-label={name}>
-							<Icon name={icon} />
-						</ToggleButton>
-						<Tooltip>{name}</Tooltip>
-					</TooltipTrigger>
-				))}
-			</ToggleButtonGroup>
-		</section>
-	);
-}
-
-/** As iOS's accessibility setting, a | and an O in every switch. They show anyway where the system asks for more contrast */
-export function OnOffLabels() {
-	const [isOn, setOn] = useOnOffLabels();
-
-	return (
-		<section className="flex flex-col gap-2">
-			<h2 className="text-label text-muted">Accessibility</h2>
-			<Switch isSelected={isOn} onChange={setOn}>
-				On/off labels
-			</Switch>
-		</section>
-	);
-}
-
 // Compose, which rearranges the page's layout, is on the page in development, from its Vite plugin. Only its loader
 // is there until it's turned on, so a preview that never uses it never fetches it
 type ComposeWindow = { parchmentCompose?: { toggle(on?: boolean): void; readonly active: boolean } };
@@ -77,57 +30,72 @@ const followCompose = (onChange: () => void) => {
 };
 const useHasCompose = () => useSyncExternalStore(followCompose, () => Boolean(compose()), () => false);
 
-/** Turns Compose on and off. The switch stays where it was put while Compose is fetched, the first time it's turned on */
-export function Layout() {
+/** Whether Compose is on, and turning it on and off. It reads as where it was put while Compose is fetched, the first time */
+function useCompose() {
 	const isOn = useSyncExternalStore(followCompose, () => compose()?.active ?? false, () => false);
 	const [wanted, setWanted] = useState<boolean | null>(null);
-	useEffect(() => {
-		if (wanted === isOn) setWanted(null);
-	}, [wanted, isOn]);
-	// Where Compose can't be fetched, the switch goes back to off rather than saying it's on
+	// Clears the optimistic state once Compose settles into it, or when Compose can't be fetched
 	useEffect(() => {
 		const onChange = (event: Event) => {
-			if ((event as CustomEvent<{ failed?: boolean } | null>).detail?.failed) setWanted(null);
+			const failed = Boolean((event as CustomEvent<{ failed?: boolean } | null>).detail?.failed);
+			const active = compose()?.active ?? false;
+			setWanted((current) => (failed || current === active ? null : current));
 		};
 		window.addEventListener('compose:change', onChange);
 		return () => window.removeEventListener('compose:change', onChange);
 	}, []);
+	const toggle = (on: boolean) => {
+		setWanted(on);
+		compose()?.toggle(on);
+	};
+	return [wanted ?? isOn, toggle] as const;
+}
+
+const schemes = ['light', 'auto', 'dark'] as const satisfies readonly Scheme[];
+
+/**
+ * How the preview looks and behaves for whoever's reading it, as rows of controls, as a playground's are: light or dark,
+ * the switches' on/off labels, and Compose where it's on the page
+ */
+export function Customisation() {
+	const [appearance, setAppearance] = useAppearance();
+	const [hasLabels, setLabels] = useOnOffLabels();
+	const hasCompose = useHasCompose();
+	const [isComposing, setComposing] = useCompose();
 
 	return (
-		<section className="flex flex-col gap-2">
-			<h2 className="text-label text-muted">Layout</h2>
-			<Switch
-				isSelected={wanted ?? isOn}
-				onChange={(on) => {
-					setWanted(on);
-					compose()?.toggle(on);
-				}}
-			>
-				Compose
-			</Switch>
-		</section>
+		<div className="flex flex-col">
+			<ControlGroup label="Appearance">
+				<Choice label="Mode" options={schemes} value={appearance} onChange={setAppearance} />
+			</ControlGroup>
+			{/* As iOS's accessibility setting, a | and an O in every switch. They show anyway where the system asks for more contrast */}
+			<ControlGroup label="Accessibility">
+				<SwitchControl label="On/off labels" value={hasLabels} onChange={setLabels} />
+			</ControlGroup>
+			{hasCompose && (
+				<ControlGroup label="Layout">
+					<SwitchControl label="Compose" value={isComposing} onChange={setComposing} />
+				</ControlGroup>
+			)}
+		</div>
 	);
 }
 
 // One section at a time, as an inspector, so the column has room for more of them. Icons, as the names don't fit the
 // column side by side, with each name in a tooltip
 const panels = [
-	{ id: 'appearance', name: 'Appearance', icon: 'circle-lefthalf-filled' },
-	{ id: 'accessibility', name: 'Accessibility', icon: 'accessibility' },
+	{ id: 'customisation', name: 'Customisation', icon: 'slider-horizontal-3' },
 	{ id: 'theme', name: 'Theme', icon: 'paintpalette' },
 	{ id: 'shadows', name: 'Shadows', icon: 'square-on-square' },
-	{ id: 'layout', name: 'Layout', icon: 'rectangle-split-3x1' },
 ] as const;
 
 type Panel = (typeof panels)[number]['id'];
 
 /** The settings sections behind a row of icons */
 export function SettingsPanels() {
-	const [remembers, setPanel] = useState<Panel>(() => remembered('settings-panel', 'appearance'));
-	// Layout is only there with Compose, so a build, which has none, shows the first section in its place
-	const hasCompose = useHasCompose();
-	const shown = panels.filter(({ id }) => id !== 'layout' || hasCompose);
-	const panel = shown.some(({ id }) => id === remembers) ? remembers : 'appearance';
+	const [remembers, setPanel] = useState<Panel>(() => remembered('settings-panel', 'customisation'));
+	// A section that's since gone, such as Appearance before it joined Customisation, shows the first in its place
+	const panel = panels.some(({ id }) => id === remembers) ? remembers : 'customisation';
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -145,7 +113,7 @@ export function SettingsPanels() {
 					remember('settings-panel', next);
 				}}
 			>
-				{shown.map(({ id, name, icon }) => (
+				{panels.map(({ id, name, icon }) => (
 					<TooltipTrigger key={id}>
 						<ToggleButton id={id} aria-label={name}>
 							<Icon name={icon} />
@@ -154,11 +122,9 @@ export function SettingsPanels() {
 					</TooltipTrigger>
 				))}
 			</ToggleButtonGroup>
-			{panel === 'appearance' && <Appearance />}
-			{panel === 'accessibility' && <OnOffLabels />}
+			{panel === 'customisation' && <Customisation />}
 			{panel === 'theme' && <ThemeSettings />}
 			{panel === 'shadows' && <ShadowSettings />}
-			{panel === 'layout' && <Layout />}
 		</div>
 	);
 }

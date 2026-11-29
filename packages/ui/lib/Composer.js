@@ -1,7 +1,12 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useRef, useState } from 'react';
-import { Form, Group, Text, TextArea, TextField as AriaTextField } from 'react-aria-components';
+import { Form } from 'react-aria-components/Form';
+import { Group } from 'react-aria-components/Group';
+import { Text } from 'react-aria-components/Text';
+import { TextArea } from 'react-aria-components/TextArea';
+import { TextField as AriaTextField } from 'react-aria-components/TextField';
 import { Button } from './Button.js';
+import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 const composer = tv({
     slots: {
@@ -66,7 +71,7 @@ export function Composer({ 'aria-label': label, placeholder, submitLabel = 'Send
             return;
         if (empty) {
             field.current?.focus();
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+            if (!reducesMotion())
                 field.current?.parentElement?.animate?.(shake, { duration: 280, easing: 'ease-out' });
             return;
         }

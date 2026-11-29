@@ -1,8 +1,12 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { createContext, useContext } from 'react';
-import { DropZone as AriaDropZone, FileTrigger as AriaFileTrigger, ButtonContext, Text, composeRenderProps, } from 'react-aria-components';
+import { ButtonContext } from 'react-aria-components/Button';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { DropZone as AriaDropZone, Text } from 'react-aria-components/DropZone';
+import { FileTrigger as AriaFileTrigger } from 'react-aria-components/FileTrigger';
 import { focusRing, tv } from './tv.js';
-export { isFileDropItem } from 'react-aria-components';
+export {} from 'react-aria-components/FileTrigger';
+export { isFileDropItem } from 'react-aria-components/useDrop';
 // A FileTrigger in a DropZone offers the same types the zone takes
 const AcceptedContext = createContext(undefined);
 /** Opens the file picker from the Button inside it. In a DropZone, it takes the zone's acceptedFileTypes unless given its own */

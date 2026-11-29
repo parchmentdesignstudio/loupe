@@ -1,4 +1,4 @@
-import { type ColorSwatchProps as AriaColorSwatchProps } from 'react-aria-components';
+import { type ColorSwatchProps as AriaColorSwatchProps } from 'react-aria-components/ColorSwatch';
 import { type SwatchProps } from './Swatch.js';
 export interface ColorSwatchProps extends AriaColorSwatchProps {
     /** As Swatch's, large unless set */

@@ -1,6 +1,11 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
-import { Form, Group, Text, TextArea, TextField as AriaTextField } from 'react-aria-components';
+import { Form } from 'react-aria-components/Form';
+import { Group } from 'react-aria-components/Group';
+import { Text } from 'react-aria-components/Text';
+import { TextArea } from 'react-aria-components/TextArea';
+import { TextField as AriaTextField } from 'react-aria-components/TextField';
 import { Button } from './Button.js';
+import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 
 const composer = tv({
@@ -97,7 +102,7 @@ export function Composer({ 'aria-label': label, placeholder, submitLabel = 'Send
 		if (isDisabled) return;
 		if (empty) {
 			field.current?.focus();
-			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) field.current?.parentElement?.animate?.(shake, { duration: 280, easing: 'ease-out' });
+			if (!reducesMotion()) field.current?.parentElement?.animate?.(shake, { duration: 280, easing: 'ease-out' });
 			return;
 		}
 		onSubmit(message.trim());

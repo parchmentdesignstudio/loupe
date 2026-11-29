@@ -1,4 +1,5 @@
-import { ListBox as AriaListBox, ListBoxItem as AriaListBoxItem, type ListBoxItemProps, type ListBoxProps, ListBoxSection as AriaListBoxSection, type ListBoxSectionProps, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { ListBox as AriaListBox, ListBoxItem as AriaListBoxItem, type ListBoxItemProps, type ListBoxProps, ListBoxSection as AriaListBoxSection, type ListBoxSectionProps } from 'react-aria-components/ListBox';
 import { Children, type ReactNode } from 'react';
 import { Check } from './glyphs.js';
 

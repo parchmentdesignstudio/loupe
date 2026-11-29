@@ -34,6 +34,8 @@ describe('gapSteps and gapClasses', () => {
   })
 })
 
+const sides = (top, right, bottom, left) => new Map([['padding-top', top], ['padding-right', right], ['padding-bottom', bottom], ['padding-left', left]])
+
 describe('padding', () => {
   it('names a side’s class, and an axis’s', async () => {
     const { spacingClasses } = await import('../src/spacing.js')
@@ -45,7 +47,6 @@ describe('padding', () => {
 
   it('gathers sides that match', async () => {
     const { gatherPadding } = await import('../src/spacing.js')
-    const sides = (top, right, bottom, left) => new Map([['padding-top', top], ['padding-right', right], ['padding-bottom', bottom], ['padding-left', left]])
     expect([...gatherPadding(sides('1rem', '1rem', '1rem', '1rem'))]).toEqual([['padding', '1rem']])
     expect([...gatherPadding(sides('1rem', '2rem', '1rem', '2rem'))]).toEqual([['padding-inline', '2rem'], ['padding-block', '1rem']])
     expect([...gatherPadding(new Map([['display', 'grid'], ['padding-left', '1rem']]))]).toEqual([['display', 'grid'], ['padding-left', '1rem']])

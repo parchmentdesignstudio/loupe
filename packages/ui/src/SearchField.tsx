@@ -1,4 +1,5 @@
-import { Button, Group, Input, SearchField as AriaSearchField, type SearchFieldProps as AriaSearchFieldProps } from 'react-aria-components';
+import { Group } from 'react-aria-components/Group';
+import { Button, Input, SearchField as AriaSearchField, type SearchFieldProps as AriaSearchFieldProps } from 'react-aria-components/SearchField';
 import { boxField, boxLabel, Description, FieldError, type FieldTextProps, Label, readOnly } from './Field.js';
 import { Cross, MagnifyingGlass } from './glyphs.js';
 import { composeClassName, tv } from './tv.js';
@@ -19,10 +20,10 @@ const searchField = tv({
 			true: { group: 'outline-2' },
 		},
 		isInvalid: {
-			true: { group: 'outline-danger shadow-invalid' },
+			true: { group: 'outline-danger shadow-invalid forced-colors:outline-1 forced-colors:outline-[Mark]' },
 		},
 		isDisabled: {
-			true: { group: 'bg-bleed/12 shadow-none', input: 'text-muted' },
+			true: { group: 'bg-bleed/12 shadow-none', input: 'text-muted forced-colors:text-[GrayText]' },
 		},
 		isEmpty: {
 			true: { clear: 'hidden' },

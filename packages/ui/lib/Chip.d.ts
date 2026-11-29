@@ -1,4 +1,5 @@
-import { type ButtonProps as AriaButtonProps, type GroupProps } from 'react-aria-components';
+import { type ButtonProps as AriaButtonProps } from 'react-aria-components/Button';
+import { type GroupProps } from 'react-aria-components/Group';
 export declare const chip: import("tailwind-variants").TVReturnType<{
     size: {
         small: string;

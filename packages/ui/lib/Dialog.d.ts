@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { type DialogProps, type HeadingProps, type ModalOverlayProps } from 'react-aria-components';
-export { DialogTrigger } from 'react-aria-components';
+import { type DialogProps, type HeadingProps } from 'react-aria-components/Dialog';
+import { type ModalOverlayProps } from 'react-aria-components/Modal';
+export { DialogTrigger } from 'react-aria-components/Dialog';
 export type { DialogProps };
 /** What a Modal or Popover holds. Give it a DialogHeading, or an aria-label */
 export declare function Dialog(props: DialogProps): import("react").JSX.Element;
@@ -22,4 +23,4 @@ export interface ModalProps extends ModalOverlayProps {
     size?: 'small' | 'medium' | 'large' | 'full';
 }
 /** A dialog over the page, which it dims. isDismissable lets a click outside close it */
-export declare function Modal({ size, ...props }: ModalProps): import("react").JSX.Element;
+export declare function Modal({ size, children, ...props }: ModalProps): import("react").JSX.Element;

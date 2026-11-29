@@ -1,5 +1,7 @@
 import { Children, type ReactNode, useCallback } from 'react';
-import { type GridListItemProps, composeRenderProps, useLocale } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import type { GridListItemProps } from 'react-aria-components/GridList';
+import { useLocale } from 'react-aria-components/I18nProvider';
 import { Button } from './Button.js';
 import { GridList, GridListItem, type GridListProps } from './GridList.js';
 import { Check, Cross } from './glyphs.js';

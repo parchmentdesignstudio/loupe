@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Button as AriaButton, type ButtonProps as AriaButtonProps, composeRenderProps } from 'react-aria-components';
+import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components/Button';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import type { VariantProps } from 'tailwind-variants';
 import { ProgressCircle } from './ProgressBar.js';
 import { focusRing, tv } from './tv.js';
@@ -13,7 +14,7 @@ import { focusRing, tv } from './tv.js';
 export const button = tv({
 	extend: focusRing,
 	base: [
-		'relative z-0 [--tray:0px] inline-flex shrink-0 cursor-default items-center justify-center rounded-(--button-radius) font-(family-name:--typeface-body) text-control font-(--button-font-weight) [--shadow-raised-color:var(--button-shadow)] transition-[background-color,box-shadow,opacity] duration-fast ease-standard motion-reduce:transition-none',
+		'relative z-0 [--tray:0px] inline-flex shrink-0 cursor-default items-center justify-center rounded-(--button-radius) font-(family-name:--typeface-body) text-control font-(--button-font-weight) [--shadow-raised-color:var(--button-shadow)] transition-[background-color,box-shadow,opacity] duration-fast ease-standard forced-colors:border forced-colors:border-[ButtonBorder] motion-reduce:transition-none',
 		// What's inside presses in as one, so the button's edge and shadow stay where they are
 		'*:transition-[scale] *:duration-fast *:ease-standard motion-reduce:*:transition-none',
 		'before:absolute before:inset-px before:-z-1 before:rounded-[calc(var(--button-radius)-1px)] before:transition-[background-color,box-shadow] before:duration-fast before:ease-standard motion-reduce:before:transition-none',
@@ -73,7 +74,7 @@ export const button = tv({
 			true: '*:scale-(--button-press-scale)',
 		},
 		isDisabled: {
-			true: 'text-muted',
+			true: 'text-muted forced-colors:border-[GrayText] forced-colors:text-[GrayText]',
 		},
 	},
 	compoundVariants: [

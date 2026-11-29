@@ -1,18 +1,13 @@
 import { type ReactNode, createContext, useContext } from 'react';
-import {
-	DropZone as AriaDropZone,
-	type DropZoneProps as AriaDropZoneProps,
-	type DragTypes,
-	type DropOperation,
-	FileTrigger as AriaFileTrigger,
-	type FileTriggerProps,
-	ButtonContext,
-	Text,
-	composeRenderProps,
-} from 'react-aria-components';
+import { ButtonContext } from 'react-aria-components/Button';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { DropZone as AriaDropZone, type DropZoneProps as AriaDropZoneProps, Text } from 'react-aria-components/DropZone';
+import { FileTrigger as AriaFileTrigger, type FileTriggerProps } from 'react-aria-components/FileTrigger';
+import type { DragTypes, DropOperation } from 'react-aria-components/GridList';
 import { focusRing, tv } from './tv.js';
 
-export { isFileDropItem, type FileTriggerProps } from 'react-aria-components';
+export { type FileTriggerProps } from 'react-aria-components/FileTrigger';
+export { isFileDropItem } from 'react-aria-components/useDrop';
 
 // A FileTrigger in a DropZone offers the same types the zone takes
 const AcceptedContext = createContext<string[] | undefined>(undefined);

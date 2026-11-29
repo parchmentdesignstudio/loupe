@@ -1,4 +1,5 @@
-import { ColorArea as AriaColorArea, type ColorAreaProps, composeRenderProps } from 'react-aria-components';
+import { ColorArea as AriaColorArea, type ColorAreaProps } from 'react-aria-components/ColorArea';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { ColorThumb } from './ColorThumb.js';
 import { tv } from './tv.js';
 

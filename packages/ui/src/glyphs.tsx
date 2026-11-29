@@ -39,6 +39,13 @@ export const ChevronRight = ({ className = glyph }: { className?: string }) => (
 	</svg>
 );
 
+// From the icons package, as line/16/arrow-up-right, with its 2px stroke
+export const ArrowUpRight = ({ className = 'size-4 shrink-0 fill-none stroke-current stroke-2' }: { className?: string }) => (
+	<svg aria-hidden="true" viewBox="0 0 16 16" className={className}>
+		<path d="m4 12 8-8M6 4h6v6" strokeLinecap="round" strokeLinejoin="round" />
+	</svg>
+);
+
 export const Cross = ({ className = glyph }: { className?: string }) => (
 	<svg aria-hidden="true" viewBox="0 0 16 16" className={className}>
 		<path d="m4.5 4.5 7 7m0-7-7 7" strokeLinecap="round" />

@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { type BreadcrumbProps as AriaBreadcrumbProps, type BreadcrumbsProps as AriaBreadcrumbsProps } from 'react-aria-components';
+import { type BreadcrumbProps as AriaBreadcrumbProps, type BreadcrumbsProps as AriaBreadcrumbsProps } from 'react-aria-components/Breadcrumbs';
 export declare const breadcrumbs: import("tailwind-variants").TVReturnType<{}, undefined, "relative flex min-w-0 flex-1 font-(family-name:--typeface-body) text-control font-(--breadcrumbs-font-weight) text-(color:--breadcrumbs-text,var(--color-muted))", undefined, undefined, undefined>;
 export declare const breadcrumb: import("tailwind-variants").TVReturnType<{
     isCurrent: {

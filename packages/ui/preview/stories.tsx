@@ -67,6 +67,7 @@ import { ComposerPlayground } from './playgrounds/composer.js';
 import { TextEffectPlayground, Thinking } from './playgrounds/text-effect.js';
 import { ActivityPlayground, Steps } from './playgrounds/activity.js';
 import { ActivityGroupPlayground, Folding } from './playgrounds/activity-group.js';
+import { SourcesPlayground } from './playgrounds/sources.js';
 import { Answering, ApprovalPlayground, WithDetails } from './playgrounds/approval.js';
 import { MessagePlayground } from './playgrounds/message.js';
 import { ReasoningPlayground } from './playgrounds/reasoning.js';
@@ -677,6 +678,13 @@ const groups: Group[] = [
 				],
 			},
 			{
+				id: 'sources',
+				name: 'Sources',
+				description: 'The pages and sites a reply drew on, as a row of small links under it, so a reader can check them. It shows as many as fit on one line, and a chip shows the rest',
+				exports: ['Sources', 'Source'],
+				stories: [{ name: 'Build one', render: SourcesPlayground }],
+			},
+			{
 				id: 'suggestions',
 				name: 'Suggestions',
 				description: 'Questions to press: raised starters for what to ask first, or plain follow-ups after a reply. Each fades in after the last, and a ray crosses a question as it changes',
@@ -1240,7 +1248,7 @@ const regrouped: Record<string, string[]> = {
 	Data: ['Avatar', 'Card', 'Code', 'Grid list', 'List', 'Swatch', 'Table', 'Tag group'],
 	Feedback: ['Alert', 'Empty state', 'Progress bar', 'Scribble', 'Status', 'Toast'],
 	Writing: ['Aside', 'Quote'],
-	Conversation: ['Activity', 'Activity group', 'Approval', 'Composer', 'Message', 'Reasoning', 'Suggestions'],
+	Conversation: ['Activity', 'Activity group', 'Approval', 'Composer', 'Message', 'Reasoning', 'Sources', 'Suggestions'],
 	Overlays: ['Dialog', 'Menu', 'Popover', 'Preview trigger', 'Drawer', 'Tooltip'],
 	Navigation: ['Breadcrumbs', 'Disclosure', 'Link', 'Navigation', 'Navigation tree', 'Pagination', 'Tabs'],
 };

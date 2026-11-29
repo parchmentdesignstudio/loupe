@@ -1,19 +1,13 @@
-import { useContext, useSyncExternalStore } from 'react';
-import {
-	Button,
-	DatePicker as AriaDatePicker,
-	type DatePickerProps as AriaDatePickerProps,
-	DatePickerStateContext,
-	DateRangePicker as AriaDateRangePicker,
-	type DateRangePickerProps as AriaDateRangePickerProps,
-	type DateValue,
-	Group,
-} from 'react-aria-components';
+import { useContext } from 'react';
+import { Button, DatePicker as AriaDatePicker, type DatePickerProps as AriaDatePickerProps, DatePickerStateContext, type DateValue } from 'react-aria-components/DatePicker';
+import { DateRangePicker as AriaDateRangePicker, type DateRangePickerProps as AriaDateRangePickerProps } from 'react-aria-components/DateRangePicker';
+import { Group } from 'react-aria-components/Group';
 import { Calendar, RangeCalendar, type VisibleDuration } from './Calendar.js';
 import { DateSegments, TimeField, dateInput } from './DateField.js';
 import { Dialog } from './Dialog.js';
 import { boxField, boxLabel, Description, FieldError, type FieldTextProps, Label } from './Field.js';
 import { CalendarGlyph } from './glyphs.js';
+import { useMediaQuery } from './media.js';
 import { Popover } from './Popover.js';
 import { composeClassName, tv } from './tv.js';
 
@@ -67,12 +61,7 @@ export function DatePicker<T extends DateValue>({ label, description, errorMessa
 
 // Two months side by side where there's room for them, or one on a phone
 const wide = '(min-width: 40rem)';
-const subscribe = (onChange: () => void) => {
-	const query = matchMedia(wide);
-	query.addEventListener('change', onChange);
-	return () => query.removeEventListener('change', onChange);
-};
-const useWide = () => useSyncExternalStore(subscribe, () => matchMedia(wide).matches, () => false);
+const useWide = () => useMediaQuery(wide, false);
 
 export interface DateRangePickerProps<T extends DateValue> extends AriaDateRangePickerProps<T>, FieldTextProps {
 	/** How many months the calendar shows. Two where the window is at least 640px wide, otherwise one */

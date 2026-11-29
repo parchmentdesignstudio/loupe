@@ -1,5 +1,5 @@
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Autocomplete, useFilter } from 'react-aria-components';
+import { Autocomplete, useFilter } from 'react-aria-components/Autocomplete';
 import { Breadcrumb, Breadcrumbs } from './Breadcrumbs.js';
 import { Button } from './Button.js';
 import { Dialog, Modal } from './Dialog.js';
@@ -57,16 +57,16 @@ export function DocsShell({ brand, nav, navLabel, trail, barStart, actions, phon
 	const [isOpen, setOpen] = useState(false);
 	const [togglesWidth, setTogglesWidth] = useState(0);
 	const togglesRef = useRef<HTMLDivElement>(null);
+	const hasToggles = toggles != null && toggles !== false;
 	useLayoutEffect(() => {
 		const element = togglesRef.current;
-		if (!element) return;
+		if (!hasToggles || !element) return;
 		const measure = () => setTogglesWidth(element.offsetWidth);
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(element);
 		return () => observer.disconnect();
-	}, [toggles]);
-	const hasToggles = toggles != null && toggles !== false;
+	}, [hasToggles]);
 	const [shown, setShown] = useState(current);
 	if (shown !== current) {
 		setShown(current);
@@ -100,9 +100,11 @@ export function DocsShell({ brand, nav, navLabel, trail, barStart, actions, phon
 				</div>
 			</header>
 			{/* On wider screens the page is a card as tall as the window, so what's beside it stays in view. Raised over the
-			    sticky columns either side, which would otherwise paint over its shadow */}
+			    sticky columns either side, which would otherwise paint over its shadow. Clipped, not hidden: anything
+			    absolute in the page without a positioned parent, such as a screen reader's label, hangs off its bottom,
+			    and focus or find would scroll a hidden card to reach it, carrying the toggles up past its top */}
 			<div
-				className="min-w-0 flex-1 bg-panel md:relative md:z-1 md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:overflow-hidden md:rounded-xl md:shadow-shell"
+				className="min-w-0 flex-1 bg-panel md:relative md:z-1 md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:overflow-clip md:rounded-xl md:shadow-shell"
 				style={hasToggles ? ({ '--docs-toggles': `${togglesWidth}px` } as CSSProperties) : undefined}
 			>
 				{/* The card's own bleed, so lines inside suit it, while its shadow keeps the ground's. Clipped, not hidden, so an
@@ -224,16 +226,18 @@ export interface DocsSearchProps {
 	commands?: DocsSearchCommand[];
 	isOpen: boolean;
 	onOpenChange: (isOpen: boolean) => void;
+	/** Called when a page is chosen, in place of window.location.assign (for SPA or client-side routers) */
+	onNavigate?: (href: string) => void;
 	placeholder?: string;
 }
 
 /** Finds a page by name, or a command: type to narrow the list, the arrow keys to move through it, and Enter to go. ⌘K opens it */
-export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, placeholder = 'Search components' }: DocsSearchProps) {
+export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, onNavigate, placeholder = 'Search components' }: DocsSearchProps) {
 	const { contains } = useFilter({ sensitivity: 'base' });
 
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
-			if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+			if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey) {
 				event.preventDefault();
 				onOpenChange(true);
 			}
@@ -256,6 +260,7 @@ export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, placeho
 								close();
 								const command = commands.find(({ id }) => `command:${id}` === key);
 								if (command) command.onAction();
+								else if (onNavigate) onNavigate(String(key));
 								else window.location.assign(String(key));
 							}}
 							renderEmptyState={() => <p className="px-3 py-1.5 font-(family-name:--typeface-body) text-control text-muted">Nothing called that</p>}

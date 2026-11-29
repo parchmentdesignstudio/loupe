@@ -1,4 +1,5 @@
-import { type CalendarProps as AriaCalendarProps, type DateValue, type RangeCalendarProps as AriaRangeCalendarProps } from 'react-aria-components';
+import { type CalendarProps as AriaCalendarProps, type DateValue } from 'react-aria-components/Calendar';
+import { type RangeCalendarProps as AriaRangeCalendarProps } from 'react-aria-components/RangeCalendar';
 export declare const calendar: import("tailwind-variants").TVReturnType<{}, {
     root: string;
     months: string;

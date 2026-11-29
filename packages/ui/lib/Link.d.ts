@@ -1,4 +1,4 @@
-import { type LinkProps } from 'react-aria-components';
+import { type LinkProps } from 'react-aria-components/Link';
 export declare const link: import("tailwind-variants").TVReturnType<{
     isHovered: {
         true: string;

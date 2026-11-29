@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ArrowLeftCircleOutline = /*#__PURE__*/ createIcon("ArrowLeftCircleOutline", "arrow-left-circle-outline", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14m0-1.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11\"/><path d=\"M4.265 8.265 7.27 11.27a.375.375 0 0 0 .53 0l.354-.353a.375.375 0 0 0 0-.53L6.393 8.625h5.232A.375.375 0 0 0 12 8.25v-.5a.375.375 0 0 0-.375-.375H6.393l1.761-1.762a.375.375 0 0 0 0-.53l-.353-.353a.375.375 0 0 0-.53 0L4.264 7.735a.375.375 0 0 0 0 .53\"/></g>"}})
+export default ArrowLeftCircleOutline

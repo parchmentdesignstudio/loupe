@@ -320,7 +320,7 @@ function controlOf(key: string, prop: Schema): Control | undefined {
 function merge(a: Control, b: Control): Control | undefined {
 	if (a.kind !== b.kind) return;
 	if (a.kind === 'choice' && b.kind === 'choice') {
-		const options = a.options.filter((option) => b.options.includes(option));
+		const options = a.options.filter((choice) => b.options.includes(choice));
 		return options.length > 1 ? { kind: 'choice', options } : undefined;
 	}
 	if (a.kind === 'slider' && b.kind === 'slider') {
@@ -388,11 +388,11 @@ export function panelOf(input: Input, schema: Schema, errors: string[] = []): Pa
 /** The tree as it is with these values: each read prop takes its value, and a block whose when is off is left out */
 export function resolve(ui: Node, values: Values): Node | undefined {
 	if (typeof ui.when === 'string' && values[ui.when] === false) return undefined;
-	const node = Object.fromEntries(Object.entries(ui).filter(([key]) => key !== 'when').map(([key, value]) => [key, isBound(value) ? values[value.$value] : value])) as Node;
-	if (node.children) node.children = node.children.map((child) => resolve(child, values)).filter((child): child is Node => child !== undefined);
-	if (node.type === 'Card' && Array.isArray(node.actions)) node.actions = (node.actions as Node[]).map((action) => resolve(action, values)).filter((action): action is Node => action !== undefined);
-	if (Array.isArray(node.tabs)) node.tabs = (node.tabs as { content: Node }[]).map((tab) => ({ ...tab, content: resolve(tab.content, values) ?? { type: 'Stack' } }));
-	return node;
+	const resolved = Object.fromEntries(Object.entries(ui).filter(([key]) => key !== 'when').map(([key, value]) => [key, isBound(value) ? values[value.$value] : value])) as Node;
+	if (resolved.children) resolved.children = resolved.children.map((child) => resolve(child, values)).filter((child): child is Node => child !== undefined);
+	if (resolved.type === 'Card' && Array.isArray(resolved.actions)) resolved.actions = (resolved.actions as Node[]).map((action) => resolve(action, values)).filter((action): action is Node => action !== undefined);
+	if (Array.isArray(resolved.tabs)) resolved.tabs = (resolved.tabs as { content: Node }[]).map((tab) => ({ ...tab, content: resolve(tab.content, values) ?? { type: 'Stack' } }));
+	return resolved;
 }
 
 /** Why a tree can't be drawn, as lines Claude can act on, or none */

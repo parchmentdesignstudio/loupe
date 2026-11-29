@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { type GridListItemProps } from 'react-aria-components';
+import type { GridListItemProps } from 'react-aria-components/GridList';
 import { type GridListProps } from './GridList.js';
 export interface FileListProps<T> extends Omit<GridListProps<T>, 'layout' | 'renderEmptyState'> {
 }

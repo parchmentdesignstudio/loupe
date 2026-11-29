@@ -737,17 +737,18 @@
 
 		/* Shape */
 
-		/* A person's bubble's corners */
-		--message-radius: var(--radius-2xl);
+		/* A person's tinted bubble's corners, matching a button's 8px, so every bubble style shares them. One with a
+		   button's face takes --button-radius itself */
+		--message-radius: var(--radius-lg);
 
 		/* Space */
 
-		/* The padding beside a bubble's text */
-		--message-padding-x: --spacing(4);
-		/* The padding above a bubble's text, a touch less than below, as the line's room for capitals sits above it */
-		--message-padding-top: --spacing(1.25);
+		/* The padding beside a bubble's text, where a button's label sits: its padding and the label's own 4px */
+		--message-padding-x: --spacing(3);
+		/* The padding above a bubble's text */
+		--message-padding-top: --spacing(1.5);
 		/* The padding below it */
-		--message-padding-bottom: --spacing(1.75);
+		--message-padding-bottom: --spacing(1.5);
 		/* The space between messages */
 		--message-list-gap: --spacing(6);
 
@@ -765,6 +766,30 @@
 		/* The space between starter rows */
 		--suggestions-gap: --spacing(2);
 
+		/* Sources */
+
+		/* Shape */
+
+		/* A source's corners, round unless set */
+		--source-radius: calc(infinity * 1px);
+
+		/* Space */
+
+		/* The space between sources */
+		--sources-gap: --spacing(1.5);
+		/* The space between rows of sources, once the rest are shown */
+		--sources-row-gap: --spacing(1.5);
+		/* The space between a source's icon, name and arrow */
+		--source-gap: --spacing(1);
+		/* The padding inside a source */
+		--source-padding-x: --spacing(1.5);
+		--source-padding-y: --spacing(0.5);
+
+		/* Size */
+
+		/* The widest a source gets before its name is cut short */
+		--source-max-width: --spacing(64);
+
 		/* Activity */
 
 		/* Space */
@@ -778,6 +803,8 @@
 
 		/* The space between its lines */
 		--activity-group-gap: --spacing(1.5);
+		/* The space between the folded line's words and the triangle that opens it */
+		--activity-group-triangle-gap: --spacing(1);
 		/* How far the folded lines are set in from their rule */
 		--activity-group-indent: --spacing(3);
 		/* The space between the folded line and the lines under it */
@@ -789,10 +816,12 @@
 
 		/* The space between its paragraphs */
 		--reasoning-gap: --spacing(2);
+		/* The space between its line's words and the triangle that opens it, as an activity group's */
+		--reasoning-triangle-gap: --spacing(1);
 		/* How far the thinking is set in from its rule */
 		--reasoning-indent: --spacing(3);
-		/* The space between the heading and the thinking */
-		--reasoning-padding-top: --spacing(1);
+		/* The space between the heading and the thinking's cap height */
+		--reasoning-padding-top: --spacing(2);
 
 		/* Approval */
 

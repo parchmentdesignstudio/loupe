@@ -1,4 +1,4 @@
-import { type CellProps as AriaCellProps, type ColumnProps as AriaColumnProps, type RowProps, type TableBodyProps, type TableHeaderProps, type TableLoadMoreItemProps, type TableProps as AriaTableProps } from 'react-aria-components';
+import { type CellProps as AriaCellProps, type ColumnProps as AriaColumnProps, type RowProps, type TableBodyProps, type TableHeaderProps, type TableLoadMoreItemProps, type TableProps as AriaTableProps } from 'react-aria-components/Table';
 import { type MenuProps } from './Menu.js';
 export type { RowProps, TableBodyProps, TableHeaderProps, TableLoadMoreItemProps };
 type Align = 'start' | 'end';

@@ -133,6 +133,8 @@ export function nearestTrack(tracks, point, extend = 0) {
   return best
 }
 
+const span = (value) => (/^span \d+$/.test(value) ? Number(value.slice(5)) : null)
+
 /**
  * The lines an item lies between on one axis, from 1. What the item's own style says wins, as a whole number or a
  * span. Otherwise it's read off where the item sits, which the browser doesn't report for an item it placed itself
@@ -140,7 +142,6 @@ export function nearestTrack(tracks, point, extend = 0) {
 export function linesOf(tracks, { start, end, from, to }) {
   const count = tracks.length
   const whole = (value) => (/^-?\d+$/.test(value) ? (Number(value) > 0 ? Number(value) : count + 2 + Number(value)) : null)
-  const span = (value) => (/^span \d+$/.test(value) ? Number(value.slice(5)) : null)
   let first = whole(start)
   let last = whole(end)
   if (first === null && last !== null && span(start)) first = last - span(start)

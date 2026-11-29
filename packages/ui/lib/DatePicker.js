@@ -1,11 +1,14 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useContext, useSyncExternalStore } from 'react';
-import { Button, DatePicker as AriaDatePicker, DatePickerStateContext, DateRangePicker as AriaDateRangePicker, Group, } from 'react-aria-components';
+import { useContext } from 'react';
+import { Button, DatePicker as AriaDatePicker, DatePickerStateContext } from 'react-aria-components/DatePicker';
+import { DateRangePicker as AriaDateRangePicker } from 'react-aria-components/DateRangePicker';
+import { Group } from 'react-aria-components/Group';
 import { Calendar, RangeCalendar } from './Calendar.js';
 import { DateSegments, TimeField, dateInput } from './DateField.js';
 import { Dialog } from './Dialog.js';
 import { boxField, boxLabel, Description, FieldError, Label } from './Field.js';
 import { CalendarGlyph } from './glyphs.js';
+import { useMediaQuery } from './media.js';
 import { Popover } from './Popover.js';
 import { composeClassName, tv } from './tv.js';
 // The field, with its button inside at the end as the combo box has its chevron: 4px in, so 4px corners inside the
@@ -35,12 +38,7 @@ export function DatePicker({ label, description, errorMessage, ...props }) {
 }
 // Two months side by side where there's room for them, or one on a phone
 const wide = '(min-width: 40rem)';
-const subscribe = (onChange) => {
-    const query = matchMedia(wide);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-};
-const useWide = () => useSyncExternalStore(subscribe, () => matchMedia(wide).matches, () => false);
+const useWide = () => useMediaQuery(wide, false);
 /** A start and end date, typed in one field or picked from a calendar that opens below it, two months at a time on wider screens */
 export function DateRangePicker({ label, description, errorMessage, visibleDuration, ...props }) {
     const isWide = useWide();

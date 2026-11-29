@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { type MeterProps as AriaMeterProps, type ProgressBarProps as AriaProgressBarProps } from 'react-aria-components';
+import { type MeterProps as AriaMeterProps } from 'react-aria-components/Meter';
+import { type ProgressBarProps as AriaProgressBarProps } from 'react-aria-components/ProgressBar';
 export declare const progressBar: import("tailwind-variants").TVReturnType<{
     hasLabel: {
         true: {

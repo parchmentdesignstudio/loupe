@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Button, ComboBox as AriaComboBox, type ComboBoxProps as AriaComboBoxProps, Group, Input } from 'react-aria-components';
+import { Button, ComboBox as AriaComboBox, type ComboBoxProps as AriaComboBoxProps, ComboBoxValue, Input } from 'react-aria-components/ComboBox';
+import { Group } from 'react-aria-components/Group';
 import { boxField, boxLabel, Description, FieldError, type FieldTextProps, Label, readOnly } from './Field.js';
 import { ChevronDown } from './glyphs.js';
 import { ListBox } from './ListBox.js';
@@ -18,22 +19,22 @@ const combo = tv({
 			true: { group: 'outline-2' },
 		},
 		isInvalid: {
-			true: { group: 'outline-danger shadow-invalid' },
+			true: { group: 'outline-danger shadow-invalid forced-colors:outline-1 forced-colors:outline-[Mark]' },
 		},
 		isDisabled: {
-			true: { group: 'bg-bleed/12 shadow-none', input: 'text-muted' },
+			true: { group: 'bg-bleed/12 shadow-none', input: 'text-muted forced-colors:text-[GrayText]' },
 		},
 	},
 });
 
-export interface ComboBoxProps<T extends object> extends Omit<AriaComboBoxProps<T>, 'children'>, FieldTextProps {
+export interface ComboBoxProps<T extends object, M extends 'single' | 'multiple' = 'single'> extends Omit<AriaComboBoxProps<T, M>, 'children'>, FieldTextProps {
 	placeholder?: string;
 	/** ListBoxItems, or a function that makes one from each of items or defaultItems */
 	children: ReactNode | ((item: T) => ReactNode);
 }
 
 /** A text field that filters a list of options as you type */
-export function ComboBox<T extends object>({ label, description, errorMessage, placeholder, children, ...props }: ComboBoxProps<T>) {
+export function ComboBox<T extends object, M extends 'single' | 'multiple' = 'single'>({ label, description, errorMessage, placeholder, children, ...props }: ComboBoxProps<T, M>) {
 	return (
 		<AriaComboBox {...props} className={composeClassName(props.className, boxField)}>
 			{({ isInvalid, isDisabled }) => {
@@ -47,6 +48,7 @@ export function ComboBox<T extends object>({ label, description, errorMessage, p
 								<ChevronDown />
 							</Button>
 						</Group>
+						{props.selectionMode === 'multiple' && <ComboBoxValue className="font-(family-name:--typeface-body) text-label text-muted" />}
 						{description && <Description>{description}</Description>}
 						<FieldError>{errorMessage}</FieldError>
 						<Popover className="max-w-[max(var(--trigger-width),20rem)] min-w-(--trigger-width)">

@@ -1,5 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Meter as AriaMeter, ProgressBar as AriaProgressBar, composeRenderProps, } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Meter as AriaMeter } from 'react-aria-components/Meter';
+import { ProgressBar as AriaProgressBar } from 'react-aria-components/ProgressBar';
 import { Label } from './Field.js';
 import { tv } from './tv.js';
 // The rail and fill are a slider's, so a bar of progress and a slider read as kin. With a label, the value sits

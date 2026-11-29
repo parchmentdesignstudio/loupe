@@ -1,5 +1,5 @@
 import { type ComponentProps } from 'react';
-import { Keyboard as AriaKeyboard } from 'react-aria-components';
+import { Keyboard as AriaKeyboard } from 'react-aria-components/Keyboard';
 export interface KeyboardProps extends ComponentProps<typeof AriaKeyboard> {
     /** A key, raised off the text around it, or plain text in a quieter tone, as it is in a Tooltip */
     variant?: 'raised' | 'plain';

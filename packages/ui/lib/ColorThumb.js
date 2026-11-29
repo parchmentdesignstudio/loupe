@@ -1,5 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { ColorThumb as AriaColorThumb, composeRenderProps } from 'react-aria-components';
+import { ColorThumb as AriaColorThumb } from 'react-aria-components/ColorThumb';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { tv } from './tv.js';
 // Filled with the colour under it, so a white edge and a black ring keep it in sight on any colour, in either mode.
 // Keyboard focus grows it, as an outline would vanish against some colours

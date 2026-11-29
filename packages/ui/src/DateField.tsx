@@ -1,14 +1,5 @@
-import {
-	DateField as AriaDateField,
-	type DateFieldProps as AriaDateFieldProps,
-	DateInput,
-	type DateInputProps,
-	DateSegment,
-	type DateValue,
-	TimeField as AriaTimeField,
-	type TimeFieldProps as AriaTimeFieldProps,
-	type TimeValue,
-} from 'react-aria-components';
+import { DateField as AriaDateField, type DateFieldProps as AriaDateFieldProps, DateInput, type DateInputProps, DateSegment, type DateValue } from 'react-aria-components/DateField';
+import { TimeField as AriaTimeField, type TimeFieldProps as AriaTimeFieldProps, type TimeValue } from 'react-aria-components/TimeField';
 import { boxField, boxLabel, Description, FieldError, type FieldTextProps, Label, readOnly } from './Field.js';
 import { composeClassName, tv } from './tv.js';
 

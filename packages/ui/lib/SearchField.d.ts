@@ -1,4 +1,4 @@
-import { type SearchFieldProps as AriaSearchFieldProps } from 'react-aria-components';
+import { type SearchFieldProps as AriaSearchFieldProps } from 'react-aria-components/SearchField';
 import { type FieldTextProps } from './Field.js';
 export interface SearchFieldProps extends AriaSearchFieldProps, FieldTextProps {
     placeholder?: string;

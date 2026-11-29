@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type TagGroupProps as AriaTagGroupProps, type TagListProps, type TagProps } from 'react-aria-components';
+import { type TagGroupProps as AriaTagGroupProps, type TagListProps, type TagProps } from 'react-aria-components/TagGroup';
 import { type FieldTextProps } from './Field.js';
 export type { TagProps };
 export interface TagGroupProps<T extends object> extends Omit<AriaTagGroupProps, 'children'>, Pick<TagListProps<T>, 'items' | 'children' | 'renderEmptyState'>, Omit<FieldTextProps, 'errorMessage'> {

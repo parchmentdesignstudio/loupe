@@ -1,7 +1,8 @@
+import { User } from '@react-aria/test-utils';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, Dialog, DialogActions, DialogClose, DialogHeading, DialogTrigger, Menu, MenuItem, MenuTrigger, Modal, Popover, Tooltip, TooltipTrigger } from '../src/index.js';
+import { Button, Dialog, DialogActions, DialogClose, DialogHeading, DialogTrigger, Menu, MenuItem, MenuSeparator, MenuTrigger, Modal, Popover, SubmenuTrigger, Tooltip, TooltipTrigger } from '../src/index.js';
 import { expectAccessible } from './accessible.js';
 
 function RenameDialog() {
@@ -86,6 +87,54 @@ describe('Menu', () => {
 		await user.keyboard('{ArrowDown}{Enter}');
 		expect(onAction.mock.lastCall?.[0]).toBe('delete');
 		expect(screen.queryByRole('menu')).toBeNull();
+	});
+
+	it('forwards menu and separator classes and opens submenus', async () => {
+		const user = userEvent.setup();
+		render(
+			<MenuTrigger>
+				<Button>Actions</Button>
+				<Menu className="min-w-48">
+					<MenuItem id="edit">Edit</MenuItem>
+					<MenuSeparator className="my-2" />
+					<SubmenuTrigger>
+						<MenuItem id="share">Share</MenuItem>
+						<Menu>
+							<MenuItem id="copy">Copy link</MenuItem>
+						</Menu>
+					</SubmenuTrigger>
+				</Menu>
+			</MenuTrigger>,
+		);
+		await user.click(screen.getByRole('button', { name: 'Actions' }));
+		expect(screen.getByRole('menu').className).toContain('min-w-48');
+		expect(screen.getByRole('separator').className).toContain('my-2');
+		await user.hover(screen.getByRole('menuitem', { name: 'Share' }));
+		expect(await screen.findByRole('menuitem', { name: 'Copy link' })).toBeTruthy();
+	});
+
+	it.each(['mouse', 'keyboard'] as const)('opens and triggers items and submenus via %s', async (interactionType) => {
+		const testUser = new User({ interactionType });
+		const onAction = vi.fn();
+		render(
+			<MenuTrigger>
+				<Button>Actions</Button>
+				<Menu onAction={onAction}>
+					<MenuItem id="edit">Edit</MenuItem>
+					<SubmenuTrigger>
+						<MenuItem id="share">Share</MenuItem>
+						<Menu onAction={onAction}>
+							<MenuItem id="copy">Copy link</MenuItem>
+						</Menu>
+					</SubmenuTrigger>
+				</Menu>
+			</MenuTrigger>,
+		);
+		const menu = testUser.createTester('Menu', { root: screen.getByRole('button', { name: 'Actions' }) });
+		await menu.open();
+		const submenu = await menu.openSubmenu({ submenuTrigger: 'Share' });
+		await submenu.toggleOptionSelection({ option: 'Copy link' });
+		expect(onAction.mock.lastCall?.[0]).toBe('copy');
 	});
 });
 

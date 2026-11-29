@@ -1,5 +1,6 @@
-import { type DialogProps, type SheetOverlayProps } from 'react-aria-components';
-export { SheetTrigger as DrawerTrigger } from 'react-aria-components';
+import { type DialogProps } from 'react-aria-components/Dialog';
+import { type SheetOverlayProps } from 'react-aria-components/Sheet';
+export { SheetTrigger as DrawerTrigger } from 'react-aria-components/Sheet';
 /**
  * Changes an open pushing drawer's width, as change sets --drawer-push-width, in time with how it opens: the page
  * rewraps once, what follows glides to its new place, and the panel grows or shrinks from its inner edge over the same

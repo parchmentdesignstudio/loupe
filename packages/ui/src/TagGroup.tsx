@@ -1,15 +1,6 @@
 import type { ReactNode } from 'react';
-import {
-	Button,
-	Tag as AriaTag,
-	TagGroup as AriaTagGroup,
-	type TagGroupProps as AriaTagGroupProps,
-	TagList,
-	type TagListProps,
-	type TagProps,
-	Text,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Button, Tag as AriaTag, TagGroup as AriaTagGroup, type TagGroupProps as AriaTagGroupProps, TagList, type TagListProps, type TagProps, Text } from 'react-aria-components/TagGroup';
 import { Description, type FieldTextProps, Label, field } from './Field.js';
 import { Cross } from './glyphs.js';
 import { focusRing, tv } from './tv.js';

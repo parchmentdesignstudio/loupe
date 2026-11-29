@@ -1,7 +1,8 @@
+import { User } from '@react-aria/test-utils';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
-import type { SortDescriptor } from 'react-aria-components';
+import type { SortDescriptor } from 'react-aria-components/Table';
 import { describe, expect, it, vi } from 'vitest';
 import { Cell, Column, EmptyState, MenuItem, Row, RowActions, Table, TableBody, TableHeader, type TableProps } from '../src/index.js';
 import { expectAccessible } from './accessible.js';
@@ -144,6 +145,17 @@ describe('Table', () => {
 	it('sets its density on the box, for the rows to follow', () => {
 		const { container } = render(<Invoices density="compact" />);
 		expect(container.querySelector('[data-density]')?.getAttribute('data-density')).toBe('compact');
+	});
+
+	it.each(['mouse', 'keyboard'] as const)('selects rows and sorts columns via %s', async (interactionType) => {
+		const testUser = new User({ interactionType });
+		const onSortChange = vi.fn();
+		render(<Invoices selectionMode="multiple" sortDescriptor={{ column: 'customer', direction: 'ascending' }} onSortChange={onSortChange} />);
+		const table = testUser.createTester('Table', { root: screen.getByRole('grid', { name: 'Invoices' }) });
+		await table.toggleRowSelection({ row: 'Globex' });
+		expect(table.getSelectedRows()).toHaveLength(1);
+		await table.toggleSort({ column: 'Amount' });
+		expect(onSortChange).toHaveBeenLastCalledWith({ column: 'amount', direction: 'ascending' });
 	});
 
 	it('has nothing for axe to flag', async () => {

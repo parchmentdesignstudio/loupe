@@ -82,7 +82,9 @@ export interface DocsSearchProps {
     commands?: DocsSearchCommand[];
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
+    /** Called when a page is chosen, in place of window.location.assign (for SPA or client-side routers) */
+    onNavigate?: (href: string) => void;
     placeholder?: string;
 }
 /** Finds a page by name, or a command: type to narrow the list, the arrow keys to move through it, and Enter to go. ⌘K opens it */
-export declare function DocsSearch({ pages, commands, isOpen, onOpenChange, placeholder }: DocsSearchProps): import("react").JSX.Element;
+export declare function DocsSearch({ pages, commands, isOpen, onOpenChange, onNavigate, placeholder }: DocsSearchProps): import("react").JSX.Element;

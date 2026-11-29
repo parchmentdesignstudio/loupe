@@ -1,5 +1,6 @@
 import { Children, type ReactElement, type ReactNode, isValidElement, useLayoutEffect, useRef, useState } from 'react';
-import { Breadcrumb as AriaBreadcrumb, type BreadcrumbProps as AriaBreadcrumbProps, Breadcrumbs as AriaBreadcrumbs, type BreadcrumbsProps as AriaBreadcrumbsProps, type Key, Link as AriaLink, composeRenderProps } from 'react-aria-components';
+import { Breadcrumb as AriaBreadcrumb, type BreadcrumbProps as AriaBreadcrumbProps, Breadcrumbs as AriaBreadcrumbs, type BreadcrumbsProps as AriaBreadcrumbsProps, type Key, Link as AriaLink } from 'react-aria-components/Breadcrumbs';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Button, button } from './Button.js';
 import { Ellipsis } from './glyphs.js';
 import { Menu, MenuItem, MenuTrigger } from './Menu.js';
@@ -118,7 +119,7 @@ export function Breadcrumbs({ children, maxVisible, className, 'aria-label': lab
 	const [measured, setMeasured] = useState(0);
 
 	// Measures a hidden copy of the whole trail rather than what's shown, so folding never changes what's measured and
-	// can't loop. It runs after every render, before paint, and settles at once as React skips an unchanged state
+	// can't loop. ResizeObserver re-measures when the container or trail width changes
 	useLayoutEffect(() => {
 		const nav = navRef.current;
 		const trail = trailRef.current;
@@ -135,7 +136,7 @@ export function Breadcrumbs({ children, maxVisible, className, 'aria-label': lab
 		observer.observe(nav);
 		observer.observe(trail);
 		return () => observer.disconnect();
-	});
+	}, []);
 
 	const hidden = Math.max(measured, maxVisible == null ? 0 : crumbsToHide(crumbs.map(() => 0), 0, 0, 0, maxVisible));
 	const shown = hidden > 0 ? [crumbs[0], <Folded key="folded" crumbs={crumbs.slice(1, hidden + 1)} isDisabled={props.isDisabled} onAction={props.onAction} />, ...crumbs.slice(hidden + 1)] : crumbs;

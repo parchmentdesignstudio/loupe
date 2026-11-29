@@ -1,5 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef } from 'react';
+import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 // A pen writing loops, for while something's on its way. It writes as a hand does: a pen slows round tight curves and
 // speeds along straighter strokes, its speed following the curve's radius to the power of a third (the two-thirds
@@ -87,8 +88,8 @@ function measure(d) {
         const turn = Math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x));
         const sides = Math.hypot(b.x - a.x, b.y - a.y) * Math.hypot(c.x - b.x, c.y - b.y) * Math.hypot(c.x - a.x, c.y - a.y);
         const radius = Math.min(LOOSEST, Math.max(TIGHTEST, turn > 0 ? sides / (2 * turn) : LOOSEST));
-        const along = index / SAMPLES;
-        const ease = Math.min(1, along / TOUCH, (1 - along) / TOUCH);
+        const progress = index / SAMPLES;
+        const ease = Math.min(1, progress / TOUCH, (1 - progress) / TOUCH);
         const speed = Math.cbrt(radius) * (0.35 + 0.65 * ease * ease * (3 - 2 * ease));
         times.push(times[index - 1] + 1 / speed);
     }
@@ -119,7 +120,7 @@ function measure(d) {
             const [first, last] = [Math.floor(from * SAMPLES), Math.ceil(to * SAMPLES)];
             if (last - first < 1)
                 return '';
-            return `M${left.slice(first, last + 1).join('L')}${cap}${right[last]}L${right.slice(first, last).reverse().join('L')}${cap}${left[first]}Z`;
+            return `M${left.slice(first, last + 1).join('L')}${cap}${right[last]}L${right.slice(first, last).toReversed().join('L')}${cap}${left[first]}Z`;
         },
     };
     inks.set(d, ink);
@@ -134,7 +135,9 @@ export const scribble = tv({ base: 'h-(--scribble-height) w-(--scribble-width) s
 export function Scribble({ onPass, className }) {
     const ink = useRef(null);
     const passed = useRef(onPass);
-    passed.current = onPass;
+    useEffect(() => {
+        passed.current = onPass;
+    });
     useEffect(() => {
         const path = ink.current;
         const loops = LOOPS.map(measure).filter((loop) => loop !== null);
@@ -143,7 +146,7 @@ export function Scribble({ onPass, className }) {
         // From here it's ink, filled rather than stroked
         path.setAttribute('fill', 'currentColor');
         path.setAttribute('stroke', 'none');
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (reducesMotion()) {
             path.setAttribute('d', loops[0].between(0, 1));
             return;
         }

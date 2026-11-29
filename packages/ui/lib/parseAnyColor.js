@@ -1,4 +1,4 @@
-import { parseColor } from 'react-aria-components';
+import { parseColor } from 'react-aria-components/ColorSwatch';
 /**
  * Any CSS colour as a React Aria Color, which only parses hex, rgb(), hsl() and hsb() itself. Takes hex with or without
  * its #, a name such as rebeccapurple, transparent, rgb(), hsl(), hwb(), lab(), lch(), oklab(), oklch() and color() in

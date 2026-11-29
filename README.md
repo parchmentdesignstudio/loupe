@@ -17,24 +17,32 @@ Parchment’s shared design library, used by mcknny, iamsteve.me and parchment. 
 
 ## Use Loupe in a project
 
-Add this script to the project's `package.json`. It installs all three packages, and running it again picks up the latest release:
+Install the single `@parchment/loupe` package from the `release` branch, which exposes selective, tree-shakeable subpaths for UI, icons, logos, and Compose:
 
 ```json
-"loupe": "npm install @parchment/ui@github:parchmentdesignstudio/loupe#ui @parchment/icons@github:parchmentdesignstudio/loupe#icons @parchment/logos@github:parchmentdesignstudio/loupe#logos"
+"loupe": "npm install @parchment/loupe@github:parchmentdesignstudio/loupe#release"
 ```
 
-Then `npm run loupe`, and commit the lockfile, which pins each package to its release. A plain `npm install` or `npm update` keeps what the lockfile has, so a new release only arrives through `npm run loupe`. In a pnpm project, swap `npm install` for `pnpm add`.
+Then `npm run loupe`, and commit the lockfile, which pins the package to its release. A plain `npm install` or `npm update` keeps what the lockfile has, so a new release only arrives through `npm run loupe`. In a pnpm project, swap `npm install` for `pnpm add`.
 
-The UI's components need React 19 and Tailwind 4. Import a brand, its theme and components in the site's CSS, and point Tailwind at its classes:
+```ts
+import { Button } from '@parchment/loupe/ui'
+import { ArrowUp, Checkmark } from '@parchment/loupe/icons'
+import Icon from '@parchment/loupe/icons/astro'
+import { Logo } from '@parchment/loupe/logos'
+import compose from '@parchment/loupe/compose/astro'
+```
+
+The UI’s components need React 19 and Tailwind 4. Import a brand, its theme and components in the site’s CSS, and point Tailwind at its classes:
 
 ```css
-@import "@parchment/ui/styles/brands/parchment.css";
-@import "@parchment/ui/styles/theme.css";
-@import "@parchment/ui/styles/components.css";
-@source "../../node_modules/@parchment/ui/lib";
+@import "@parchment/loupe/base.css";
+@import "./brands/my-brand.css";
 ```
 
-The brand sets every colour, and `theme.css` only names them, so a site with a look of its own imports its own brand file in Parchment's place. The `@source` path is relative to that CSS file. `styles/prose.css` and `styles/code-themes.css` are there too, for a site that wants Loupe's prose and code styles.
+Or import Parchment’s own look directly with `@import "@parchment/loupe/tokens.css"`. `base.css` gathers `styles/theme.css`, `styles/components.css` and `@source "./lib"`, so a site with a brand of its own only imports its brand CSS alongside it. `styles/prose.css` and `styles/code-themes.css` are there too, for a site that wants Loupe’s prose and code styles. For zero-JS HTML/Markdown icons, import `@parchment/loupe/icons/css` and use `<span class="icon-arrow-up size-4" aria-hidden="true"></span>`.
+
+Individual package branches (`#ui`, `#icons`, `#logos`, `#compose`) remain supported if a project only wants one standalone package.
 
 ## Tokens
 
@@ -82,6 +90,7 @@ A part can be drawn whole and cut by a mask, such as a ferry’s hull drawn down
 |---|---|
 | `svg/<variant>/<size>/<name>.svg` | Clean files for anything that takes an SVG |
 | `sprite/<variant>-<size>.svg` | One sprite per set, for `<use href="sprite/line-16.svg#house">` |
+| `css/icons.css` | Zero-JS Tailwind v4 `@utility` mask icons (`icon-house`, `icon-line-house`, `icon-line-24-house`), tree-shaken so unused icons emit 0 bytes |
 | `lib/astro/Icon.astro` | Astro component |
 | `lib/react/index.js` | React component |
 | `lib/index.js` | `toSvg()`, `resolveIcon()` and `iconNames()` for anything else, and `matchesIcon()` to search icons by name or what they're for |
@@ -108,10 +117,23 @@ import Icon from '@parchment/icons/astro'
 ```
 
 ```jsx
-import { Icon } from '@parchment/icons/react'
+import { House, Magnifyingglass } from '@parchment/icons/react'
 
-<Icon name="house" className="text-olive" />
+<House className="text-olive" />
+<Magnifyingglass label="Search" />
 ```
+
+```css
+@import "tailwindcss";
+@import "@parchment/loupe/icons/css"; /* or @parchment/icons/css */
+```
+
+```html
+<span class="icon-house size-4 text-olive" aria-hidden="true"></span>
+<span class="icon-line-24-calendar-blank size-6" aria-hidden="true"></span>
+```
+
+Named imports from `@parchment/loupe/icons` (or `@parchment/icons/react`) only bundle the icons you use. Where an icon’s name isn’t known until runtime, such as an icon picker, import `Icon` from `@parchment/loupe/icons/dynamic` (or `@parchment/icons/react/dynamic`), which carries the full icon table. Moving icons live in `@parchment/loupe/icons/react/motion` (and are also re-exported as `MotionIcon` from `@parchment/loupe/icons`).
 
 Icons are solid and 16px by default. `size` picks the drawn set, 16 or 24, and the icon renders at exactly that size: nothing is scaled, so asking for an icon that isn’t drawn at that size is an error. Without `label` the icon is hidden from screen readers.
 
@@ -182,7 +204,7 @@ A site imports `tokens.css`, which only gathers five files in `styles`, each wit
 | File | What goes in it |
 |---|---|
 | `brands/parchment.css` | Parchment's look: the palette, the value of every role, the layers' bleed, the shadows' colours, the weights and the motion. Another brand is a copy of it, imported in its place |
-| `theme.css` | What every brand shares, and only values: the roles' and motion's names, type, shadows, corners, spacing and the overlays' keyframes |
+| `theme.css` | What every brand shares, and only values: the roles' and motion's names, type, shadows, corners, spacing and the overlays' keyframes. Also the `arrive:` variant, for where something starts as it arrives, which skips what arrives inside something that's arriving too |
 | `code-themes.css` | Code coloured as another of Parchment’s sites colours it, with `data-code-theme` |
 | `prose.css` | Styles for HTML no component renders, through the `prose` and `quote` classes. The only file with rules for elements |
 | `components.css` | Each component’s own tokens, such as `--button-radius`, in the sidebar’s order. Each starts at a value from the brand or `theme.css`, so a value they lack goes there first. A colour is listed but left unset, and read with that value as its fallback, so it follows a section that re-sets the roles |
@@ -475,16 +497,18 @@ Loupe’s own preview and tools have Compose this way, with no button: ⌥G in a
 
 ## Releasing
 
-Each package is published to its own branch, so npm and pnpm can both install it from GitHub.
-
-Loupe has one version, in the root `package.json`, which the preview shows beside the logo. Below 1.0 it's marked alpha there: usable, as React Aria stands behind it, but not yet at the quality to rely on in production. 1.0 is when it is. The UI, icons and logos share it, so they move together even when only one of them changed. `pnpm bump` sets it everywhere:
+Loupe has one version, in the root `package.json`, which the preview shows beside the logo. Below 1.0 it’s marked alpha there: usable, as React Aria stands behind it, but not yet at the quality to rely on in production. 1.0 is when it is. The UI, icons, logos and Compose share it, so they move together even when only one of them changed. `pnpm bump` sets it everywhere:
 
 ```sh
-pnpm bump 0.9.0
-pnpm release icons
+pnpm bump 0.15.0
+pnpm release
 ```
 
-Release checks the package is at Loupe's version, builds, checks everything is committed, pushes `packages/icons` to the `icons` branch and tags it `icons@<version>`. Sites can pin with `#icons@0.8.0` or follow `#icons`. The UI package releases the same way, with `pnpm release ui`, and the logos with `pnpm release logos`, to the `logos` branch. Compose goes to the `compose` branch with `pnpm release compose`.
+`pnpm release` runs lint (`--deny-warnings`), typecheck, tests and builds once, assembles the single `@parchment/loupe` package into `dist/loupe/`, pushes it to the `release` branch and tags it `v<version>`. Sites can pin with `#v0.15.0` or follow `#release`.
+
+- `pnpm release --dry-run` runs every check and assembles `dist/loupe/` locally without pushing.
+- `pnpm release --all` publishes the unified `#release` branch plus the individual `#ui`, `#icons`, `#logos` and `#compose` branches in one run.
+- `pnpm release icons` (or `ui`, `logos`, `compose`) publishes just that single package branch.
 
 ## Device
 

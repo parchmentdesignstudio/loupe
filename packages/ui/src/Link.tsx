@@ -1,4 +1,5 @@
-import { Link as AriaLink, type LinkProps, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Link as AriaLink, type LinkProps } from 'react-aria-components/Link';
 import { focusRing, tv } from './tv.js';
 
 export const link = tv({

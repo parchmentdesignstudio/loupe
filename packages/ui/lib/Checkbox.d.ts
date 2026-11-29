@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { type CheckboxGroupProps as AriaCheckboxGroupProps, type CheckboxProps } from 'react-aria-components';
+import { type CheckboxProps } from 'react-aria-components/Checkbox';
+import { type CheckboxGroupProps as AriaCheckboxGroupProps } from 'react-aria-components/CheckboxGroup';
 import { type FieldTextProps } from './Field.js';
 export declare const choice: import("tailwind-variants").TVReturnType<{
     isDisabled: {
@@ -16,7 +17,7 @@ export declare const checkboxBox: import("tailwind-variants").TVReturnType<{
     isDisabled: {
         true: string;
     };
-}, undefined, "my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) bg-(--checkbox-fill,var(--color-raised)) text-(color:--checkbox-mark,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--checkbox-shadow)] transition-[scale] duration-fast ease-standard motion-reduce:transition-none [[data-show-focus]>&]:outline-2", {
+}, undefined, "my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) bg-(--checkbox-fill,var(--color-raised)) text-(color:--checkbox-mark,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--checkbox-shadow)] transition-[scale] duration-fast ease-standard forced-colors:border forced-colors:border-[ButtonText] motion-reduce:transition-none [[data-show-focus]>&]:outline-2", {
     isFocusVisible: {
         false: string;
         true: string;

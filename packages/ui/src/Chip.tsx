@@ -1,4 +1,6 @@
-import { Button as AriaButton, type ButtonProps as AriaButtonProps, composeRenderProps, Group, type GroupProps } from 'react-aria-components';
+import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components/Button';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Group, type GroupProps } from 'react-aria-components/Group';
 import { composeClassName, focusRing, tv } from './tv.js';
 
 export const chip = tv({

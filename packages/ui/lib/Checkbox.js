@@ -1,5 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Checkbox as AriaCheckbox, CheckboxGroup as AriaCheckboxGroup, composeRenderProps } from 'react-aria-components';
+import { Checkbox as AriaCheckbox } from 'react-aria-components/Checkbox';
+import { CheckboxGroup as AriaCheckboxGroup } from 'react-aria-components/CheckboxGroup';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Description, FieldError, Label } from './Field.js';
 import { composeClassName, focusRing, tv } from './tv.js';
 // A choice and its label. The label is part of what's pressed, so it's a large target
@@ -10,7 +12,7 @@ export const choice = tv({
     variants: {
         // Muted rather than faded, as a disabled button is, with each control going flat
         isDisabled: {
-            true: 'text-muted',
+            true: 'text-muted forced-colors:text-[GrayText]',
         },
     },
 });
@@ -19,16 +21,16 @@ export const choice = tv({
 // rings itself
 export const checkboxBox = tv({
     extend: focusRing,
-    base: 'my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) bg-(--checkbox-fill,var(--color-raised)) text-(color:--checkbox-mark,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--checkbox-shadow)] transition-[scale] duration-fast ease-standard motion-reduce:transition-none [[data-show-focus]>&]:outline-2',
+    base: 'my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) bg-(--checkbox-fill,var(--color-raised)) text-(color:--checkbox-mark,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--checkbox-shadow)] transition-[scale] duration-fast ease-standard forced-colors:border forced-colors:border-[ButtonText] motion-reduce:transition-none [[data-show-focus]>&]:outline-2',
     variants: {
         isPressed: {
             true: 'scale-(--checkbox-press-scale)',
         },
         isInvalid: {
-            true: 'text-danger shadow-invalid',
+            true: 'text-danger shadow-invalid forced-colors:border-[Mark]',
         },
         isDisabled: {
-            true: 'bg-bleed/12 text-muted shadow-none',
+            true: 'bg-bleed/12 text-muted shadow-none forced-colors:border-[GrayText] forced-colors:text-[GrayText]',
         },
     },
 });

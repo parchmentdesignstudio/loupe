@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type TextFieldProps as AriaTextFieldProps } from 'react-aria-components';
+import { type TextFieldProps as AriaTextFieldProps } from 'react-aria-components/TextField';
 import { type FieldTextProps, type Size, type FieldVariant } from './Field.js';
 export declare const textFieldInput: import("tailwind-variants").TVReturnType<{
     variant: {
