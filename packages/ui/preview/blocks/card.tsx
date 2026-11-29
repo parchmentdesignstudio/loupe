@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '../../src/index.js';
 import { type Name, hex, surface } from '../brand.js';
+import { named } from '../names.js';
 import { Choice, ControlGroup, Playground, TextControl, pick, useRemembered } from '../playground.js';
 import { library } from '../stories.js';
 import { examples } from './examples.js';
@@ -94,6 +95,9 @@ export function Card({ fill = 'raised', media, title, description, actions, href
 		</article>
 	);
 }
+
+// The Card playground copies this card as JSX, so it goes by its own name, as the library's components do
+named({ Card });
 
 const exampleNames = Object.keys(examples);
 const buttonCounts = ['none', 'one', 'two'] as const;

@@ -1,17 +1,10 @@
-import { Icon } from '@parchment/icons/react';
 import { Fragment, type ReactNode, isValidElement } from 'react';
-import * as aria from 'react-aria-components';
 import details from 'virtual:details';
-import * as ui from '../src/index.js';
-import * as card from './blocks/card.js';
+import { nameOf } from './names.js';
 
 // A playground's component as JSX to paste, from the element it renders. Handlers and render functions are left out, as
-// they're the preview's own, and so is any prop at its default
-
-// Each component by the name it's imported as, since React Aria's are minified. The library's own come after, where it
-// re-exports one of React Aria's under the same name, and the blocks' last
-const names = new Map<unknown, string>();
-for (const [name, value] of [...Object.entries(aria), ...Object.entries(ui), ['Icon', Icon] as const, ...Object.entries(card)]) if (/^[A-Z]/.test(name)) names.set(value, name);
+// they're the preview's own, and so is any prop at its default. Each component is named by the module that imports it
+// (names.ts)
 
 // Icon comes from the icons package, which details doesn't read
 const outside: Record<string, Record<string, string>> = { Icon: { variant: "'solid'", size: '16' } };
@@ -41,7 +34,7 @@ function jsx(node: ReactNode, depth = 0): string {
 	if (!isValidElement(node)) return '';
 	const { children, ...props } = node.props as { children?: ReactNode } & Record<string, unknown>;
 	// A wrapper of the preview's own, rather than the library's, isn't part of the code to copy, but what's in it is
-	const name = typeof node.type === 'string' ? node.type : names.get(node.type);
+	const name = typeof node.type === 'string' ? node.type : nameOf(node.type);
 	if (node.type === Fragment) return jsx(children, depth);
 	if (!name) {
 		if (children !== undefined || typeof node.type !== 'function') return jsx(children, depth);
