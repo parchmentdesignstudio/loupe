@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Writes Parchment’s colours, type, corners, spacing and elevation from packages/ui/styles/theme.css into the Elyx design
+// Writes Parchment’s colours, type, corners, spacing and elevation from packages/ui/styles/brands/parchment.css and
+// styles/theme.css into the Elyx design
 // project: colour, type and length tokens in design/tokens, and a component per shadow and per text style in
 // design/components. The CSS is the source, so edit it and run this again. --check writes nothing, and fails when
 // the files are out of date, or a component uses a tint, corner or spacing step the tokens don’t have
@@ -11,8 +12,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const root = path.join(import.meta.dirname, '..')
-// Without its P3 colours, as Elyx keeps each colour in sRGB
-const css = withoutGamut(fs.readFileSync(path.join(root, 'packages/ui/styles/theme.css'), 'utf8'))
+// The brand's colours, then the scales and shadows, without the P3 colours, as Elyx keeps each colour in sRGB
+const sheets = ['packages/ui/styles/brands/parchment.css', 'packages/ui/styles/theme.css']
+const css = withoutGamut(sheets.map((sheet) => fs.readFileSync(path.join(root, sheet), 'utf8')).join('\n'))
 function withoutGamut(text) {
   const at = text.indexOf('@media (color-gamut')
   if (at === -1) return text
@@ -41,9 +43,10 @@ const levels = {
   overlay: { fill: 'overlay', corners: 'radius-lg', caption: 'Popovers and menus. Dialogs and drawers round to radius-3xl' },
   handle: { fill: 'knob', corners: 'radius-3xl', caption: 'A switch or slider handle, lifted off its well' },
   invalid: { fill: 'raised', corners: 'radius-lg', caption: 'A field whose value is wrong' },
+  shell: { fill: 'panel', corners: 'radius-xl', caption: 'The docs shell’s card, a panel catching the light along its top' },
 }
 
-// The families styles/theme.css names, from their Adobe Fonts web names to the names the same fonts have on the desktop,
+// The families the brand names, from their Adobe Fonts web names to the names the same fonts have on the desktop,
 // which is where Elyx finds them
 const families = { 'elza-round-variable': 'Elza Round Variable', 'auger-mono': 'Auger Mono', livory: 'Livory' }
 
@@ -163,7 +166,7 @@ function colour(value) {
   }
 }
 
-// The colours and type are Tailwind’s variables in @theme static, and the bleeds and shadows’ colours sit in :root.
+// The brand sets every colour in :root: the palette, the roles, the bleeds and the shadows' colours.
 // Elyx names a colour without Tailwind’s prefix, so --color-pine-26 is pine-26
 const unprefix = (text) => text.replaceAll('--color-', '--')
 const themeTokens = declarations(block('@theme static'))
@@ -184,17 +187,16 @@ const write = (value, prefix = '') => {
   return value.amount ? `opacity(${name}, ${value.amount}%)` : name
 }
 
-// The parts the shadows are built from, set on every element so each works its colours out where it's drawn, written
-// out in full so each layer can be read
-const parts = Object.fromEntries(declarations(block('::after')).map(({ name, value }) => [name, value]))
-const expand = (value) => value.replace(/var\(--(shadow-[\w-]+)\)/g, (reference, name) => (parts[name] ? expand(parts[name]) : reference))
-
+// A button's shadow reads the brand's own first, as var(--button-secondary-shadow, …), so Elyx takes the recipe. The
+// filled buttons' are drawn in colours each button works out from its fill, which Elyx can't, so they're left out
+const recipe = (value) => /^var\(--button-[\w-]+,\s*([\s\S]*)\)$/.exec(value.trim())?.[1] ?? value
 const shadows = declarations(block('@theme inline'))
-  .filter(({ name }) => name.startsWith('shadow-'))
+  .filter(({ name }) => name.startsWith('shadow-') && !/^shadow-button-(?:primary|quiet|danger)/.test(name))
+  .map(({ name, value }) => ({ name, value: recipe(value) }))
   .map(({ name, value }) => {
     const level = levels[name.slice('shadow-'.length)]
     if (!level) throw new Error(`Add --${name} to the levels in scripts/elyx-tokens.mjs`)
-    const drops = split(unprefix(expand(value))).flatMap((layer) => {
+    const drops = split(unprefix(value)).flatMap((layer) => {
       const [, inset, lengths, colourName, fallback] = /^(inset\s+)?(.*) var\(--([\w-]+)(?:,\s*(.+))?\)$/.exec(layer) ?? []
       if (!lengths) throw new Error(`--${name} has a layer the script can’t read: ${layer}`)
       // A colour a component sets for itself, such as a button's --fine-edge, isn't in :root. Where it falls back to
@@ -227,7 +229,13 @@ const isLook = (name) => /--(?:font-weight|letter-spacing)$/.test(name)
 const look = (style, property) => themeTokens.find(({ name }) => name === `text-${style}--${property}`)?.value.trim()
 // Elza Round's desktop styles by weight, and tracking as Elyx takes it, a percentage of the size
 const weights = { 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' }
-const fontStyle = (weight) => {
+// A weight the theme reads from the brand, as var(--weight-bold), is the brand's number
+const brandWeight = (value) => {
+  const read = /^var\(--(weight-[\w-]+)\)$/.exec(value ?? '')?.[1]
+  return read ? declarations(block(':root')).find(({ name }) => name === read)?.value : value
+}
+const fontStyle = (token) => {
+  const weight = brandWeight(token)
   if (weight === undefined) return undefined
   if (!weights[weight]) throw new Error(`Add font weight ${weight}’s desktop style to the weights in scripts/elyx-tokens.mjs`)
   return `"${weights[weight]}"`
@@ -265,12 +273,16 @@ const typography = typeDeclarations.map((declaration) => {
   const comment = line ? [...declaration.comment, `${number(declaration.value)}px in the CSS, and a multiple of ${line.size} here, as Elyx takes line height`] : declaration.comment
   return { ...declaration, comment, value: String(baseType.get(declaration.name)) }
 })
-const fonts = themeTokens
-  .filter(({ name }) => name.startsWith('font-'))
+// The brand's typefaces, under the names Elyx's files already use for them
+const faces = { body: 'sans', mono: 'mono', quote: 'serif' }
+const fonts = declarations(block(':root'))
+  .filter(({ name }) => name.startsWith('typeface-'))
   .map((declaration) => {
     const first = split(declaration.value)[0].replace(/['"]/g, '')
     if (!families[first]) throw new Error(`Add ${first}’s desktop name to the families in scripts/elyx-tokens.mjs`)
-    return { ...declaration, name: declaration.name.slice('font-'.length), value: `"${families[first]}"` }
+    const name = faces[declaration.name.slice('typeface-'.length)]
+    if (!name) throw new Error(`Name --${declaration.name} for Elyx in the faces in scripts/elyx-tokens.mjs`)
+    return { ...declaration, name, value: `"${families[first]}"` }
   })
 const face = 'sans'
 
@@ -334,7 +346,7 @@ const paragraph = (text) =>
 const members = (list, value) => list.map((item) => `${lines(item.comment ?? [])}  ${item.name}: ${value(item)}`).join(',\n')
 const tints = (group) =>
   bleeds.flatMap((bleed) => strengths.map((strength) => ({ name: `${bleed.name.replace(/-bleed$/, '')}-${strength}`, value: `opacity(${group}.${bleed.name}, ${strength}%)` })))
-const source = 'Written from packages/ui/styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.'
+const source = 'Written from packages/ui/styles/brands/parchment.css and styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.'
 
 // A component, with its properties in the order Elyx writes them
 const component = (kind, name, properties) => {
@@ -498,7 +510,7 @@ for (const [name, text] of Object.entries(files)) {
   const file = path.join(root, 'design', name)
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''
   if (current === text) continue
-  if (check) problems.push(`design/${name} is out of date with styles/theme.css. Run pnpm elyx:tokens`)
+  if (check) problems.push(`design/${name} is out of date with the styles. Run pnpm elyx:tokens`)
   else {
     fs.writeFileSync(file, text)
     console.log(`Wrote design/${name}`)
@@ -509,4 +521,4 @@ if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)
 }
-if (check) console.log('The Elyx tokens match styles/theme.css')
+if (check) console.log('The Elyx tokens match the styles')

@@ -1,19 +1,10 @@
 import { type ClipboardEvent, type KeyboardEvent as ReactKeyboardEvent, type Ref, useEffect, useMemo, useRef, useState } from 'react';
-import {
-	ColorField as AriaColorField,
-	ColorFieldContext,
-	type ColorFieldProps as AriaColorFieldProps,
-	type Color,
-	type KeyboardEvent,
-	Group,
-	Input,
-	NumberField as AriaNumberField,
-	parseColor,
-	TextField as AriaTextField,
-	type TextFieldProps as AriaTextFieldProps,
-	useContextProps,
-	useLocale,
-} from 'react-aria-components';
+import { ColorField as AriaColorField, ColorFieldContext, type ColorFieldProps as AriaColorFieldProps, type Color, Input, parseColor } from 'react-aria-components/ColorField';
+import { Group } from 'react-aria-components/Group';
+import { useLocale } from 'react-aria-components/I18nProvider';
+import { NumberField as AriaNumberField } from 'react-aria-components/NumberField';
+import { useContextProps } from 'react-aria-components/slots';
+import { TextField as AriaTextField, type TextFieldProps as AriaTextFieldProps } from 'react-aria-components/TextField';
 import { boxField, boxLabel, Description, FieldError, type FieldTextProps, type FieldVariant, Label, type Size } from './Field.js';
 import { numberField } from './NumberField.js';
 import { formatOklch, fromOklch, type Oklch, parseAnyColor } from './parseAnyColor.js';
@@ -160,7 +151,7 @@ function AnyColorField({ ref: givenRef, ...given }: ColorFieldProps) {
 	const css = color && exact ? formatOklch(exact, alpha) : null;
 
 	// React Aria stops a key here unless it's let through, so only Escape over an edit stays, to undo it rather than close a popover
-	const keyDown = (event: KeyboardEvent) => {
+	const keyDown: NonNullable<AriaTextFieldProps['onKeyDown']> = (event) => {
 		if (event.key === 'Enter') commit();
 		if (event.key === 'Escape' && draft !== null) setDraft(null);
 		else event.continuePropagation();

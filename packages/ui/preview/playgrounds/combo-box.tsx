@@ -4,10 +4,10 @@ import { Icon } from '@parchment/icons/react';
 import { ComboBox, Header, ListBoxItem, ListBoxSection } from '../../src/index.js';
 import { Choice, ControlGroup, Playground, SwitchControl, TextControl, longWords, pick, solidIcons, useRemembered } from '../playground.js';
 
-const pool = ['Field Gothic', 'Fraunces', 'IBM Plex Sans', 'Instrument Serif', 'Literata', 'Newsreader', 'Nimbus Sans', 'Public Sans', 'Source Serif 4', 'Work Sans'];
+const pool = ['Elza', 'Helvetica', 'Roc Grotesk', 'Sentinel'];
 const headings = ['Sans', 'Serif', 'Display', 'Mono', 'Script', 'Everything else'];
 const icons: IconName[] = ['note-text', 'pencil-tip', 'scribble', 'books-vertical', 'frame', 'component', 'ruler', 'magnet', 'sun-max', 'moon'];
-const counts = ['none', '2', '5', '30'] as const;
+const counts = ['none', '2', '4', '30'] as const;
 const lengths = ['short', 'long', 'mixed'] as const;
 const triggers = ['input', 'focus', 'manual'] as const;
 const widths = { narrow: 'w-40', medium: 'w-64', full: 'w-full max-w-sm' } as const;
@@ -34,7 +34,7 @@ export function ComboBoxPlayground() {
 	const [description, setDescription] = useRemembered('description', 'Type to filter the list');
 	const [errorMessage, setErrorMessage] = useRemembered('errorMessage', 'Choose a typeface');
 	const [width, setWidth] = useRemembered('width', 'medium', Object.keys(widths) as (keyof typeof widths)[]);
-	const [count, setCount] = useRemembered('count', '5', counts);
+	const [count, setCount] = useRemembered('count', '4', counts);
 	const [length, setLength] = useRemembered('length', 'short', lengths);
 	const [menuTrigger, setMenuTrigger] = useRemembered('menuTrigger', 'input', triggers);
 	const [hasSections, setSections] = useRemembered('hasSections', false);

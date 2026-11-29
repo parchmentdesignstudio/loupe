@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from './Button.js';
 import { Tooltip, TooltipTrigger } from './Tooltip.js';
 import { tv } from './tv.js';
@@ -15,23 +15,23 @@ export const code = tv({
         // The title, what's changed and Copy, on a line of their own above the code, as an editor's tab bar has them.
         // The ground under the block shows through it, lightened in the light, and as it is in the dark, where the code is a
         // step lighter, as a button is. The code casts the line between them, so it sits a little above the bar
-        bar: 'flex items-center gap-3 bg-[light-dark(color-mix(in_oklab,var(--color-white)_40%,transparent),transparent)] py-1 ps-4 pe-1 text-control font-medium',
+        bar: 'flex items-center gap-3 bg-[light-dark(color-mix(in_oklab,var(--color-white)_40%,transparent),transparent)] py-1 ps-4 pe-1 font-(family-name:--typeface-body) text-control font-(--weight-medium)',
         // Padded as a small button is, so the bar's the same height with Copy at its end or without it
         title: 'min-w-0 flex-1 truncate py-(--button-small-padding-y)',
         // A path's folders, quieter than its file
-        folder: 'font-normal text-code-comment',
-        changes: 'flex gap-1.5 font-mono text-label tabular-nums',
+        folder: 'font-(--weight-regular) text-code-comment',
+        changes: 'flex gap-1.5 font-(family-name:--typeface-mono) text-label tabular-nums',
         // Copy's icon and the one that takes its place, stacked, so one blurs, fades and shrinks a little as it goes while
         // the other comes in from as small. Only the fade with reduced motion. A line high, as Button gives an icon of its
         // own, so the button stays square
-        swap: 'grid h-[1lh] place-items-center *:col-start-1 *:row-start-1 *:transition-[opacity,filter,scale] *:duration-250 *:ease-out motion-reduce:*:transition-opacity',
+        swap: 'grid h-[1lh] place-items-center *:col-start-1 *:row-start-1 *:transition-[opacity,filter,scale] *:duration-base *:ease-standard motion-reduce:*:transition-opacity',
         gone: 'scale-90 opacity-0 blur-[3px] motion-reduce:scale-100 motion-reduce:blur-none',
         // Shiki's <pre>, or a plain one before it's highlighted, laid out the same, so nothing moves when it is. Its own
         // background goes, for the block's. Line numbers, from Loupe's transformer, sit in a column that stays as the lines scroll
         body: [
             // The ground is the code's alone, so the bar's shade is over whatever's behind the block
             'bg-code-ground',
-            '[&_pre]:m-0 [&_pre]:max-h-[24lh] [&_pre]:overflow-auto [&_pre]:overscroll-contain [&_pre]:bg-transparent! [&_pre]:py-3 [&_pre]:font-mono [&_pre]:text-label/5 [&_pre]:[tab-size:2]',
+            '[&_pre]:m-0 [&_pre]:max-h-[24lh] [&_pre]:overflow-auto [&_pre]:overscroll-contain [&_pre]:bg-transparent! [&_pre]:py-3 [&_pre]:font-(family-name:--typeface-mono) [&_pre]:text-label/5 [&_pre]:[tab-size:2]',
             '[&_code]:flex [&_code]:min-w-max [&_code]:flex-col',
             '[&_.line]:relative [&_.line]:min-h-[1lh] [&_.line]:px-4',
             '[&_code[data-line-numbers]]:grid [&_code[data-line-numbers]]:min-w-0 [&_code[data-line-numbers]]:grid-cols-[auto_1fr]',
@@ -71,7 +71,7 @@ export const code = tv({
         // the code is, with Copy centred on a line's height, so it's level with the first line. Outlined, on the code's
         // ground, so a line that runs under it stops at its edge. The ground is under Copy rather than on it, where it
         // would cover the tint Copy takes on hover
-        aside: 'pointer-events-none absolute end-0 top-0 py-3 pe-2 font-mono text-label/5',
+        aside: 'pointer-events-none absolute end-0 top-0 py-3 pe-2 font-(family-name:--typeface-mono) text-label/5',
         line: 'flex h-[1lh] items-center',
         ground: 'pointer-events-auto flex rounded-(--button-radius) bg-code-ground',
     },
@@ -148,13 +148,20 @@ export function Code({ code: text, html, title, theme, isCopyable = true, copyIc
         return () => clearTimeout(timer);
     }, [isCopied]);
     const label = isCopied ? 'Copied' : 'Copy';
-    const onCopy = () => void navigator.clipboard.writeText(withoutNotes(text)).then(() => setCopied(true));
+    const onCopy = () => {
+        if (!navigator.clipboard?.writeText)
+            return;
+        void navigator.clipboard
+            .writeText(withoutNotes(text))
+            .then(() => setCopied(true))
+            .catch(() => { });
+    };
     const copy = isCopyable &&
-        (copyIcon ? (_jsxs(TooltipTrigger, { children: [_jsx(Button, { variant: title == null ? 'outline' : 'ghost', size: "small", "aria-label": label, onPress: onCopy, children: _jsxs("span", { className: swap(), children: [_jsx("span", { className: isCopied ? gone() : undefined, children: copyIcon }), _jsx("span", { className: isCopied ? undefined : gone(), children: copiedIcon ?? copyIcon })] }) }), _jsx(Tooltip, { children: label })] })) : (_jsx(Button, { variant: title == null ? 'outline' : 'ghost', size: "small", onPress: onCopy, children: label })));
-    const { removed, added } = changesIn(html);
+        (copyIcon ? (_jsxs(TooltipTrigger, { children: [_jsx(Button, { variant: title == null ? 'outline' : 'ghost', size: "small", "aria-label": label, onPress: onCopy, children: _jsxs("span", { className: swap(), children: [_jsx("span", { "aria-hidden": "true", className: isCopied ? gone() : undefined, children: copyIcon }), _jsx("span", { "aria-hidden": "true", className: isCopied ? undefined : gone(), children: copiedIcon ?? copyIcon })] }) }), _jsx(Tooltip, { children: label })] })) : (_jsx(Button, { variant: title == null ? 'outline' : 'ghost', size: "small", onPress: onCopy, children: label })));
+    const { removed, added } = useMemo(() => changesIn(html), [html]);
     const folders = typeof title === 'string' ? title.split('/') : [];
     const file = folders.pop();
     return (_jsxs("figure", { "data-code-theme": theme === 'loupe' ? undefined : theme, className: base({ className }), children: [title != null ? (_jsxs("figcaption", { className: bar(), children: [_jsxs("span", { className: name(), children: [file == null
                                 ? title
-                                : folders.map((each, i) => (_jsxs("span", { className: folder(), children: [each, " /", ' '] }, i))), file] }), (removed > 0 || added > 0) && (_jsxs("span", { className: changes(), children: [_jsxs("span", { className: "sr-only", children: [removed, " ", removed === 1 ? 'line' : 'lines', " removed, ", added, " added"] }), _jsxs("span", { "aria-hidden": true, className: "text-code-remove-edge", children: ["\u2212", removed] }), _jsxs("span", { "aria-hidden": true, className: "text-code-add-edge", children: ["+", added] })] })), copy] })) : null, html ? (_jsx("div", { className: body(), dangerouslySetInnerHTML: { __html: html } })) : (_jsx("div", { className: body(), children: _jsx("pre", { children: _jsx("code", { className: plain(), children: withoutNotes(text).replace(/\n$/, '') }) }) })), title == null && copy && (_jsx("div", { className: aside(), children: _jsx("div", { className: line(), children: _jsx("div", { className: ground(), children: copy }) }) }))] }));
+                                : folders.map((each, i) => (_jsxs("span", { className: folder(), children: [each, " /", ' '] }, i))), file] }), (removed > 0 || added > 0) && (_jsxs("span", { className: changes(), children: [_jsxs("span", { className: "sr-only", children: [removed, " ", removed === 1 ? 'line' : 'lines', " removed, ", added, " added"] }), _jsxs("span", { "aria-hidden": true, className: "text-code-remove-edge", children: ["\u2212", removed] }), _jsxs("span", { "aria-hidden": true, className: "text-code-add-edge", children: ["+", added] })] })), copy] })) : null, html ? (_jsx("div", { className: body(), dangerouslySetInnerHTML: { __html: html } })) : (_jsx("div", { className: body(), children: _jsx("pre", { children: _jsx("code", { className: plain(), children: withoutNotes(text).replace(/\n$/, '') }) }) })), title == null && copy && (_jsx("div", { className: aside(), children: _jsx("div", { className: line(), children: _jsx("div", { className: ground(), children: copy }) }) })), isCopyable && (_jsx("output", { "aria-live": "polite", className: "sr-only", children: isCopied ? 'Copied' : '' }))] }));
 }

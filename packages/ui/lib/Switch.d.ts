@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { type SwitchProps as AriaSwitchProps } from 'react-aria-components';
+import { type SwitchProps as AriaSwitchProps } from 'react-aria-components/Switch';
 export interface SwitchProps extends AriaSwitchProps {
     /** Rounded corners, as a button's, or full, a pill. Rounded by default */
     shape?: 'rounded' | 'full';

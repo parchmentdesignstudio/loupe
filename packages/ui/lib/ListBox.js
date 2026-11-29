@@ -1,5 +1,6 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { ListBox as AriaListBox, ListBoxItem as AriaListBoxItem, ListBoxSection as AriaListBoxSection, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { ListBox as AriaListBox, ListBoxItem as AriaListBoxItem, ListBoxSection as AriaListBoxSection } from 'react-aria-components/ListBox';
 import { Children } from 'react';
 import { Check } from './glyphs.js';
 import { composeClassName, tv } from './tv.js';
@@ -9,7 +10,7 @@ export function ListBox(props) {
 }
 // One option in a list or menu. Keyboard and pointer both move the highlight, so focus shows as a fill
 export const listBoxItem = tv({
-    base: 'group flex cursor-default items-center gap-3 rounded-(--option-radius) px-(--option-padding-x) py-(--option-padding-y) text-control text-(color:--option-text,var(--color-ink)) outline-0 select-none forced-color-adjust-none',
+    base: 'group flex cursor-default items-center gap-3 rounded-(--option-radius) px-(--option-padding-x) py-(--option-padding-y) font-(family-name:--typeface-body) text-control text-(color:--option-text,var(--color-ink)) outline-0 select-none forced-color-adjust-none',
     variants: {
         isFocused: {
             true: 'bg-bleed/8 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',

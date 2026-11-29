@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Code, EmptyState, ListBoxItem, Select, TextField, ToggleButton, ToggleButtonGroup } from '../../../src/index.js';
 import { type Node, type Panel, type Values } from '../catalogue.js';
 import { Generated } from '../render.js';
@@ -106,7 +106,7 @@ function Turn({ asked, answer }: { asked: string; answer: Answer }) {
 	const { trace } = answer;
 	return (
 		<div className="flex flex-col gap-3">
-			<p className="self-end rounded-xl bg-[color-mix(in_oklab,var(--color-bleed)_8%,transparent)] px-3 py-2 text-body">{asked}</p>
+			<p className="self-end rounded-xl bg-bleed/8 px-3 py-2 text-body">{asked}</p>
 			<p className="text-body text-pretty">{answer.text}</p>
 			<p className="text-label text-muted tabular-nums">
 				{seconds(trace.ms)} · {trace.steps.map((step) => step.label).join(', ') || 'no steps'} · {trace.problems ? `${trace.problems} sent back` : 'drawn first time'} · {thousands(trace.usage.output)} out, {thousands(trace.usage.input + trace.usage.cacheRead + trace.usage.cacheWrite)} in · {dollars(trace.cost)}
@@ -169,15 +169,15 @@ export function Evals() {
 	const [isCopied, setCopied] = useState(false);
 	// Reviews made before they were saved to files are still in this browser, so any the files don't have go to them
 	useEffect(() => {
-		void fetchReviews().then((files) => {
-			const all = { ...files };
+		void fetchReviews().then((fetched) => {
+			const all = { ...fetched };
 			try {
 				for (const key of Object.keys(localStorage).filter((each) => each.startsWith(storeKey('')))) {
-					const run = key.slice(storeKey('').length);
-					const local = load(run);
-					if (all[run] || Object.keys(local).length === 0) continue;
-					all[run] = local;
-					send(run, local);
+					const runName = key.slice(storeKey('').length);
+					const local = load(runName);
+					if (all[runName] || Object.keys(local).length === 0) continue;
+					all[runName] = local;
+					send(runName, local);
 				}
 			} catch {}
 			setSaved(all);
@@ -188,14 +188,18 @@ export function Evals() {
 	}, []);
 	// The saved reviews, or this browser's on the hosted preview. Only a new run or the first load of reviews loads one,
 	// not each review saved
+	const savedRef = useRef(saved);
+	useEffect(() => {
+		savedRef.current = saved;
+	}, [saved]);
 	const hasSaved = saved !== undefined;
 	useEffect(() => {
-		if (!name || !saved) return;
+		if (!name || !hasSaved) return;
 		let isCurrent = true;
 		void files[name]().then((loaded) => {
 			if (!isCurrent) return;
 			setRun(loaded);
-			setReviews(saved[loaded.id] ?? load(loaded.id));
+			setReviews(savedRef.current?.[loaded.id] ?? load(loaded.id));
 		});
 		return () => {
 			isCurrent = false;

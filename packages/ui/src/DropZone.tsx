@@ -1,18 +1,13 @@
 import { type ReactNode, createContext, useContext } from 'react';
-import {
-	DropZone as AriaDropZone,
-	type DropZoneProps as AriaDropZoneProps,
-	type DragTypes,
-	type DropOperation,
-	FileTrigger as AriaFileTrigger,
-	type FileTriggerProps,
-	ButtonContext,
-	Text,
-	composeRenderProps,
-} from 'react-aria-components';
+import { ButtonContext } from 'react-aria-components/Button';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { DropZone as AriaDropZone, type DropZoneProps as AriaDropZoneProps, Text } from 'react-aria-components/DropZone';
+import { FileTrigger as AriaFileTrigger, type FileTriggerProps } from 'react-aria-components/FileTrigger';
+import type { DragTypes, DropOperation } from 'react-aria-components/GridList';
 import { focusRing, tv } from './tv.js';
 
-export { isFileDropItem, type FileTriggerProps } from 'react-aria-components';
+export { type FileTriggerProps } from 'react-aria-components/FileTrigger';
+export { isFileDropItem } from 'react-aria-components/useDrop';
 
 // A FileTrigger in a DropZone offers the same types the zone takes
 const AcceptedContext = createContext<string[] | undefined>(undefined);
@@ -29,7 +24,7 @@ export const dropZone = tv({
 	base: 'relative',
 	variants: {
 		variant: {
-			dashed: 'flex flex-col items-center justify-center gap-3 rounded-(--drop-zone-radius) border border-dashed border-bleed/16 p-(--drop-zone-padding) text-center text-label text-(color:--drop-zone-text,var(--color-muted)) transition-colors duration-150 ease-out motion-reduce:transition-none',
+			dashed: 'flex flex-col items-center justify-center gap-3 rounded-(--drop-zone-radius) border border-dashed border-bleed/16 p-(--drop-zone-padding) text-center font-(family-name:--typeface-body) text-label text-(color:--drop-zone-text,var(--color-muted)) transition-colors duration-fast ease-standard motion-reduce:transition-none',
 			quiet: '',
 		},
 		isDropTarget: {

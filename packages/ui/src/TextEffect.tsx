@@ -1,4 +1,5 @@
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 
 // The ray: a band of light that splits into colours as it crosses text, as light through a prism, wiping what the text
@@ -18,11 +19,11 @@ const REST = 400;
 // The colours, written out so each token's read can be found
 const light = [
 	'linear-gradient(105deg, currentColor calc(var(--ray) - 40px)',
-	'var(--text-effect-ray-1,light-dark(var(--color-red-67),var(--color-red-81))) calc(var(--ray) - 24px)',
-	'var(--text-effect-ray-2,light-dark(var(--color-orange-72),var(--color-orange-89))) calc(var(--ray) - 10px)',
-	'var(--text-effect-ray-3,light-dark(var(--color-green-68),var(--color-green-89))) calc(var(--ray) + 6px)',
-	'var(--text-effect-ray-4,light-dark(var(--color-sky-69),var(--color-sky-85))) calc(var(--ray) + 18px)',
-	'var(--text-effect-ray-5,light-dark(var(--color-pink-70),var(--color-pink-87))) calc(var(--ray) + 28px)',
+	'var(--text-effect-ray-1,var(--color-ray-1)) calc(var(--ray) - 24px)',
+	'var(--text-effect-ray-2,var(--color-ray-2)) calc(var(--ray) - 10px)',
+	'var(--text-effect-ray-3,var(--color-ray-3)) calc(var(--ray) + 6px)',
+	'var(--text-effect-ray-4,var(--color-ray-4)) calc(var(--ray) + 18px)',
+	'var(--text-effect-ray-5,var(--color-ray-5)) calc(var(--ray) + 28px)',
 	'currentColor calc(var(--ray) + 40px))',
 ].join(', ');
 const painted: CSSProperties = { backgroundImage: light, backgroundClip: 'text', WebkitTextFillColor: 'transparent' };
@@ -64,8 +65,6 @@ export interface TextEffectProps {
 	pace?: number;
 	className?: string;
 }
-
-const reducesMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Text that changes with an effect, such as a ray of light that crosses it. With reduced motion, the text just changes

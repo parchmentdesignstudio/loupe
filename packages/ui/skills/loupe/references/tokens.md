@@ -1,7 +1,9 @@
 # Tokens
 
-Every value lives in `styles/theme.css` as a Tailwind theme variable, so each is a utility: `--color-raised` is
-`bg-raised`, `--text-label` is `text-label`, `--radius-lg` is `rounded-lg`.
+Every token is named in `styles/theme.css` as a Tailwind theme variable, so each is a utility: `--color-raised` is
+`bg-raised`, `--text-label` is `text-label`, `--radius-lg` is `rounded-lg`. A colour's value is set in the brand,
+`styles/brands/parchment.css`, and the palette there isn't a utility, so read a palette colour as
+`var(--color-teal-48)`.
 
 There are three layers, and only the first is for components and pages:
 
@@ -49,9 +51,15 @@ button's fill. Don't use either for text: marigold doesn't pass contrast on line
 | `text-label` | 12 / 16px | Labels, column headers, meta, badges |
 
 These four are all there is. Don't use Tailwind's `text-sm`, `text-lg` and so on, and don't add weights: `title` is
-bold and the rest are regular, with `font-medium` for a label that names a group. Fonts are `font-sans` (Elza Round),
-`font-mono` for code and references such as `REF-0256`, and `font-serif` only through Quote. Long writing goes in
-Prose, which sets its own type.
+bold and the rest are regular, with `font-(--weight-medium)` for a label that names a group. The weights are the
+brand's, `--weight-regular`, `--weight-medium` and `--weight-bold`, so Tailwind's `font-medium` won't follow it.
+
+The typefaces are the brand's too: `--typeface-body` (Elza Round), `--typeface-mono` for code and references such as
+`REF-0256`, and `--typeface-quote` only through Quote. Every component sets its own, so a site's own font never reaches
+a component and nothing needs `font-sans` around it. Text of your own beside components takes the brand's with
+`font-(family-name:--typeface-body)` or `font-(family-name:--typeface-mono)`. Tailwind's `font-sans` and `font-mono`
+are the site's, and are Loupe's only where the site sets them to the brand's, as Loupe's own preview does. Long writing
+goes in Prose, which sets its own type.
 
 ## Space
 
@@ -106,9 +114,36 @@ mode on their own.
 | --- | --- |
 | `shadow-raised` | Something that sits on the page and can be pressed, such as a card that's a control |
 | `shadow-panel` | A card or panel that holds things |
-| `shadow-button` | Set by Button. Don't add it to anything else |
+| `shadow-button` | Set by Button, as are each filled variant's, such as `shadow-button-primary`. Don't add them to anything else |
 | `shadow-floating` | A floating toolbar |
 | `shadow-overlay` | Set by Popover, Menu, Modal and Drawer |
 | `inset-shadow-well` | A well that controls sit in, such as a track |
 
 Borders are for separation, not depth: a line between rows is `border-b border-bleed/8`.
+
+## Motion
+
+The timings are the brand's, so use them rather than numbers, and turn them off with `motion-reduce:transition-none`.
+
+| Utility | For |
+| --- | --- |
+| `duration-fast` | Feedback, such as a hover or a press |
+| `duration-base` | Something moving or changing size, such as a tab's bar or a disclosure opening |
+| `duration-slow` | A large move, such as a drawer |
+| `ease-standard` | What settles into place. The default |
+| `ease-move` | What travels from one place to another |
+| `ease-exit` | What leaves |
+
+## Setting a token
+
+When you set a token, in Loupe or in a brand's own CSS, set it to a value. A literal, or one token that is itself a literal, such as a role that picks two palette colours:
+
+```css
+/* Correct */
+--color-inverse: light-dark(var(--color-pine-26), var(--color-cream-95));
+
+/* Incorrect: a role read from a role, so editing it means following it */
+--color-inverse: var(--color-ink);
+```
+
+A role never reads another role, and a palette colour never reads another. A shadow is written out in full in one place, reading only the parts a layer or component sets (`--bleed`, `--edge`, `--toplight` and the rest) and roles. Repeating a value is the price of seeing it where it's used: change one shadow, then copy the change to the others. `pnpm lint` fails on a token more than one hop from its value.

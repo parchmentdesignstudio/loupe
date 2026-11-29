@@ -1,15 +1,6 @@
 import { createContext, useContext } from 'react';
-import {
-	GridList as AriaGridList,
-	GridListHeader as AriaGridListHeader,
-	type GridListHeaderProps,
-	GridListItem as AriaGridListItem,
-	type GridListItemProps,
-	type GridListProps as AriaGridListProps,
-	GridListSection as AriaGridListSection,
-	type GridListSectionProps,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { GridList as AriaGridList, GridListHeader as AriaGridListHeader, type GridListHeaderProps, GridListItem as AriaGridListItem, type GridListItemProps, type GridListProps as AriaGridListProps, GridListSection as AriaGridListSection, type GridListSectionProps } from 'react-aria-components/GridList';
 import { Checkbox } from './Checkbox.js';
 import { focusRing, tv } from './tv.js';
 
@@ -32,12 +23,12 @@ export const gridList = tv({
 
 export const gridListItem = tv({
 	extend: focusRing,
-	base: 'group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink transition-[background-color,border-color,box-shadow] duration-150 ease-out [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+	base: 'group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
 	variants: {
 		layout: {
 			// The ring sits inside a row, clear of the rows next to it
-			stack: 'flex items-center gap-3 px-(--grid-list-item-padding-x) py-(--grid-list-item-padding-y) text-control -outline-offset-2',
-			grid: 'flex flex-col gap-2 border border-bleed/8 p-2 text-control',
+			stack: 'flex items-center gap-3 px-(--grid-list-item-padding-x) py-(--grid-list-item-padding-y) font-(family-name:--typeface-body) text-control -outline-offset-2',
+			grid: 'flex flex-col gap-2 border border-bleed/8 p-2 font-(family-name:--typeface-body) text-control',
 		},
 		isHovered: {
 			true: '',
@@ -63,7 +54,7 @@ export const gridListItem = tv({
 });
 
 const empty = tv({
-	base: 'col-span-full py-2 text-label text-muted',
+	base: 'col-span-full py-2 font-(family-name:--typeface-body) text-label text-muted',
 	variants: {
 		layout: {
 			stack: 'px-3',
@@ -135,7 +126,7 @@ export function GridListSection<T extends object>(props: GridListSectionProps<T>
 }
 
 const header = tv({
-	base: 'font-mono text-label text-muted',
+	base: 'font-(family-name:--typeface-mono) text-label text-muted',
 	variants: {
 		layout: {
 			stack: 'px-3 pt-2 pb-1',

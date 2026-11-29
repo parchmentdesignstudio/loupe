@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const CloudHail = /*#__PURE__*/ createIcon("CloudHail", "cloud-hail", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\" transform=\"translate(1.498 1.5)\"><path d=\"M.002 5.5a3 3 0 0 1 3.451-2.967 3.75 3.75 0 0 1 7.239.554A2.75 2.75 0 0 1 10 8.499H3a3 3 0 0 1-3-3z\"/><circle cx=\"3.002\" cy=\"10.25\" r=\".75\"/><circle cx=\"6.502\" cy=\"10.25\" r=\".75\"/><circle cx=\"10.002\" cy=\"10.25\" r=\".75\"/><circle cx=\"4.752\" cy=\"12.4\" r=\".75\"/><circle cx=\"8.252\" cy=\"12.4\" r=\".75\"/></g>"}})
+export default CloudHail

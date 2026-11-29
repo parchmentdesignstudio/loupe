@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { OverlayArrow, Tooltip as AriaTooltip, type TooltipProps as AriaTooltipProps, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { OverlayArrow, Tooltip as AriaTooltip, type TooltipProps as AriaTooltipProps } from 'react-aria-components/Tooltip';
 import { KeyboardVariantContext } from './Keyboard.js';
 import { tv } from './tv.js';
 
-export { TooltipTrigger } from 'react-aria-components';
+export { TooltipTrigger } from 'react-aria-components/Tooltip';
 
 const tooltip = tv({
-	base: 'max-w-64 rounded-(--tooltip-radius) bg-(--tooltip-fill,var(--color-inverse)) px-(--tooltip-padding-x) py-(--tooltip-padding-y) text-label text-(color:--tooltip-text,var(--color-paper)) [&_kbd]:ms-2',
+	base: 'max-w-64 rounded-(--tooltip-radius) bg-(--tooltip-fill,var(--color-inverse)) px-(--tooltip-padding-x) py-(--tooltip-padding-y) font-(family-name:--typeface-body) text-label text-(color:--tooltip-text,var(--color-paper)) [&_kbd]:ms-2',
 	variants: {
 		isEntering: {
 			true: 'animate-enter motion-reduce:animate-fade-in',

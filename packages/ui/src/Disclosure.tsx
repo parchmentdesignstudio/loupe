@@ -1,17 +1,8 @@
 import { type ReactNode, createContext, useContext } from 'react';
-import {
-	Button,
-	Disclosure as AriaDisclosure,
-	DisclosureGroup as AriaDisclosureGroup,
-	type DisclosureGroupProps as AriaDisclosureGroupProps,
-	DisclosurePanel as AriaDisclosurePanel,
-	type DisclosurePanelProps as AriaDisclosurePanelProps,
-	type DisclosureProps as AriaDisclosureProps,
-	DisclosureStateContext,
-	Heading,
-} from 'react-aria-components';
+import { Button, Disclosure as AriaDisclosure, DisclosurePanel as AriaDisclosurePanel, type DisclosurePanelProps as AriaDisclosurePanelProps, type DisclosureProps as AriaDisclosureProps, DisclosureStateContext, Heading } from 'react-aria-components/Disclosure';
+import { DisclosureGroup as AriaDisclosureGroup, type DisclosureGroupProps as AriaDisclosureGroupProps } from 'react-aria-components/DisclosureGroup';
 import type { Size } from './Field.js';
-import { ChevronDown } from './glyphs.js';
+import { ChevronDown, TriangleDown } from './glyphs.js';
 import { composeClassName, focusRing, tv } from './tv.js';
 
 
@@ -20,7 +11,7 @@ const SizeContext = createContext<Size>('medium');
 
 const trigger = tv({
 	extend: focusRing,
-	base: 'flex w-full cursor-default items-center justify-between gap-4 rounded-sm text-left font-(--disclosure-header-font-weight) text-ink in-data-[show-focus]:outline-2',
+	base: 'flex w-full cursor-default items-center justify-between gap-4 rounded-sm text-left font-(family-name:--typeface-body) font-(--disclosure-header-font-weight) text-ink in-data-[show-focus]:outline-2',
 	variants: {
 		size: {
 			medium: 'py-(--disclosure-header-padding-y) text-base',
@@ -34,7 +25,7 @@ const trigger = tv({
 });
 
 const chevron = tv({
-	base: 'size-4 shrink-0 fill-none stroke-current stroke-[1.5] text-muted transition-transform duration-250 ease-in-out motion-reduce:transition-none',
+	base: 'size-4 shrink-0 fill-none stroke-current stroke-[1.5] text-muted transition-transform duration-base ease-move motion-reduce:transition-none',
 	variants: {
 		isHovered: {
 			true: 'text-ink',
@@ -45,11 +36,25 @@ const chevron = tv({
 	},
 });
 
+// The triangle, as a navigation tree's folder has, drawn at 12px so it sits quietly by the words. It points along the
+// line while shut and turns down to open
+const triangle = tv({
+	base: 'size-3 shrink-0 fill-current text-muted transition-transform duration-fast ease-move motion-reduce:transition-none',
+	variants: {
+		isHovered: {
+			true: 'text-ink',
+		},
+		isExpanded: {
+			false: '-rotate-90 rtl:rotate-90',
+		},
+	},
+});
+
 // React Aria sets --disclosure-panel-height as the panel opens and closes, so the height transitions. The padding sits
 // inside, so it closes to nothing
 const panel = tv({
 	slots: {
-		base: 'h-(--disclosure-panel-height) overflow-clip transition-[height] duration-250 ease-in-out motion-reduce:transition-none',
+		base: 'h-(--disclosure-panel-height) overflow-clip transition-[height] duration-base ease-move motion-reduce:transition-none',
 		content: '',
 	},
 	variants: {
@@ -93,12 +98,15 @@ export interface DisclosureHeaderProps {
 	children: ReactNode;
 	/** The heading's level, 3 unless set */
 	level?: number;
+	/** What turns as it opens: a chevron, or a triangle, as a navigation tree's folder has, for a line among others such
+	    as a step in a reply */
+	indicator?: 'chevron' | 'triangle';
 	/** Classes for the header's button, such as padding to line it up with what's beside it */
 	className?: string;
 }
 
-/** A heading whose button opens and closes its disclosure, with a chevron that turns as it does */
-export function DisclosureHeader({ children, level, className }: DisclosureHeaderProps) {
+/** A heading whose button opens and closes its disclosure, with a chevron or triangle that turns as it does */
+export function DisclosureHeader({ children, level, indicator = 'chevron', className }: DisclosureHeaderProps) {
 	const size = useContext(SizeContext);
 	const isExpanded = useContext(DisclosureStateContext)?.isExpanded ?? false;
 	return (
@@ -107,7 +115,7 @@ export function DisclosureHeader({ children, level, className }: DisclosureHeade
 				{({ isHovered }) => (
 					<>
 						{children}
-						<ChevronDown className={chevron({ isHovered, isExpanded })} />
+						{indicator === 'triangle' ? <TriangleDown className={triangle({ isHovered, isExpanded })} /> : <ChevronDown className={chevron({ isHovered, isExpanded })} />}
 					</>
 				)}
 			</Button>

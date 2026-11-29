@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type PopoverProps as AriaPopoverProps } from 'react-aria-components';
+import { type PopoverProps as AriaPopoverProps } from 'react-aria-components/Popover';
 export declare const popover: import("tailwind-variants").TVReturnType<{
     isEntering: {
         true: string;

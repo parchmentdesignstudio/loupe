@@ -1,6 +1,11 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ColorField as AriaColorField, ColorFieldContext, Group, Input, NumberField as AriaNumberField, parseColor, TextField as AriaTextField, useContextProps, useLocale, } from 'react-aria-components';
+import { ColorField as AriaColorField, ColorFieldContext, Input, parseColor } from 'react-aria-components/ColorField';
+import { Group } from 'react-aria-components/Group';
+import { useLocale } from 'react-aria-components/I18nProvider';
+import { NumberField as AriaNumberField } from 'react-aria-components/NumberField';
+import { useContextProps } from 'react-aria-components/slots';
+import { TextField as AriaTextField } from 'react-aria-components/TextField';
 import { boxField, boxLabel, Description, FieldError, Label } from './Field.js';
 import { numberField } from './NumberField.js';
 import { formatOklch, fromOklch, parseAnyColor } from './parseAnyColor.js';

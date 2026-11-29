@@ -65,7 +65,12 @@ import { ColorSwatchPickerPlayground } from './playgrounds/color-swatch-picker.j
 import { ComboBoxPlayground } from './playgrounds/combo-box.js';
 import { ComposerPlayground } from './playgrounds/composer.js';
 import { TextEffectPlayground, Thinking } from './playgrounds/text-effect.js';
+import { ActivityPlayground, Steps } from './playgrounds/activity.js';
+import { ActivityGroupPlayground, Folding } from './playgrounds/activity-group.js';
+import { SourcesPlayground } from './playgrounds/sources.js';
+import { Answering, ApprovalPlayground, WithDetails } from './playgrounds/approval.js';
 import { MessagePlayground } from './playgrounds/message.js';
+import { ReasoningPlayground } from './playgrounds/reasoning.js';
 import { SuggestionsPlayground } from './playgrounds/suggestions.js';
 import { DialogPlayground } from './playgrounds/dialog.js';
 import { DisclosurePlayground } from './playgrounds/disclosure.js';
@@ -97,14 +102,14 @@ import { Notifications, SwitchPlayground } from './playgrounds/switch.js';
 import { EmptyTable, LoadingMoreTable, TablePlayground } from './playgrounds/table.js';
 import { TabsPlayground } from './playgrounds/tabs.js';
 import { TagGroupPlayground } from './playgrounds/tag-group.js';
-import { FieldsInARow, TextFieldPlayground } from './playgrounds/text-field.js';
+import { FieldsInARow, FieldsWithIcons, TextFieldPlayground } from './playgrounds/text-field.js';
 import { OnItsOwn, WaitingForAnAnswer } from './playgrounds/scribble.js';
 import { ToastPlayground } from './playgrounds/toast.js';
 import { ToggleButtonGroupPlayground } from './playgrounds/toggle-button-group.js';
 import { ToolbarPlayground } from './playgrounds/toolbar.js';
 import { TooltipPlayground } from './playgrounds/tooltip.js';
 import { hexOf } from './palette.js';
-import { skillStories } from './skills.js';
+import { skillIndex } from './skills.js';
 
 export interface Story {
 	name: string;
@@ -142,7 +147,7 @@ const services = [
 	{ id: 'illustration', name: 'Illustration' },
 ];
 
-const typefaces = ['Field Gothic', 'Fraunces', 'IBM Plex Sans', 'Instrument Serif', 'Literata', 'Newsreader', 'Nimbus Sans', 'Public Sans', 'Source Serif 4', 'Work Sans'].map((name) => ({ id: name, name }));
+const typefaces = ['Elza', 'Helvetica', 'Roc Grotesk', 'Sentinel'].map((name) => ({ id: name, name }));
 
 // Tools, history and zoom, as in the device tool's toolbar
 function Editing({ className }: { className?: string }) {
@@ -586,6 +591,7 @@ const groups: Group[] = [
 				stories: [
 					{ name: 'Build one', render: TextFieldPlayground },
 					{ name: 'In a row', render: FieldsInARow },
+					{ name: 'With an icon', render: FieldsWithIcons },
 				],
 			},
 			{
@@ -632,6 +638,51 @@ const groups: Group[] = [
 				description: 'One message in a conversation. A person’s sits in a tinted bubble at the end of the row, and a reply is plain text across it. In a MessageList, a screen reader reads each out as it arrives',
 				exports: ['Message', 'MessageList'],
 				stories: [{ name: 'Build one', render: MessagePlayground }],
+			},
+			{
+				id: 'activity',
+				name: 'Activity',
+				description: 'One thing an assistant did on the way to a reply, such as a tool it called, as a line. A pen writes beside it while it’s under way, then a tick, or a cross when it failed or was stopped',
+				exports: ['Activity'],
+				stories: [
+					{ name: 'Build one', render: ActivityPlayground },
+					{ name: 'Steps', render: Steps },
+				],
+			},
+			{
+				id: 'activity-group',
+				name: 'Activity group',
+				description: 'A run of Activity lines, all in view while they’re under way, that fold into one line saying what came of them once they’re done',
+				exports: ['ActivityGroup'],
+				stories: [
+					{ name: 'Build one', render: ActivityGroupPlayground },
+					{ name: 'Folding', render: Folding },
+				],
+			},
+			{
+				id: 'reasoning',
+				name: 'Reasoning',
+				description: 'What a model thought before it answered, shut under a small heading that opens it, and quieter than the reply',
+				exports: ['Reasoning'],
+				stories: [{ name: 'Build one', render: ReasoningPlayground }],
+			},
+			{
+				id: 'approval',
+				name: 'Approval',
+				description: 'A question an assistant asks before it does something that can’t be taken back, with a button for yes and one for no. Once answered it’s a line saying how it ended',
+				exports: ['Approval'],
+				stories: [
+					{ name: 'Build one', render: ApprovalPlayground },
+					{ name: 'Answering', render: Answering },
+					{ name: 'With details', render: WithDetails },
+				],
+			},
+			{
+				id: 'sources',
+				name: 'Sources',
+				description: 'The pages and sites a reply drew on, as a row of small links under it, so a reader can check them. It shows as many as fit on one line, and a chip shows the rest',
+				exports: ['Sources', 'Source'],
+				stories: [{ name: 'Build one', render: SourcesPlayground }],
 			},
 			{
 				id: 'suggestions',
@@ -1197,7 +1248,7 @@ const regrouped: Record<string, string[]> = {
 	Data: ['Avatar', 'Card', 'Code', 'Grid list', 'List', 'Swatch', 'Table', 'Tag group'],
 	Feedback: ['Alert', 'Empty state', 'Progress bar', 'Scribble', 'Status', 'Toast'],
 	Writing: ['Aside', 'Quote'],
-	Conversation: ['Composer', 'Message', 'Suggestions'],
+	Conversation: ['Activity', 'Activity group', 'Approval', 'Composer', 'Message', 'Reasoning', 'Sources', 'Suggestions'],
 	Overlays: ['Dialog', 'Menu', 'Popover', 'Preview trigger', 'Drawer', 'Tooltip'],
 	Navigation: ['Breadcrumbs', 'Disclosure', 'Link', 'Navigation', 'Navigation tree', 'Pagination', 'Tabs'],
 };
@@ -1366,7 +1417,7 @@ export const areas: Entry[] = [
 	{
 		id: 'skills',
 		name: 'Skills',
-		description: 'What an agent needs to know to build with loupe: which component to use over its alternative, which variant applies where, and which tokens are allowed. It’s skills/loupe in the ui package, to be shipped as a plugin',
-		stories: skillStories,
+		description: 'What an agent reads before it works on Loupe. Each skill is Markdown kept in the package it’s about, and these pages are drawn from those files, so the two can’t drift',
+		stories: skillIndex,
 	},
 ].filter((area) => area.id !== 'screens' || import.meta.env.DEV);

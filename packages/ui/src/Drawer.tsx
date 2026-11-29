@@ -1,10 +1,12 @@
-import { useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Dialog, type DialogProps, OverlayTriggerStateContext, Sheet, SheetBackdrop, SheetContent, SheetOverlay, type SheetOverlayProps } from 'react-aria-components';
+import { Dialog, type DialogProps, OverlayTriggerStateContext } from 'react-aria-components/Dialog';
+import { Sheet, SheetBackdrop, SheetContent, SheetOverlay, type SheetOverlayProps } from 'react-aria-components/Sheet';
 import { Overlay } from 'react-aria';
+import { reducesMotion, useMediaQuery } from './media.js';
 import { composeClassName, tv } from './tv.js';
 
-export { SheetTrigger as DrawerTrigger } from 'react-aria-components';
+export { SheetTrigger as DrawerTrigger } from 'react-aria-components/Sheet';
 
 // A drawer is React Aria's Sheet, which moves by scrolling. Its fill is --drawer-surface, for what's in it to take, such
 // as a bar that's the drawer's colour a little see-through. The backdrop’s fade and the step back of a drawer under
@@ -15,7 +17,7 @@ const drawer = tv({
 	slots: {
 		backdrop: 'data-[stack-index=0]:bg-(--drawer-backdrop,var(--color-scrim))',
 		panel: 'z-1 box-content overflow-clip rounded-(--drawer-radius) bg-(--drawer-surface) [--drawer-surface:var(--drawer-fill,var(--color-overlay))] [--bleed:var(--overlay-bleed)] text-ink shadow-overlay [--shadow-overlay-color:var(--drawer-shadow)] outline-0 will-change-transform transform-[perspective(1000px)] forced-colors:bg-[Canvas]',
-		content: 'relative box-border flex h-full flex-col overflow-hidden p-(--dialog-padding) pb-[calc(var(--dialog-padding)_+_var(--sheet-scroll-padding-y))] outline-0 group-data-expanded/drawer:overflow-auto [&>:has(+[data-dialog-actions])]:mb-(--dialog-padding) *:data-dialog-actions:mt-auto',
+		content: 'relative box-border flex h-full flex-col overflow-hidden overscroll-auto [scrollbar-gutter:stable] p-(--dialog-padding) pb-[calc(var(--dialog-padding)_+_var(--sheet-scroll-padding-y))] outline-0 group-data-expanded/drawer:overflow-auto [&>:has(+[data-dialog-actions])]:mb-(--dialog-padding) *:data-dialog-actions:mt-auto',
 	},
 	variants: {
 		position: {
@@ -41,7 +43,7 @@ const easing = 'cubic-bezier(.32,.72,0,1)';
 const where = () => new Map([...document.querySelectorAll<HTMLElement>('[data-drawer-follows]')].map((element) => [element, element.getBoundingClientRect()]));
 // What follows, sent back to where it was measured and gliding on to where it is now
 function glide(from: Map<HTMLElement, DOMRect>) {
-	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+	if (reducesMotion()) return;
 	for (const [element, rect] of from) {
 		if (!element.isConnected || typeof element.animate !== 'function') continue;
 		for (const animation of element.getAnimations()) if (animation.id === 'drawer-follows') animation.cancel();
@@ -63,11 +65,11 @@ export function resizePushDrawer(within: HTMLElement, change: () => void) {
 	const width = panel?.getBoundingClientRect().width;
 	flushSync(change);
 	glide(from);
-	if (!panel || width == null || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof panel.animate !== 'function') return;
+	if (!panel || width == null || reducesMotion() || typeof panel.animate !== 'function') return;
 	panel.animate({ width: [`${width}px`, `${panel.getBoundingClientRect().width}px`] }, { duration, easing });
 }
 
-const ease = 'duration-350 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none';
+const ease = 'duration-slow ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none';
 const pushDrawer = tv({
 	slots: {
 		aside: 'relative h-full shrink-0',
@@ -103,17 +105,6 @@ const pushDrawer = tv({
 // Tailwind's breakpoints, which a pushing drawer becomes an overlay below
 const breakpoints = { md: '48rem', lg: '64rem', xl: '80rem' } as const;
 
-const useMatches = (query: string) =>
-	useSyncExternalStore(
-		(onChange) => {
-			const list = matchMedia(query);
-			list.addEventListener('change', onChange);
-			return () => list.removeEventListener('change', onChange);
-		},
-		() => matchMedia(query).matches,
-		() => true,
-	);
-
 export interface DrawerProps extends Omit<SheetOverlayProps, 'children'> {
 	/** Names the drawer for screen readers, when there’s no DialogHeading inside */
 	'aria-label'?: string;
@@ -138,17 +129,17 @@ export interface DrawerProps extends Omit<SheetOverlayProps, 'children'> {
  * it swipes back out. Pushing the page aside, the Button closes it again, as does Escape
  */
 export function Drawer({ mode = 'overlay', pushFrom = 'md', reflow, ...props }: DrawerProps) {
-	const isWide = useMatches(`(min-width: ${breakpoints[pushFrom]})`);
+	const isWide = useMediaQuery(`(min-width: ${breakpoints[pushFrom]})`, true);
 	if (mode === 'push' && isWide) return <PushDrawer {...props} reflow={reflow} />;
 	return <OverlayDrawer {...props} position={mode === 'push' ? (props.position === 'start' || props.position === 'left' ? 'start' : 'end') : props.position} />;
 }
 
-function OverlayDrawer({ children, 'aria-label': label, ...props }: Omit<DrawerProps, 'mode' | 'pushFrom' | 'reflow'>) {
+function OverlayDrawer({ children, 'aria-label': label, style, ...props }: Omit<DrawerProps, 'mode' | 'pushFrom' | 'reflow'>) {
 	const slots = drawer();
 	return (
-		<SheetOverlay {...props} className={composeClassName(props.className, 'group/drawer z-50')}>
+		<SheetOverlay {...props} style={undefined} className={composeClassName(props.className, 'group/drawer z-50')}>
 			<SheetBackdrop className={slots.backdrop()} swipeAnimation="drawer-backdrop" swipeAnimationRange={props.snapPoints ? { start: props.snapPoints.length - 1 } : undefined} />
-			<Sheet overscrollPadding stackAnimation="drawer-scale-back" className={({ position }) => drawer({ position }).panel()}>
+			<Sheet overscrollPadding stackAnimation="drawer-scale-back" style={style} className={({ position }) => drawer({ position }).panel()}>
 				<SheetContent aria-label={label} className={slots.content()}>
 					{children}
 				</SheetContent>
@@ -164,23 +155,41 @@ function PushDrawer({ children, 'aria-label': label, isOpen: givenOpen, defaultO
 	const [ownOpen, setOwnOpen] = useState(defaultOpen);
 	const isOwn = givenOpen != null || trigger == null;
 	const isOpen = isOwn ? (givenOpen ?? ownOpen) : trigger.isOpen;
-	const setOpen = (next: boolean) => {
-		if (isOwn) {
-			setOwnOpen(next);
-			onOpenChange?.(next);
-		} else trigger.setOpen(next);
-	};
+	const setOpen = useCallback(
+		(next: boolean) => {
+			if (isOwn) {
+				setOwnOpen(next);
+				onOpenChange?.(next);
+			} else trigger.setOpen(next);
+		},
+		[isOwn, onOpenChange, trigger],
+	);
 	const side = position === 'start' || position === 'left' ? 'start' : 'end';
 
-	// With reflow once, where what follows sits is measured as isOpen changes, while the page is still as it was, and
+	// With reflow once, where what follows sits is measured in commit before the width changes (via appliedOpen), then
 	// once the room is taken or given back, what moved is sent back to where it was and glides on. A glide cut short by
 	// another toggle goes on from wherever it had got to
-	const [followed, setFollowed] = useState<{ isOpen: boolean; from?: Map<HTMLElement, DOMRect> }>({ isOpen });
-	if (followed.isOpen !== isOpen) setFollowed({ isOpen, from: reflow === 'once' ? where() : undefined });
+	const [appliedOpen, setAppliedOpen] = useState(isOpen);
+	const pendingFrom = useRef<Map<HTMLElement, DOMRect> | null>(null);
 	useLayoutEffect(() => {
-		if (followed.from) glide(followed.from);
-	}, [followed]);
-	const slots = pushDrawer({ position: side, isOpen, reflow });
+		if (appliedOpen !== isOpen) {
+			pendingFrom.current = reflow === 'once' ? where() : null;
+			const commit = () => setAppliedOpen(isOpen);
+			commit();
+			return;
+		}
+		if (pendingFrom.current) {
+			const from = pendingFrom.current;
+			pendingFrom.current = null;
+			glide(from);
+		}
+	}, [appliedOpen, isOpen, reflow]);
+	const slots = pushDrawer({ position: side, isOpen: appliedOpen, reflow });
+
+	const overlayState = useMemo(
+		() => ({ isOpen, setOpen, open: () => setOpen(true), close: () => setOpen(false), toggle: () => setOpen(!isOpen), point: null, setPoint: () => {} }),
+		[isOpen, setOpen],
+	);
 
 	// What it holds stays until it has slid shut, then goes, so the dialog in it takes focus afresh each time it opens.
 	// What slides is the aside, or with reflow once the panel. With reduced motion there's no slide to wait for
@@ -243,7 +252,7 @@ function PushDrawer({ children, 'aria-label': label, isOpen: givenOpen, defaultO
 					    left off, as a pushing drawer doesn't keep focus in */}
 					{isMounted && container && (
 						<Overlay portalContainer={container} disableFocusManagement>
-							<OverlayTriggerStateContext.Provider value={{ isOpen, setOpen, open: () => setOpen(true), close: () => setOpen(false), toggle: () => setOpen(!isOpen), point: null, setPoint: () => {} }}>
+							<OverlayTriggerStateContext.Provider value={overlayState}>
 								<Dialog aria-label={label} className={slots.content()}>
 									{children}
 								</Dialog>

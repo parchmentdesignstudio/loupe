@@ -1,4 +1,4 @@
-import { type Color } from 'react-aria-components';
+import { type Color } from 'react-aria-components/ColorSwatch';
 /** A colour in oklch: lightness from 0 to 1, chroma from 0, and hue in degrees */
 export interface Oklch {
     l: number;

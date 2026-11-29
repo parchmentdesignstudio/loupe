@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const Checkmark = /*#__PURE__*/ createIcon("Checkmark", "checkmark", {"line/16":{"viewBox":"0 0 16 16","body":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m3 8 3 3 7-7\"/>"},"line/24":{"viewBox":"0 0 24 24","body":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m4 13 5 4L20 6\"/>"},"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"m13.303 4.036.354.353a.5.5 0 0 1 0 .707l-7.071 7.071a.5.5 0 0 1-.707 0L2.343 8.632a.5.5 0 0 1 0-.707l.354-.354a.5.5 0 0 1 .707 0L6.232 10.4l6.364-6.363a.5.5 0 0 1 .707 0\"/>"}})
+export default Checkmark

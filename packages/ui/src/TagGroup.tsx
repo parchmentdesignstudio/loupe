@@ -1,15 +1,6 @@
 import type { ReactNode } from 'react';
-import {
-	Button,
-	Tag as AriaTag,
-	TagGroup as AriaTagGroup,
-	type TagGroupProps as AriaTagGroupProps,
-	TagList,
-	type TagListProps,
-	type TagProps,
-	Text,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Button, Tag as AriaTag, TagGroup as AriaTagGroup, type TagGroupProps as AriaTagGroupProps, TagList, type TagListProps, type TagProps, Text } from 'react-aria-components/TagGroup';
 import { Description, type FieldTextProps, Label, field } from './Field.js';
 import { Cross } from './glyphs.js';
 import { focusRing, tv } from './tv.js';
@@ -28,7 +19,7 @@ export function TagGroup<T extends object>({ label, description, errorMessage, i
 	return (
 		<AriaTagGroup {...props} className={group({ className: props.className })}>
 			{label && <Label>{label}</Label>}
-			<TagList items={items} renderEmptyState={renderEmptyState && ((state) => <span className="text-label text-muted">{renderEmptyState(state)}</span>)} className="flex flex-wrap gap-1.5 outline-0">
+			<TagList items={items} renderEmptyState={renderEmptyState && ((state) => <span className="font-(family-name:--typeface-body) text-label text-muted">{renderEmptyState(state)}</span>)} className="flex flex-wrap gap-1.5 outline-0">
 				{children}
 			</TagList>
 			{description && <Description>{description}</Description>}
@@ -43,7 +34,7 @@ export function TagGroup<T extends object>({ label, description, errorMessage, i
 
 export const tag = tv({
 	extend: focusRing,
-	base: 'inline-flex max-w-full cursor-default items-center gap-1 rounded-(--tag-radius) bg-bleed/8 px-(--tag-padding-x) py-(--tag-padding-y) text-label leading-4 text-ink transition-colors duration-150 ease-out [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+	base: 'inline-flex max-w-full cursor-default items-center gap-1 rounded-(--tag-radius) bg-bleed/8 px-(--tag-padding-x) py-(--tag-padding-y) font-(family-name:--typeface-body) text-label leading-4 text-ink transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
 	variants: {
 		// Only a tag that can be chosen or acted on takes the hover
 		isHovered: {

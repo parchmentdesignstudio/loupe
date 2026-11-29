@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ChevronUp = /*#__PURE__*/ createIcon("ChevronUp", "chevron-up", {"line/16":{"viewBox":"0 0 16 16","body":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m2 11 6-6 6 6\"/>"},"line/24":{"viewBox":"0 0 24 24","body":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m4 16 8-8 8 8\"/>"},"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"m3.177 10.942-.354-.354a.5.5 0 0 1 0-.707l4.823-4.823a.5.5 0 0 1 .708 0l4.823 4.823a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0L8 6.826l-4.116 4.116a.5.5 0 0 1-.707 0\"/>"}})
+export default ChevronUp

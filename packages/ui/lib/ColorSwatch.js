@@ -1,5 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { ColorSwatch as AriaColorSwatch, composeRenderProps } from 'react-aria-components';
+import { ColorSwatch as AriaColorSwatch } from 'react-aria-components/ColorSwatch';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { swatch, swatchStyle } from './Swatch.js';
 export { checkerboard } from './Swatch.js';
 /** Swatch's look, at its large size */

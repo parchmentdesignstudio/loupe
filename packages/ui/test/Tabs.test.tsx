@@ -1,8 +1,8 @@
+import { User } from '@react-aria/test-utils';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { RouterProvider } from 'react-aria-components';
 import { describe, expect, it, vi } from 'vitest';
-import { Tab, TabList, TabPanel, Tabs } from '../src/index.js';
+import { RouterProvider, Tab, TabList, TabPanel, Tabs } from '../src/index.js';
 import { expectAccessible } from './accessible.js';
 
 const project = (orientation?: 'horizontal' | 'vertical') => (
@@ -67,6 +67,15 @@ describe('Tabs', () => {
 		expect(about.getAttribute('href')).toBe('/about');
 		await user.click(about);
 		expect(navigate.mock.lastCall?.[0]).toBe('/about');
+	});
+
+	it.each(['mouse', 'keyboard'] as const)('switches tabs via %s', async (interactionType) => {
+		const testUser = new User({ interactionType });
+		render(project());
+		const tabs = testUser.createTester('Tabs', { root: screen.getByRole('tablist') });
+		await tabs.triggerTab({ tab: 'Colour' });
+		expect(tabs.getSelectedTab()?.textContent).toBe('Colour');
+		expect(tabs.getActiveTabpanel()?.textContent).toBe('Ink on a cream ground');
 	});
 
 	it('has nothing for axe to flag', async () => {

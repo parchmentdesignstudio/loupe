@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
-import {
-	Meter as AriaMeter,
-	type MeterProps as AriaMeterProps,
-	ProgressBar as AriaProgressBar,
-	type ProgressBarProps as AriaProgressBarProps,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Meter as AriaMeter, type MeterProps as AriaMeterProps } from 'react-aria-components/Meter';
+import { ProgressBar as AriaProgressBar, type ProgressBarProps as AriaProgressBarProps } from 'react-aria-components/ProgressBar';
 import { Label } from './Field.js';
 import { tv } from './tv.js';
 
@@ -15,14 +11,14 @@ export const progressBar = tv({
 	slots: {
 		base: 'grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5',
 		label: 'min-w-0 truncate',
-		value: 'text-control whitespace-nowrap text-muted tabular-nums',
+		value: 'font-(family-name:--typeface-body) text-control whitespace-nowrap text-muted tabular-nums',
 		track: 'relative h-(--progress-bar-height) overflow-hidden rounded-full bg-bleed/12 inset-shadow-well',
-		fill: 'h-full rounded-full bg-(--progress-bar-fill,var(--color-ink)) transition-[width] duration-150 ease-out motion-reduce:transition-none',
+		fill: 'h-full rounded-full bg-(--progress-bar-fill,var(--color-ink)) transition-[width] duration-fast ease-standard motion-reduce:transition-none',
 	},
 	variants: {
 		hasLabel: {
 			true: { track: 'col-span-full' },
-			false: { value: 'text-label' },
+			false: { value: 'font-(family-name:--typeface-body) text-label' },
 		},
 		// The fill slides across and out, flipped for a right-to-left language. Without motion it stays put, full width
 		// and faint, and breathes rather than slides
@@ -86,7 +82,7 @@ export const progressCircle = tv({
 		base: 'inline-flex shrink-0',
 		svg: 'size-full -rotate-90 fill-none stroke-current stroke-2',
 		track: 'opacity-16',
-		fill: 'transition-[stroke-dashoffset] duration-150 ease-out motion-reduce:transition-none',
+		fill: 'transition-[stroke-dashoffset] duration-fast ease-standard motion-reduce:transition-none',
 	},
 	variants: {
 		size: {

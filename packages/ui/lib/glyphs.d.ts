@@ -16,6 +16,9 @@ export declare const TriangleDown: ({ className }: {
 export declare const ChevronRight: ({ className }: {
     className?: string;
 }) => import("react").JSX.Element;
+export declare const ArrowUpRight: ({ className }: {
+    className?: string;
+}) => import("react").JSX.Element;
 export declare const Cross: ({ className }: {
     className?: string;
 }) => import("react").JSX.Element;

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 
 // A pen writing loops, for while something's on its way. It writes as a hand does: a pen slows round tight curves and
@@ -31,22 +32,63 @@ interface Ink {
 	between: (from: number, to: number) => string;
 }
 
-// Measured once a path, off screen, as the scribble being drawn may not be on the page yet
+// A cubic curve, as its four points, at some share of the way along it
+type Point = { x: number; y: number };
+const along = ([a, b, c, d]: Point[], t: number): Point => {
+	const u = 1 - t;
+	return { x: u * u * u * a.x + 3 * u * u * t * b.x + 3 * u * t * t * c.x + t * t * t * d.x, y: u * u * u * a.y + 3 * u * u * t * b.y + 3 * u * t * t * c.y + t * t * t * d.y };
+};
+
+// The loops' curves, read from their path: where it starts, then relative curves, c with both its handles and s with
+// its first mirrored from the curve before
+function curves(d: string): Point[][] {
+	const found: Point[][] = [];
+	let at: Point = { x: 0, y: 0 };
+	let handle: Point = at;
+	for (const [, command, values] of d.matchAll(/([Mcs])([^Mcs]*)/g)) {
+		const numbers = (values.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+		if (command === 'M') {
+			at = handle = { x: numbers[0], y: numbers[1] };
+			continue;
+		}
+		const each = command === 'c' ? 6 : 4;
+		for (let index = 0; index + each <= numbers.length; index += each) {
+			const [x1, y1, x2, y2, x, y] = command === 'c' ? numbers.slice(index, index + 6) : [handle.x - at.x, handle.y - at.y, ...numbers.slice(index, index + 4)];
+			const end = { x: at.x + x, y: at.y + y };
+			found.push([at, { x: at.x + x1, y: at.y + y1 }, { x: at.x + x2, y: at.y + y2 }, end]);
+			// The next s starts with this handle, turned about the point between them
+			handle = { x: 2 * end.x - (at.x + x2), y: 2 * end.y - (at.y + y2) };
+			at = end;
+		}
+	}
+	return found;
+}
+
+// Points the same distance apart along the loops, worked out from their curves. Asking the browser for each, with
+// getPointAtLength, took 80ms the first time a scribble was drawn, and needed a page with layout to ask
+const STEPS = 48;
+function pointsAlong(d: string): Point[] {
+	const fine = curves(d).flatMap((curve, index) => Array.from({ length: index === 0 ? STEPS + 1 : STEPS }, (_, step) => along(curve, (index === 0 ? step : step + 1) / STEPS)));
+	if (fine.length < 2) return [];
+	const lengths = [0];
+	for (let index = 1; index < fine.length; index++) lengths.push(lengths[index - 1] + Math.hypot(fine[index].x - fine[index - 1].x, fine[index].y - fine[index - 1].y));
+	const total = lengths[lengths.length - 1];
+	let from = 1;
+	return Array.from({ length: SAMPLES + 1 }, (_, sample) => {
+		const length = (sample / SAMPLES) * total;
+		while (from < fine.length - 1 && lengths[from] < length) from++;
+		const share = (length - lengths[from - 1]) / (lengths[from] - lengths[from - 1] || 1);
+		return { x: fine[from - 1].x + (fine[from].x - fine[from - 1].x) * share, y: fine[from - 1].y + (fine[from].y - fine[from - 1].y) * share };
+	});
+}
+
+// Measured once a path, the first time a scribble is drawn
 const inks = new Map<string, Ink | null>();
 
 function measure(d: string): Ink | null {
 	if (inks.has(d)) return inks.get(d) ?? null;
-	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-	svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-	const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-	path.setAttribute('d', d);
-	svg.append(path);
-	document.body.append(svg);
-	// Without layout, as in a test, there's nothing to measure, and the loops are drawn as a still line
-	const total = typeof path.getTotalLength === 'function' ? path.getTotalLength() : 0;
-	const points = total ? Array.from({ length: SAMPLES + 1 }, (_, index) => path.getPointAtLength((index / SAMPLES) * total)) : [];
-	svg.remove();
-	if (!total) {
+	const points = pointsAlong(d);
+	if (points.length === 0) {
 		inks.set(d, null);
 		return null;
 	}
@@ -58,8 +100,8 @@ function measure(d: string): Ink | null {
 		const turn = Math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x));
 		const sides = Math.hypot(b.x - a.x, b.y - a.y) * Math.hypot(c.x - b.x, c.y - b.y) * Math.hypot(c.x - a.x, c.y - a.y);
 		const radius = Math.min(LOOSEST, Math.max(TIGHTEST, turn > 0 ? sides / (2 * turn) : LOOSEST));
-		const along = index / SAMPLES;
-		const ease = Math.min(1, along / TOUCH, (1 - along) / TOUCH);
+		const progress = index / SAMPLES;
+		const ease = Math.min(1, progress / TOUCH, (1 - progress) / TOUCH);
 		const speed = Math.cbrt(radius) * (0.35 + 0.65 * ease * ease * (3 - 2 * ease));
 		times.push(times[index - 1] + 1 / speed);
 	}
@@ -90,7 +132,7 @@ function measure(d: string): Ink | null {
 		between(from, to) {
 			const [first, last] = [Math.floor(from * SAMPLES), Math.ceil(to * SAMPLES)];
 			if (last - first < 1) return '';
-			return `M${left.slice(first, last + 1).join('L')}${cap}${right[last]}L${right.slice(first, last).reverse().join('L')}${cap}${left[first]}Z`;
+			return `M${left.slice(first, last + 1).join('L')}${cap}${right[last]}L${right.slice(first, last).toReversed().join('L')}${cap}${left[first]}Z`;
 		},
 	};
 	inks.set(d, ink);
@@ -113,7 +155,9 @@ export interface ScribbleProps {
 export function Scribble({ onPass, className }: ScribbleProps) {
 	const ink = useRef<SVGPathElement>(null);
 	const passed = useRef(onPass);
-	passed.current = onPass;
+	useEffect(() => {
+		passed.current = onPass;
+	});
 
 	useEffect(() => {
 		const path = ink.current;
@@ -122,7 +166,7 @@ export function Scribble({ onPass, className }: ScribbleProps) {
 		// From here it's ink, filled rather than stroked
 		path.setAttribute('fill', 'currentColor');
 		path.setAttribute('stroke', 'none');
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		if (reducesMotion()) {
 			path.setAttribute('d', loops[0].between(0, 1));
 			return;
 		}

@@ -1,4 +1,5 @@
-import { type DateFieldProps as AriaDateFieldProps, type DateInputProps, type DateValue, type TimeFieldProps as AriaTimeFieldProps, type TimeValue } from 'react-aria-components';
+import { type DateFieldProps as AriaDateFieldProps, type DateInputProps, type DateValue } from 'react-aria-components/DateField';
+import { type TimeFieldProps as AriaTimeFieldProps, type TimeValue } from 'react-aria-components/TimeField';
 import { type FieldTextProps } from './Field.js';
 export declare const dateInput: import("tailwind-variants").TVReturnType<{
     isFocusWithin: {

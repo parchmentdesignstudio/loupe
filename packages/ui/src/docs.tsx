@@ -1,5 +1,5 @@
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Autocomplete, useFilter } from 'react-aria-components';
+import { Autocomplete, useFilter } from 'react-aria-components/Autocomplete';
 import { Breadcrumb, Breadcrumbs } from './Breadcrumbs.js';
 import { Button } from './Button.js';
 import { Dialog, Modal } from './Dialog.js';
@@ -57,23 +57,23 @@ export function DocsShell({ brand, nav, navLabel, trail, barStart, actions, phon
 	const [isOpen, setOpen] = useState(false);
 	const [togglesWidth, setTogglesWidth] = useState(0);
 	const togglesRef = useRef<HTMLDivElement>(null);
+	const hasToggles = toggles != null && toggles !== false;
 	useLayoutEffect(() => {
 		const element = togglesRef.current;
-		if (!element) return;
+		if (!hasToggles || !element) return;
 		const measure = () => setTogglesWidth(element.offsetWidth);
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(element);
 		return () => observer.disconnect();
-	}, [toggles]);
-	const hasToggles = toggles != null && toggles !== false;
+	}, [hasToggles]);
 	const [shown, setShown] = useState(current);
 	if (shown !== current) {
 		setShown(current);
 		setOpen(false);
 	}
 	return (
-		<div className="font-sans text-body text-ink md:flex">
+		<div className="font-(family-name:--typeface-body) text-body text-ink md:flex">
 			{/* Navigation has its own button for phones, which the phone bar takes the place of */}
 			<div className="contents max-md:hidden">
 				<Navigation aria-label={navLabel} className="md:border-r-0">
@@ -100,9 +100,11 @@ export function DocsShell({ brand, nav, navLabel, trail, barStart, actions, phon
 				</div>
 			</header>
 			{/* On wider screens the page is a card as tall as the window, so what's beside it stays in view. Raised over the
-			    sticky columns either side, which would otherwise paint over its shadow */}
+			    sticky columns either side, which would otherwise paint over its shadow. Clipped, not hidden: anything
+			    absolute in the page without a positioned parent, such as a screen reader's label, hangs off its bottom,
+			    and focus or find would scroll a hidden card to reach it, carrying the toggles up past its top */}
 			<div
-				className="min-w-0 flex-1 bg-panel md:relative md:z-1 md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:overflow-hidden md:rounded-xl md:shadow-shell"
+				className="min-w-0 flex-1 bg-panel md:relative md:z-1 md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:overflow-clip md:rounded-xl md:shadow-shell"
 				style={hasToggles ? ({ '--docs-toggles': `${togglesWidth}px` } as CSSProperties) : undefined}
 			>
 				{/* The card's own bleed, so lines inside suit it, while its shadow keeps the ground's. Clipped, not hidden, so an
@@ -174,7 +176,7 @@ export function DocsPage({ header, contents, isWide, children }: DocsPageProps) 
 
 /** A small pill beside the brand, such as its version */
 export function DocsBadge({ children }: { children: ReactNode }) {
-	return <span className="rounded-full bg-bleed/8 px-2 py-0.5 font-mono text-label text-muted">{children}</span>;
+	return <span className="rounded-full bg-bleed/8 px-2 py-0.5 font-(family-name:--typeface-mono) text-label text-muted">{children}</span>;
 }
 
 export interface DocsSearchButtonProps {
@@ -209,20 +211,33 @@ export interface DocsSearchPage {
 	group: string;
 }
 
+/** Something to do rather than somewhere to go, such as opening a tool */
+export interface DocsSearchCommand {
+	id: string;
+	name: string;
+	/** What it belongs to, or its shortcut, shown at the row's end */
+	group?: string;
+	onAction: () => void;
+}
+
 export interface DocsSearchProps {
 	pages: DocsSearchPage[];
+	/** Things to do, listed before the pages and found by name as they are */
+	commands?: DocsSearchCommand[];
 	isOpen: boolean;
 	onOpenChange: (isOpen: boolean) => void;
+	/** Called when a page is chosen, in place of window.location.assign (for SPA or client-side routers) */
+	onNavigate?: (href: string) => void;
 	placeholder?: string;
 }
 
-/** Finds a page by name: type to narrow the list, the arrow keys to move through it, and Enter to go. ⌘K opens it */
-export function DocsSearch({ pages, isOpen, onOpenChange, placeholder = 'Search components' }: DocsSearchProps) {
+/** Finds a page by name, or a command: type to narrow the list, the arrow keys to move through it, and Enter to go. ⌘K opens it */
+export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, onNavigate, placeholder = 'Search components' }: DocsSearchProps) {
 	const { contains } = useFilter({ sensitivity: 'base' });
 
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
-			if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+			if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey) {
 				event.preventDefault();
 				onOpenChange(true);
 			}
@@ -234,24 +249,27 @@ export function DocsSearch({ pages, isOpen, onOpenChange, placeholder = 'Search 
 	// It opens over the page, outside DocsShell, so it sets its own type
 	return (
 		<Modal isOpen={isOpen} onOpenChange={onOpenChange} isDismissable className="items-start pt-[12vh]">
-			<Dialog aria-label="Search" className="flex max-h-[min(28rem,70vh)] flex-col gap-2 p-3 font-sans text-body">
+			<Dialog aria-label="Search" className="flex max-h-[min(28rem,70vh)] flex-col gap-2 p-3 font-(family-name:--typeface-body) text-body">
 				{({ close }) => (
 					<Autocomplete filter={contains}>
 						<SearchField aria-label="Search" placeholder={placeholder} autoFocus />
 						<ListBox
-							aria-label="Pages"
-							items={pages}
+							aria-label={commands.length > 0 ? 'Commands and pages' : 'Pages'}
+							items={[...commands.map((command) => ({ href: `command:${command.id}`, name: command.name, group: command.group ?? '' })), ...pages]}
 							onAction={(key) => {
-								window.location.assign(String(key));
 								close();
+								const command = commands.find(({ id }) => `command:${id}` === key);
+								if (command) command.onAction();
+								else if (onNavigate) onNavigate(String(key));
+								else window.location.assign(String(key));
 							}}
-							renderEmptyState={() => <p className="px-3 py-1.5 text-control text-muted">Nothing called that</p>}
+							renderEmptyState={() => <p className="px-3 py-1.5 font-(family-name:--typeface-body) text-control text-muted">Nothing called that</p>}
 							className="-mx-1 -mb-1 min-h-0 flex-1"
 						>
 							{(page) => (
 								<ListBoxItem id={page.href} textValue={page.name}>
 									{page.name}
-									<span className="ms-auto text-label text-muted">{page.group}</span>
+									<span className="ms-auto font-(family-name:--typeface-body) text-label text-muted">{page.group}</span>
 								</ListBoxItem>
 							)}
 						</ListBox>

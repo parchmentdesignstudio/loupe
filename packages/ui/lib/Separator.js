@@ -1,5 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { Separator as AriaSeparator, SeparatorContext, useSlottedContext } from 'react-aria-components';
+import { Separator as AriaSeparator, SeparatorContext } from 'react-aria-components/Separator';
+import { useSlottedContext } from 'react-aria-components/slots';
 import { tv } from './tv.js';
 const separator = tv({
     base: 'shrink-0 border-0 bg-bleed/8',

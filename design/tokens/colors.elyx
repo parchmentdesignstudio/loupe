@@ -1,14 +1,14 @@
 import "./colors-dark.elyx" as dark
 
 // Parchment’s colours: the palette, and the roles components use. colors-dark.elyx holds the roles’ dark values.
-// Written from packages/ui/styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.
+// Written from packages/ui/styles/brands/parchment.css and styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.
 file {}
 
 @variants(dark.dark-colors)
 export colors = tokens {
   // The palette: the raw colours, named by hue and lightness, so pine-26 is oklch(0.26 …). The further apart
-  // two numbers, the stronger the contrast. Components use the roles below rather than these, though each is a
-  // utility too, as in bg-teal-48. First the colours the roles work out from, then Parchment's own
+  // two numbers, the stronger the contrast. Components use the roles below rather than these, and they aren't
+  // utilities, so a site keeps its own palette's names. First the colours the roles work out from, then Parchment's own
   white: .white,
   black: .black,
   cream-95: #f3eee6,
@@ -137,7 +137,7 @@ export colors = tokens {
   // Popovers, menus, dialogs, drawers and floating toolbars. In the dark it's a control's fill, and its edges and shadow lift it
   overlay: white,
   // Ink as a surface, such as a toast or a tooltip, with paper text
-  inverse: ink,
+  inverse: pine-26,
   // A switch's handle and a slider's thumb: white in both themes, so it's the brightest thing on its track
   knob: white,
   // What marks the one chosen in a segmented control, white in the light, and in the dark a step lighter than raised,
@@ -148,10 +148,46 @@ export colors = tokens {
   on-chosen-tint: pink-56,
   // Behind a drawer
   scrim: opacity(pine-26, 32%),
+  // The tones a status, an alert or an avatar's dot takes: sand for nothing to act on, blue for worth knowing, green for
+  // done, yellow for needs a look and red for gone wrong. Each fill is the same in both themes, with the text on it,
+  // and a mark, a tone's colour for an icon or a line on the ground, darker in the light and lighter in the dark
+  tone-neutral: sand-66,
+  tone-info: blue-56,
+  tone-success: green-68,
+  tone-warning: yellow-76,
+  tone-danger: red-67,
+  on-tone-neutral: pine-20,
+  on-tone-info: white,
+  on-tone-success: pine-20,
+  on-tone-warning: pine-20,
+  on-tone-danger: white,
+  tone-neutral-mark: sand-46,
+  tone-info-mark: blue-56,
+  tone-success-mark: green-46,
+  tone-warning-mark: yellow-40,
+  tone-danger-mark: red-50,
+  // A danger button's fill, red in both themes, and the white on it
+  danger-fill: red-50,
+  on-danger-fill: white,
+  // An avatar's tint behind its initials, picked by name. Soft, light steps, a few calm hues rather than the whole
+  // wheel, as Avatar lifts each to one lightness in the light and darkens it in the dark
+  tint-1: olive-91,
+  tint-2: teal-88,
+  tint-3: sky-85,
+  tint-4: violet-82,
+  tint-5: orange-89,
+  tint-6: red-87,
+  tint-7: yellow-91,
+  // The ray TextEffect draws across text, from its leading edge to its trailing one
+  ray-1: red-67,
+  ray-2: orange-72,
+  ray-3: green-68,
+  ray-4: sky-69,
+  ray-5: pink-70,
   // Code, by what each part of it is rather than its grammar, so Loupe's Shiki theme (lib/shiki.js) only names these,
   // and a site restyles its code by setting them, or with data-code-theme, below. Comments and line numbers share one
-  code-text: ink,
-  code-comment: muted,
+  code-text: pine-26,
+  code-comment: pine-50,
   // Keywords, and storage such as const and function
   code-keyword: jade-49,
   code-string: plum-55,
@@ -181,11 +217,12 @@ export colors = tokens {
   raised-bleed: pine-26,
   overlay-bleed: pine-26,
   inverse-bleed: white,
-  bleed: ground-bleed,
+  // The ground's, until a layer sets its own
+  bleed: linen-30,
   // Shadows have their own colours, so they stay dark in the dark. In the light, the edge is the ground's line
   // colour, and the shadows take the ground's hue, as the tints do. In the dark, the edge is a shade darker than
   // what's behind it, so it's crisp without being bright. A component that sets its own edge takes --dark-edge for
-  // the dark
+  // the dark, which is the same black as the edge's dark side
   dark-edge: opacity(black, 32%),
   edge: opacity(bleed, 12%),
   // In the dark, a faint light line just inside the edge, and on controls a little more along the top, as if lit
@@ -196,6 +233,10 @@ export colors = tokens {
   // coloured fill, such as a primary button, the light is a lighter tint of it
   glow: opacity(black, 0%),
   shade: opacity(black, 0%),
+  // The shell card's top. White in the light, as the panel is near white and a tint of it would barely show. In
+  // the dark, the same light a control's top catches, as --toplight and --glow have it
+  shell-toplight: white,
+  shell-glow: opacity(white, 50%),
   shadow-raised-color: opacity(bleed, 12%),
   shadow-floating-color: opacity(bleed, 12%),
   // Only in the dark, a wide soft shade under an overlay, as fills there are too close together to part it

@@ -1,5 +1,7 @@
 import { type ReactNode, useId } from 'react';
-import { Button, ColorPicker as AriaColorPicker, type ColorPickerProps as AriaColorPickerProps, DialogTrigger } from 'react-aria-components';
+import { Button } from 'react-aria-components/Button';
+import { ColorPicker as AriaColorPicker, type ColorPickerProps as AriaColorPickerProps } from 'react-aria-components/ColorPicker';
+import { DialogTrigger } from 'react-aria-components/Dialog';
 import { ColorArea } from './ColorArea.js';
 import { ColorField } from './ColorField.js';
 import { ColorSlider } from './ColorSlider.js';

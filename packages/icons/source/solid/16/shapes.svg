@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>solid/16/shapes</title>
+    <g id="solid/16/shapes" stroke="none" fill="none" fill-rule="evenodd" stroke-width="1">
+        <g id="fill" transform="translate(1.5, 1.25)" fill="color(display-p3 0.035 0.180 0.141)">
+            <path d="M7.03593308,0.893221798 L9.68206409,5.30344015 C9.93201078,5.72001797 9.63194006,6.25 9.14613101,6.25 L3.85386899,6.25 C3.36805994,6.25 3.06798922,5.72001797 3.31793591,5.30344015 L5.96406692,0.893221798 C6.20681904,0.488634927 6.79318096,0.488634927 7.03593308,0.893221798 Z" id="triangle"></path>
+            <path d="M0.75,7.5 L5,7.5 C5.41421356,7.5 5.75,7.83578644 5.75,8.25 L5.75,12.5 C5.75,12.9142136 5.41421356,13.25 5,13.25 L0.75,13.25 C0.335786438,13.25 0,12.9142136 0,12.5 L0,8.25 C0,7.83578644 0.335786438,7.5 0.75,7.5 Z" id="square"></path>
+            <circle id="circle" cx="10" cy="10.375" r="3"></circle>
+        </g>
+    </g>
+</svg>

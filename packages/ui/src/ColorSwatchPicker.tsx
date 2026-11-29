@@ -1,10 +1,5 @@
-import {
-	ColorSwatchPicker as AriaColorSwatchPicker,
-	ColorSwatchPickerItem as AriaColorSwatchPickerItem,
-	type ColorSwatchPickerItemProps,
-	type ColorSwatchPickerProps,
-	composeRenderProps,
-} from 'react-aria-components';
+import { ColorSwatchPicker as AriaColorSwatchPicker, ColorSwatchPickerItem as AriaColorSwatchPickerItem, type ColorSwatchPickerItemProps, type ColorSwatchPickerProps } from 'react-aria-components/ColorSwatchPicker';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { ColorSwatch } from './ColorSwatch.js';
 import { composeClassName, focusRing, tv } from './tv.js';
 
@@ -18,7 +13,7 @@ export function ColorSwatchPicker(props: ColorSwatchPickerProps) {
 // The chosen swatch has a ring drawn over its colour, a paper gap inside an ink line, so keyboard focus rings it further out
 const item = tv({
 	extend: focusRing,
-	base: 'relative size-8 shrink-0 cursor-default rounded-(--color-swatch-picker-item-radius) outline-offset-4 transition-[scale] duration-150 ease-out after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-paper after:opacity-0 after:outline-2 after:outline-ink after:transition-opacity after:duration-150 motion-reduce:transition-none motion-reduce:after:transition-none forced-colors:after:outline-[Highlight]',
+	base: 'relative size-8 shrink-0 cursor-default rounded-(--color-swatch-picker-item-radius) outline-offset-4 transition-[scale] duration-fast ease-standard after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-paper after:opacity-0 after:outline-2 after:outline-ink after:transition-opacity after:duration-fast motion-reduce:transition-none motion-reduce:after:transition-none forced-colors:after:outline-[Highlight]',
 	variants: {
 		isSelected: {
 			true: 'after:opacity-100',

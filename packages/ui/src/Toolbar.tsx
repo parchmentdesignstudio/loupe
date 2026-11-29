@@ -1,4 +1,6 @@
-import { SeparatorContext, Toolbar as AriaToolbar, type ToolbarProps, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { SeparatorContext } from 'react-aria-components/Separator';
+import { Toolbar as AriaToolbar, type ToolbarProps } from 'react-aria-components/Toolbar';
 import { tv } from './tv.js';
 
 export type { ToolbarProps };

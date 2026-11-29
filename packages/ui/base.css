@@ -1,0 +1,6 @@
+/* Loupe without Parchment's brand, prose or code themes: the shared theme, component tokens and @source so Tailwind
+   scans the components' classes. Import your own brand CSS alongside this (after it if the brand sets component tokens
+   such as --message-fill or --button-primary-tray) */
+@import './styles/theme.css';
+@import './styles/components.css';
+@source "./lib";

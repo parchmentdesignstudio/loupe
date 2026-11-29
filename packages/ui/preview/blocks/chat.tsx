@@ -81,8 +81,8 @@ async function read(file: File): Promise<Attachment> {
 	if (kind === 'text') return { ...base, data: await file.text() };
 	const url = await new Promise<string>((resolve, reject) => {
 		const reader = new FileReader();
-		reader.onload = () => resolve(String(reader.result));
-		reader.onerror = () => reject(reader.error);
+		reader.addEventListener('load', () => resolve(String(reader.result)), { once: true });
+		reader.addEventListener('error', () => reject(reader.error), { once: true });
 		reader.readAsDataURL(file);
 	});
 	return { ...base, data: url.slice(url.indexOf(',') + 1) };
@@ -140,12 +140,12 @@ type Source = 'samples' | 'claude';
 // Kept in the browser, so a refresh, or a reload as the preview rebuilds, doesn't lose the conversation or a question
 // half written. A browser that won't keep it, as a private window may not, just starts afresh
 const keyOf = (source: Source, part: 'turns' | 'draft' | 'model' | 'effort' | 'attached' | 'files') => `loupe:chat:${source}:${part}`;
-function recall<T>(key: string, fallback: T): T {
+function recall<T>(key: string, initial: T): T {
 	try {
 		const stored = localStorage.getItem(key);
-		return stored === null ? fallback : (JSON.parse(stored) as T);
+		return stored === null ? initial : (JSON.parse(stored) as T);
 	} catch {
-		return fallback;
+		return initial;
 	}
 }
 function keep(key: string, value: unknown, isEmpty: boolean) {
@@ -173,13 +173,13 @@ function restore(source: Source) {
 const fileStore = <T,>(mode: IDBTransactionMode, use: (store: IDBObjectStore) => IDBRequest<T>) =>
 	new Promise<T>((resolve, reject) => {
 		const opening = indexedDB.open('loupe:chat', 1);
-		opening.onupgradeneeded = () => opening.result.createObjectStore('files');
-		opening.onerror = () => reject(opening.error);
-		opening.onsuccess = () => {
+		opening.addEventListener('upgradeneeded', () => opening.result.createObjectStore('files'), { once: true });
+		opening.addEventListener('error', () => reject(opening.error), { once: true });
+		opening.addEventListener('success', () => {
 			const request = use(opening.result.transaction('files', mode).objectStore('files'));
-			request.onsuccess = () => resolve(request.result);
-			request.onerror = () => reject(request.error);
-		};
+			request.addEventListener('success', () => resolve(request.result), { once: true });
+			request.addEventListener('error', () => reject(request.error), { once: true });
+		}, { once: true });
 	});
 const fileKey = (source: Source, id: string) => `${source}:${id}`;
 const saveData = (source: Source, { id, data }: Attachment) => data !== undefined && fileStore('readwrite', (store) => store.put(data, fileKey(source, id))).catch(() => {});
@@ -188,9 +188,9 @@ async function loadData(source: Source, attachments: Attachment[]) {
 	return new Map(attachments.flatMap((file, at) => (found[at] === undefined ? [] : [[file.id, found[at]] as const])));
 }
 // Drops what nothing refers to any more, as a removed file or one from a conversation started over
-async function tidyData(source: Source, keep: Set<string>) {
+async function tidyData(source: Source, retained: Set<string>) {
 	const keys = await fileStore<IDBValidKey[]>('readonly', (store) => store.getAllKeys()).catch(() => []);
-	const gone = keys.map(String).filter((key) => key.startsWith(`${source}:`) && !keep.has(key.slice(source.length + 1)));
+	const gone = keys.map(String).filter((key) => key.startsWith(`${source}:`) && !retained.has(key.slice(source.length + 1)));
 	await Promise.all(gone.map((key) => fileStore('readwrite', (store) => store.delete(key)).catch(() => {})));
 }
 
@@ -237,7 +237,7 @@ export function useConversation(source: Source = 'samples', isRemembered = true)
 	const [draft, setDraft] = useState(restored.draft);
 	useEffect(() => {
 		// A file's contents can be megabytes, more than the browser keeps, so only its name is remembered
-		const kept = turns.map((turn) => (turn.files ? { ...turn, files: turn.files.map(({ data: _, ...file }) => file) } : turn));
+		const kept = turns.map((turn) => (turn.files ? { ...turn, files: turn.files.map((file) => ({ ...file, data: undefined })) } : turn));
 		if (isRemembered) keep(keyOf(source, 'turns'), kept, turns.length === 0);
 	}, [isRemembered, source, turns]);
 	useEffect(() => {
@@ -256,7 +256,7 @@ export function useConversation(source: Source = 'samples', isRemembered = true)
 		if (isRemembered) keep(keyOf(source, 'attached'), attached, attached.length === 1 && attached[0] === PAGE);
 	}, [isRemembered, source, attached]);
 	useEffect(() => {
-		if (isRemembered) keep(keyOf(source, 'files'), files.map(({ data: _, ...file }) => file), files.length === 0);
+		if (isRemembered) keep(keyOf(source, 'files'), files.map((file) => ({ ...file, data: undefined })), files.length === 0);
 	}, [isRemembered, source, files]);
 	// After a reload, each file's contents come back from IndexedDB, for the files waiting to go and those already sent
 	useEffect(() => {
@@ -368,8 +368,8 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 	// The newest message stays in view as the conversation grows, and in view again as the drawer opens on it
 	useEffect(() => {
 		const element = log.current;
-		if (element) element.scrollTo({ top: element.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-	}, [turns, isThinking]);
+		if (element && (turns.length > 0 || isThinking)) element.scrollTo({ top: element.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	}, [turns.length, isThinking]);
 
 	// Replies come as a run of paragraphs, so each run is one message
 	const grouped = turns.reduce<Turn[][]>((runs, turn) => {
@@ -387,6 +387,7 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 				{/* A toolbar, pinned over the conversation in the drawer's colour, see-through, so what scrolls under it shows
 				    blurred. Inside the scroller, so the scrollbar runs over it rather than under. 48px, level with a shell's bar
 				    beside it, and in a shell its end leaves room for the toggles over it, 14px in, with 4px before them */}
+				{/* loupe-lint-ignore: frosted drawer surface over scrolling messages */}
 				<div className="sticky top-0 z-1 flex h-12 shrink-0 items-center gap-1 border-b border-bleed/8 bg-[color-mix(in_oklab,var(--drawer-surface,var(--color-panel))_80%,transparent)] ps-(--dialog-padding) pe-[calc(var(--docs-toggles,-0.375rem)+1.125rem)] backdrop-blur-md">
 					<DialogHeading className="min-w-0 flex-1 truncate pr-0 text-body font-medium">{title}</DialogHeading>
 					{/* Only once there's a conversation to start over from */}
@@ -403,7 +404,7 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 					{isClosable && <DialogClose className="" />}
 				</div>
 				<div className="flex flex-1 flex-col gap-6 px-(--dialog-padding) pt-4 pb-6">
-					{isEmpty ? (
+					{isEmpty && (
 						<div className="mt-auto flex flex-col gap-4">
 							{/* Who's answering: Loupe's mark for now, on a raised disc, as Notion's assistant has its face */}
 							<span className="grid size-12 place-items-center rounded-full bg-raised shadow-raised [&>svg]:ml-0">
@@ -421,8 +422,9 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 								))}
 							</Suggestions>
 						</div>
-					) : (
-						<MessageList aria-label="Conversation">
+					)}
+					{/* There from the start, even empty, so the first message arrives rather than showing in place */}
+					<MessageList aria-label="Conversation">
 							{grouped.map((run, index) => (
 								<Message key={index} from={run[0].from}>
 									{run[0].from === 'user'
@@ -467,8 +469,7 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 									</p>
 								</Message>
 							)}
-						</MessageList>
-					)}
+					</MessageList>
 					{!isEmpty && !isThinking && !isClaude && (
 						<Suggestions key={turns.length} aria-label="Follow-up questions" variant="follow-up" className="-mx-2">
 							{followUps.map((question) => (
@@ -502,7 +503,7 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 // What can go with a question: the page, and each view drawn so far, newest first, under the names they're shown by
 function contextOf({ turns }: Conversation) {
 	const page = { key: PAGE, name: pageOf().title || 'This page', icon: 'rectangle-split-3x1' as const };
-	const views = turns.flatMap((turn, at) => (turn.ui ? [{ key: viewKey(at), name: turn.title ?? 'View', icon: 'square-grid-3x3' as const }] : [])).reverse();
+	const views = turns.flatMap((turn, at) => (turn.ui ? [{ key: viewKey(at), name: turn.title ?? 'View', icon: 'square-grid-3x3' as const }] : [])).toReversed();
 	return [page, ...views];
 }
 

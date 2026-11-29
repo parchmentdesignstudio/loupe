@@ -1,0 +1,102 @@
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { Children, createContext, isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Button } from 'react-aria-components/Button';
+import { Link } from 'react-aria-components/Link';
+import { ArrowUpRight } from './glyphs.js';
+import { focusRing, tv } from './tv.js';
+// Where a reply's words came from, as a row of small links under them, so a reader can check them. A row of its own,
+// as chips set among the words are taller than a line and push the lines apart. It shows as many as fit on one line
+// and a chip saying how many more, which shows them all when pressed, so a long list never outweighs the answer. Each
+// chip's hit area reaches 44px, as Chip's does, without taking up the room. A brand can set --source-border-style,
+// to dotted say
+export const sources = tv({
+    slots: {
+        base: 'relative flex min-w-0 items-center gap-x-(--sources-gap) gap-y-(--sources-row-gap) font-(family-name:--typeface-body) text-label',
+        item: 'flex min-w-0 transition-[opacity,scale] delay-(--delay) duration-base ease-standard motion-reduce:transition-none arrive:scale-[0.975] arrive:opacity-0',
+    },
+    variants: {
+        // Folded it's one line, where a source too long for it is cut short rather than pushing the rest onto another
+        isExpanded: {
+            false: { base: 'flex-nowrap' },
+            true: { base: 'flex-wrap' },
+        },
+    },
+});
+const chip = tv({
+    extend: focusRing,
+    base: 'relative inline-flex max-w-(--source-max-width) min-w-0 cursor-default items-center gap-(--source-gap) rounded-(--source-radius) border border-bleed/16 px-(--source-padding-x) py-(--source-padding-y) font-(--weight-medium) whitespace-nowrap text-muted [&>img]:size-3.5 [&>img]:shrink-0 [&>svg]:size-3.5 [&>svg]:shrink-0 [border-style:var(--source-border-style,solid)] transition-[border-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none',
+    variants: {
+        isHovered: {
+            true: 'border-bleed/32 text-ink',
+        },
+        isPressed: {
+            true: 'text-ink',
+        },
+    },
+});
+/** How many sources fit on one line beside a chip for the rest, at least one, which is cut short if it must be */
+export function sourcesThatFit(widths, more, gap, room) {
+    // Half a pixel of slack, as widths round differently from one measure to the next
+    const fits = (shown) => shown.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, shown.length - 1) <= room + 0.5;
+    if (fits(widths))
+        return widths.length;
+    for (let count = widths.length - 1; count > 1; count--) {
+        if (fits([...widths.slice(0, count), more]))
+            return count;
+    }
+    return 1;
+}
+const NewTabLabelContext = createContext('(opens in a new tab)');
+const moreOf = (count) => (count === 1 ? 'Show 1 more source' : `Show ${count} more sources`);
+/** The pages and sites a reply drew on, as a row of small links under it */
+export function Sources({ 'aria-label': label = 'Sources', maxVisible = Number.POSITIVE_INFINITY, moreLabel = moreOf, newTabLabel = '(opens in a new tab)', children, className }) {
+    const all = Children.toArray(children);
+    const [isExpanded, setExpanded] = useState(false);
+    const { base, item } = sources({ isExpanded });
+    const [fit, setFit] = useState(all.length);
+    const focusFrom = useRef(undefined);
+    const listRef = useRef(null);
+    const copyRef = useRef(null);
+    const moreRef = useRef(null);
+    // Measures a hidden copy of every source rather than what's shown, so fitting never changes what's measured and
+    // can't loop. ResizeObserver re-measures when the container or copy changes width; children changes re-run it
+    useLayoutEffect(() => {
+        const list = listRef.current;
+        const copy = copyRef.current;
+        const more = moreRef.current;
+        if (!list || !copy || !more)
+            return;
+        const measure = () => {
+            const widths = [...copy.children].map((child) => child.getBoundingClientRect().width);
+            const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+            setFit(sourcesThatFit(widths, more.getBoundingClientRect().width, gap, list.getBoundingClientRect().width));
+        };
+        measure();
+        if (typeof ResizeObserver === 'undefined')
+            return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(list);
+        observer.observe(copy);
+        return () => observer.disconnect();
+    }, []);
+    const visible = Math.max(1, Math.min(fit, maxVisible));
+    const shown = isExpanded ? all : all.slice(0, visible);
+    const rest = all.length - shown.length;
+    // From the keyboard, focus moves on to the first source it showed, as the chip that had it has gone
+    useEffect(() => {
+        if (!isExpanded || focusFrom.current === undefined)
+            return;
+        listRef.current?.querySelectorAll('a')[focusFrom.current]?.focus();
+        focusFrom.current = undefined;
+    }, [isExpanded]);
+    return (_jsxs(NewTabLabelContext.Provider, { value: newTabLabel, children: [_jsxs("ul", { ref: listRef, "aria-label": label, className: base({ className }), children: [shown.map((source, index) => (_jsx("li", { className: item(), style: index >= visible ? { '--delay': `${Math.min(index - visible, 3) * 50}ms` } : undefined, children: source }, isValidElement(source) && source.key != null ? source.key : index))), rest > 0 && (_jsx("li", { className: item({ className: 'shrink-0' }), children: _jsxs(Button, { "aria-label": moreLabel(rest), onPress: (event) => {
+                                if (event.pointerType === 'keyboard' || event.pointerType === 'virtual')
+                                    focusFrom.current = visible;
+                                setExpanded(true);
+                            }, className: (state) => chip({ ...state, className: 'tabular-nums' }), children: ["+", rest] }) }))] }), _jsxs("div", { "aria-hidden": "true", inert: true, className: "pointer-events-none invisible absolute h-0 overflow-hidden", children: [_jsx("div", { ref: copyRef, className: "flex w-max", children: all.map((source, index) => (_jsx("span", { className: "flex", children: source }, isValidElement(source) && source.key != null ? source.key : index))) }), _jsxs("span", { ref: moreRef, className: chip({ className: 'tabular-nums' }), children: ["+", all.length] })] })] }));
+}
+/** A page or site a reply drew on, as a link in Sources */
+export function Source({ href, children, icon, isExternal = /^https?:\/\//.test(href), className }) {
+    const newTabLabel = useContext(NewTabLabelContext);
+    return (_jsxs(Link, { href: href, target: isExternal ? '_blank' : undefined, rel: isExternal ? 'noopener noreferrer' : undefined, className: (state) => chip({ ...state, className }), children: [icon, _jsx("span", { className: "min-w-0 truncate", children: children }), isExternal && (_jsxs(_Fragment, { children: [_jsx(ArrowUpRight, { className: "size-3.5 shrink-0 fill-none stroke-current stroke-2 rtl:-scale-x-100" }), ' ', _jsx("span", { className: "sr-only", children: newTabLabel })] }))] }));
+}

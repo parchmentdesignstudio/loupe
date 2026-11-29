@@ -1,6 +1,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { createContext, useContext } from 'react';
-import { SelectionIndicator, Tab as AriaTab, TabList as AriaTabList, TabPanel as AriaTabPanel, Tabs as AriaTabs, composeRenderProps, } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { SelectionIndicator, Tab as AriaTab, TabList as AriaTabList, TabPanel as AriaTabPanel, Tabs as AriaTabs } from 'react-aria-components/Tabs';
 import { focusRing, tv } from './tv.js';
 // Tabs hands its orientation to each tab and panel, so a column of tabs has its bar on the side
 const OrientationContext = createContext('horizontal');
@@ -26,7 +27,7 @@ const tabList = tv({
 });
 const tab = tv({
     extend: focusRing,
-    base: 'relative flex cursor-default items-center gap-2 rounded-sm py-1.5 text-control font-(--tab-font-weight) whitespace-nowrap text-(color:--tab-text,var(--color-muted)) transition-colors duration-150 ease-out [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+    base: 'relative flex cursor-default items-center gap-2 rounded-sm py-1.5 font-(family-name:--typeface-body) text-control font-(--tab-font-weight) whitespace-nowrap text-(color:--tab-text,var(--color-muted)) transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
     variants: {
         // 32px tall, as a button is
         orientation: {
@@ -47,7 +48,7 @@ const tab = tv({
 // React Aria moves the bar to the chosen tab by its translate and size, so those are what transition. It covers the
 // list's line, half on it and half above
 const indicator = tv({
-    base: 'absolute rounded-full bg-(--tab-indicator,var(--color-ink)) transition-[translate,width,height] duration-250 ease-in-out motion-reduce:transition-none',
+    base: 'absolute rounded-full bg-(--tab-indicator,var(--color-ink)) transition-[translate,width,height] duration-base ease-move motion-reduce:transition-none',
     variants: {
         orientation: {
             horizontal: '-bottom-1 start-0 h-0.5 w-full',

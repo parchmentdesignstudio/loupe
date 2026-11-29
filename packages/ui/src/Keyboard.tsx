@@ -1,5 +1,6 @@
 import { type ComponentProps, createContext, type ReactNode, useContext } from 'react';
-import { Keyboard as AriaKeyboard, KeyboardContext, useSlottedContext } from 'react-aria-components';
+import { Keyboard as AriaKeyboard, KeyboardContext } from 'react-aria-components/Keyboard';
+import { useSlottedContext } from 'react-aria-components/slots';
 import { tv } from './tv.js';
 
 export interface KeyboardProps extends ComponentProps<typeof AriaKeyboard> {
@@ -11,7 +12,7 @@ export interface KeyboardProps extends ComponentProps<typeof AriaKeyboard> {
 export const KeyboardVariantContext = createContext<NonNullable<KeyboardProps['variant']>>('raised');
 
 const keyboard = tv({
-	base: 'font-sans whitespace-nowrap',
+	base: 'font-(family-name:--typeface-body) whitespace-nowrap',
 	variants: {
 		variant: {
 			// At least as wide as it's tall, so a key of one character is square, like a key on a keyboard

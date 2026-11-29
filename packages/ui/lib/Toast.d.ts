@@ -1,5 +1,5 @@
 import { type ReactElement, type ReactNode } from 'react';
-import { type QueuedToast, type ToastOptions, UNSTABLE_ToastQueue as AriaToastQueue, type ToastProps as AriaToastProps, type ToastRegionProps as AriaToastRegionProps } from 'react-aria-components';
+import { type QueuedToast, type ToastOptions, UNSTABLE_ToastQueue as AriaToastQueue, type ToastProps as AriaToastProps, type ToastRegionProps as AriaToastRegionProps } from 'react-aria-components/Toast';
 /** What a toast says: a title, and a line under it if it needs one */
 export interface ToastMessage {
     title: ReactNode;

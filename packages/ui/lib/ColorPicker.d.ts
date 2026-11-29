@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { type ColorPickerProps as AriaColorPickerProps } from 'react-aria-components';
+import { type ColorPickerProps as AriaColorPickerProps } from 'react-aria-components/ColorPicker';
 export interface ColorPickerProps extends Omit<AriaColorPickerProps, 'children'> {
     label?: ReactNode;
     /** Names it when there's no label */

@@ -1,18 +1,8 @@
 import { type ReactElement, type ReactNode, type RefObject, createContext, useContext, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import {
-	Button,
-	type QueuedToast,
-	Text,
-	type ToastOptions,
-	UNSTABLE_Toast as AriaToast,
-	UNSTABLE_ToastContent as ToastContent,
-	UNSTABLE_ToastQueue as AriaToastQueue,
-	UNSTABLE_ToastRegion as AriaToastRegion,
-	type ToastProps as AriaToastProps,
-	type ToastRegionProps as AriaToastRegionProps,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Button, type QueuedToast, Text, type ToastOptions, UNSTABLE_Toast as AriaToast, UNSTABLE_ToastContent as ToastContent, UNSTABLE_ToastQueue as AriaToastQueue, UNSTABLE_ToastRegion as AriaToastRegion, type ToastProps as AriaToastProps, type ToastRegionProps as AriaToastRegionProps } from 'react-aria-components/Toast';
 import { Cross } from './glyphs.js';
+import { reducesMotion } from './media.js';
 import { composeClassName, focusRing, tv } from './tv.js';
 
 /** What a toast says: a title, and a line under it if it needs one */
@@ -92,7 +82,7 @@ function useSlide(ref: RefObject<HTMLDivElement | null>) {
 		const top = element.getBoundingClientRect().top - shownBy;
 		const before = last.current;
 		last.current = top;
-		if (before === undefined || Math.abs(before - top) < 0.5 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (before === undefined || Math.abs(before - top) < 0.5 || reducesMotion()) return;
 		slide.current?.cancel();
 		slide.current = element.animate([{ translate: `0 ${before + shownBy - top}px` }, { translate: '0 0' }], { duration: 200, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
 	});
@@ -101,7 +91,7 @@ function useSlide(ref: RefObject<HTMLDivElement | null>) {
 // On ink, so its tints are paper
 const surface = tv({
 	extend: focusRing,
-	base: 'flex w-[min(22rem,calc(100vw-2rem))] animate-toast-in items-start gap-3 rounded-(--toast-radius) bg-(--toast-fill,var(--color-inverse)) py-3 pr-2 pl-4 text-(color:--toast-text,var(--color-paper)) shadow-overlay [--shadow-overlay-color:var(--toast-shadow)] [--bleed:var(--inverse-bleed)] motion-reduce:animate-fade-in',
+	base: 'flex w-[min(22rem,calc(100vw-2rem))] animate-toast-in items-start gap-3 rounded-(--toast-radius) bg-(--toast-fill,var(--color-inverse)) py-3 pr-2 pl-4 text-(color:--toast-text,var(--color-paper)) shadow-overlay [--shadow-overlay-color:var(--toast-shadow)] [--bleed:var(--inverse-bleed)] forced-colors:outline forced-colors:outline-[CanvasText] motion-reduce:animate-fade-in',
 	variants: {
 		isExiting: {
 			true: 'pointer-events-none animate-toast-out motion-reduce:animate-fade-out',
@@ -111,7 +101,7 @@ const surface = tv({
 
 const action = tv({
 	extend: focusRing,
-	base: '-my-0.5 shrink-0 cursor-default rounded-md px-2 py-1 text-control font-medium text-paper outline-paper transition-[background-color] duration-150 ease-out motion-reduce:transition-none',
+	base: '-my-0.5 shrink-0 cursor-default rounded-md px-2 py-1 font-(family-name:--typeface-body) text-control font-(--weight-medium) text-paper outline-paper transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
 	variants: {
 		isHovered: {
 			true: 'bg-bleed/12',
@@ -124,7 +114,7 @@ const action = tv({
 
 const close = tv({
 	extend: focusRing,
-	base: '-my-0.5 flex shrink-0 cursor-default items-center justify-center rounded-md p-1 text-paper/70 outline-paper transition-[background-color,color] duration-150 ease-out motion-reduce:transition-none',
+	base: 'relative -my-0.5 flex shrink-0 cursor-default items-center justify-center rounded-md p-1 text-paper/70 outline-paper transition-[background-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none',
 	variants: {
 		isHovered: {
 			true: 'bg-bleed/12 text-paper',
@@ -153,11 +143,11 @@ export function Toast<T>({ children, ...props }: ToastProps<T>) {
 			<ToastContent className="flex min-w-0 flex-1 flex-col gap-0.5">
 				{children ?? (
 					<>
-						<Text slot="title" className="text-body font-(--toast-title-font-weight)">
+						<Text slot="title" className="font-(family-name:--typeface-body) text-body font-(--toast-title-font-weight)">
 							{message.title}
 						</Text>
 						{message.description && (
-							<Text slot="description" className="text-label text-paper/70">
+							<Text slot="description" className="font-(family-name:--typeface-body) text-label text-paper/70">
 								{message.description}
 							</Text>
 						)}

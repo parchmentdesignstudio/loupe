@@ -1,4 +1,4 @@
-import { type TabListProps, type TabPanelProps, type TabProps, type TabsProps } from 'react-aria-components';
+import { type TabListProps, type TabPanelProps, type TabProps, type TabsProps } from 'react-aria-components/Tabs';
 export type { TabListProps, TabPanelProps, TabProps, TabsProps };
 /** Panels of content, one shown at a time, chosen from a TabList. orientation="vertical" puts the tabs in a column beside them */
 export declare function Tabs(props: TabsProps): import("react").JSX.Element;

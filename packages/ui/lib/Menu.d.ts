@@ -1,7 +1,8 @@
-import { type MenuItemProps as AriaMenuItemProps, type MenuProps as AriaMenuProps, type MenuSectionProps } from 'react-aria-components';
+import { type MenuItemProps as AriaMenuItemProps, type MenuProps as AriaMenuProps, type MenuSectionProps, type SeparatorProps, type SubmenuTriggerProps } from 'react-aria-components/Menu';
 import { type PopoverProps } from './Popover.js';
-export { MenuTrigger, SubmenuTrigger } from 'react-aria-components';
-export type { MenuSectionProps };
+export { MenuTrigger } from 'react-aria-components/Menu';
+export type { MenuSectionProps, SubmenuTriggerProps };
+export declare function SubmenuTrigger(props: SubmenuTriggerProps): import("react").JSX.Element;
 export interface MenuProps<T> extends AriaMenuProps<T> {
     placement?: PopoverProps['placement'];
 }
@@ -14,4 +15,4 @@ export interface MenuItemProps extends AriaMenuItemProps {
 export declare function MenuItem({ variant, ...props }: MenuItemProps): import("react").JSX.Element;
 /** Menu items grouped under a Header, which goes first inside it */
 export declare function MenuSection<T extends object>(props: MenuSectionProps<T>): import("react").JSX.Element;
-export declare function MenuSeparator(): import("react").JSX.Element;
+export declare function MenuSeparator(props: SeparatorProps): import("react").JSX.Element;

@@ -1,4 +1,5 @@
-import { type CalendarProps as AriaCalendarProps, type DateValue, type RangeCalendarProps as AriaRangeCalendarProps } from 'react-aria-components';
+import { type CalendarProps as AriaCalendarProps, type DateValue } from 'react-aria-components/Calendar';
+import { type RangeCalendarProps as AriaRangeCalendarProps } from 'react-aria-components/RangeCalendar';
 export declare const calendar: import("tailwind-variants").TVReturnType<{}, {
     root: string;
     months: string;
@@ -10,6 +11,11 @@ export declare const calendar: import("tailwind-variants").TVReturnType<{}, {
     weekday: string;
 }, undefined, undefined, undefined, undefined>;
 export declare const calendarDay: import("tailwind-variants").TVReturnType<{
+    isHidden: {
+        true: {
+            cell: string;
+        };
+    };
     isBand: {
         true: {
             cell: string;
@@ -54,6 +60,12 @@ export declare const calendarDay: import("tailwind-variants").TVReturnType<{
     isInvalid: {
         true: string;
     };
+    isOutside: {
+        true: string;
+    };
+    isChoosable: {
+        true: string;
+    };
     isFocusVisible: {
         false: {
             mark: string;
@@ -78,7 +90,9 @@ export interface CalendarProps<T extends DateValue> extends Omit<AriaCalendarPro
 }
 /**
  * A month of days to pick one from, with buttons for the months either side. Today has a dot under it. Dates
- * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through
+ * outside minValue and maxValue are dimmed, and those isDateUnavailable returns true for are struck through. With one
+ * month showing, the days of the months either side fill its first and last weeks, dimmed, and pressing one chooses it
+ * and turns to its month. One month is always six weeks tall
  */
 export declare function Calendar<T extends DateValue>({ errorMessage, visibleDuration, ...props }: CalendarProps<T>): import("react").JSX.Element;
 export interface RangeCalendarProps<T extends DateValue> extends Omit<AriaRangeCalendarProps<T>, 'visibleDuration'> {

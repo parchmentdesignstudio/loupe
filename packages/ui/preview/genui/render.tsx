@@ -465,6 +465,7 @@ export function Generated({ ui, title, onAction, values: initial, panel, onValue
 			</figcaption>
 			{/* On the code's ground, a step up from the bar, which casts the line between them as a block of code does. The
 			    controls share it, under the view, parted from it by a line */}
+			{/* loupe-lint-ignore: the bar-to-body seam shadow, matching Code */}
 			<div className="relative flex flex-col bg-code-ground shadow-[0_-.5px_var(--edge),0_-1px_3px_-1.5px_var(--shadow-raised-color)]">
 				<div className="@container flex min-w-0 flex-col p-4">{drawn}</div>
 				{controlsOf('flex flex-col border-t border-bleed/8 px-4 pt-3 pb-1')}

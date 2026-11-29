@@ -1,7 +1,10 @@
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterAll, afterEach, beforeAll } from 'vitest';
 
 afterEach(cleanup);
+
+// @react-aria/test-utils’s installMouseEvent/installPointerEvent expect Jest-style lifecycle globals
+Object.assign(globalThis, { beforeAll, afterAll });
 
 // jsdom has no IntersectionObserver or element scrolling, which React Aria’s Sheet slides and swipes with
 globalThis.IntersectionObserver ??= class {

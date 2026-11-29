@@ -1,7 +1,7 @@
 /* Component tokens: the few choices on each component that a site may want to restyle, named --component-what. Each
-   starts at a value from theme.css, so they agree until one is changed, and sets no value of its own the theme could
-   hold. Set one on :root to restyle every button, or on an element to restyle the buttons inside it. In the base
-   layer, so a site's own :root wins without !important.
+   starts at a value from the brand or theme.css, so they agree until one is changed, and sets no value of its own
+   they could hold. Set one on :root to restyle every button, or on an element to restyle the buttons inside it. In
+   the base layer, so a site's own :root wins without !important.
 
    A colour starts at a role, which a section can re-set, as a brand band sets its own --color-raised. Set here, a
    colour would take :root's role rather than the section's, so the colours are left unset: each component reads one
@@ -19,11 +19,11 @@
 
 		@media not all {
 			/* The ray's colours, from its leading edge to its trailing one. Either side of them is the text's own colour */
-			--text-effect-ray-1: light-dark(var(--color-red-67), var(--color-red-81));
-			--text-effect-ray-2: light-dark(var(--color-orange-72), var(--color-orange-89));
-			--text-effect-ray-3: light-dark(var(--color-green-68), var(--color-green-89));
-			--text-effect-ray-4: light-dark(var(--color-sky-69), var(--color-sky-85));
-			--text-effect-ray-5: light-dark(var(--color-pink-70), var(--color-pink-87));
+			--text-effect-ray-1: var(--color-ray-1);
+			--text-effect-ray-2: var(--color-ray-2);
+			--text-effect-ray-3: var(--color-ray-3);
+			--text-effect-ray-4: var(--color-ray-4);
+			--text-effect-ray-5: var(--color-ray-5);
 		}
 
 		/* Button */
@@ -36,7 +36,7 @@
 		/* Type */
 
 		/* The label's weight. Its size is text-control, which every control shares */
-		--button-font-weight: 500;
+		--button-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -48,6 +48,15 @@
 		--button-small-padding-x: --spacing(1.5);
 		/* A small button's padding above and below, so it's 28px tall */
 		--button-small-padding-y: --spacing(1);
+
+		/* A tray round a filled button's fill, as a well with a face sitting in it. The button grows by it on every side,
+		   and its corners by it too, so --button-radius stays the face's. The variant's shadow paints it, with an inset ring
+		   as wide. 0 by default, so the fill covers the whole button. mcknny sets its primary's to 4px */
+		@media not all {
+			--button-primary-tray: 0px;
+			--button-quiet-tray: 0px;
+			--button-danger-tray: 0px;
+		}
 
 		/* Colour */
 
@@ -61,12 +70,29 @@
 			/* The text on quiet, ink */
 			--button-quiet-text: var(--color-on-quiet);
 			/* Danger's fill, red in both themes */
-			--button-danger-fill: var(--color-red-50);
+			--button-danger-fill: var(--color-danger-fill);
 			/* The text on danger, white in both themes */
-			--button-danger-text: var(--color-white);
+			--button-danger-text: var(--color-on-danger-fill);
 		}
 
 		/* Shadow */
+
+		/* Each variant's whole shadow, its hover's and, on a filled button, the bevel inside its fill. Unset, so each is
+		   its recipe in styles/theme.css, where the variants sit side by side. Set one to replace it, or none for a
+		   flat button. A recipe set here reads the roles at :root, as the parts Button works out from a fill are its own */
+		@media not all {
+			--button-secondary-shadow: var(--shadow-button);
+			--button-secondary-shadow-lifted: var(--shadow-button-lifted);
+			--button-primary-shadow: var(--shadow-button-primary);
+			--button-primary-shadow-lifted: var(--shadow-button-primary-lifted);
+			--button-primary-bevel: var(--shadow-button-primary-bevel);
+			--button-quiet-shadow: var(--shadow-button-quiet);
+			--button-quiet-shadow-lifted: var(--shadow-button-quiet-lifted);
+			--button-quiet-bevel: var(--shadow-button-quiet-bevel);
+			--button-danger-shadow: var(--shadow-button-danger);
+			--button-danger-shadow-lifted: var(--shadow-button-danger-lifted);
+			--button-danger-bevel: var(--shadow-button-danger-bevel);
+		}
 
 		/* The shadow's colour under a raised button, which grows on hover. Transparent makes it flat and keeps its edge */
 		--button-shadow: var(--shadow-raised-color);
@@ -197,7 +223,7 @@
 		/* Type */
 
 		/* The buttons' weight */
-		--toggle-button-group-font-weight: 500;
+		--toggle-button-group-font-weight: var(--weight-medium);
 
 		/* Colour */
 
@@ -227,7 +253,7 @@
 		/* Type */
 
 		/* A field's label's weight. Its size is text-control, which every control shares */
-		--field-label-font-weight: 500;
+		--field-label-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -329,7 +355,7 @@
 
 		@media not all {
 			/* The track when on, the green a success status uses */
-			--switch-on-fill: var(--color-green-68);
+			--switch-on-fill: var(--color-tone-success);
 			/* The handle when off */
 			--switch-handle: var(--color-knob);
 			/* The handle when on, white in both themes */
@@ -346,7 +372,7 @@
 		/* Type */
 
 		/* The month's weight over each grid */
-		--calendar-heading-font-weight: 500;
+		--calendar-heading-font-weight: var(--weight-medium);
 
 		/* Colour */
 
@@ -415,7 +441,7 @@
 		/* Type */
 
 		/* The initials' weight, bold as a page's title */
-		--avatar-font-weight: 700;
+		--avatar-font-weight: var(--weight-bold);
 
 		/* Code */
 
@@ -468,7 +494,7 @@
 		/* Type */
 
 		/* A column heading's weight */
-		--table-column-font-weight: 500;
+		--table-column-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -519,15 +545,15 @@
 
 		@media not all {
 			/* Nothing to act on, sand */
-			--tone-neutral: var(--color-sand-66);
+			--tone-neutral: var(--color-tone-neutral);
 			/* Worth knowing, blue */
-			--tone-info: var(--color-blue-56);
+			--tone-info: var(--color-tone-info);
 			/* Done or well, green, as an avatar is online */
-			--tone-success: var(--color-green-68);
+			--tone-success: var(--color-tone-success);
 			/* Needs a look, yellow, as an avatar is away */
-			--tone-warning: var(--color-yellow-76);
+			--tone-warning: var(--color-tone-warning);
 			/* Gone wrong, red, as an avatar is busy */
-			--tone-danger: var(--color-red-67);
+			--tone-danger: var(--color-tone-danger);
 		}
 
 		/* Alert */
@@ -540,7 +566,7 @@
 		/* Type */
 
 		/* The title's weight */
-		--alert-title-font-weight: 500;
+		--alert-title-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -557,7 +583,7 @@
 		/* Type */
 
 		/* The title's weight */
-		--card-title-font-weight: 500;
+		--card-title-font-weight: var(--weight-medium);
 		/* A figure that leads, a step past prose's display, drawn in as large type sits loose */
 		--card-figure-size: 1.75rem;
 		--card-figure-line-height: 2rem;
@@ -608,7 +634,7 @@
 		/* Type */
 
 		/* The title's weight */
-		--empty-state-title-font-weight: 500;
+		--empty-state-title-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -645,7 +671,7 @@
 		/* Type */
 
 		/* A badge's weight */
-		--status-badge-font-weight: 500;
+		--status-badge-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -664,7 +690,7 @@
 		/* Type */
 
 		/* The title's weight */
-		--toast-title-font-weight: 500;
+		--toast-title-font-weight: var(--weight-medium);
 
 		/* Colour */
 
@@ -703,7 +729,7 @@
 		/* Type */
 
 		/* The family, Livory, in its italic. A quote in prose takes it too */
-		--quote-font-family: var(--font-serif);
+		--quote-font-family: var(--typeface-quote);
 		/* The size */
 		--quote-font-size: 1.5rem;
 
@@ -711,17 +737,18 @@
 
 		/* Shape */
 
-		/* A person's bubble's corners */
-		--message-radius: var(--radius-2xl);
+		/* A person's tinted bubble's corners, matching a button's 8px, so every bubble style shares them. One with a
+		   button's face takes --button-radius itself */
+		--message-radius: var(--radius-lg);
 
 		/* Space */
 
-		/* The padding beside a bubble's text */
-		--message-padding-x: --spacing(4);
-		/* The padding above a bubble's text, a touch less than below, as the line's room for capitals sits above it */
-		--message-padding-top: --spacing(1.25);
+		/* The padding beside a bubble's text, where a button's label sits: its padding and the label's own 4px */
+		--message-padding-x: --spacing(3);
+		/* The padding above a bubble's text */
+		--message-padding-top: --spacing(1.5);
 		/* The padding below it */
-		--message-padding-bottom: --spacing(1.75);
+		--message-padding-bottom: --spacing(1.5);
 		/* The space between messages */
 		--message-list-gap: --spacing(6);
 
@@ -739,6 +766,77 @@
 		/* The space between starter rows */
 		--suggestions-gap: --spacing(2);
 
+		/* Sources */
+
+		/* Shape */
+
+		/* A source's corners, round unless set */
+		--source-radius: calc(infinity * 1px);
+
+		/* Space */
+
+		/* The space between sources */
+		--sources-gap: --spacing(1.5);
+		/* The space between rows of sources, once the rest are shown */
+		--sources-row-gap: --spacing(1.5);
+		/* The space between a source's icon, name and arrow */
+		--source-gap: --spacing(1);
+		/* The padding inside a source */
+		--source-padding-x: --spacing(1.5);
+		--source-padding-y: --spacing(0.5);
+
+		/* Size */
+
+		/* The widest a source gets before its name is cut short */
+		--source-max-width: --spacing(64);
+
+		/* Activity */
+
+		/* Space */
+
+		/* The space between its mark and its words */
+		--activity-gap: --spacing(2);
+
+		/* Activity group */
+
+		/* Space */
+
+		/* The space between its lines */
+		--activity-group-gap: --spacing(1.5);
+		/* The space between the folded line's words and the triangle that opens it */
+		--activity-group-triangle-gap: --spacing(1);
+		/* How far the folded lines are set in from their rule */
+		--activity-group-indent: --spacing(3);
+		/* The space between the folded line and the lines under it */
+		--activity-group-padding-top: --spacing(1.5);
+
+		/* Reasoning */
+
+		/* Space */
+
+		/* The space between its paragraphs */
+		--reasoning-gap: --spacing(2);
+		/* The space between its line's words and the triangle that opens it, as an activity group's */
+		--reasoning-triangle-gap: --spacing(1);
+		/* How far the thinking is set in from its rule */
+		--reasoning-indent: --spacing(3);
+		/* The space between the heading and the thinking's cap height */
+		--reasoning-padding-top: --spacing(2);
+
+		/* Approval */
+
+		/* Shape */
+
+		/* The card's corners */
+		--approval-radius: var(--radius-xl);
+
+		/* Space */
+
+		/* The padding inside the card */
+		--approval-padding: --spacing(3);
+		/* The space between the question and its buttons */
+		--approval-gap: --spacing(3);
+
 		/* Options: each choice in a menu, a select or a combo box, shared so they change together */
 
 		/* Shape */
@@ -749,7 +847,7 @@
 		/* Type */
 
 		/* A chosen option's weight, in a select or combo box */
-		--option-selected-font-weight: 500;
+		--option-selected-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -878,7 +976,7 @@
 		/* Type */
 
 		/* The weight. Its size is text-control, which every control shares */
-		--breadcrumbs-font-weight: 500;
+		--breadcrumbs-font-weight: var(--weight-medium);
 
 		/* Colour */
 
@@ -894,7 +992,7 @@
 		/* Type */
 
 		/* The trigger's weight */
-		--disclosure-header-font-weight: 500;
+		--disclosure-header-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -931,7 +1029,7 @@
 		/* Type */
 
 		/* A link's weight. Its size is text-control, which every control shares */
-		--navigation-tree-item-font-weight: 500;
+		--navigation-tree-item-font-weight: var(--weight-medium);
 
 		/* Space */
 
@@ -989,7 +1087,7 @@
 		/* Type */
 
 		/* A tab's weight. Its size is text-control, which every control shares */
-		--tab-font-weight: 500;
+		--tab-font-weight: var(--weight-medium);
 
 		/* Colour */
 

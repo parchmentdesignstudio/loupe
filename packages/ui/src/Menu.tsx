@@ -1,11 +1,24 @@
-import { Menu as AriaMenu, MenuItem as AriaMenuItem, type MenuItemProps as AriaMenuItemProps, type MenuProps as AriaMenuProps, MenuSection as AriaMenuSection, type MenuSectionProps, Separator, composeRenderProps } from 'react-aria-components';
+import { createContext, useContext } from 'react';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Menu as AriaMenu, MenuItem as AriaMenuItem, type MenuItemProps as AriaMenuItemProps, type MenuProps as AriaMenuProps, MenuSection as AriaMenuSection, type MenuSectionProps, Separator, type SeparatorProps, SubmenuTrigger as AriaSubmenuTrigger, type SubmenuTriggerProps } from 'react-aria-components/Menu';
 import { Check, ChevronRight } from './glyphs.js';
 import { listBoxItem, section, truncateText } from './ListBox.js';
 import { Popover, type PopoverProps } from './Popover.js';
-import { tv } from './tv.js';
+import { composeClassName, tv } from './tv.js';
 
-export { MenuTrigger, SubmenuTrigger } from 'react-aria-components';
-export type { MenuSectionProps };
+export { MenuTrigger } from 'react-aria-components/Menu';
+export type { MenuSectionProps, SubmenuTriggerProps };
+
+// Marks a Menu opened by SubmenuTrigger so its Popover sits flush against the parent menu rather than 8px away
+const IsSubmenuContext = createContext(false);
+
+export function SubmenuTrigger(props: SubmenuTriggerProps) {
+	return (
+		<IsSubmenuContext.Provider value={true}>
+			<AriaSubmenuTrigger {...props} />
+		</IsSubmenuContext.Provider>
+	);
+}
 
 export interface MenuProps<T> extends AriaMenuProps<T> {
 	placement?: PopoverProps['placement'];
@@ -13,9 +26,10 @@ export interface MenuProps<T> extends AriaMenuProps<T> {
 
 /** A menu of actions, opened by the Button beside it in a MenuTrigger */
 export function Menu<T extends object>({ placement, ...props }: MenuProps<T>) {
+	const isSubmenu = useContext(IsSubmenuContext);
 	return (
-		<Popover placement={placement} className="min-w-52">
-			<AriaMenu {...props} className="max-h-[inherit] overflow-auto p-(--option-list-padding) outline-0" />
+		<Popover placement={placement} offset={isSubmenu ? -2 : undefined} crossOffset={isSubmenu ? -4 : undefined} className="min-w-52">
+			<AriaMenu {...props} className={composeClassName(props.className, 'max-h-[inherit] overflow-auto p-(--option-list-padding) outline-0')} />
 		</Popover>
 	);
 }
@@ -56,6 +70,6 @@ export function MenuSection<T extends object>(props: MenuSectionProps<T>) {
 	return <AriaMenuSection {...props} className={section({ className: props.className })} />;
 }
 
-export function MenuSeparator() {
-	return <Separator className="mx-3 my-1.5 border-b border-bleed/8" />;
+export function MenuSeparator(props: SeparatorProps) {
+	return <Separator {...props} className={['mx-3 my-1.5 border-b border-bleed/8', props.className].filter(Boolean).join(' ')} />;
 }

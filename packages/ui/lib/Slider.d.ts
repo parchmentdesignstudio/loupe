@@ -1,4 +1,4 @@
-import { type SliderProps as AriaSliderProps } from 'react-aria-components';
+import { type SliderProps as AriaSliderProps } from 'react-aria-components/Slider';
 import { type FieldTextProps } from './Field.js';
 export interface SliderProps<T extends number | number[]> extends Omit<AriaSliderProps<T>, 'children'>, Omit<FieldTextProps, 'errorMessage'> {
     /** A name for each thumb of a range, such as Minimum and Maximum */

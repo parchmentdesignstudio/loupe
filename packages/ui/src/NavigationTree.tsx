@@ -1,20 +1,6 @@
-import { type ReactNode, createContext, useContext, useState } from 'react';
-import {
-	Button as AriaButton,
-	Link as AriaLink,
-	NavigationTree as AriaNavigationTree,
-	NavigationTreeHeader as AriaNavigationTreeHeader,
-	type NavigationTreeHeaderProps,
-	NavigationTreeItem as AriaNavigationTreeItem,
-	NavigationTreeItemContent as AriaNavigationTreeItemContent,
-	type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps,
-	type NavigationTreeItemProps,
-	type NavigationTreeProps as AriaNavigationTreeProps,
-	NavigationTreeSection as AriaNavigationTreeSection,
-	type NavigationTreeSectionProps,
-	type Key,
-	type PressEvent,
-} from 'react-aria-components';
+import { type ReactNode, createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { PressEvent } from 'react-aria-components/Button';
+import { Button as AriaButton, Link as AriaLink, NavigationTree as AriaNavigationTree, NavigationTreeHeader as AriaNavigationTreeHeader, type NavigationTreeHeaderProps, NavigationTreeItem as AriaNavigationTreeItem, NavigationTreeItemContent as AriaNavigationTreeItemContent, type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps, type NavigationTreeItemProps, type NavigationTreeProps as AriaNavigationTreeProps, NavigationTreeSection as AriaNavigationTreeSection, type NavigationTreeSectionProps, type Key } from 'react-aria-components/NavigationTree';
 import { TriangleDown } from './glyphs.js';
 import { header } from './Header.js';
 import { composeClassName, focusRing, tv } from './tv.js';
@@ -39,14 +25,22 @@ export function NavigationTree<T extends object>({ hasTitles = false, hasIcons =
 	const [pressed, setPressed] = useState<{ href: string; from: string | null | undefined } | null>(null);
 	const selectedRoute = pressed && pressed.from === props.selectedRoute ? pressed.href : props.selectedRoute;
 
-	const press = (event: PressEvent) => {
-		const href = event.target.getAttribute('href');
-		const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.getAttribute('target') === '_blank';
-		if (href && props.selectedRoute !== undefined && !opensElsewhere) setPressed({ href, from: props.selectedRoute });
-	};
+	// What every item reads is the same from one page to the next, so moving to a page doesn't draw them all again
+	const route = useRef(props.selectedRoute);
+	useLayoutEffect(() => {
+		route.current = props.selectedRoute;
+	});
+	const context = useMemo(() => {
+		const press = (event: PressEvent) => {
+			const href = event.target.getAttribute('href');
+			const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.getAttribute('target') === '_blank';
+			if (href && route.current !== undefined && !opensElsewhere) setPressed({ href, from: route.current });
+		};
+		return { press, hasTitles, hasIcons, hasFolderTriangles };
+	}, [hasTitles, hasIcons, hasFolderTriangles]);
 
 	return (
-		<TreeContext.Provider value={{ press, hasTitles, hasIcons, hasFolderTriangles }}>
+		<TreeContext.Provider value={context}>
 			<AriaNavigationTree {...props} selectedRoute={selectedRoute} className={composeClassName(props.className, 'flex flex-col gap-0.5 outline-0')} />
 		</TreeContext.Provider>
 	);
@@ -75,7 +69,7 @@ export function NavigationTreeItem<T extends object>(props: NavigationTreeItemPr
 // The link fills its row, so the row's states are the link's: hovered, the current page and the focus ring
 export const navigationTreeLink = tv({
 	extend: focusRing,
-	base: 'flex cursor-default items-center gap-2 rounded-(--navigation-tree-item-radius) px-(--navigation-tree-item-padding-x) py-(--navigation-tree-item-padding-y) text-control font-(--navigation-tree-item-font-weight) text-(color:--navigation-tree-item-text,var(--color-ink)) in-data-[show-focus]:outline-2',
+	base: 'flex cursor-default items-center gap-2 rounded-(--navigation-tree-item-radius) px-(--navigation-tree-item-padding-x) py-(--navigation-tree-item-padding-y) font-(family-name:--typeface-body) text-control font-(--navigation-tree-item-font-weight) text-(color:--navigation-tree-item-text,var(--color-ink)) in-data-[show-focus]:outline-2',
 	variants: {
 		isHovered: {
 			true: 'bg-bleed/4',
@@ -121,7 +115,7 @@ function CurrentMark({ depth, hasIcons }: { depth: number; hasIcons: boolean }) 
 
 // The triangle is drawn at 12px rather than its 16px, so it sits quietly by the text. It points along the line while
 // closed, and turns down to open
-const triangle = 'size-3 shrink-0 fill-current transition-transform duration-150 ease-out motion-reduce:transition-none';
+const triangle = 'size-3 shrink-0 fill-current transition-transform duration-fast ease-move motion-reduce:transition-none';
 
 /**
  * An item’s text, with the link React Aria gives each item laid over its row, so the text can sit beside the triangle that
@@ -160,10 +154,10 @@ export function NavigationTreeItemContent({ children, icon }: NavigationTreeItem
 							className={[
 								'pointer-events-none relative flex min-w-0 items-center gap-1 py-1 group-has-[[data-disabled]]/row:text-muted',
 								isTitle
-									? 'font-mono text-label text-muted group-has-[[aria-current=page]]/row:text-ink'
+									? 'font-(family-name:--typeface-mono) text-label text-muted group-has-[[aria-current=page]]/row:text-ink'
 									: isPage
-										? 'text-control text-muted group-hover/row:text-ink group-has-[[aria-current=page]]/row:font-medium group-has-[[aria-current=page]]/row:text-ink'
-										: 'text-control font-medium text-ink',
+										? 'font-(family-name:--typeface-body) text-control text-muted group-hover/row:text-ink group-has-[[aria-current=page]]/row:font-(--weight-medium) group-has-[[aria-current=page]]/row:text-ink'
+										: 'font-(family-name:--typeface-body) text-control font-(--weight-medium) text-ink',
 							].join(' ')}
 							style={{ paddingInlineStart: textAt(depth, tree?.hasIcons) }}
 						>
@@ -175,7 +169,7 @@ export function NavigationTreeItemContent({ children, icon }: NavigationTreeItem
 								slot="chevron"
 								className={(state) =>
 									// The triangle sits right by the text, in its colour, with the space to press it reaching past it
-									focusRing({ ...state, className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1', isTitle ? 'text-muted' : 'text-ink'].join(' ') })
+									focusRing({ ...state, className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') })
 								}
 							>
 								<TriangleDown className={values.isExpanded ? triangle : `${triangle} -rotate-90 rtl:rotate-90`} />

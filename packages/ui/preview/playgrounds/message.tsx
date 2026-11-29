@@ -3,6 +3,7 @@ import { Button, Message, MessageList } from '../../src/index.js';
 import { Choice, ControlGroup, Playground, TextControl, longWords, pick, useRemembered } from '../playground.js';
 
 const lengths = ['short', 'long'] as const;
+const variants = ['tint', 'secondary', 'primary', 'quiet'] as const;
 type Length = (typeof lengths)[number];
 const questions = { short: 'What can I make with leeks?', long: `${longWords}. ${longWords}.` };
 const replies = {
@@ -16,12 +17,14 @@ export function MessagePlayground() {
 	const [question, setQuestion] = useRemembered<Length>('question', 'short', lengths);
 	const [reply, setReply] = useRemembered<Length>('reply', 'short', lengths);
 	const [label, setLabel] = useRemembered('label', 'Conversation');
+	const [variant, setVariant] = useRemembered('variant', 'tint', variants);
 	const [more, setMore] = useState<string[]>([]);
 	return (
 		<Playground
 			onRandom={() => {
 				setQuestion(pick(lengths));
 				setReply(pick(lengths));
+				setVariant(pick(variants));
 			}}
 			box="flex-col items-start gap-6"
 			controls={
@@ -31,18 +34,23 @@ export function MessagePlayground() {
 						<Choice label="Reply" options={lengths} value={reply} onChange={setReply} />
 						<TextControl label="Name, read out" value={label} onChange={setLabel} />
 					</ControlGroup>
+					<ControlGroup label="Style">
+						<Choice label="Bubble" options={variants} value={variant} onChange={setVariant} />
+					</ControlGroup>
 				</>
 			}
 		>
 			<MessageList aria-label={label} className="w-full max-w-md">
-				<Message from="user">{questions[question]}</Message>
+				<Message from="user" variant={variant}>
+					{questions[question]}
+				</Message>
 				<Message from="assistant">
 					{replies[reply].map((text) => (
 						<p key={text}>{text}</p>
 					))}
 				</Message>
 				{more.map((text, index) => (
-					<Message key={index} from="user">
+					<Message key={index} from="user" variant={variant}>
 						{text}
 					</Message>
 				))}

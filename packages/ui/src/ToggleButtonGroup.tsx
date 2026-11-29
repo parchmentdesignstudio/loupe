@@ -1,13 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useRef } from 'react';
-import {
-	SelectionIndicator,
-	ToggleButton as AriaToggleButton,
-	ToggleButtonGroup as AriaToggleButtonGroup,
-	type ToggleButtonGroupProps as AriaToggleButtonGroupProps,
-	type ToggleButtonProps,
-	ToggleGroupStateContext,
-	composeRenderProps,
-} from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { SelectionIndicator, ToggleButton as AriaToggleButton, ToggleButtonGroup as AriaToggleButtonGroup, type ToggleButtonGroupProps as AriaToggleButtonGroupProps, type ToggleButtonProps, ToggleGroupStateContext } from 'react-aria-components/ToggleButtonGroup';
 import type { Size } from './Field.js';
 import { focusRing, tv } from './tv.js';
 
@@ -20,7 +13,7 @@ export type { ToggleButtonProps };
 // two chosen side by side don't share an edge, and a hairline divides each from the next, as macOS's segmented controls
 // do, unless it's turned off
 export const toggleButtonGroup = tv({
-	base: 'group/toggle isolate inline-flex w-fit gap-(--gap) rounded-(--toggle-button-group-radius) p-(--inset) [--divider:light-dark(color-mix(in_oklab,var(--bleed)_14%,transparent),color-mix(in_oklab,white_10%,transparent))] [--chosen-tint:var(--toggle-button-group-raised-chosen-fill,var(--color-chosen-tint))] [--chosen-edge:light-dark(color-mix(in_oklab,var(--bleed)_16%,transparent),var(--dark-edge))] [--chosen:var(--toggle-button-group-chosen-fill,var(--color-chosen))] [--inset:var(--toggle-button-group-inset)]',
+	base: 'group/toggle isolate inline-flex w-fit gap-(--gap) rounded-(--toggle-button-group-radius) p-(--inset) [--divider:light-dark(color-mix(in_oklab,var(--bleed)_14%,transparent),color-mix(in_oklab,white_10%,transparent))] [--chosen-tint:var(--toggle-button-group-raised-chosen-fill,var(--color-chosen-tint))] [--chosen-edge:light-dark(color-mix(in_oklab,var(--bleed)_16%,transparent),var(--dark-edge))] [--chosen:var(--toggle-button-group-chosen-fill,var(--color-chosen))] [--inset:var(--toggle-button-group-inset)] forced-colors:border forced-colors:border-[ButtonBorder]',
 	variants: {
 		orientation: {
 			horizontal: '',
@@ -52,7 +45,7 @@ export const toggleButtonGroup = tv({
 // and the pressed one, as the fill marks those edges already, from beside the hovered one where hovering fills it, and
 // from beside the focused one, where it would stand between the button and its ring
 const divider = [
-	'before:pointer-events-none before:absolute before:inset-y-1 before:left-[calc(var(--gap)/-2-0.5px)] before:w-px before:rounded-full before:bg-(--divider) before:opacity-0 before:transition-opacity before:duration-150 motion-reduce:before:transition-none',
+	'before:pointer-events-none before:absolute before:inset-y-1 before:left-[calc(var(--gap)/-2-0.5px)] before:w-px before:rounded-full before:bg-(--divider) before:opacity-0 before:transition-opacity before:duration-fast motion-reduce:before:transition-none',
 	'group-data-[orientation=vertical]/toggle:before:inset-x-3 group-data-[orientation=vertical]/toggle:before:inset-y-auto group-data-[orientation=vertical]/toggle:before:top-[calc(var(--gap)/-2-0.5px)] group-data-[orientation=vertical]/toggle:before:h-px group-data-[orientation=vertical]/toggle:before:w-auto',
 	'group-data-[divided]/toggle:not-first:before:opacity-100',
 	'data-[selected]:before:opacity-0! data-[pressed]:before:opacity-0! [[data-selected]+&]:before:opacity-0! [[data-pressed]+&]:before:opacity-0!',
@@ -66,16 +59,16 @@ const ringAbove = 'outline-0 data-[show-focus]:outline-0 after:pointer-events-no
 
 export const toggleButton = tv({
 	extend: focusRing,
-	base: 'relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] px-2.5 py-1 text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-150 ease-out group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none',
+	base: 'relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] px-2.5 py-1 font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none',
 	variants: {
 		isSelected: {
-			true: 'text-ink',
+			true: 'text-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
 		},
 		isHovered: {
 			true: 'text-ink',
 		},
 		isDisabled: {
-			true: 'text-muted',
+			true: 'text-muted forced-colors:text-[GrayText]',
 		},
 		// In a group, the track's inset adds to the padding, so text sits 12px in, or 10px when small, as on a button.
 		// On its own, a toggle is a button's 32px
@@ -111,7 +104,7 @@ export const toggleButton = tv({
 
 // React Aria moves the fill to the chosen button by its translate and size, so those are what transition. Flat in a
 // disabled group, as a disabled button is
-const indicator = 'absolute top-0 left-0 -z-10 size-full rounded-[inherit] bg-(--chosen) shadow-raised [--edge:var(--chosen-edge)] transition-[translate,width,height] duration-250 ease-in-out group-data-[disabled]/toggle:bg-bleed/12 group-data-[disabled]/toggle:shadow-none motion-reduce:transition-none';
+const indicator = 'absolute top-0 left-0 -z-10 size-full rounded-[inherit] bg-(--chosen) shadow-raised [--edge:var(--chosen-edge)] transition-[translate,width,height] duration-base ease-move group-data-[disabled]/toggle:bg-bleed/12 group-data-[disabled]/toggle:shadow-none motion-reduce:transition-none';
 
 // Which look the group has, for its buttons to follow. A toggle on its own is a well's, filling itself when chosen
 const VariantContext = createContext<'well' | 'raised'>('well');

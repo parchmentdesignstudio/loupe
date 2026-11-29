@@ -1,11 +1,12 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { DateField as AriaDateField, DateInput, DateSegment, TimeField as AriaTimeField, } from 'react-aria-components';
+import { DateField as AriaDateField, DateInput, DateSegment } from 'react-aria-components/DateField';
+import { TimeField as AriaTimeField } from 'react-aria-components/TimeField';
 import { boxField, boxLabel, Description, FieldError, Label, readOnly } from './Field.js';
 import { composeClassName, tv } from './tv.js';
 // The box a date sits in, sized and lifted like a text field. Each segment pads 2px for its focus fill, so the box pads
 // 10px rather than 12px and the digits line up with a text field's text. A date picker's button sits in it too
 export const dateInput = tv({
-    base: ['flex w-full min-w-0 items-center rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] px-[calc(var(--field-padding-x)-2px)] py-(--field-padding-y) text-control text-(color:--field-text,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2', readOnly],
+    base: ['flex w-full min-w-0 items-center rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] px-[calc(var(--field-padding-x)-2px)] py-(--field-padding-y) font-(family-name:--typeface-body) text-control text-(color:--field-text,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2', readOnly],
     variants: {
         isFocusWithin: {
             false: 'outline-0',

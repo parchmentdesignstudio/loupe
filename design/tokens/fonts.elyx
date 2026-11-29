@@ -1,11 +1,13 @@
 // Parchment’s families, by the names they have on the desktop, which is where Elyx finds them once they’re activated
 // in Adobe Fonts.
-// Written from packages/ui/styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.
+// Written from packages/ui/styles/brands/parchment.css and styles/theme.css by pnpm elyx:tokens, so edit the CSS rather than this file.
 file {}
 
 export fonts = tokens {
+  // The typefaces. Every component sets its own, so a page set in another face doesn't reach Loupe's text: body
+  // for everything, mono for code, keys and figures that line up, and quote for quotes, in italic. Loupe only
+  // uses Livory's italic, so a kit needs no more of it
   sans: "Elza Round Variable",
   mono: "Auger Mono",
-  // Quotes, in italic. Loupe only uses Livory's italic, so a kit needs no more of it
   serif: "Livory"
 }

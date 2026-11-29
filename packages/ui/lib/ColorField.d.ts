@@ -1,5 +1,6 @@
 import { type Ref } from 'react';
-import { type ColorFieldProps as AriaColorFieldProps, type Color, type TextFieldProps as AriaTextFieldProps } from 'react-aria-components';
+import { type ColorFieldProps as AriaColorFieldProps, type Color } from 'react-aria-components/ColorField';
+import { type TextFieldProps as AriaTextFieldProps } from 'react-aria-components/TextField';
 import { type FieldTextProps, type FieldVariant, type Size } from './Field.js';
 export interface ColorFieldProps extends Omit<AriaColorFieldProps, 'onChange' | 'className' | 'style' | 'render'>, FieldTextProps {
     /** Called with the colour in sRGB, for React Aria's other colour components, and exactly as oklch CSS, such as

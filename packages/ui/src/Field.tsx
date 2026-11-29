@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
-import { FieldError as AriaFieldError, type FieldErrorProps, Label as AriaLabel, type LabelProps, Text, type TextProps, type ValidationResult } from 'react-aria-components';
+import { FieldError as AriaFieldError, type FieldErrorProps, type ValidationResult } from 'react-aria-components/FieldError';
+import { Label as AriaLabel, type LabelProps } from 'react-aria-components/Label';
+import { Text, type TextProps } from 'react-aria-components/Text';
 import { composeClassName, tv } from './tv.js';
 
 // The parts every field shares, so a select reads like a text field. A required field's label ends in a muted *,
 // which screen readers skip, as the field already says it's required
 export const field = tv({
 	slots: {
-		label: "w-fit cursor-default text-control font-(--field-label-font-weight) text-ink in-data-required:after:ms-0.5 in-data-required:after:text-muted in-data-required:after:content-['*'_/_'']",
-		description: 'text-control text-muted',
-		error: 'text-label text-danger',
+		label: "w-fit cursor-default font-(family-name:--typeface-body) text-control font-(--field-label-font-weight) text-ink in-data-required:after:ms-0.5 in-data-required:after:text-muted in-data-required:after:content-['*'_/_'']",
+		description: 'font-(family-name:--typeface-body) text-control text-muted',
+		error: 'font-(family-name:--typeface-body) text-label text-danger',
 	},
 });
 

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { Checkbox as AriaCheckbox, CheckboxGroup as AriaCheckboxGroup, type CheckboxGroupProps as AriaCheckboxGroupProps, type CheckboxProps, composeRenderProps } from 'react-aria-components';
+import { Checkbox as AriaCheckbox, type CheckboxProps } from 'react-aria-components/Checkbox';
+import { CheckboxGroup as AriaCheckboxGroup, type CheckboxGroupProps as AriaCheckboxGroupProps } from 'react-aria-components/CheckboxGroup';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Description, FieldError, type FieldTextProps, Label } from './Field.js';
 import { composeClassName, focusRing, tv } from './tv.js';
 
@@ -7,11 +9,11 @@ import { composeClassName, focusRing, tv } from './tv.js';
 // Relative, so React Aria's hidden input stays inside the label. Otherwise focusing it can scroll the whole page. The box
 // centres on the label's first line, so it stays put when the label wraps
 export const choice = tv({
-	base: 'group relative flex cursor-default items-start gap-2 py-1 text-control text-ink [-webkit-tap-highlight-color:transparent]',
+	base: 'group relative flex cursor-default items-start gap-2 py-1 font-(family-name:--typeface-body) text-control text-ink [-webkit-tap-highlight-color:transparent]',
 	variants: {
 		// Muted rather than faded, as a disabled button is, with each control going flat
 		isDisabled: {
-			true: 'text-muted',
+			true: 'text-muted forced-colors:text-[GrayText]',
 		},
 	},
 });
@@ -21,16 +23,16 @@ export const choice = tv({
 // rings itself
 export const checkboxBox = tv({
 	extend: focusRing,
-	base: 'my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) bg-(--checkbox-fill,var(--color-raised)) text-(color:--checkbox-mark,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--checkbox-shadow)] transition-[scale] duration-150 ease-out motion-reduce:transition-none [[data-show-focus]>&]:outline-2',
+	base: 'my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) bg-(--checkbox-fill,var(--color-raised)) text-(color:--checkbox-mark,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--checkbox-shadow)] transition-[scale] duration-fast ease-standard forced-colors:border forced-colors:border-[ButtonText] motion-reduce:transition-none [[data-show-focus]>&]:outline-2',
 	variants: {
 		isPressed: {
 			true: 'scale-(--checkbox-press-scale)',
 		},
 		isInvalid: {
-			true: 'text-danger shadow-invalid',
+			true: 'text-danger shadow-invalid forced-colors:border-[Mark]',
 		},
 		isDisabled: {
-			true: 'bg-bleed/12 text-muted shadow-none',
+			true: 'bg-bleed/12 text-muted shadow-none forced-colors:border-[GrayText] forced-colors:text-[GrayText]',
 		},
 	},
 });
@@ -41,8 +43,8 @@ const mark = tv({
 	base: 'size-3 shrink-0 fill-none stroke-current stroke-2 motion-reduce:transition-none',
 	variants: {
 		isSelected: {
-			false: 'scale-75 opacity-0 blur-[3px] transition-[scale,opacity,filter] duration-100 ease-in',
-			true: 'transition-[scale,opacity,filter] duration-200 ease-out',
+			false: 'scale-75 opacity-0 blur-[3px] transition-[scale,opacity,filter] duration-100 ease-exit',
+			true: 'transition-[scale,opacity,filter] duration-200 ease-standard',
 		},
 	},
 });

@@ -145,7 +145,7 @@ function build() {
   const leftOut = []
   const offSize = []
 
-  for (const file of walk(SOURCE).sort()) {
+  for (const file of walk(SOURCE).toSorted()) {
     const rel = path.relative(SOURCE, file).split(path.sep).join('/')
     if (!rel.endsWith('.svg')) continue
     const match = NAME.exec(rel)
@@ -176,8 +176,8 @@ function build() {
     if (logo.size) entry.drawn.push(logo.size)
     else entry.original = true
   }
-  const names = Object.keys(byName).sort()
-  for (const name of names) byName[name].drawn.sort((a, b) => a - b)
+  const names = Object.keys(byName).toSorted()
+  for (const name of names) byName[name].drawn = byName[name].drawn.toSorted((a, b) => a - b)
   write(path.join(ROOT, 'logos.json'), JSON.stringify(Object.fromEntries(names.map((n) => [n, byName[n]])), null, 2) + '\n')
 
   write(
@@ -193,7 +193,7 @@ function build() {
   // Each logo at the sizes the sites use, and any it’s drawn at, saying which are drawn
   const cards = names
     .map((name) => {
-      const sizes = [...new Set([16, 24, 32, ...byName[name].drawn])].sort((a, b) => a - b)
+      const sizes = [...new Set([16, 24, 32, ...byName[name].drawn])].toSorted((a, b) => a - b)
       const cells = sizes.map((size) => {
         const drawn = logos[`${size}/${name}`]
         const logo = drawn ?? logos[name]

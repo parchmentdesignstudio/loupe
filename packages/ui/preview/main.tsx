@@ -1,4 +1,4 @@
-import { Component, type ReactNode, StrictMode, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { SolidIconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
@@ -14,7 +14,7 @@ import {
 	Tooltip,
 	TooltipTrigger,
 } from '../src/index.js';
-import { DocsBadge, DocsPage, DocsSearch, DocsSearchButton, DocsShell } from '../src/docs.js';
+import { DocsBadge, DocsPage, DocsSearch, DocsSearchButton, DocsShell, type DocsSearchCommand } from '../src/docs.js';
 import { Contents, ContentsMenu, type Heading } from './contents.js';
 import { Inspector, hasInspector } from './inspector.js';
 import { Reference, hasReference } from './reference.js';
@@ -25,13 +25,15 @@ import { useConversation } from './blocks/chat.js';
 import { SettingsDrawer, SettingsPanels, remember, remembered } from './settings.js';
 import { forward, href, pageAt } from './routes.js';
 import { screenAt } from './screens/index.js';
-import { Evals } from './genui/evals/gallery.js';
 import { type Entry, areas, blocks, library } from './stories.js';
-import { skillPages } from './skills.js';
+import { drawingSkill, loupeSkill, skillPages, uiSkills } from './skills.js';
 import { Category, categoryId } from './blocks/card.js';
 import { useBuilt } from './playground.js';
 import { highlight, useHighlight } from '../src/shiki.js';
 
+
+// The gallery of evals is a page few visits open, so it's fetched when one does
+const Evals = lazy(() => import('./genui/evals/gallery.js').then((module) => ({ default: module.Evals })));
 
 const subscribe = (onChange: () => void) => {
 	window.addEventListener('hashchange', onChange);
@@ -77,6 +79,89 @@ const navIcons: Record<string, SolidIconName> = {
 };
 const navIcon = (name: string) => (navIcons[name] ? <Icon name={navIcons[name]} /> : undefined);
 
+// Icons and Skills are folders among Loupe's pages, and the Loupe skill is a folder within Skills. Icons holds two pages,
+// so it starts open and the icons stay one press away. The others start open when the page you land on is inside them
+const loupeSkillKey = groupKey('Loupe skill');
+function openFolders(current: string) {
+	const icons = groupKey('Icons');
+	if (current.split('/')[0] !== 'skills') return [icons];
+	const inLoupe = current === 'skills/loupe' || skillPages.some((entry) => href(entry) === `#/${current}`);
+	return inLoupe ? [icons, groupKey('Skills'), loupeSkillKey] : [icons, groupKey('Skills')];
+}
+
+// The tree's items, which are the same on every page. Made once, so moving to a page draws only what changed in the
+// tree, rather than every item again
+const treeItems = (
+	<>
+		<NavigationTreeItem id="loupe" textValue="Loupe">
+			<NavigationTreeItemContent>Loupe</NavigationTreeItemContent>
+			{loupePages.map((page) =>
+				page.id === groupKey('Foundations') && foundations ? (
+					<NavigationTreeItem key={page.id} id={page.id} textValue={page.name}>
+						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
+						{foundations.components.map((entry) => (
+							<Page key={entry.id} entry={entry} />
+						))}
+					</NavigationTreeItem>
+				) : page.id === 'icons' ? (
+					// The icons, then how they're drawn, which is the skill an agent draws them with, so it's under Skills too
+					<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
+						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
+						<NavigationTreeItem id="icons" href="#/icons" textValue="Library">
+							<NavigationTreeItemContent>Library</NavigationTreeItemContent>
+						</NavigationTreeItem>
+						<NavigationTreeItem id="icons-drawing" href="#/icons/drawing" textValue="Drawing">
+							<NavigationTreeItemContent>Drawing</NavigationTreeItemContent>
+						</NavigationTreeItem>
+					</NavigationTreeItem>
+				) : page.id === 'skills' ? (
+					// Each skill under its own name. Loupe's is a folder, its rules then a page for each of its references, as the
+					// whole skill is too long for one
+					<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
+						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
+						<NavigationTreeItem id="skills" href="#/skills" textValue="Overview">
+							<NavigationTreeItemContent>Overview</NavigationTreeItemContent>
+						</NavigationTreeItem>
+						<NavigationTreeItem id={loupeSkillKey} textValue={loupeSkill.name}>
+							<NavigationTreeItemContent>{loupeSkill.name}</NavigationTreeItemContent>
+							<NavigationTreeItem id="skills-loupe" href={href(loupeSkill)} textValue="Rules">
+								<NavigationTreeItemContent>Rules</NavigationTreeItemContent>
+							</NavigationTreeItem>
+							{skillPages.map((entry) => (
+								<Page key={entry.id} entry={entry} />
+							))}
+						</NavigationTreeItem>
+						{[drawingSkill, ...uiSkills].map((entry) => (
+							<Page key={entry.id} entry={entry} />
+						))}
+					</NavigationTreeItem>
+				) : (
+					<NavigationTreeItem key={page.id} id={page.id} href={`#/${page.id}`} textValue={page.name}>
+						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
+					</NavigationTreeItem>
+				),
+			)}
+		</NavigationTreeItem>
+		<NavigationTreeItem id="components" href="#/ui" textValue="Components">
+			<NavigationTreeItemContent>Components</NavigationTreeItemContent>
+			{componentGroups.map((group) => (
+				<NavigationTreeItem key={group.name} id={groupKey(group.name)} textValue={group.name}>
+					<NavigationTreeItemContent icon={navIcon(group.name)}>{group.name}</NavigationTreeItemContent>
+					{group.components.map((entry) => (
+						<Page key={entry.id} entry={entry} />
+					))}
+				</NavigationTreeItem>
+			))}
+		</NavigationTreeItem>
+		<NavigationTreeItem id="blocks" href="#/blocks" textValue="Blocks">
+			<NavigationTreeItemContent>Blocks</NavigationTreeItemContent>
+			{blocks.map((entry) => (
+				<Page key={entry.id} entry={entry} />
+			))}
+		</NavigationTreeItem>
+	</>
+);
+
 // Three titles that fold: Loupe's own pages, the components in their groups and the blocks. Components and Blocks are
 // pages too, so their titles link to them. The titles start open and the folders closed, bar the one holding the page
 // you land on, so the list is short and you can still see where you are
@@ -88,53 +173,9 @@ function Tree({ current }: { current: string }) {
 			hasFolderTriangles={false}
 			aria-label="Loupe"
 			selectedRoute={`#/${current}`}
-			defaultExpandedKeys={['loupe', 'components', 'blocks', ...library.filter((group) => group.components.some((entry) => href(entry) === `#/${current}`)).map((group) => groupKey(group.name)), ...(current.split('/')[0] === 'skills' ? [groupKey('Skills')] : [])]}
+			defaultExpandedKeys={['loupe', 'components', 'blocks', ...library.filter((group) => group.components.some((entry) => href(entry) === `#/${current}`)).map((group) => groupKey(group.name)), ...openFolders(current)]}
 		>
-			<NavigationTreeItem id="loupe" textValue="Loupe">
-				<NavigationTreeItemContent>Loupe</NavigationTreeItemContent>
-				{loupePages.map((page) =>
-					page.id === groupKey('Foundations') && foundations ? (
-						<NavigationTreeItem key={page.id} id={page.id} textValue={page.name}>
-							<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
-							{foundations.components.map((entry) => (
-								<Page key={entry.id} entry={entry} />
-							))}
-						</NavigationTreeItem>
-					) : page.id === 'skills' ? (
-						// The skill's rules, then a page for each of its references, as the whole skill is too long for one
-						<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
-							<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
-							<NavigationTreeItem id="skills" href="#/skills" textValue="Rules">
-								<NavigationTreeItemContent>Rules</NavigationTreeItemContent>
-							</NavigationTreeItem>
-							{skillPages.map((entry) => (
-								<Page key={entry.id} entry={entry} />
-							))}
-						</NavigationTreeItem>
-					) : (
-						<NavigationTreeItem key={page.id} id={page.id} href={`#/${page.id}`} textValue={page.name}>
-							<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
-						</NavigationTreeItem>
-					),
-				)}
-			</NavigationTreeItem>
-			<NavigationTreeItem id="components" href="#/ui" textValue="Components">
-				<NavigationTreeItemContent>Components</NavigationTreeItemContent>
-				{componentGroups.map((group) => (
-					<NavigationTreeItem key={group.name} id={groupKey(group.name)} textValue={group.name}>
-						<NavigationTreeItemContent icon={navIcon(group.name)}>{group.name}</NavigationTreeItemContent>
-						{group.components.map((entry) => (
-							<Page key={entry.id} entry={entry} />
-						))}
-					</NavigationTreeItem>
-				))}
-			</NavigationTreeItem>
-			<NavigationTreeItem id="blocks" href="#/blocks" textValue="Blocks">
-				<NavigationTreeItemContent>Blocks</NavigationTreeItemContent>
-				{blocks.map((entry) => (
-					<Page key={entry.id} entry={entry} />
-				))}
-			</NavigationTreeItem>
+			{treeItems}
 		</NavigationTree>
 	);
 }
@@ -265,6 +306,21 @@ function Stories({ entry, heading: Heading }: { entry: Entry; heading: 'h2' | 'h
 	));
 }
 
+// What's under a page's stories is drawn once the stories are on screen, and in a transition. A page comes up without
+// waiting for its tables, which hold a preview for every option, and a press isn't kept waiting by them either
+function Later({ children }: { children: ReactNode }) {
+	const [isDue, setDue] = useState(false);
+	const place = useRef<HTMLSpanElement>(null);
+	useLayoutEffect(() => {
+		// Under a page with little above it, it's on screen from the start, so it's drawn with the page rather than
+		// arriving a moment after and moving what's below
+		if ((place.current?.getBoundingClientRect().top ?? Infinity) < window.innerHeight) return setDue(true);
+		const handle = requestAnimationFrame(() => startTransition(() => setDue(true)));
+		return () => cancelAnimationFrame(handle);
+	}, []);
+	return isDue ? children : <span ref={place} />;
+}
+
 // A part of the page's introduction, headed as a story is
 function Part({ name, children }: { name: string; children: ReactNode }) {
 	return (
@@ -339,12 +395,17 @@ function Root() {
 	useEffect(() => {
 		if (screen) document.title = `${screen.name} · loupe`;
 	}, [screen]);
-	if (address === 'evals') return <Evals />;
-	return screen ? <screen.render /> : <Preview />;
+	if (address === 'evals')
+		return (
+			<Suspense fallback={null}>
+				<Evals />
+			</Suspense>
+		);
+	return screen ? <screen.render /> : <Preview asked={address} />;
 }
 
-function Preview() {
-	const asked = useAddress();
+// The address comes from Root, which already follows it. Following it here as well drew every page twice, once for each
+function Preview({ asked }: { asked: string }) {
 	const address = forward(asked) ?? asked;
 	const page = pageAt(address);
 	const entry = page?.entry;
@@ -399,6 +460,8 @@ function Preview() {
 		}
 	};
 
+	const commands = useComposeCommands();
+
 	return (
 		<>
 			<DocsShell
@@ -434,15 +497,17 @@ function Preview() {
 					) : entry ? (
 						<>
 							<Stories entry={entry} heading="h2" />
-							<Reference entry={entry} />
-							<Inspector entry={entry} />
+							<Later key={address}>
+								<Reference entry={entry} />
+								<Inspector entry={entry} />
+							</Later>
 						</>
 					) : (
 						<p className="text-muted">Nothing at this address</p>
 					)}
 				</DocsPage>
 			</DocsShell>
-			<DocsSearch pages={searchPages} isOpen={isSearching} onOpenChange={setSearching} />
+			<DocsSearch pages={searchPages} commands={commands} isOpen={isSearching} onOpenChange={setSearching} />
 		</>
 	);
 }
@@ -467,3 +532,18 @@ createRoot(document.getElementById('root')!).render(
 // first Code block to need them doesn't wait. Safari has no requestIdleCallback, so it waits a moment instead
 const whenIdle = (task: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(task) : setTimeout(task, 1000));
 whenIdle(() => void highlight('', { language: 'tsx' }));
+
+// Compose is on the page in development, from its Vite plugin, and says what it can do. Listing that in search opens
+// it from ⌘K, with no button of its own on the page
+type ComposeWindow = { parchmentCompose?: { commands(): { id: string; name: string; keys?: string; run(): void }[] } };
+const readComposeCommands = (): DocsSearchCommand[] => ((window as ComposeWindow).parchmentCompose?.commands() ?? []).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Compose', onAction: run }));
+function useComposeCommands(): DocsSearchCommand[] {
+	const [commands, setCommands] = useState<DocsSearchCommand[]>(readComposeCommands);
+	useEffect(() => {
+		const update = () => setCommands(readComposeCommands());
+		update();
+		window.addEventListener('compose:change', update);
+		return () => window.removeEventListener('compose:change', update);
+	}, []);
+	return commands;
+}

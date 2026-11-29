@@ -1,4 +1,5 @@
-import { Button, Group, Input, SearchField as AriaSearchField, type SearchFieldProps as AriaSearchFieldProps } from 'react-aria-components';
+import { Group } from 'react-aria-components/Group';
+import { Button, Input, SearchField as AriaSearchField, type SearchFieldProps as AriaSearchFieldProps } from 'react-aria-components/SearchField';
 import { boxField, boxLabel, Description, FieldError, type FieldTextProps, Label, readOnly } from './Field.js';
 import { Cross, MagnifyingGlass } from './glyphs.js';
 import { composeClassName, tv } from './tv.js';
@@ -10,7 +11,7 @@ const searchField = tv({
 	slots: {
 		group: ['flex items-center rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] pr-1 pl-2.5 shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2', readOnly],
 		glass: 'size-4 shrink-0 fill-none stroke-current stroke-[1.5] text-muted',
-		input: 'min-w-0 flex-1 appearance-none bg-transparent py-(--field-padding-y) pl-1.5 text-control text-ellipsis text-(color:--field-text,var(--color-ink)) outline-none placeholder:text-(color:--field-placeholder,var(--color-muted)) [&::-webkit-search-cancel-button]:hidden',
+		input: 'min-w-0 flex-1 appearance-none bg-transparent py-(--field-padding-y) pl-1.5 font-(family-name:--typeface-body) text-control text-ellipsis text-(color:--field-text,var(--color-ink)) outline-none placeholder:text-(color:--field-placeholder,var(--color-muted)) [&::-webkit-search-cancel-button]:hidden',
 		clear: 'flex shrink-0 cursor-default items-center justify-center rounded-sm p-1 text-muted outline-0 data-[hovered]:bg-bleed/4 data-[pressed]:bg-bleed/12',
 	},
 	variants: {
@@ -19,10 +20,10 @@ const searchField = tv({
 			true: { group: 'outline-2' },
 		},
 		isInvalid: {
-			true: { group: 'outline-danger shadow-invalid' },
+			true: { group: 'outline-danger shadow-invalid forced-colors:outline-1 forced-colors:outline-[Mark]' },
 		},
 		isDisabled: {
-			true: { group: 'bg-bleed/12 shadow-none', input: 'text-muted' },
+			true: { group: 'bg-bleed/12 shadow-none', input: 'text-muted forced-colors:text-[GrayText]' },
 		},
 		isEmpty: {
 			true: { clear: 'hidden' },

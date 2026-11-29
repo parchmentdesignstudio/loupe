@@ -1,12 +1,14 @@
 import { jsx as _jsx } from "react/jsx-runtime";
-import { Dialog as AriaDialog, Heading, Modal as AriaModal, ModalOverlay, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { Dialog as AriaDialog, Heading } from 'react-aria-components/Dialog';
+import { Modal as AriaModal, ModalOverlay } from 'react-aria-components/Modal';
 import { Button } from './Button.js';
 import { Cross } from './glyphs.js';
 import { tv } from './tv.js';
-export { DialogTrigger } from 'react-aria-components';
+export { DialogTrigger } from 'react-aria-components/Dialog';
 // In a popover the padding is --dialog-popover-padding, 16px, not 24px. DialogActions reads it to sit flush to the edges either way
 const dialog = tv({ base: 'relative max-h-[inherit] overflow-auto rounded-[inherit] p-(--dialog-padding) outline-0 [[data-placement]>&]:[--dialog-padding:var(--dialog-popover-padding)]' });
-const heading = tv({ base: 'pr-10 text-title text-balance text-ink' });
+const heading = tv({ base: 'pr-10 font-(family-name:--typeface-body) text-title text-balance text-ink' });
 /** What a Modal or Popover holds. Give it a DialogHeading, or an aria-label */
 export function Dialog(props) {
     return _jsx(AriaDialog, { ...props, className: dialog({ className: props.className }) });
@@ -47,6 +49,6 @@ const modal = tv({
     },
 });
 /** A dialog over the page, which it dims. isDismissable lets a click outside close it */
-export function Modal({ size, ...props }) {
-    return (_jsx(ModalOverlay, { ...props, className: composeRenderProps(props.className, (className, state) => modal({ ...state, size }).overlay({ className })), children: _jsx(AriaModal, { ...props, className: (state) => modal({ ...state, size }).panel() }) }));
+export function Modal({ size, children, ...props }) {
+    return (_jsx(ModalOverlay, { ...props, className: composeRenderProps(props.className, (className, state) => modal({ ...state, size }).overlay({ className })), children: _jsx(AriaModal, { className: (state) => modal({ ...state, size }).panel(), children: children }) }));
 }

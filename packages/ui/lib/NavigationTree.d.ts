@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { type NavigationTreeHeaderProps, type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps, type NavigationTreeItemProps, type NavigationTreeProps as AriaNavigationTreeProps, type NavigationTreeSectionProps } from 'react-aria-components';
+import { type NavigationTreeHeaderProps, type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps, type NavigationTreeItemProps, type NavigationTreeProps as AriaNavigationTreeProps, type NavigationTreeSectionProps } from 'react-aria-components/NavigationTree';
 export type { NavigationTreeHeaderProps, NavigationTreeItemProps, NavigationTreeSectionProps };
 export interface NavigationTreeProps<T extends object> extends AriaNavigationTreeProps<T> {
     /** The top-level items are small titles that fold what's under them, and what's under them starts at the edge */
@@ -27,7 +27,7 @@ export declare const navigationTreeLink: import("tailwind-variants").TVReturnTyp
     isDisabled: {
         true: string;
     };
-}, undefined, "flex cursor-default items-center gap-2 rounded-(--navigation-tree-item-radius) px-(--navigation-tree-item-padding-x) py-(--navigation-tree-item-padding-y) text-control font-(--navigation-tree-item-font-weight) text-(color:--navigation-tree-item-text,var(--color-ink)) in-data-[show-focus]:outline-2", {
+}, undefined, "flex cursor-default items-center gap-2 rounded-(--navigation-tree-item-radius) px-(--navigation-tree-item-padding-x) py-(--navigation-tree-item-padding-y) font-(family-name:--typeface-body) text-control font-(--navigation-tree-item-font-weight) text-(color:--navigation-tree-item-text,var(--color-ink)) in-data-[show-focus]:outline-2", {
     isFocusVisible: {
         false: string;
         true: string;

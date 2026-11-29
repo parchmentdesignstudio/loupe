@@ -1,4 +1,5 @@
-import { Separator as AriaSeparator, SeparatorContext, type SeparatorProps, useSlottedContext } from 'react-aria-components';
+import { Separator as AriaSeparator, SeparatorContext, type SeparatorProps } from 'react-aria-components/Separator';
+import { useSlottedContext } from 'react-aria-components/slots';
 import { tv } from './tv.js';
 
 export type { SeparatorProps };

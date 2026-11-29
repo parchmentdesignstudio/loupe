@@ -1,4 +1,5 @@
-import { type DatePickerProps as AriaDatePickerProps, type DateRangePickerProps as AriaDateRangePickerProps, type DateValue } from 'react-aria-components';
+import { type DatePickerProps as AriaDatePickerProps, type DateValue } from 'react-aria-components/DatePicker';
+import { type DateRangePickerProps as AriaDateRangePickerProps } from 'react-aria-components/DateRangePicker';
 import { type VisibleDuration } from './Calendar.js';
 import { type FieldTextProps } from './Field.js';
 export declare const datePicker: import("tailwind-variants").TVReturnType<{}, {

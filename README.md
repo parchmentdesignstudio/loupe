@@ -8,11 +8,41 @@ Parchment’s shared design library, used by mcknny, iamsteve.me and parchment. 
 | `@parchment/icons` | Line and solid icons at 16 and 24px |
 | `@parchment/ui` | Accessible React components, built on React Aria |
 | `@parchment/logos` | Company logos, with versions drawn for 16px where a company’s own doesn’t hold up |
+| `@parchment/compose` | Rearranges a page’s layout in the browser, on its own CSS grid, and hands the changes to whoever writes the source |
 
 | Tool | What it does | Command |
 |---|---|---|
 | `tools/device` | Lays out devices and their screens, for mockups | `pnpm device` |
 | `tools/favicon` | Makes the favicons, app icons and Open Graph image a site needs | `pnpm favicon` |
+
+## Use Loupe in a project
+
+Install the single `@parchment/loupe` package from the `release` branch, which exposes selective, tree-shakeable subpaths for UI, icons, logos, and Compose:
+
+```json
+"loupe": "npm install @parchment/loupe@github:parchmentdesignstudio/loupe#release"
+```
+
+Then `npm run loupe`, and commit the lockfile, which pins the package to its release. A plain `npm install` or `npm update` keeps what the lockfile has, so a new release only arrives through `npm run loupe`. In a pnpm project, swap `npm install` for `pnpm add`.
+
+```ts
+import { Button } from '@parchment/loupe/ui'
+import { ArrowUp, Checkmark } from '@parchment/loupe/icons'
+import Icon from '@parchment/loupe/icons/astro'
+import { Logo } from '@parchment/loupe/logos'
+import compose from '@parchment/loupe/compose/astro'
+```
+
+The UI’s components need React 19 and Tailwind 4. Import a brand, its theme and components in the site’s CSS, and point Tailwind at its classes:
+
+```css
+@import "@parchment/loupe/base.css";
+@import "./brands/my-brand.css";
+```
+
+Or import Parchment’s own look directly with `@import "@parchment/loupe/tokens.css"`. `base.css` gathers `styles/theme.css`, `styles/components.css` and `@source "./lib"`, so a site with a brand of its own only imports its brand CSS alongside it. `styles/prose.css` and `styles/code-themes.css` are there too, for a site that wants Loupe’s prose and code styles. For zero-JS HTML/Markdown icons, import `@parchment/loupe/icons/css` and use `<span class="icon-arrow-up size-4" aria-hidden="true"></span>`.
+
+Individual package branches (`#ui`, `#icons`, `#logos`, `#compose`) remain supported if a project only wants one standalone package.
 
 ## Tokens
 
@@ -60,6 +90,7 @@ A part can be drawn whole and cut by a mask, such as a ferry’s hull drawn down
 |---|---|
 | `svg/<variant>/<size>/<name>.svg` | Clean files for anything that takes an SVG |
 | `sprite/<variant>-<size>.svg` | One sprite per set, for `<use href="sprite/line-16.svg#house">` |
+| `css/icons.css` | Zero-JS Tailwind v4 `@utility` mask icons (`icon-house`, `icon-line-house`, `icon-line-24-house`), tree-shaken so unused icons emit 0 bytes |
 | `lib/astro/Icon.astro` | Astro component |
 | `lib/react/index.js` | React component |
 | `lib/index.js` | `toSvg()`, `resolveIcon()` and `iconNames()` for anything else, and `matchesIcon()` to search icons by name or what they're for |
@@ -86,10 +117,23 @@ import Icon from '@parchment/icons/astro'
 ```
 
 ```jsx
-import { Icon } from '@parchment/icons/react'
+import { House, Magnifyingglass } from '@parchment/icons/react'
 
-<Icon name="house" className="text-olive" />
+<House className="text-olive" />
+<Magnifyingglass label="Search" />
 ```
+
+```css
+@import "tailwindcss";
+@import "@parchment/loupe/icons/css"; /* or @parchment/icons/css */
+```
+
+```html
+<span class="icon-house size-4 text-olive" aria-hidden="true"></span>
+<span class="icon-line-24-calendar-blank size-6" aria-hidden="true"></span>
+```
+
+Named imports from `@parchment/loupe/icons` (or `@parchment/icons/react`) only bundle the icons you use. Where an icon’s name isn’t known until runtime, such as an icon picker, import `Icon` from `@parchment/loupe/icons/dynamic` (or `@parchment/icons/react/dynamic`), which carries the full icon table. Moving icons live in `@parchment/loupe/icons/react/motion` (and are also re-exported as `MotionIcon` from `@parchment/loupe/icons`).
 
 Icons are solid and 16px by default. `size` picks the drawn set, 16 or 24, and the icon renders at exactly that size: nothing is scaled, so asking for an icon that isn’t drawn at that size is an error. Without `label` the icon is hidden from screen readers.
 
@@ -109,7 +153,7 @@ React components built on React Aria, so keyboard use, focus, labels and screen 
 | `Quote` | Someone else’s words in Livory’s italic, centred under an opening mark, with who said it under them, as a figure. It shares prose’s blockquote rules, through the `quote` class in `styles/prose.css`. `variant="testimonial"` sets them from the start edge, with the person’s photo beside their name |
 | `Aside` | The writer’s own voice beside the main text: a signpost to what’s coming or what the reader needs first, behind the accent’s rule, or an afterthought in muted italic. In prose the rule hangs in the margin |
 | `Composer` | A message field with its send button |
-| `TextField` | Text, or several lines with `isMultiline` |
+| `TextField` | Text, or several lines with `isMultiline`. `start` puts an icon before the value, as it does on `NumberField` and `Select`, for a field in a panel with no label to see |
 | `NumberField` | A number, typed or stepped with the arrow keys and its buttons, within its limits |
 | `SearchField` | Searching, with a button that clears what’s typed. Escape clears it too |
 | `Slider` | A number between two limits, dragged or moved with the arrow keys, with its value beside the label. Two values make a range, with a thumb for each |
@@ -155,22 +199,23 @@ A dialog or drawer with a field puts focus in the first one: give it `autoFocus`
 
 ### Where the styles live
 
-A site imports `tokens.css`, which only gathers four files in `styles`, each with one job:
+A site imports `tokens.css`, which only gathers five files in `styles`, each with one job:
 
 | File | What goes in it |
 |---|---|
-| `theme.css` | The values everything is built from, and only values: the palette, roles, bleed, shadows, type, corners, spacing and motion |
+| `brands/parchment.css` | Parchment's look: the palette, the value of every role, the layers' bleed, the shadows' colours, the weights and the motion. Another brand is a copy of it, imported in its place |
+| `theme.css` | What every brand shares, and only values: the roles' and motion's names, type, shadows, corners, spacing and the overlays' keyframes. Also the `arrive:` variant, for where something starts as it arrives, which skips what arrives inside something that's arriving too |
 | `code-themes.css` | Code coloured as another of Parchment’s sites colours it, with `data-code-theme` |
 | `prose.css` | Styles for HTML no component renders, through the `prose` and `quote` classes. The only file with rules for elements |
-| `components.css` | Each component’s own tokens, such as `--button-radius`, in the sidebar’s order. Each starts at a value from `theme.css`, so a value the theme lacks goes there first. A colour is listed but left unset, and read with that value as its fallback, so it follows a section that re-sets the roles |
+| `components.css` | Each component’s own tokens, such as `--button-radius`, in the sidebar’s order. Each starts at a value from the brand or `theme.css`, so a value they lack goes there first. A colour is listed but left unset, and read with that value as its fallback, so it follows a section that re-sets the roles |
 
 ### Colours and elevation
 
 Dark mode follows the system, with no toggle. Each colour is a role set with `light-dark()`, so the tokens alone give a site both modes. To keep a site light, set `color-scheme: light` on `:root`, and `scheme-light` or `scheme-dark` sets one for part of a page. `light-dark()` needs Safari 17.5 or later.
 
-`styles/theme.css` has two tiers. The palette holds the raw colours, named by hue and lightness, so `pine-26` is `oklch(0.26 …)`, and the further apart two numbers, the stronger the contrast. Parchment’s own five are `cream-99`, `blush-95`, `pine-26`, `rust-60` and `lime-91`, and the roles work out the rest of their colours from them. The roles are what components use, and each points at one palette colour in the light and another in the dark.
+`styles/brands/parchment.css` has two tiers. The palette holds the raw colours, named by hue and lightness, so `pine-26` is `oklch(0.26 …)`, and the further apart two numbers, the stronger the contrast. Parchment’s own five are `cream-99`, `blush-95`, `pine-26`, `rust-60` and `lime-91`, and the roles work out the rest of their colours from them. The roles are what components use, and each points at one palette colour in the light and another in the dark.
 
-The palette also has nine hues, `red`, `orange`, `yellow`, `green`, `teal`, `sky`, `blue`, `violet` and `pink`, each light, mid and dark, such as `teal-88`, `teal-69` and `teal-48`. Two greys come at the same ten steps, from 97 to 26: `sand` for the cream ground, in the light yellow’s hue, warming a little as it darkens, and `grey`, a neutral one for white. On the layer each is for, 56 and darker pass 4.5:1 for text, and 66 and darker 3:1 for a control’s edge. No role uses them yet, so take one as it is, as in `var(--sand-56)`. The preview’s Colour page shows the whole palette.
+The palette also has nine hues, `red`, `orange`, `yellow`, `green`, `teal`, `sky`, `blue`, `violet` and `pink`, each light, mid and dark, such as `teal-88`, `teal-69` and `teal-48`. Two greys come at the same ten steps, from 97 to 26: `sand` for the cream ground, in the light yellow’s hue, warming a little as it darkens, and `grey`, a neutral one for white. On the layer each is for, 56 and darker pass 4.5:1 for text, and 66 and darker 3:1 for a control’s edge. Only the brand's roles read them, so a component never does, and another brand has its own. Take one as it is, as in `var(--color-sand-56)`. The palette isn't a set of utilities, so a site keeps its own palette's names, and reads one of Parchment's as a variable. The preview’s Colour page shows the whole palette.
 
 | Role | What it’s for |
 |---|---|
@@ -186,6 +231,10 @@ The palette also has nine hues, `red`, `orange`, `yellow`, `green`, `teal`, `sky
 | `inverse` | Ink as a surface, such as a toast or a tooltip, with paper text |
 | `knob` | A switch’s handle when it’s off, and a slider’s thumb, so they stay lighter than their track |
 | `scrim` | Behind a drawer |
+| `tone-neutral`, `-info`, `-success`, `-warning`, `-danger` | A status, an alert or an avatar's dot, each with `on-tone-*` for the text on it and `tone-*-mark` for an icon or a line on the ground |
+| `danger-fill`, `on-danger-fill` | A danger button, and the text on it |
+| `tint-1` to `tint-7` | An avatar's colour behind its initials, picked by name |
+| `ray-1` to `ray-5` | The ray TextEffect draws across text |
 
 The layers go from the page up: ground, panel, raised and overlay. In the light, panel, raised and overlay are all white, and shadows part them. In the dark, each is lighter than the one below.
 
@@ -223,7 +272,7 @@ import { Button, Chip, ChipGroup } from '@parchment/ui'
 </ChipGroup>
 ```
 
-Each token is one of Tailwind’s own variables, set once in `styles/theme.css`, so `--color-ink` is `bg-ink` and `text-ink`, and `--text-label` is `text-label`. To change one, set its variable on `:root`, such as `--text-body`. A colour takes both modes, as in `--color-ink: light-dark(var(--color-pine-20), var(--color-cream-99))`, or one value for both. The type is Elza Round Variable, with Auger Mono for small labels, both from Adobe Fonts: load a kit with both, or set `--font-sans` and `--font-mono` to your own.
+Each token is one of Tailwind’s own variables, named in `styles/theme.css`, so `--color-ink` is `bg-ink` and `text-ink`, and `--text-label` is `text-label`. A colour's value is set in the brand, `styles/brands/parchment.css`, and the rest in `theme.css`. The brand also sets the weights, `--weight-regular`, `--weight-medium` and `--weight-bold`, and the motion, `--duration-fast`, `-base` and `-slow` with `--ease-standard`, `-move`, `-exit` and `-spring`, as `duration-fast` and `ease-standard`. A brand replaces a button's shadow with `--button-secondary-shadow`, `--button-primary-shadow` and the like, with `-shadow-lifted` for its hover and, on a filled button, `-bevel` for the light inside it, or sets them to `none` for a flat button. Each recipe is in `styles/theme.css`, the variants side by side. To change one, set its variable on `:root`, such as `--text-body`. A colour takes both modes, as in `--color-ink: light-dark(var(--color-pine-20), var(--color-cream-99))`, or one value for both. The type is Elza Round Variable, with Auger Mono for small labels and Livory's italic for quotes, from Adobe Fonts: load a kit with them, or set the brand's `--typeface-body`, `--typeface-mono` and `--typeface-quote` to your own. Every component sets its own typeface, so a site set in another face doesn't reach them, and the site's `font-sans` stays its own.
 
 ### Code
 
@@ -249,7 +298,7 @@ import { codeTheme, codeTransformers } from '@parchment/ui/shiki'
 
 Lines can be marked out, and `Code` styles each mark. `{6-8}` in a fence's meta highlights lines 6 to 8, and `/gap/` a word. In the code, a comment ending a line marks it: `// [!code highlight]`, `[!code ++]` and `[!code --]` for a diff, `[!code focus]` to fade the rest until the block's hovered, and `[!code error]` or `[!code warning]`. Copy leaves the notes out. In the browser, pass the meta as `useHighlight(source, { meta: '{6-8}' })`. The marks come from `@shikijs/transformers`.
 
-The theme names roles, not colours: `--color-code-keyword`, `-string`, `-quote`, `-constant`, `-number`, `-function`, `-type`, `-builtin`, `-tag`, `-attribute`, `-comment` and `-text`, each a `light-dark()` in `styles/theme.css`, so one theme covers both modes. In the light, Loupe's follows Nova's rules: one hue for keywords, tags and booleans, the rest a walk round the wheel from it at one lightness, and a string's quotes a darker shade of the string. The ground is a control's fill, white in the light and a step above the page in the dark, unless `--code-ground` sets another. Marked lines take `--color-code-mark`, `-add` and `-remove` for their ground, and the same with `-edge` for the line's bar, its number and the diff's counts. A removal is striped as well as tinted, so it reads apart from an addition by more than its colour, and a word marked on a changed line takes the line's tint again. To restyle code, set those tokens, or use iamsteve's or mcknny's with `theme="iamsteve"` on a `Code` or `data-code-theme="mcknny"` on anything around it. Loupe's transformers highlight Tailwind's `@theme` and bare custom properties as CSS, and number lines with `showLineNumbers` in a code fence's meta, or `showLineNumbers=12` to start at 12.
+The theme names roles, not colours: `--color-code-keyword`, `-string`, `-quote`, `-constant`, `-number`, `-function`, `-type`, `-builtin`, `-tag`, `-attribute`, `-comment` and `-text`, each a `light-dark()` in the brand, so one theme covers both modes. In the light, Loupe's follows Nova's rules: one hue for keywords, tags and booleans, the rest a walk round the wheel from it at one lightness, and a string's quotes a darker shade of the string. The ground is a control's fill, white in the light and a step above the page in the dark, unless `--code-ground` sets another. Marked lines take `--color-code-mark`, `-add` and `-remove` for their ground, and the same with `-edge` for the line's bar, its number and the diff's counts. A removal is striped as well as tinted, so it reads apart from an addition by more than its colour, and a word marked on a changed line takes the line's tint again. To restyle code, set those tokens, or use iamsteve's or mcknny's with `theme="iamsteve"` on a `Code` or `data-code-theme="mcknny"` on anything around it. Loupe's transformers highlight Tailwind's `@theme` and bare custom properties as CSS, and number lines with `showLineNumbers` in a code fence's meta, or `showLineNumbers=12` to start at 12.
 
 ### Writing a component
 
@@ -283,7 +332,7 @@ Size bars, headers and rows by padding around their content, not a fixed height,
 | Command | What it does |
 |---|---|
 | `pnpm ui` | The preview page, the palette and every component in its states, at localhost:5199 |
-| `pnpm test` | Vitest across the workspace, with an axe check for each component, then a check that the Elyx tokens match `styles/theme.css` |
+| `pnpm test` | Vitest across the workspace, with an axe check for each component, then a check that the Elyx tokens match the brand and `styles/theme.css` |
 | `pnpm lint` | oxlint, with the accessibility rules on. The icons package and device aren’t linted yet |
 | `pnpm --filter @parchment/ui build` | Builds `lib`, which is committed so releases can install it |
 | `pnpm --filter @parchment/ui site` | Builds the preview and puts it up at loupe.parchment.studio, with Wrangler signed in to Parchment Studio’s Cloudflare |
@@ -292,7 +341,7 @@ Size bars, headers and rows by padding around their content, not a fixed height,
 
 `design/` is the Elyx project, with `packages/ui` and `packages/icons` as its dependencies. `foundations.elyx` shows the colour roles, elevation, type, corners and spacing together, as the components use them: switch the theme to see them in the dark, and the pointer to coarse to see control text as it is on a touch screen.
 
-Its colours, type, corners, spacing and shadows are written from `packages/ui/styles/theme.css`, so change the CSS, then run:
+Its colours are written from `packages/ui/styles/brands/parchment.css`, and its type, corners, spacing and shadows from `styles/theme.css`, so change the CSS, then run:
 
 ```sh
 pnpm elyx:tokens
@@ -358,18 +407,108 @@ import { Logo } from '@parchment/logos/react'
 
 Logos are 16px tall by default, and as wide as their proportions make them. `size` sets the height. A version drawn for that size is used when there is one, otherwise the original scales to it, and asking for a size a logo has neither for is an error. Without `label` the logo is hidden from screen readers.
 
-## Releasing
+## Compose
 
-Each package is published to its own branch, so npm and pnpm can both install it from GitHub.
+Compose works on a page that’s already running in a dev server. It groups elements, lays a group out as a grid, a subgrid or flex, and moves things about on the grid, all as changes to the live page. Nothing is written to the source. Copy changes gives a list of what changed, each element named by its tag, classes, words and the file and line it was written at, to paste to an agent or make by hand.
 
-Loupe has one version, in the root `package.json`, which the preview shows beside the logo. Below 1.0 it's marked alpha there: usable, as React Aria stands behind it, but not yet at the quality to rely on in production. 1.0 is when it is. The UI, icons and logos share it, so they move together even when only one of them changed. `pnpm bump` sets it everywhere:
+`pnpm compose` opens a page of loose, stacked elements to try it on, at localhost:5191.
+
+| To | Do |
+|---|---|
+| Open or close it | ⌥G, the Compose button, or its button in Astro’s toolbar |
+| Select | Click. A click stays at the level of what’s selected, and clicking inside what’s selected goes one level in. The arrow keys select the element that lies that way among its siblings, ⇧↩ the parent, ↩ the first child and ⇥ the next sibling, and the panel’s header lists the way down to it |
+| Select several | ⌘-click or ⇧-click |
+| On a phone | Two taps select, as one finger scrolls the page. Select several, in the panel’s menu, makes each double tap add to what’s selected. Drag what’s selected, or its handles, as with a mouse |
+| Group, ungroup | ⌘G wraps what’s selected in a new `div`. ⇧⌘G takes a wrapper away and leaves what it held |
+| Lay out | Block, Grid or Flex in the panel. A new grid has 12 columns, with every child across all of them, so nothing moves until it’s dragged. A grid inside a grid can take its columns or rows as a subgrid |
+| Set the gap | A bare number is a step of Tailwind’s spacing scale, so 4 is `gap-4`, and 4 8 is `gap-y-4 gap-x-8`. The list of changes names the class beside the value. A length, such as 24px, is kept as it’s typed |
+| Drag the gap or padding | A selected container has a green grip in each gap and on each side’s padding. Dragging one moves it by steps of the spacing scale. With ⌥ held, a gap’s grip sets the gap both ways, and a side’s grip sets the opposite side too. The list of changes gathers matching sides, as `padding-inline: 2rem (px-8)` |
+| Move on a grid | Drag, or ⇧ with an arrow key. The handles, or ⌥ with an arrow key, change what it spans. Drag past the last row to start a new one |
+| Share a row | Drop an item on another and they share its row: two take half the columns each, three a third, in the order they sit under the pointer. Dropped on empty cells it goes where it’s put, and ⌥ lets it overlap instead of sharing |
+| Move anywhere | What’s dragged follows the pointer, with a line or a dashed box where it will land. It can go before any element on the page, into another group, or out of a grid once the pointer leaves it. Within a few pixels of a group’s edge is beside the group, not in it |
+| Reorder | Outside a grid, dragging or ⇧ with an arrow key changes the order. In a stack, dropping on the left or right third of another element puts the two side by side, in a new 12-column grid with half each |
+| Fill the width with type | Fill width, in the panel, for an element that holds text, such as a line of a hero’s lock-up. It goes on one line, or as many as it has `<br>`s, at a size that’s a share of its container’s width (`cqi`), so it keeps filling it as the page narrows. Its parent becomes the container. Change the columns it spans and it’s sized again |
+| Size the columns | Drag a column line and one of the columns beside it takes what the other gives up, in quarters of a fraction. The plus after the last line adds a column |
+| Align in its cell | Across and Down, in the panel, for an item on a grid |
+| Duplicate, delete | ⌘D and Delete, each in the list of changes |
+| Everything else | The panel has no names beside its controls, and only what changes the selected element’s layout. The icon at the start of a field or select says what it sets. The panel sits at the top right and grows downwards, and nothing in it moves when it reports: the button says Copied in the width it has, and anything else floats beside the panel. Some stand in for icons not drawn yet, listed in `packages/icons/WANTED.md`. Group, ungroup, duplicate, delete, undo, redo, reset and handing an item back to the grid to place are in its menu, each with its shortcut |
+| Lay out a width at a time | Every width, at the foot of the panel, is the breakpoint what you change applies from: every width, or `lg` and up. Narrow the window below it and the page falls back to what’s under it, to compose that too. They’re Tailwind’s breakpoints, or the site’s own where it sets `--breakpoint-*`, and the list of changes keeps each apart, as `From lg (1024px): grid-column: 1 / span 6`. Grouping and moving are the same at every width |
+| Name a line | Double-click its number. A place then uses the name, as in `grid-column: content-start / content-end` |
+| Undo, redo | ⌘Z and ⇧⌘Z. Reset puts the page back as it was |
+
+The first time an item is moved on a grid, every item in that grid is given the place it has. The browser moves an item it placed itself when another is put in its way, so without this, dragging one thing would shuffle the rest, and nothing could overlap.
+
+CSS has a property for type that fills its width, `text-fit: grow`, but it isn’t in every browser yet, so Compose writes the `cqi` size, which is, and the list of changes says the property could take over.
+
+The panel is drawn with Loupe’s own components, inside a shadow root, so the page’s styles don’t reach it and Loupe’s don’t reach the page. `pnpm --filter @parchment/compose build` writes two files to `lib`, which is committed. `compose.js` is the loader, a couple of kilobytes, and all a page fetches until Compose is opened: it holds the shortcut, and what a site’s menu of commands lists. `compose-client.js` is the tool, with React, the components and their compiled styles inside it, as a site that has none of them still has to run it. It’s fetched when Compose is first opened, or once the page has loaded and is idle where there’s something to show before that: Compose’s own button, changes kept from before a reload, or Compose having been open. The styles are only those of the components the panel is drawn with, and nothing of them goes on the page. The demo runs from `src`, so a change there shows without building.
+
+The changes are kept for the tab, so they’re made again after a reload, and Compose opens again if it was open. They’re let go when the page itself is different, as it is once an agent has put them in the source. A page known by its hash, as `#/ui/button` is, keeps its changes apart from the others at that path. A copy that was changed after it was made comes back as it looked, without its own entries in the list.
+
+### Using it in a site
 
 ```sh
-pnpm bump 0.9.0
-pnpm release icons
+pnpm add -D github:parchmentdesignstudio/loupe#compose
 ```
 
-Release checks the package is at Loupe's version, builds, checks everything is committed, pushes `packages/icons` to the `icons` branch and tags it `icons@<version>`. Sites can pin with `#icons@0.8.0` or follow `#icons`. The UI package releases the same way, with `pnpm release ui`, and the logos with `pnpm release logos`, to the `logos` branch.
+In Astro it’s an integration, which adds Compose to the dev toolbar and keeps the file and line Astro gives each element:
+
+```js
+import compose from '@parchment/compose/astro'
+
+export default defineConfig({ integrations: [compose()] })
+```
+
+With Vite alone it’s a plugin, which adds a Compose button to every page of the dev server. Run `locate` from `scripts/locate.mjs` beside it, as Loupe’s tools do, and each element in the list has its file and line as well:
+
+```js
+import { compose } from '@parchment/compose/vite'
+
+export default defineConfig({ plugins: [compose()] })
+```
+
+Anywhere else, such as Next.js, whose dev menu can’t be added to, call `mount()` from code that only runs in development. This hasn’t been tried in Next.js yet, and without a file and line each element is named by a path of selectors instead:
+
+```js
+if (process.env.NODE_ENV === 'development') import('@parchment/compose').then(({ mount }) => mount())
+```
+
+With the Astro integration or the Vite plugin, the dev server also keeps the list in `.compose/changes.md` in the site, written as each change is made and removed when there are none, so an agent can be told to make the layout changes in that file with nothing copied. Add `.compose` to the site’s `.gitignore`. `window.parchmentCompose.changes()` returns the same list, for an agent that can drive the browser to read for itself.
+
+### Opening it
+
+⌥G opens and closes Compose wherever it’s on the page. The Vite plugin and `mount()` also put a Compose button at the foot of the page, and both take options for a site that opens it another way:
+
+```js
+compose({ launcher: false, shortcut: 'cmd+shift+l' })
+```
+
+`launcher: false` leaves the button out, and `shortcut` changes the keys, or is `false` for none. The Astro integration takes `shortcut`, as its button is the toolbar’s.
+
+A site with its own menu of commands, such as one behind ⌘K, lists what Compose offers by asking it. Compose is only on the page in development, so in a build there’s nothing to ask and nothing is listed:
+
+```js
+const commands = window.parchmentCompose?.commands() ?? []
+// [{ id: 'compose', name: 'Compose this page', keys: '⌥G', run }]
+```
+
+Each has a `name` to show, `keys` if it has a shortcut, and `run`. What’s offered changes, as Close Compose replaces Compose this page while it’s open, and copying and resetting appear once there are changes, so ask again on the window’s `compose:change` event.
+
+Loupe’s own preview and tools have Compose this way, with no button: ⌥G in any of them, and in the preview’s search as well, through `DocsSearch`’s `commands`.
+
+## Releasing
+
+Loupe has one version, in the root `package.json`, which the preview shows beside the logo. Below 1.0 it’s marked alpha there: usable, as React Aria stands behind it, but not yet at the quality to rely on in production. 1.0 is when it is. The UI, icons, logos and Compose share it, so they move together even when only one of them changed. `pnpm bump` sets it everywhere:
+
+```sh
+pnpm bump 0.15.0
+pnpm release
+```
+
+`pnpm release` runs lint (`--deny-warnings`), typecheck, tests and builds once, assembles the single `@parchment/loupe` package into `dist/loupe/`, pushes it to the `release` branch and tags it `v<version>`. Sites can pin with `#v0.15.0` or follow `#release`.
+
+- `pnpm release --dry-run` runs every check and assembles `dist/loupe/` locally without pushing.
+- `pnpm release --all` publishes the unified `#release` branch plus the individual `#ui`, `#icons`, `#logos` and `#compose` branches in one run.
+- `pnpm release icons` (or `ui`, `logos`, `compose`) publishes just that single package branch.
 
 ## Device
 

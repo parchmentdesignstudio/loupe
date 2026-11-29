@@ -1,10 +1,13 @@
+import { installPointerEvent } from '@react-aria/test-utils';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
-import { type Color, Form, parseColor } from 'react-aria-components';
+import { type Color, parseColor } from 'react-aria-components/ColorSwatch';
 import { describe, expect, it, vi } from 'vitest';
-import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker, ColorSwatchPickerItem } from '../src/index.js';
+import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker, ColorSwatchPickerItem, Form } from '../src/index.js';
 import { expectAccessible } from './accessible.js';
+
+installPointerEvent();
 
 // Held as a Color, as a picker holds it, so what comes back is the nearest sRGB
 function Controlled() {
@@ -387,6 +390,32 @@ describe('ColorArea', () => {
 		expect(onChange.mock.lastCall?.[0].getChannelValue('saturation')).toBe(51);
 		await user.keyboard('{ArrowUp}');
 		expect(onChange.mock.lastCall?.[0].getChannelValue('brightness')).toBe(51);
+	});
+
+	it('moves across and up when dragged with the pointer', () => {
+		const onChange = vi.fn();
+		const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+			top: 0,
+			left: 0,
+			right: 100,
+			bottom: 100,
+			width: 100,
+			height: 100,
+			x: 0,
+			y: 0,
+			toJSON: () => {},
+		});
+		try {
+			render(<ColorArea colorSpace="hsb" xChannel="saturation" yChannel="brightness" defaultValue="hsb(40, 50%, 50%)" onChange={onChange} />);
+			const thumb = screen.getByRole('slider').parentElement!.parentElement!;
+			fireEvent.pointerDown(thumb, { button: 0, pointerId: 1, clientX: 50, clientY: 50, pageX: 50, pageY: 50 });
+			fireEvent.pointerMove(thumb, { pointerId: 1, clientX: 80, clientY: 20, pageX: 80, pageY: 20 });
+			fireEvent.pointerUp(thumb, { pointerId: 1, clientX: 80, clientY: 20, pageX: 80, pageY: 20 });
+			expect(onChange.mock.lastCall?.[0].getChannelValue('saturation')).toBe(80);
+			expect(onChange.mock.lastCall?.[0].getChannelValue('brightness')).toBe(80);
+		} finally {
+			rectSpy.mockRestore();
+		}
 	});
 
 	it('has nothing for axe to flag', async () => {

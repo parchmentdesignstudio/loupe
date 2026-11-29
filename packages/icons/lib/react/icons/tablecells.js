@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const Tablecells = /*#__PURE__*/ createIcon("Tablecells", "tablecells", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m0 4h3.75a.5.5 0 0 1 .5.5V8a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V6.5A.5.5 0 0 1 3 6m6.25 0H13a.5.5 0 0 1 .5.5V8a.5.5 0 0 1-.5.5H9.25a.5.5 0 0 1-.5-.5V6.5a.5.5 0 0 1 .5-.5M3 10h3.75a.5.5 0 0 1 .5.5V12a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5v-1.5A.5.5 0 0 1 3 10m6.25 0H13a.5.5 0 0 1 .5.5V12a.5.5 0 0 1-.5.5H9.25a.5.5 0 0 1-.5-.5v-1.5a.5.5 0 0 1 .5-.5\"/>"}})
+export default Tablecells

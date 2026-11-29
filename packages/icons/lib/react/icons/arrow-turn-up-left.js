@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ArrowTurnUpLeft = /*#__PURE__*/ createIcon("ArrowTurnUpLeft", "arrow-turn-up-left", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><rect width=\"1.5\" height=\"7\" x=\"11.75\" y=\"7\" rx=\".5\"/><path d=\"M10.5 4.75a2.75 2.75 0 0 1 2.75 2.75h-1.5c0-.69-.56-1.25-1.25-1.25z\"/><rect width=\"8.45\" height=\"1.5\" x=\"2.55\" y=\"4.75\" rx=\".5\"/><path d=\"m5.603 2.318.354.354a.5.5 0 0 1 0 .707L3.835 5.5l2.122 2.121a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0L2.068 5.854a.5.5 0 0 1 0-.708l2.828-2.828a.5.5 0 0 1 .707 0\"/></g>"}})
+export default ArrowTurnUpLeft

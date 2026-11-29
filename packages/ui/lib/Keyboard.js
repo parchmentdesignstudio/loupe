@@ -1,11 +1,12 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { createContext, useContext } from 'react';
-import { Keyboard as AriaKeyboard, KeyboardContext, useSlottedContext } from 'react-aria-components';
+import { Keyboard as AriaKeyboard, KeyboardContext } from 'react-aria-components/Keyboard';
+import { useSlottedContext } from 'react-aria-components/slots';
 import { tv } from './tv.js';
 // What a Keyboard is drawn as where no variant is given, so a Tooltip's shortcuts are plain without being told
 export const KeyboardVariantContext = createContext('raised');
 const keyboard = tv({
-    base: 'font-sans whitespace-nowrap',
+    base: 'font-(family-name:--typeface-body) whitespace-nowrap',
     variants: {
         variant: {
             // At least as wide as it's tall, so a key of one character is square, like a key on a keyboard

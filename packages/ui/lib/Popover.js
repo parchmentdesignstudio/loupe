@@ -1,5 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { OverlayArrow, Popover as AriaPopover, composeRenderProps } from 'react-aria-components';
+import { composeRenderProps } from 'react-aria-components/composeRenderProps';
+import { OverlayArrow, Popover as AriaPopover } from 'react-aria-components/Popover';
 import { tv } from './tv.js';
 // Shared by popovers and the lists of selects, combo boxes and menus
 export const popover = tv({

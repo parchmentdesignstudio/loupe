@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const Plus = /*#__PURE__*/ createIcon("Plus", "plus", {"line/16":{"viewBox":"0 0 16 16","body":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M3 8h10M8 3v10\"/>"},"line/24":{"viewBox":"0 0 24 24","body":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4.5 12h15M12 4.5v15\"/>"},"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><rect width=\"10\" height=\"1.5\" x=\"3\" y=\"7.25\" rx=\".5\"/><rect width=\"1.5\" height=\"10\" x=\"7.25\" y=\"3\" rx=\".5\"/></g>"}})
+export default Plus
