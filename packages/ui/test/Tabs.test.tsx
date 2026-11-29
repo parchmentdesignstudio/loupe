@@ -1,8 +1,9 @@
 import { User } from '@react-aria/test-utils';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { RouterProvider } from 'react-aria';
 import { describe, expect, it, vi } from 'vitest';
-import { RouterProvider, Tab, TabList, TabPanel, Tabs } from '../src/index.js';
+import { Tab, TabList, TabPanel, Tabs } from '../src/Tabs.js';
 import { expectAccessible } from './accessible.js';
 
 const project = (orientation?: 'horizontal' | 'vertical') => (

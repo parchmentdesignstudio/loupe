@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Swatch } from '../src/index.js';
+import { Swatch } from '../src/Swatch.js';
 
 describe('Swatch', () => {
 	it('paints any CSS colour over the checkerboard', () => {

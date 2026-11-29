@@ -1,8 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { withoutNotes } from '../src/Code.js';
-import { Code } from '../src/index.js';
+import { Code, withoutNotes } from '../src/Code.js';
 import { codeToHtml } from 'shiki';
 import { type CodeLanguage, codeTheme, highlight, transformerLineNumbers } from '../src/shiki.js';
 import { expectAccessible } from './accessible.js';

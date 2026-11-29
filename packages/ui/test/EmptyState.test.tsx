@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Button, EmptyState } from '../src/index.js';
+import { Button } from '../src/Button.js';
+import { EmptyState } from '../src/EmptyState.js';
 import { expectAccessible } from './accessible.js';
 
 describe('EmptyState', () => {
