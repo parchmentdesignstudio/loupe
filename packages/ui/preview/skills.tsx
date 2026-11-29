@@ -2,7 +2,6 @@ import { Suspense, lazy } from 'react';
 import { Icon } from '@parchment/icons/react';
 import type { Entry, Story } from './stories.js';
 import { Code, Link, Prose } from '../src/index.js';
-import { useHighlight } from '../src/shiki.js';
 
 // Each skill, as an agent reads it, from the package it's about: skills/loupe here and skills/parchment-icons beside the
 // icons. Their own Markdown and scripts, so the pages and the skills can't drift
@@ -12,6 +11,8 @@ const others = import.meta.glob<string>(['../skills/*/SKILL.md', '!../skills/lou
 const references = import.meta.glob<string>('../skills/loupe/references/*.md', { query: '?raw', import: 'default', eager: true });
 const drawing = import.meta.glob<string>('../../icons/skills/parchment-icons/SKILL.md', { query: '?raw', import: 'default', eager: true });
 const scripts = import.meta.glob<string>('../../icons/skills/parchment-icons/scripts/*', { query: '?raw', import: 'default', eager: true });
+// The same scripts as the build highlighted them (highlighted.mjs)
+const highlightedScripts = import.meta.glob<string>('../../icons/skills/parchment-icons/scripts/*', { query: '?highlighted=js', import: 'default', eager: true });
 
 // The frontmatter is for the agent that loads it, and the title is the page's own, so the page leaves both out
 const body = (source: string) => source.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^\s*# .*\n/, '');
@@ -59,8 +60,7 @@ const order = [...covers.keys()];
 const pages: Record<string, string> = Object.fromEntries(Object.entries(references).map(([path, source]) => [idOf(path), source]));
 
 // A script a skill carries, to copy as the skill says to
-function Script({ name, code }: { name: string; code: string }) {
-	const highlighted = useHighlight(code, { language: 'js' });
+function Script({ name, code, highlighted }: { name: string; code: string; highlighted?: string }) {
 	return <Code className="w-full" code={code} html={highlighted} title={`scripts/${name}`} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />;
 }
 
@@ -68,7 +68,7 @@ function Scripts() {
 	return (
 		<div className="flex w-full flex-col gap-4">
 			{Object.entries(scripts).map(([path, code]) => (
-				<Script key={path} name={fileOf(path)} code={code} />
+				<Script key={path} name={fileOf(path)} code={code} highlighted={highlightedScripts[path]} />
 			))}
 		</div>
 	);

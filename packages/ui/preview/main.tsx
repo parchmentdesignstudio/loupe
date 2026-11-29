@@ -6,7 +6,6 @@ import { Icon } from '@parchment/icons/react';
 import manifest from '../../../package.json?raw';
 import {
 	Button,
-	Code,
 	Link,
 	NavigationTree,
 	NavigationTreeItem,
@@ -26,7 +25,8 @@ import { screenAt } from './screens/index.js';
 import { type Entry, areas, blocks, categoryId, library } from './stories.js';
 import { drawingSkill, loupeSkill, skillPages, uiSkills } from './skills.js';
 import { useBuilt } from './built.js';
-import { highlight, useHighlight } from '../src/shiki.js';
+import { LiveCode, Snippet } from './code-block.js';
+import { usageOf } from './snippets.js';
 
 
 // The gallery of evals is a page few visits open, so it's fetched when one does
@@ -346,21 +346,20 @@ function Part({ name, children }: { name: string; children: ReactNode }) {
 	);
 }
 
-// What the page's playground builds, highlighted, and following it as its controls change
+// What the page's playground builds, highlighted in the browser as it follows the playground's controls
 function Built() {
 	const code = useBuilt();
-	const html = useHighlight(code ?? '', { language: 'tsx' });
 	return code ? (
 		<Part name="Component">
-			<Code code={code} html={html} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />
+			<LiveCode code={code} highlight={{ language: 'tsx' }} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />
 		</Part>
 	) : null;
 }
 
-// The page's import line, or how to use what it shows, as a block like the Component one below it
+// The page's import line, or how to use what it shows, as a block like the Component one below it, highlighted as the
+// preview built
 function Usage({ code }: { code: string }) {
-	const html = useHighlight(code, { language: 'tsx' });
-	return <Code code={code} html={html} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />;
+	return <Snippet code={code} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />;
 }
 
 // The page's name and what it is, above the stories, so the columns beside them start level with the first
@@ -371,7 +370,7 @@ function Title({ entry }: { entry?: Entry }) {
 			<p className="text-pretty text-muted">{entry.description}</p>
 			{(entry.exports || entry.usage) && (
 				<Part name="Import">
-					<Usage code={entry.exports ? `import { ${entry.exports.join(', ')} } from '@parchment/ui'` : (entry.usage ?? '')} />
+					<Usage code={usageOf(entry)} />
 				</Part>
 			)}
 			<Built />
@@ -565,11 +564,6 @@ void preloadPage(read())
 			</StrictMode>,
 		),
 	);
-
-// Shiki and its TSX grammar, which highlight only imports when it's first called, loaded once the page is idle, so the
-// first Code block to need them doesn't wait. Safari has no requestIdleCallback, so it waits a moment instead
-const whenIdle = (task: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(task) : setTimeout(task, 1000));
-whenIdle(() => void highlight('', { language: 'tsx' }));
 
 // Compose is on the page in development, from its Vite plugin, and says what it can do. Listing that in search opens
 // it from ⌘K, with no button of its own on the page

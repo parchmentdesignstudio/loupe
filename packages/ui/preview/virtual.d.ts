@@ -12,3 +12,8 @@ declare module 'virtual:highlighted-code' {
 	const highlighted: Partial<Record<string, string>>;
 	export default highlighted;
 }
+declare module 'virtual:highlighted-snippets' {
+	/** Each page's import line and the Code card's sample as Shiki's HTML, by snippetKey */
+	const highlighted: Partial<Record<string, string>>;
+	export default highlighted;
+}

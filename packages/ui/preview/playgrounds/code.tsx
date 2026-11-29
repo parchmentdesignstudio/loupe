@@ -1,7 +1,7 @@
 import { Icon } from '@parchment/icons/react';
 import { Code, type CodeTheme } from '../../src/index.js';
-import { useHighlight } from '../../src/shiki.js';
 import highlighted from 'virtual:highlighted-code';
+import { LiveCode } from '../code-block.js';
 import { type Sample, highlightKey, languages, mark, markings, samples } from './code-samples.js';
 import { Choice, ControlGroup, Playground, SwitchControl, TextControl, pick, useRemembered } from '../playground.js';
 
@@ -18,9 +18,9 @@ export function CodePlayground() {
 	const [isCopyable, setCopyable] = useRemembered('isCopyable', true);
 	const [marking, setMarking] = useRemembered('marking', 'none', markings);
 	const { code, meta } = mark(language, marking);
-	const live = useHighlight(code, { language, lineNumbers: hasLineNumbers, meta });
 	// Highlighted when the preview was built, so it shows at once, or in the browser for anything the build didn't
-	const html = highlighted[highlightKey(language, marking, hasLineNumbers)] ?? live;
+	const html = highlighted[highlightKey(language, marking, hasLineNumbers)];
+	const props = { code, title: title || undefined, theme, isCopyable, copyIcon: <Icon name="square-on-square" />, copiedIcon: <Icon name="checkmark" />, className: 'w-full max-w-160' };
 	const choose = (next: Sample) => {
 		setLanguage(next);
 		setTitle(samples[next].title);
@@ -58,7 +58,7 @@ export function CodePlayground() {
 			preview={<Choice label="Theme" options={themes} labels={names} value={theme} onChange={setTheme} />}
 		>
 			<div className="flex w-full justify-center">
-				<Code code={code} html={html} title={title || undefined} theme={theme} isCopyable={isCopyable} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} className="w-full max-w-160" />
+				{html ? <Code {...props} html={html} /> : <LiveCode {...props} highlight={{ language, lineNumbers: hasLineNumbers, meta }} />}
 			</div>
 		</Playground>
 	);
