@@ -1,9 +1,21 @@
 import { Icon } from '@parchment/icons/react';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Choice, ControlGroup, SwitchControl } from './controls.js';
-import { ShadowSettings } from './shadows.js';
-import { ThemeSettings } from './theme.js';
+import { lazily } from './lazily.js';
 import { type Appearance as Scheme, DialogHeading, Drawer, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger, useAppearance, useOnOffLabels } from '../src/index.js';
+
+// The theme and shadow panels read the brand's CSS, and the theme's draws a colour picker, so each is fetched when it's
+// first shown
+const ThemeSettings = lazily(() => import('./theme.js'))('ThemeSettings');
+const ShadowSettings = lazily(() => import('./shadows.js'))('ShadowSettings');
+
+// A theme tried in the panel is put on as the page loads, from the CSS it was kept as. One kept before its CSS was is
+// worked out by the panel itself, which is fetched for it
+try {
+	const css = localStorage.getItem('theme-css');
+	if (css && !document.getElementById('loupe-theme')) document.head.append(Object.assign(document.createElement('style'), { id: 'loupe-theme', textContent: css }));
+	else if (!css && localStorage.getItem('theme')) void import('./theme.js');
+} catch {}
 
 // Kept between visits where the browser lets it, and forgotten quietly where it doesn't
 export function remembered<T extends string>(key: string, fallback: T): T {
@@ -123,8 +135,10 @@ export function SettingsPanels() {
 				))}
 			</ToggleButtonGroup>
 			{panel === 'customisation' && <Customisation />}
-			{panel === 'theme' && <ThemeSettings />}
-			{panel === 'shadows' && <ShadowSettings />}
+			<Suspense fallback={null}>
+				{panel === 'theme' && <ThemeSettings />}
+				{panel === 'shadows' && <ShadowSettings />}
+			</Suspense>
 		</div>
 	);
 }
