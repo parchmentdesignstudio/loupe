@@ -20,8 +20,6 @@ import { Contents, ContentsMenu, type Heading } from './contents.js';
 import { lazily } from './lazily.js';
 import { Lockup, ParchmentLogo } from './logo.js';
 import { pages as searchPages } from './search.js';
-import { ChatDrawer } from './assistant.js';
-import { useConversation } from './blocks/chat.js';
 import { SettingsDrawer, SettingsPanels, remember, remembered } from './settings.js';
 import { forward, href, pageAt } from './routes.js';
 import { screenAt } from './screens/index.js';
@@ -251,8 +249,10 @@ function SidebarIcon({ isOpen, isPressed }: { isOpen: boolean; isPressed: boolea
 	);
 }
 
-// Claude, while the preview runs locally, as the key stays on the server
+// Claude, while the preview runs locally, as the key stays on the server. Its drawer, with the conversation in it, is
+// fetched only there, so the published preview never loads the chat or the views Claude draws
 const hasClaude = import.meta.env.DEV;
+const ChatDrawer = lazily(() => import('./assistant.js'))('ChatDrawer');
 
 /** Opens or closes the chat with Claude, marked expanded while it's open */
 function ChatButton({ isOpen, onToggle, tooltip }: { isOpen: boolean; onToggle: () => void; tooltip?: boolean }) {
@@ -431,7 +431,6 @@ function Preview({ asked }: { asked: string }) {
 	const scroller = useRef<HTMLElement>(null);
 	const [isOpen, setOpen] = useState(() => remembered<string>('settings', 'closed') === 'open');
 	const [isChatting, setChatting] = useState(() => hasClaude && !isOpen && remembered<string>('chat', 'closed') === 'open');
-	const conversation = useConversation('claude');
 	const [isSearching, setSearching] = useState(false);
 	const search = () => setSearching(true);
 
@@ -498,7 +497,11 @@ function Preview({ asked }: { asked: string }) {
 				aside={
 					<>
 						<SettingsDrawer isOpen={isOpen} onOpenChange={openSettings} />
-						{hasClaude && <ChatDrawer isOpen={isChatting} onOpenChange={openChat} conversation={conversation} />}
+						{hasClaude && (
+							<Suspense fallback={null}>
+								<ChatDrawer isOpen={isChatting} onOpenChange={openChat} />
+							</Suspense>
+						)}
 					</>
 				}
 				current={address}

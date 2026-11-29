@@ -1,13 +1,13 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { resizePushDrawer } from '../src/Drawer.js';
 import { Drawer } from '../src/index.js';
-import { Chat, type Conversation } from './blocks/chat.js';
+import { Chat, useConversation } from './blocks/chat.js';
 
 // Claude, as Ask Loupe, in a drawer at the card's end, as the settings are, so what it's asked about stays in view beside it. Wide
-// enough for a table it draws. The conversation is kept by the page, so it carries on however often it's closed. Below
-// md, as a pushing drawer becomes one, it slides over the page instead, in the card's colour and bleed rather than an
-// overlay's, so what it draws sits on the surface it would in the page. Only while the preview runs locally, as the key
-// stays on the server
+// enough for a table it draws. The conversation is kept by the drawer, which stays on the page while it's closed, so it carries
+// on however often it's closed. Below md, as a pushing drawer becomes one, it slides over the page instead, in the card's
+// colour and bleed rather than an overlay's, so what it draws sits on the surface it would in the page. Only while the
+// preview runs locally, as the key stays on the server
 const wide = '(min-width: 48rem)';
 const subscribe = (onChange: () => void) => {
 	const list = matchMedia(wide);
@@ -15,7 +15,8 @@ const subscribe = (onChange: () => void) => {
 	return () => list.removeEventListener('change', onChange);
 };
 
-export function ChatDrawer({ isOpen, onOpenChange, conversation }: { isOpen: boolean; onOpenChange: (isOpen: boolean) => void; conversation: Conversation }) {
+export function ChatDrawer({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isOpen: boolean) => void }) {
+	const conversation = useConversation('claude');
 	// Expanded, it takes more of the card for a view with more to it. Below md it already fills the screen, so there's
 	// nothing to expand
 	const isWide = useSyncExternalStore(subscribe, () => matchMedia(wide).matches, () => true);
