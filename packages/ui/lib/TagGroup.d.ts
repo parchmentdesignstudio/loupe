@@ -23,14 +23,12 @@ export declare const tag: import("tailwind-variants").TVReturnType<{
     };
 }, undefined, "inline-flex max-w-full cursor-default items-center gap-1 rounded-(--tag-radius) bg-bleed/8 px-(--tag-padding-x) py-(--tag-padding-y) font-(family-name:--typeface-body) text-label leading-4 text-ink transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none", {
     isFocusVisible: {
-        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
-        false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
 /** A tag with its text as children. In a group with onRemove, it ends with a button to remove it */
 export declare function Tag(props: TagProps): import("react").JSX.Element;

@@ -21,78 +21,77 @@ export const toggleButtonGroup = tv({
             hug: '',
             fill: 'w-full',
         },
+        // Flat when disabled, as a button is. The well and the raise are only there when it's not, as their -none utilities
+        // come earlier in the CSS and would lose
         variant: {
-            well: 'bg-[light-dark(color-mix(in_oklab,var(--bleed)_8%,transparent),var(--color-raised))] [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))]',
-            raised: 'bg-raised [--edge:var(--chosen-edge)]',
-        },
-        isDisabled: {
-            false: '',
+            well: 'bg-[light-dark(color-mix(in_oklab,var(--bleed)_8%,transparent),var(--color-raised))] [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))] not-data-disabled:inset-shadow-well',
+            raised: 'bg-raised [--edge:var(--chosen-edge)] not-data-disabled:shadow-raised data-disabled:bg-bleed/8',
         },
     },
-    // Flat when disabled, as a button is. The well and the raise are only on false, as their -none utilities come earlier
-    // in the CSS and would lose
-    compoundVariants: [
-        { variant: 'well', isDisabled: false, class: 'inset-shadow-well' },
-        { variant: 'raised', isDisabled: false, class: 'shadow-raised' },
-        { variant: 'raised', isDisabled: true, class: 'bg-bleed/8' },
-    ],
 });
 // The divider sits in the middle of the gap before each button but the first. It goes from beside the chosen button
 // and the pressed one, as the fill marks those edges already, from beside the hovered one where hovering fills it, and
-// from beside the focused one, where it would stand between the button and its ring
+// from beside the focused one, where it would stand between the button and its ring. As the hover and the ring do, it
+// goes for the browser's own :hover and :focus-visible until React Aria hydrates
 const divider = [
     'before:pointer-events-none before:absolute before:inset-y-1 before:left-[calc(var(--gap)/-2-0.5px)] before:w-px before:rounded-full before:bg-(--divider) before:opacity-0 before:transition-opacity before:duration-fast motion-reduce:before:transition-none',
     'group-data-[orientation=vertical]/toggle:before:inset-x-3 group-data-[orientation=vertical]/toggle:before:inset-y-auto group-data-[orientation=vertical]/toggle:before:top-[calc(var(--gap)/-2-0.5px)] group-data-[orientation=vertical]/toggle:before:h-px group-data-[orientation=vertical]/toggle:before:w-auto',
     'group-data-[divided]/toggle:not-first:before:opacity-100',
     'data-[selected]:before:opacity-0! data-[pressed]:before:opacity-0! [[data-selected]+&]:before:opacity-0! [[data-pressed]+&]:before:opacity-0!',
     'data-[focus-visible]:before:opacity-0! [[data-focus-visible]+&]:before:opacity-0! data-[show-focus]:before:opacity-0! [[data-show-focus]+&]:before:opacity-0!',
+    'focus-visible:not-data-focused:before:opacity-0! [:focus-visible:not([data-focused])+&]:before:opacity-0!',
 ];
 // In a group, the ring 2px out crosses into the next button, whose fill would cover that side of it, so it's drawn on
 // a layer above the buttons. Raising the button itself would also raise the fill that slides into it, over the labels
-// it passes
-const ringAbove = 'outline-0 data-[show-focus]:outline-0 after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:outline-offset-2 after:outline-ink forced-colors:after:outline-[Highlight] data-[show-focus]:after:outline-2';
+// it passes. It shows as every control's ring does, for React Aria's data-focus-visible, or the browser's own
+// :focus-visible until React Aria hydrates
+const ringAbove = [
+    'outline-0 after:pointer-events-none after:absolute after:inset-0 after:z-1 after:rounded-[inherit] after:outline-offset-2 after:outline-ink forced-colors:after:outline-[Highlight]',
+    'data-[show-focus]:after:outline-2 data-focus-visible:after:outline-2 focus-visible:not-data-focused:after:outline-2',
+];
+// Its states are React Aria's data attributes, with the browser's own :hover standing in for an enabled one until React
+// Aria hydrates, as a button's does. Disabled, its text stays muted, so the ink of a chosen or hovered one is only for
+// one that isn't. In a group its ring is drawn above it, and on its own it's the ring every control has
 export const toggleButton = tv({
-    extend: focusRing,
-    base: 'relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] px-2.5 py-1 font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none',
+    base: [
+        'relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] px-2.5 py-1 font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none',
+        'data-selected:not-data-disabled:text-ink forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:not-data-disabled:text-[HighlightText]',
+        'data-hovered:not-data-selected:text-ink hover:enabled:not-data-selected:text-ink',
+        'forced-colors:data-disabled:text-[GrayText]',
+    ],
     variants: {
-        isSelected: {
-            true: 'text-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
-        },
-        isHovered: {
-            true: 'text-ink',
-        },
-        isDisabled: {
-            true: 'text-muted forced-colors:text-[GrayText]',
-        },
         // In a group, the track's inset adds to the padding, so text sits 12px in, or 10px when small, as on a button.
         // On its own, a toggle is a button's 32px
         isInGroup: {
-            false: 'px-3 py-1.5',
+            false: ['px-3 py-1.5', focusRing()],
+            true: [divider, ringAbove],
         },
         // In a well, a single choice has a fill that slides between the buttons, and several each fill as a raised button,
         // as a toggle on its own does. In a raised group a chosen one is tinted pink, with pink text: the brand board's pink
         // in the dark, and a darker one in the light so it reads on white. Disabled, either keeps a grey fill so it still
-        // shows as chosen
+        // shows as chosen. In a raised group, the hovered one sinks in the dark, to the panel's fill below the group's,
+        // rather than lift
         variant: {
             well: '',
-            raised: '',
+            raised: [
+                'data-selected:bg-(--chosen-tint) data-selected:not-data-disabled:text-(color:--toggle-button-group-raised-chosen-text,var(--color-on-chosen-tint)) data-selected:data-disabled:bg-bleed/12',
+                'data-hovered:not-data-selected:bg-[light-dark(color-mix(in_oklab,var(--bleed)_4%,transparent),var(--color-panel))] hover:enabled:not-data-selected:bg-[light-dark(color-mix(in_oklab,var(--bleed)_4%,transparent),var(--color-panel))]',
+            ],
         },
         hasIndicator: {
             false: '',
         },
     },
     compoundVariants: [
-        { variant: 'well', hasIndicator: false, isSelected: true, class: 'bg-(--chosen) shadow-raised [--edge:var(--chosen-edge)]' },
-        { variant: 'well', hasIndicator: false, isSelected: true, isDisabled: true, class: 'bg-bleed/12 shadow-none' },
-        { variant: 'raised', isSelected: true, class: 'bg-(--chosen-tint) text-(color:--toggle-button-group-raised-chosen-text,var(--color-on-chosen-tint))' },
-        { variant: 'raised', isSelected: true, isDisabled: true, class: 'bg-bleed/12 text-muted' },
-        { variant: 'well', hasIndicator: false, isSelected: false, isHovered: true, class: 'bg-bleed/4' },
-        // In a raised group, the hovered one sinks in the dark, to the panel's fill below the group's, rather than lift
-        { variant: 'raised', isSelected: false, isHovered: true, class: 'bg-[light-dark(color-mix(in_oklab,var(--bleed)_4%,transparent),var(--color-panel))]' },
-        { hasIndicator: false, isInGroup: true, class: 'data-[hovered]:before:opacity-0! [[data-hovered]+&]:before:opacity-0!' },
-        { isInGroup: true, class: divider },
-        { isInGroup: true, class: ringAbove },
-        { isInGroup: true, isFocusVisible: true, class: 'after:outline-2' },
+        {
+            variant: 'well',
+            hasIndicator: false,
+            class: [
+                'data-selected:bg-(--chosen) data-selected:shadow-raised data-selected:[--edge:var(--chosen-edge)] data-selected:data-disabled:bg-bleed/12 data-selected:data-disabled:shadow-none',
+                'data-hovered:not-data-selected:bg-bleed/4 hover:enabled:not-data-selected:bg-bleed/4',
+            ],
+        },
+        { hasIndicator: false, isInGroup: true, class: 'data-[hovered]:before:opacity-0! [[data-hovered]+&]:before:opacity-0! hover:enabled:before:opacity-0! [:hover:enabled+&]:before:opacity-0!' },
     ],
 });
 // React Aria moves the fill to the chosen button by its translate and size, so those are what transition. Flat in a
@@ -123,12 +122,12 @@ function Fill() {
 const gaps = { 0: '[--gap:0px]', 1: '[--gap:1px]', 2: '[--gap:2px]', 4: '[--gap:4px]' };
 /** A segmented control: a few toggle buttons side by side. With one choice, the default, one always stays chosen, and in a well a fill slides to it */
 export function ToggleButtonGroup({ size = 'medium', selectionMode = 'single', disallowEmptySelection = selectionMode === 'single', gap = 2, hasDividers = true, variant = selectionMode === 'multiple' ? 'raised' : 'well', width = 'hug', ...props }) {
-    return (_jsx(VariantContext, { value: variant, children: _jsx(AriaToggleButtonGroup, { "data-size": size, "data-divided": hasDividers || undefined, "data-width": width, selectionMode: selectionMode, disallowEmptySelection: disallowEmptySelection, ...props, className: composeRenderProps(props.className, (className, state) => toggleButtonGroup({ ...state, variant, width, className: [gaps[gap], className] })) }) }));
+    return (_jsx(VariantContext, { value: variant, children: _jsx(AriaToggleButtonGroup, { "data-size": size, "data-divided": hasDividers || undefined, "data-width": width, selectionMode: selectionMode, disallowEmptySelection: disallowEmptySelection, ...props, className: composeRenderProps(props.className, (className) => toggleButtonGroup({ variant, width, className: [gaps[gap], className] })) }) }));
 }
 /** One button in a ToggleButtonGroup, where it needs an id, or a toggle on its own */
 export function ToggleButton(props) {
     const group = useContext(ToggleGroupStateContext);
     const variant = useContext(VariantContext);
     const hasIndicator = group?.selectionMode === 'single' && variant === 'well';
-    return (_jsx(AriaToggleButton, { ...props, className: composeRenderProps(props.className, (className, state) => toggleButton({ ...state, isInGroup: group != null, variant, hasIndicator, className })), children: composeRenderProps(props.children, (children) => (_jsxs(_Fragment, { children: [hasIndicator && _jsx(Fill, {}), children] }))) }));
+    return (_jsx(AriaToggleButton, { ...props, className: composeRenderProps(props.className, (className) => toggleButton({ isInGroup: group != null, variant, hasIndicator, className })), children: composeRenderProps(props.children, (children) => (_jsxs(_Fragment, { children: [hasIndicator && _jsx(Fill, {}), children] }))) }));
 }

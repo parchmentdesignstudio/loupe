@@ -6,26 +6,15 @@ export declare const chip: import("tailwind-variants").TVReturnType<{
         medium: string;
         large: string;
     };
-    isHovered: {
-        true: string;
-    };
-    isPressed: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-}, undefined, "relative inline-flex cursor-default after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 items-center bg-(--chip-fill,var(--color-raised)) text-(color:--chip-text,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--chip-shadow)] transition-[scale,background-color,opacity] duration-fast ease-standard motion-reduce:transition-none", {
+}, undefined, string[], {
     isFocusVisible: {
-        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
-        false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
 export interface ChipProps extends AriaButtonProps {
     /** Small is 20px tall and medium 24px, for a value in a table or a line of text. Large, 32px, is a reply to tap */
     size?: 'small' | 'medium' | 'large';

@@ -19,15 +19,13 @@ export declare const checkboxBox: import("tailwind-variants").TVReturnType<{
     };
 }, undefined, "my-[calc((1lh-1rem)/2)] flex size-4 shrink-0 items-center justify-center rounded-(--checkbox-radius) bg-(--checkbox-fill,var(--color-raised)) text-(color:--checkbox-mark,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--checkbox-shadow)] transition-[scale] duration-fast ease-standard forced-colors:border forced-colors:border-[ButtonText] motion-reduce:transition-none [[data-show-focus]>&]:outline-2", {
     isFocusVisible: {
-        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
-        false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
 /** A checkbox with its label as children. isIndeterminate shows a dash, for a parent of others that are mixed */
 export type { CheckboxProps };
 export declare function Checkbox(props: CheckboxProps): import("react").JSX.Element;

@@ -14,41 +14,20 @@ export declare const toggleButtonGroup: import("tailwind-variants").TVReturnType
         well: string;
         raised: string;
     };
-    isDisabled: {
-        false: string;
-    };
 }, undefined, "group/toggle isolate inline-flex w-fit gap-(--gap) rounded-(--toggle-button-group-radius) p-(--inset) [--divider:light-dark(color-mix(in_oklab,var(--bleed)_14%,transparent),color-mix(in_oklab,white_10%,transparent))] [--chosen-tint:var(--toggle-button-group-raised-chosen-fill,var(--color-chosen-tint))] [--chosen-edge:light-dark(color-mix(in_oklab,var(--bleed)_16%,transparent),var(--dark-edge))] [--chosen:var(--toggle-button-group-chosen-fill,var(--color-chosen))] [--inset:var(--toggle-button-group-inset)] forced-colors:border forced-colors:border-[ButtonBorder]", undefined, undefined, undefined>;
 export declare const toggleButton: import("tailwind-variants").TVReturnType<{
-    isSelected: {
-        true: string;
-    };
-    isHovered: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
     isInGroup: {
-        false: string;
+        false: string[];
+        true: string[][];
     };
     variant: {
         well: string;
-        raised: string;
+        raised: string[];
     };
     hasIndicator: {
         false: string;
     };
-}, undefined, "relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] px-2.5 py-1 font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none", {
-    isFocusVisible: {
-        false: string;
-        true: string;
-    };
-}, undefined, import("tailwind-variants").TVReturnType<{
-    isFocusVisible: {
-        false: string;
-        true: string;
-    };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, string[], undefined, undefined, undefined>;
 export interface ToggleButtonGroupProps extends AriaToggleButtonGroupProps {
     /** 32px tall, or 28px when small, like a button */
     size?: Size;

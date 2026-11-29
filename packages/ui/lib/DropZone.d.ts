@@ -18,15 +18,13 @@ export declare const dropZone: import("tailwind-variants").TVReturnType<{
     };
 }, undefined, "relative", {
     isFocusVisible: {
-        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
-        false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
 export interface DropZoneProps extends AriaDropZoneProps {
     /** Dashed, a box that says it takes files, or quiet, for a panel or canvas that shows it's taking them only as they're dragged over */
     variant?: 'dashed' | 'quiet';

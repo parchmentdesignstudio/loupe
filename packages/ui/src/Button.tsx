@@ -5,8 +5,11 @@ import type { VariantProps } from 'tailwind-variants';
 import { ProgressCircle } from './ProgressBar.js';
 import { focusRing, tv } from './tv.js';
 
-// The states are React Aria's render props, so each variant is named for the one it answers to. The fill sits on a
-// ::before. Secondary insets it 1px so the root's background is a faux border; primary and quiet fill the whole button
+// Each state is styled by the data attribute React Aria sets for it, such as data-hovered, so the classes are the same
+// whatever state the button is in, and a page rendered on a server has them all. Until React Aria hydrates, the browser's
+// own :hover stands in, on a button element that's enabled and not pending, as React Aria doesn't hover those, and a
+// message's bubble, a div with a button's face, stays still. A press is React Aria's alone, as :active stays on a press
+// dragged off the button, which React Aria lets go of. The fill sits on a ::before. Secondary insets it 1px so the root's background is a faux border; primary and quiet fill the whole button
 // and take their edge from a shadow. Either way every variant is the same size, with a border or without, unless a brand
 // gives a filled variant a tray: --button-primary-tray, or quiet's or danger's, sets it in a gap round the fill, as a well
 // with a face sitting in it. The button grows by it, so the label keeps its room, and --button-radius stays the face's.
@@ -18,6 +21,8 @@ export const button = tv({
 		// What's inside presses in as one, so the button's edge and shadow stay where they are
 		'*:transition-[scale] *:duration-fast *:ease-standard motion-reduce:*:transition-none',
 		'before:absolute before:inset-px before:-z-1 before:rounded-[calc(var(--button-radius)-1px)] before:transition-[background-color,box-shadow] before:duration-fast before:ease-standard motion-reduce:before:transition-none',
+		'data-pressed:*:scale-(--button-press-scale)',
+		'data-disabled:text-muted forced-colors:data-disabled:border-[GrayText] forced-colors:data-disabled:text-[GrayText]',
 	],
 	variants: {
 		// Primary is marigold, the brand's yellow, for what a page leads with. On a marigold ground it nearly blends in, and its
@@ -32,16 +37,21 @@ export const button = tv({
 				'[--fill:var(--button-primary-fill,var(--color-primary))] [--tray:var(--button-primary-tray,0px)]',
 				'[--rim:oklch(from_var(--fill)_calc(l*var(--button-filled-rim))_c_calc(h-16))]',
 				'shadow-button-primary before:shadow-button-primary-bevel',
+				'data-hovered:shadow-button-primary-lifted hover:enabled:not-data-pending:shadow-button-primary-lifted',
 			],
 			// In the dark, surface's fill and the dark edge, as a chosen toggle has, so it stands clear of the panel and of outline.
 			// There the edge is half a pixel, as a field's is, since a full pixel of dark makes the button look a pixel smaller
-			secondary:
+			secondary: [
 				'bg-[light-dark(var(--color-raised),var(--color-surface))] text-ink shadow-button [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),transparent)] [--fine-edge:light-dark(transparent,var(--dark-edge))] before:bg-[light-dark(var(--color-raised),var(--color-surface))]',
+				'data-hovered:shadow-button-lifted data-hovered:bg-linear-to-r data-hovered:from-bleed/4 data-hovered:to-bleed/4 data-hovered:before:bg-linear-to-r data-hovered:before:from-bleed/4 data-hovered:before:to-bleed/4',
+				'hover:enabled:not-data-pending:shadow-button-lifted hover:enabled:not-data-pending:bg-linear-to-r hover:enabled:not-data-pending:from-bleed/4 hover:enabled:not-data-pending:to-bleed/4 hover:enabled:not-data-pending:before:bg-linear-to-r hover:enabled:not-data-pending:before:from-bleed/4 hover:enabled:not-data-pending:before:to-bleed/4',
+			],
 			quiet: [
 				'text-(color:--button-quiet-text,var(--color-on-quiet))',
 				'[--fill:var(--button-quiet-fill,var(--color-quiet))] [--tray:var(--button-quiet-tray,0px)]',
 				'[--rim:oklch(from_var(--fill)_calc(l*var(--button-filled-rim))_calc(c*0.84)_h)]',
 				'shadow-button-quiet before:shadow-button-quiet-bevel',
+				'data-hovered:shadow-button-quiet-lifted hover:enabled:not-data-pending:shadow-button-quiet-lifted',
 			],
 			// For an action that destroys something. Red in both themes, as the danger token turns light in the dark
 			danger: [
@@ -50,10 +60,11 @@ export const button = tv({
 				'[--rim:oklch(from_var(--fill)_calc(l*var(--button-filled-rim))_c_h)]',
 				'shadow-button-danger before:shadow-button-danger-bevel',
 				'[--top-line-strength:var(--button-danger-top-line-dark-strength)] [--bottom-line-strength:var(--button-danger-bottom-line-dark-strength)]',
+				'data-hovered:shadow-button-danger-lifted hover:enabled:not-data-pending:shadow-button-danger-lifted',
 			],
 			// Fainter in the dark, where secondary's lighter fill would otherwise be all that tells them apart
-			outline: 'text-ink shadow-[0_0_0_1px_var(--edge)] [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),color-mix(in_oklab,var(--bleed)_8%,transparent))]',
-			ghost: 'text-ink',
+			outline: 'text-ink shadow-[0_0_0_1px_var(--edge)] [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),color-mix(in_oklab,var(--bleed)_8%,transparent))] data-hovered:bg-bleed/4 hover:enabled:not-data-pending:bg-bleed/4',
+			ghost: 'text-ink data-hovered:bg-bleed/4 hover:enabled:not-data-pending:bg-bleed/4',
 		},
 		// Rounded corners, from --button-radius, or full: a pill round a label and a circle round an icon
 		shape: {
@@ -66,15 +77,6 @@ export const button = tv({
 		size: {
 			medium: 'px-[calc(var(--button-padding-x)+var(--tray))] py-[calc(var(--button-padding-y)+var(--tray))]',
 			small: 'px-[calc(var(--button-small-padding-x)+var(--tray))] py-[calc(var(--button-small-padding-y)+var(--tray))]',
-		},
-		isHovered: {
-			true: '',
-		},
-		isPressed: {
-			true: '*:scale-(--button-press-scale)',
-		},
-		isDisabled: {
-			true: 'text-muted forced-colors:border-[GrayText] forced-colors:text-[GrayText]',
 		},
 	},
 	compoundVariants: [
@@ -108,28 +110,24 @@ export const button = tv({
 		// With a tray, the button's corners are the face's plus the tray, so the two curves run side by side. A full button's
 		// face inherits its rounding, which stays round
 		{ variant: ['primary', 'quiet', 'danger'], shape: 'rounded', class: 'rounded-[calc(var(--button-radius)+var(--tray))] before:rounded-(--button-radius)' },
+		// Hovered, the gradient lightens, unless it's pressed as well, when the press flattens it
 		{
 			variant: ['primary', 'quiet', 'danger'],
-			isHovered: true,
 			class: [
-				'before:from-[color-mix(in_oklab,var(--fill),white_calc(var(--button-filled-hover-light)+var(--button-filled-light)))]',
-				'before:to-[color-mix(in_oklab,var(--fill),white_var(--button-filled-hover-light))]',
+				'data-hovered:not-data-pressed:before:from-[color-mix(in_oklab,var(--fill),white_calc(var(--button-filled-hover-light)+var(--button-filled-light)))]',
+				'data-hovered:not-data-pressed:before:to-[color-mix(in_oklab,var(--fill),white_var(--button-filled-hover-light))]',
+				'hover:enabled:not-data-pending:not-data-pressed:before:from-[color-mix(in_oklab,var(--fill),white_calc(var(--button-filled-hover-light)+var(--button-filled-light)))]',
+				'hover:enabled:not-data-pending:not-data-pressed:before:to-[color-mix(in_oklab,var(--fill),white_var(--button-filled-hover-light))]',
 			],
 		},
-		// Lifted: the contact shadow tightens, and two deeper layers join, as secondary's do
-		{ variant: 'primary', isHovered: true, class: 'shadow-button-primary-lifted' },
-		{ variant: 'quiet', isHovered: true, class: 'shadow-button-quiet-lifted' },
-		{ variant: 'danger', isHovered: true, class: 'shadow-button-danger-lifted' },
-		{ variant: 'secondary', isHovered: true, class: 'shadow-button-lifted bg-linear-to-r from-bleed/4 to-bleed/4 before:bg-linear-to-r before:from-bleed/4 before:to-bleed/4' },
-		{ variant: ['outline', 'ghost'], isHovered: true, class: 'bg-bleed/4' },
-		// Hovered, a raised button lifts a little, as --shadow-button-lifted. Pressed, it sits down: the shadow goes, leaving
-		// the edge ring, and primary and quiet lose their inner line and bevel as their fill flattens.
-		// After the hovers, so it wins while both are true
-		{ variant: ['primary', 'secondary', 'quiet', 'danger'], isPressed: true, class: '[--shadow-raised-color:transparent]' },
-		{ variant: ['primary', 'quiet', 'danger'], isPressed: true, class: 'before:from-(color:--fill) before:to-(color:--fill) before:shadow-none' },
+		// Hovered, a raised button lifts a little, as --shadow-button-lifted, in each variant's own classes: the contact
+		// shadow tightens, and two deeper layers join. Pressed, it sits down: the shadow goes, leaving the edge ring, and
+		// primary and quiet lose their inner line and bevel as their fill flattens
+		{ variant: ['primary', 'secondary', 'quiet', 'danger'], class: 'data-pressed:[--shadow-raised-color:transparent]' },
+		{ variant: ['primary', 'quiet', 'danger'], class: 'data-pressed:before:from-(color:--fill) data-pressed:before:to-(color:--fill) data-pressed:before:shadow-none' },
 		// Disabled, a raised button goes flat and grey: the ::before goes, taking the fill, inner line and bevel with it,
 		// and so does the shadow. Outline keeps its line and ghost stays bare, both with muted text
-		{ variant: ['primary', 'secondary', 'quiet', 'danger'], isDisabled: true, class: 'bg-bleed/12 shadow-none before:content-none' },
+		{ variant: ['primary', 'secondary', 'quiet', 'danger'], class: 'data-disabled:bg-bleed/12 data-disabled:shadow-none data-disabled:before:content-none' },
 	],
 	defaultVariants: {
 		variant: 'primary',
@@ -171,7 +169,7 @@ export type ButtonVariant = NonNullable<ButtonProps['variant']>;
 
 export function Button({ variant, shape, size, start, end, ...props }: ButtonProps) {
 	return (
-		<AriaButton {...props} className={composeRenderProps(props.className, (className, state) => button({ ...state, variant, shape, size, className }))}>
+		<AriaButton {...props} className={composeRenderProps(props.className, (className) => button({ variant, shape, size, className }))}>
 			{composeRenderProps(props.children, (children, { isPending }) => (
 				<>
 					<span className={isPending ? `${contents} ${pending}` : contents}>

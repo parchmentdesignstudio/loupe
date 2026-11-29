@@ -26,15 +26,13 @@ export declare const gridListItem: import("tailwind-variants").TVReturnType<{
     };
 }, undefined, "group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none", {
     isFocusVisible: {
-        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
-        false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
 export interface GridListProps<T> extends AriaGridListProps<T> {
     /** Stack lays the items out as rows, and grid as tiles that wrap. Give the list a className to set its own columns */
     layout?: Layout;

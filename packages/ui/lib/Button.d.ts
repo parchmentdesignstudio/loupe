@@ -4,7 +4,7 @@ import type { VariantProps } from 'tailwind-variants';
 export declare const button: import("tailwind-variants").TVReturnType<{
     variant: {
         primary: string[];
-        secondary: string;
+        secondary: string[];
         quiet: string[];
         danger: string[];
         outline: string;
@@ -18,26 +18,15 @@ export declare const button: import("tailwind-variants").TVReturnType<{
         medium: string;
         small: string;
     };
-    isHovered: {
-        true: string;
-    };
-    isPressed: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
 }, undefined, string[], {
     isFocusVisible: {
-        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
-        false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
 export interface ButtonProps extends AriaButtonProps, Pick<VariantProps<typeof button>, 'variant' | 'shape' | 'size'> {
     /** An icon before the label, on the left in a left-to-right language */
     start?: ReactNode;

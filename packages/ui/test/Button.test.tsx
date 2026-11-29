@@ -20,11 +20,12 @@ describe('Button', () => {
 		render(<Button>Schedule call</Button>);
 		const button = screen.getByRole('button');
 		await user.click(button);
-		expect(button.className).toContain('outline-0');
+		expect(button.hasAttribute('data-focus-visible')).toBe(false);
+		expect(button.className.split(' ')).toContain('outline-0');
 		await user.tab();
 		await user.tab({ shift: true });
 		expect(button.hasAttribute('data-focus-visible')).toBe(true);
-		expect(button.className).toContain('outline-2');
+		expect(button.className.split(' ')).toContain('data-focus-visible:outline-2');
 	});
 
 	it('takes no presses when disabled', async () => {
@@ -37,10 +38,12 @@ describe('Button', () => {
 		);
 		await user.click(screen.getByRole('button'));
 		expect(onPress).not.toHaveBeenCalled();
-		const { className } = screen.getByRole('button');
-		expect(className).toContain('text-muted');
-		expect(className).toContain('shadow-none');
-		expect(className).not.toContain('opacity-40');
+		const button = screen.getByRole('button');
+		expect(button.hasAttribute('data-disabled')).toBe(true);
+		const classes = button.className.split(' ');
+		expect(classes).toContain('data-disabled:text-muted');
+		expect(classes).toContain('data-disabled:shadow-none');
+		expect(button.className).not.toContain('opacity-40');
 	});
 
 	it('merges a className over its own classes, as a string or a function of its state', () => {
