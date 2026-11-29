@@ -14,7 +14,7 @@ const composer = tv({
         // React Aria's data-focus-within or the browser's own :focus-within, which are the same, and goes flat when
         // disabled
         group: [
-            'flex flex-wrap items-end gap-x-2 rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) py-1 pr-2.5 pl-(--field-padding-x) shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
+            'flex flex-wrap items-end gap-x-2 rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) py-1 pr-2.5 pl-(--field-padding-x) shadow-field [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
             'outline-0 data-focus-within:outline-2 focus-within:outline-2 data-disabled:bg-bleed/12 data-disabled:shadow-none',
         ],
         // One line to begin with, growing with what's written up to about six, then it scrolls

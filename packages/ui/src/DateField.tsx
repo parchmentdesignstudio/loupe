@@ -8,7 +8,7 @@ import { composeClassName, tv } from './tv.js';
 // rings while focus is in it, and answers to the states React Aria sets on it, as a combo box's box does
 export const dateInput = tv({
 	base: [
-		'flex w-full min-w-0 items-center rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] px-[calc(var(--field-padding-x)-2px)] py-(--field-padding-y) font-(family-name:--typeface-body) text-control text-(color:--field-text,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
+		'flex w-full min-w-0 items-center rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] px-[calc(var(--field-padding-x)-2px)] py-(--field-padding-y) font-(family-name:--typeface-body) text-control text-(color:--field-text,var(--color-ink)) shadow-field [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
 		readOnly,
 		'outline-0 data-focus-within:outline-2 focus-within:outline-2',
 		'data-invalid:outline-danger data-invalid:not-data-disabled:not-in-data-readonly:shadow-invalid',

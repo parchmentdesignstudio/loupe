@@ -52,7 +52,8 @@ conversation's history, is shown in place. `Composer` is the field and
 send button under them: Enter sends, Shift-Enter starts a line. Its `context` holds Chips for what the message is
 about, above the text, and its `actions` holds controls for how it's sent, such as a ghost Button opening a Menu of
 models, under the field. `Suggestions` holds `Suggestion`s to ask, with variants `starter` (before the first message)
-and `follow-up` (after a reply).
+and `follow-up` (after a reply). A follow-up starts with an arrow that hangs it off the reply, so put it close under
+the reply and give it no `icon` of its own.
 
 A person's `Message` takes a `variant` for its bubble: `tint` (the default), a tint of the ink that sits quietly on any
 surface; `secondary`, raised as a secondary button is; or `primary` or `quiet`, filled in the brand's colours as those

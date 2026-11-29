@@ -43,10 +43,12 @@ interface Sequence {
 	followUps?: string[];
 }
 
+// Olive is too dark to show on a dark row, so in the dark it's mixed halfway to the light olive
+const olive = 'light-dark(var(--color-olive-47), color-mix(in oklch, var(--color-olive-47), var(--color-olive-91)))';
 const starters: { question: string; icon: IconName; colour: string }[] = [
-	{ question: 'Which invoices are overdue?', icon: 'clock', colour: 'var(--color-orange-41)' },
-	{ question: 'How did we do last quarter?', icon: 'chart-bar', colour: 'var(--color-green-46)' },
-	{ question: 'Draft a reminder for a late client', icon: 'envelope', colour: 'var(--color-blue-56)' },
+	{ question: 'Which invoices are overdue?', icon: 'clock', colour: 'var(--color-marigold-83)' },
+	{ question: 'How did we do last quarter?', icon: 'chart-bar', colour: 'var(--color-apricot-73)' },
+	{ question: 'Draft a reminder for a late client', icon: 'envelope', colour: olive },
 ];
 
 const overdueView = `{
@@ -222,7 +224,7 @@ function Sidebar({ current }: { current: Sequence }) {
 					<Icon name="house" />
 				</Link>
 			</div>
-			<Button variant="secondary" start={<Icon name="note-text-badge-pencil" />} onPress={() => (location.hash = '#/screens/chat/overdue')} align="start">
+			<Button variant="secondary" start={<Icon name="plus" />} onPress={() => (location.hash = '#/screens/chat/overdue')} align="start">
 				New chat
 			</Button>
 			{/* In a folder, as the tree marks the current page only inside one */}
@@ -315,10 +317,15 @@ export function ChatScreen() {
 					<Stepper sequence={sequence} at={at} onStep={step} isPlaying={isPlaying} onPlay={play} />
 				</header>
 				<div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain">
-					<div className="mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 pt-8 pb-6 md:px-6">
+					{/* No padding at its foot: the composer's own, above its field, is the space under the last of it, the same as
+					    under the composer */}
+					<div className="mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 pt-8 md:px-6">
+						{/* At the foot, by the composer, where the conversation will start. The margin takes back the gap to the empty
+						    list after it, so it ends where a conversation's last message does */}
 						{isEmpty && (
-							<div className="my-auto flex flex-col gap-4">
-								<span className="grid size-12 place-items-center rounded-full bg-raised shadow-raised">
+							<div className="mt-auto -mb-6 flex flex-col gap-4">
+								{/* The 24px mark drawn at 32px, with its margin scaled to match, so its page still lines up with the text */}
+								<span className="flex [&>svg]:-ml-1 [&>svg]:size-8">
 									<ParchmentLogo size={24} />
 								</span>
 								<div className="flex flex-col gap-1">
@@ -340,7 +347,7 @@ export function ChatScreen() {
 							{sequence.render(at, next)}
 						</MessageList>
 						{isAnswered && (
-							<Suggestions key={`${sequence.id}-${at}`} aria-label="Follow-up questions" variant="follow-up" className="-mx-2">
+							<Suggestions key={`${sequence.id}-${at}`} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
 								{/* Each plays the conversation again, as there's no more of it written */}
 								{sequence.followUps!.map((question) => (
 									<Suggestion key={question} onPress={() => setState((now) => ({ ...now, at: 0, isPlaying: true }))}>
@@ -350,7 +357,7 @@ export function ChatScreen() {
 							</Suggestions>
 						)}
 					</div>
-					<div className="sticky bottom-0 mx-auto w-full max-w-160 px-4 pt-6 pb-4 before:absolute before:inset-0 before:-z-1 before:mask-[linear-gradient(transparent,black_60%)] before:backdrop-blur-sm md:px-6 md:pb-6">
+					<div className="sticky bottom-0 mx-auto w-full max-w-160 px-4 pt-4 pb-4 before:absolute before:inset-0 before:-z-1 before:mask-[linear-gradient(transparent,black_60%)] before:backdrop-blur-sm md:px-6 md:pt-6 md:pb-6">
 						<Composer aria-label="Your question" placeholder="Ask about your invoices" submitIcon={<Icon name="arrow-up" />} description="Enter sends, Shift-Enter starts a new line" onSubmit={() => step(at === last ? 0 : at + 1)} />
 					</div>
 				</div>

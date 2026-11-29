@@ -99,10 +99,17 @@
 	   The colours are the parts in :root, below, which is where to change how strong each is. A component can set its
 	   own, as a button sets its --edge. To change a part across the levels, change it in one and copy it to the rest.
 
-	   Raised is for fields, chips and checkboxes, with a half-pixel edge, a hint of depth */
+	   Raised is for chips and checkboxes, with a half-pixel edge, a hint of depth */
 	--shadow-raised:
 		inset 0 .5px 0 var(--toplight), inset 0 4px 6px -4px var(--glow), inset 0 -4px 6px -4px var(--shade),
 		inset 0 0 0 .5px var(--sheen), 0 0 0 .5px var(--edge),
+		0 1px 1px -1px var(--shadow-raised-color), 0 1px 3px -1.5px var(--shadow-raised-color), 0 2px 4px -2px var(--shadow-raised-color);
+	/* A field: raised, with a secondary button's edge, a full pixel in the light and half of one in the dark, so a field
+	   beside a button, or under a row of them, is drawn with the same line. The brand sets the two edges' colours, each
+	   clear in the theme the other is for. Without them, it's a full pixel of the edge in both */
+	--shadow-field:
+		inset 0 .5px 0 var(--toplight), inset 0 4px 6px -4px var(--glow), inset 0 -4px 6px -4px var(--shade),
+		inset 0 0 0 .5px var(--sheen), 0 0 0 .5px var(--field-fine-edge, transparent), 0 0 0 1px var(--field-edge, var(--edge)),
 		0 1px 1px -1px var(--shadow-raised-color), 0 1px 3px -1.5px var(--shadow-raised-color), 0 2px 4px -2px var(--shadow-raised-color);
 	/* A panel or card: the rim and a raised shadow, without the light */
 	--shadow-panel:

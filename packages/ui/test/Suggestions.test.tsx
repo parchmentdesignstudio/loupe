@@ -4,6 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { Suggestion, Suggestions } from '../src/Suggestions.js';
 import { expectAccessible } from './accessible.js';
 
+// Whether a question's one arrow comes before its words
+function isBeforeText(name: string) {
+	const arrows = screen.getByRole('button', { name }).querySelectorAll('svg');
+	expect(arrows).toHaveLength(1);
+	return Boolean(arrows[0].compareDocumentPosition(screen.getByText(name)) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
 describe('Suggestions', () => {
 	it('groups questions, each a button named by its question', async () => {
 		const onPress = vi.fn();
@@ -26,5 +33,20 @@ describe('Suggestions', () => {
 			</Suggestions>,
 		);
 		expect(screen.getByRole('button', { name: 'Could it be vegan?' }).className).toContain('text-muted');
+	});
+
+	it('starts a follow-up with an arrow, and ends a starter with one', () => {
+		render(
+			<>
+				<Suggestions aria-label="Suggested questions">
+					<Suggestion>Plan a week of lunches</Suggestion>
+				</Suggestions>
+				<Suggestions aria-label="Follow-up questions" variant="follow-up">
+					<Suggestion>Could it be vegan?</Suggestion>
+				</Suggestions>
+			</>,
+		);
+		expect(isBeforeText('Could it be vegan?')).toBe(true);
+		expect(isBeforeText('Plan a week of lunches')).toBe(false);
 	});
 });

@@ -225,6 +225,10 @@ export colors = tokens {
   // the dark, which is the same black as the edge's dark side
   dark-edge: opacity(black, 32%),
   edge: opacity(bleed, 12%),
+  // A field's edge, which is a secondary button's: a full pixel of the edge in the light, and half a pixel of it in
+  // the dark, where a full pixel makes the box look a pixel smaller. Each is clear in the other theme
+  field-edge: edge,
+  field-fine-edge: opacity(black, 0%),
   // In the dark, a faint light line just inside the edge, and on controls a little more along the top, as if lit
   // from above. They're shadows, so they go when something is disabled or pressed flat
   sheen: opacity(black, 0%),

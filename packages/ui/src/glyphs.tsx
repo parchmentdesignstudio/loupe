@@ -33,6 +33,23 @@ export const TriangleDown = ({ className = 'size-4 shrink-0 fill-current' }: { c
 	</svg>
 );
 
+// From the icons package, as solid/16/arrow-turn-down-right
+export const ArrowTurnDownRight = ({ className = 'size-4 shrink-0 fill-current' }: { className?: string }) => (
+	<svg aria-hidden="true" viewBox="0 0 16 16" className={className}>
+		<rect width="1.5" height="7" x="2.75" y="2" rx=".5" />
+		<path d="M5.5 11.25A2.75 2.75 0 0 1 2.75 8.5h1.5c0 .69.56 1.25 1.25 1.25z" />
+		<rect width="8.45" height="1.5" x="5" y="9.75" rx=".5" />
+		<path d="m10.397 13.682-.354-.354a.5.5 0 0 1 0-.707l2.122-2.121-2.122-2.121a.5.5 0 0 1 0-.707l.354-.354a.5.5 0 0 1 .707 0l2.829 2.828a.5.5 0 0 1 0 .708l-2.829 2.828a.5.5 0 0 1-.707 0" />
+	</svg>
+);
+
+// The first two of the loops Scribble's pen writes, still, at a glyph's 16px
+export const ScribbleGlyph = ({ className = glyph }: { className?: string }) => (
+	<svg aria-hidden="true" viewBox="0 0 16 16" className={className}>
+		<path d="M1.5 13c3 0 6-9 3.5-9s-2 9 1.5 9c4 0 6-6 3.5-6s-2.5 6 2 6c1.2 0 2-.6 2.5-1.5" strokeLinecap="round" strokeLinejoin="round" />
+	</svg>
+);
+
 export const ChevronRight = ({ className = glyph }: { className?: string }) => (
 	<svg aria-hidden="true" viewBox="0 0 16 16" className={className}>
 		<path d="m6 4 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />

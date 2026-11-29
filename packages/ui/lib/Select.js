@@ -18,7 +18,7 @@ export const selectTrigger = tv({
     variants: {
         // As a text field's. Filled is already grey, so disabled goes lighter rather than darker
         variant: {
-            raised: 'bg-(--field-fill,var(--color-raised)) shadow-raised [--shadow-raised-color:var(--field-shadow)] data-disabled:bg-bleed/12',
+            raised: 'bg-(--field-fill,var(--color-raised)) shadow-field [--shadow-raised-color:var(--field-shadow)] data-disabled:bg-bleed/12',
             filled: 'bg-bleed/8 shadow-none data-disabled:bg-bleed/4',
         },
         size: {

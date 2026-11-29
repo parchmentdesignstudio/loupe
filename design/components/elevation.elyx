@@ -7,7 +7,7 @@ import "tokens/lengths.elyx" as l
 file {}
 
 export raised = frame {
-  caption: "Chips, fields and checkboxes",
+  caption: "Chips and checkboxes",
   left: 0px,
   top: 0px,
   width: 160px,
@@ -62,9 +62,66 @@ export raised = frame {
   slot: .true
 }
 
+export field = frame {
+  caption: "Fields, raised with a button’s edge",
+  left: 208px,
+  top: 0px,
+  width: 160px,
+  height: 96px,
+  fill: base.colors.raised,
+  shadow: [
+    {
+      drop-shadow: {
+        color: base.colors.shadow-raised-color,
+        offset: point(0px, 2px),
+        blur-radius: 4px,
+        spread: -2px
+      }
+    },
+    {
+      drop-shadow: {
+        color: base.colors.shadow-raised-color,
+        offset: point(0px, 1px),
+        blur-radius: 3px,
+        spread: -1.5px
+      }
+    },
+    {
+      drop-shadow: {
+        color: base.colors.shadow-raised-color,
+        offset: point(0px, 1px),
+        blur-radius: 1px,
+        spread: -1px
+      }
+    },
+    {drop-shadow: {color: base.colors.field-edge, spread: 1px}},
+    {drop-shadow: {color: base.colors.field-fine-edge, spread: 0.5px}},
+    {inner-shadow: {color: base.colors.sheen, spread: 0.5px}},
+    {
+      inner-shadow: {
+        color: base.colors.shade,
+        offset: point(0px, -4px),
+        blur-radius: 6px,
+        spread: -4px
+      }
+    },
+    {
+      inner-shadow: {
+        color: base.colors.glow,
+        offset: point(0px, 4px),
+        blur-radius: 6px,
+        spread: -4px
+      }
+    },
+    {inner-shadow: {color: base.colors.toplight, offset: point(0px, 0.5px)}}
+  ],
+  corner-radius: l.lengths.radius-lg,
+  slot: .true
+}
+
 export panel = frame {
   caption: "Panels and cards, an even edge without the top light",
-  left: 208px,
+  left: 416px,
   top: 0px,
   width: 160px,
   height: 96px,
@@ -103,7 +160,7 @@ export panel = frame {
 
 export shell = frame {
   caption: "The docs shell’s card, a panel catching the light along its top",
-  left: 416px,
+  left: 624px,
   top: 0px,
   width: 160px,
   height: 96px,
@@ -156,7 +213,7 @@ export shell = frame {
 
 export button = frame {
   caption: "Buttons, raised with a 1px edge",
-  left: 624px,
+  left: 832px,
   top: 0px,
   width: 160px,
   height: 96px,
@@ -212,7 +269,7 @@ export button = frame {
 
 export button-lifted = frame {
   caption: "A button hovered, lifted a little",
-  left: 832px,
+  left: 1040px,
   top: 0px,
   width: 160px,
   height: 96px,
@@ -284,7 +341,7 @@ export button-lifted = frame {
 
 export floating = frame {
   caption: "Floating toolbars",
-  left: 1040px,
+  left: 1248px,
   top: 0px,
   width: 160px,
   height: 96px,
@@ -347,7 +404,7 @@ export floating = frame {
 
 export overlay = frame {
   caption: "Popovers and menus. Dialogs and drawers round to radius-3xl",
-  left: 1248px,
+  left: 1456px,
   top: 0px,
   width: 160px,
   height: 96px,
@@ -427,7 +484,7 @@ export overlay = frame {
 
 export handle = frame {
   caption: "A switch or slider handle, lifted off its well",
-  left: 1456px,
+  left: 1664px,
   top: 0px,
   width: 160px,
   height: 96px,
@@ -506,7 +563,7 @@ export handle = frame {
 
 export invalid = frame {
   caption: "A field whose value is wrong",
-  left: 1664px,
+  left: 1872px,
   top: 0px,
   width: 160px,
   height: 96px,

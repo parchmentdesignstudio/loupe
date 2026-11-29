@@ -20,7 +20,7 @@ export const textFieldInput = tv({
 	variants: {
 		// Filled is already grey, so disabled goes lighter rather than darker
 		variant: {
-			raised: 'bg-(--field-fill,var(--color-raised)) shadow-raised [--shadow-raised-color:var(--field-shadow)] data-disabled:not-in-data-readonly:bg-bleed/12',
+			raised: 'bg-(--field-fill,var(--color-raised)) shadow-field [--shadow-raised-color:var(--field-shadow)] data-disabled:not-in-data-readonly:bg-bleed/12',
 			filled: 'bg-bleed/8 shadow-none data-disabled:not-in-data-readonly:bg-bleed/4',
 		},
 		// The 20px line and this padding make 32px, or 28px when small, as a button's do
