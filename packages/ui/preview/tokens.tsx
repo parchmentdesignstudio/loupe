@@ -9,17 +9,18 @@ type Kind = 'radius' | 'padding-x' | 'padding-y' | 'fill' | 'text' | 'type' | 's
 
 const cell = 'px-3 py-2.5 align-baseline first:pl-4 last:pr-4';
 
+// An element that's never drawn, which the browser works a length out on. Its computed width is the length in pixels
+// without laying anything out, where adding a drawn element for each token and taking it away laid the page out each time
+let probe: HTMLElement | undefined;
+
 // What a token comes to here, as 8px rather than 0.5rem, read from the page so it follows the theme and any override
 function resolved(name: string) {
 	const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 	if (!/rem|px|calc\(/.test(value)) return value;
-	// A length, maybe a calc() such as Tailwind's spacing, worked out by the browser on an element out of sight
-	const probe = document.createElement('div');
-	probe.style.cssText = `position:absolute;visibility:hidden;width:var(${name})`;
-	document.body.append(probe);
-	const width = getComputedStyle(probe).width;
-	probe.remove();
-	return `${parseFloat(width)}px`;
+	// A length, maybe a calc() such as Tailwind's spacing
+	probe ??= document.body.appendChild(Object.assign(document.createElement('div'), { hidden: true }));
+	probe.style.width = `var(${name})`;
+	return `${parseFloat(getComputedStyle(probe).width)}px`;
 }
 
 type Step = { kind: 'component' | 'role' | 'palette' | 'theme' | 'function'; name: string; value: string; light?: string; dark?: string };
@@ -364,11 +365,12 @@ export function Tokens({ tokens, detail, sample }: { tokens: ComponentToken[]; d
 	const [measured, setMeasured] = useState<Measure>();
 	const stage = useRef<HTMLDivElement>(null);
 	useLayoutEffect(() => {
+		// Only once a token's picked, as the overlay draws nothing until then, and measuring as the reference arrived laid
+		// out the whole page. Each pick re-renders the sample with its props, so its parts are measured again
+		if (!active) return;
 		// The sample's root, or the part marked as the component where it sits inside another, as an option does in a list
 		const root = stage.current?.querySelector('[data-token-root]') ?? stage.current?.firstElementChild?.firstElementChild;
 		setMeasured(stage.current && root instanceof HTMLElement ? measure(stage.current, root) : undefined);
-		// active isn't read, but each change re-renders the sample with its props, so its parts are measured again
-		// oxlint-disable-next-line react/exhaustive-deps
 	}, [active]);
 	// With an icon at the start where the component takes one, so the gap and the label's own padding show
 	const icon = detail.props?.some((prop) => prop.name === 'start') ? { start: <Icon name="plus" /> } : {};
