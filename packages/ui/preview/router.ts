@@ -21,10 +21,12 @@ export function navigate(href: string) {
 	moved();
 }
 
-/** Puts another address in place of this one, so going back skips it, as for an address that's moved */
+/**
+ * Puts another address in place of this one, so going back skips it, as for an address that's moved. The page showing
+ * is already the one at the new address, so it isn't drawn again for it
+ */
 export function replace(href: string) {
 	history.replaceState(null, '', href);
-	moved();
 }
 
 /** The page's address, followed in a transition, so the page you're leaving stays until the next one's stories arrive */
