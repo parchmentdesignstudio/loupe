@@ -30,6 +30,12 @@ A state is styled by the data attribute React Aria sets for it, as `data-hovered
 `data-selected:text-ink`, never by a className worked out from its render props, as `({ isHovered }) => …`. A page
 rendered on a server would have that class in whatever state the server saw.
 
+A className adds to a component's classes; it doesn't replace them. It places and sizes a component, with margins,
+width, flex and grid placement, but a class that sets what the component sets, as `text-muted` on a ghost Button,
+loses or wins by the stylesheet's order alone. Restyle a component with its tokens, set on it or around it, as
+`[--button-ghost-text:var(--color-muted)]` for a muted ghost button, or a variant, as `align="start"` for a button's
+label at its start.
+
 ## Defaults to reach for
 
 - Text: `text-body` for reading, `text-control` inside controls, `text-label` for small labels and meta, `text-title`

@@ -1,25 +1,10 @@
-// Parchment's tv(), with the merge taught the tokens' class names. Otherwise it reads
-// text-body (a size) and text-ink (a colour) as the same thing, and drops one, and keeps both of duration-fast and
-// duration-base, leaving which wins to the stylesheet's order
+// Parchment's tv(), tailwind-variants' lite entry, which joins a recipe's classes without merging them. It leaves
+// tailwind-merge out of a site's script, as a merge only ever had to pick between classes that set the same property,
+// and a recipe has none: its variants, and its states on their data attributes, keep any two that would apart
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
-import { createTV, extendTailwindMerge, type TWMergeConfig } from 'tailwind-variants/config';
+import { createTV } from 'tailwind-variants/lite';
 
-const twMergeConfig = {
-	extend: {
-		theme: {
-			text: ['body', 'control', 'label', 'title'],
-			ease: ['standard', 'move', 'exit', 'spring'],
-			shadow: ['raised', 'button', 'button-lifted', ...['primary', 'quiet', 'danger'].flatMap((variant) => [`button-${variant}`, `button-${variant}-lifted`, `button-${variant}-bevel`]), 'floating', 'overlay', 'invalid'],
-		},
-		classGroups: {
-			duration: [{ duration: ['fast', 'base', 'slow'] }],
-		},
-	},
-} satisfies TWMergeConfig;
-
-export const tv = createTV({ twMergeConfig });
-
-const merge = extendTailwindMerge(twMergeConfig);
+export const tv = createTV();
 
 /**
  * When the focus ring shows, without where it sits or its colour, for a ring that sets its own, such as a table
@@ -52,7 +37,11 @@ export const focusRing = tv({
 	base: 'outline-offset-(--focus-ring-offset) outline-ink forced-colors:outline-[Highlight]',
 });
 
-/** A className prop, a string or a function of React Aria's render props, merged over a component's own classes */
+/**
+ * A className prop, a string or a function of React Aria's render props, added to a component's own classes. It's
+ * joined rather than merged, so a class that sets what one of the component's own sets doesn't replace it: restyle a
+ * component with its tokens, such as --button-radius
+ */
 export function composeClassName<T>(className: string | ((values: T) => string) | undefined, own: string): string | ((values: T) => string) {
-	return composeRenderProps(className, (given) => merge(own, given));
+	return composeRenderProps(className, (given) => (given ? `${own} ${given}` : own));
 }

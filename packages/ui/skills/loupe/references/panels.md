@@ -81,7 +81,7 @@ with its `Keyboard`, which is how the shortcut is learned. A destructive item is
 // Correct
 <header className="flex items-center gap-1 p-2">
 	<div className="flex min-w-0 flex-1 items-center">
-		<Button variant="ghost" size="small" className="text-muted" onPress={selectParent}>main</Button>
+		<Button variant="ghost" size="small" className="[--button-ghost-text:var(--color-muted)]" onPress={selectParent}>main</Button>
 		<span className="text-muted">›</span>
 		<span className="px-2 font-medium">group</span>
 	</div>
