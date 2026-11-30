@@ -21,7 +21,7 @@ type Density = 'compact' | 'comfortable';
 // cells show where focus is
 export const table = tv({
 	slots: {
-		container: 'relative isolate scroll-pt-8 overflow-auto text-ink data-[density=compact]:scroll-pt-7',
+		container: 'isolate scroll-pt-8 overflow-auto text-ink data-[density=compact]:scroll-pt-7 [:where(&)]:relative',
 		grid: 'border-separate border-spacing-0 outline-0 -outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2',
 	},
 	variants: {

@@ -16,10 +16,11 @@ export const toggleButtonGroup = tv({
             horizontal: '',
             vertical: 'flex-col',
         },
-        // Filling, it takes the width it's given and shares it between its buttons equally
+        // Filling, it takes the width it's given and shares it between its buttons equally. Either is at no weight, as how
+        // wide it is is the page's: a className that sizes it wins
         width: {
-            hug: 'w-fit',
-            fill: 'w-full',
+            hug: '[:where(&)]:w-fit',
+            fill: '[:where(&)]:w-full',
         },
         // Flat when disabled, as a button is. The well and the raise are only there when it's not, as their -none utilities
         // come earlier in the CSS and would lose
@@ -55,7 +56,7 @@ const ringAbove = [
 // one that isn't. In a group its ring is drawn above it, and on its own it's the ring every control has
 export const toggleButton = tv({
     base: [
-        'relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none',
+        'inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none [:where(&)]:relative',
         'forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:not-data-disabled:text-[HighlightText]',
         'data-hovered:not-data-selected:text-ink hover:enabled:not-data-selected:text-ink',
         'forced-colors:data-disabled:text-[GrayText]',

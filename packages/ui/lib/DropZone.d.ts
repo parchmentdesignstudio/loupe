@@ -10,7 +10,7 @@ export declare const dropZone: import("tailwind-variants").TVReturnType<{
         dashed: string[];
         quiet: string;
     };
-}, undefined, "relative has-[>span:first-child>button:focus-visible]:not-data-focused:outline-2 data-disabled:text-muted", {
+}, undefined, "has-[>span:first-child>button:focus-visible]:not-data-focused:outline-2 data-disabled:text-muted [:where(&)]:relative", {
     isFocusVisible: {
         false: string;
         true: string;

@@ -19,7 +19,7 @@ export function FileTrigger(props) {
 // hydrates, the ring shows for that button's own :focus-visible, and not for a FileTrigger's button beside it
 export const dropZone = tv({
     extend: focusRing,
-    base: 'relative has-[>span:first-child>button:focus-visible]:not-data-focused:outline-2 data-disabled:text-muted',
+    base: 'has-[>span:first-child>button:focus-visible]:not-data-focused:outline-2 data-disabled:text-muted [:where(&)]:relative',
     variants: {
         variant: {
             dashed: [

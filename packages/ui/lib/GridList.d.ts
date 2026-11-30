@@ -14,7 +14,7 @@ export declare const gridListItem: import("tailwind-variants").TVReturnType<{
         grid: string[];
         wrap: string[];
     };
-}, undefined, "group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink outline-ink forced-colors:outline-[Highlight] transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none data-disabled:text-muted", {
+}, undefined, "group/item cursor-default rounded-(--grid-list-item-radius) text-ink outline-ink forced-colors:outline-[Highlight] transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none data-disabled:text-muted [:where(&)]:relative", {
     isFocusVisible: {
         false: string;
         true: string;

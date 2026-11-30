@@ -34,7 +34,7 @@ const tile = [
 // hovered to chosen to pressed, and a chosen tile's edge wins over a hovered one's
 export const gridListItem = tv({
 	extend: focusOutline,
-	base: 'group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink outline-ink forced-colors:outline-[Highlight] transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none data-disabled:text-muted',
+	base: 'group/item cursor-default rounded-(--grid-list-item-radius) text-ink outline-ink forced-colors:outline-[Highlight] transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none data-disabled:text-muted [:where(&)]:relative',
 	variants: {
 		layout: {
 			// The ring sits inside a row, clear of the rows next to it

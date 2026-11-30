@@ -51,7 +51,7 @@ const tabList = tv({
 const tab = tv({
 	extend: focusRing,
 	base: [
-		'relative flex cursor-default items-center gap-2 rounded-sm py-1.5 font-(family-name:--typeface-body) text-control font-(--tab-font-weight) whitespace-nowrap text-(color:--tab-text,var(--color-muted)) transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+		'flex cursor-default items-center gap-2 rounded-sm py-1.5 font-(family-name:--typeface-body) text-control font-(--tab-font-weight) whitespace-nowrap text-(color:--tab-text,var(--color-muted)) transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none [:where(&)]:relative',
 		'data-selected:not-data-disabled:text-(color:--tab-selected-text,var(--color-ink)) data-hovered:text-(color:--tab-selected-text,var(--color-ink)) hover:not-data-disabled:text-(color:--tab-selected-text,var(--color-ink)) data-disabled:text-muted',
 	],
 	variants: {

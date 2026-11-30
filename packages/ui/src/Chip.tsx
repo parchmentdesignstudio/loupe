@@ -9,7 +9,7 @@ export const chip = tv({
 	// data attributes, with the browser's own :hover standing in for an enabled one until React Aria hydrates, as a
 	// button's does
 	base: [
-		'relative inline-flex cursor-default after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 items-center transition-[scale,background-color,opacity] duration-fast ease-standard motion-reduce:transition-none',
+		'inline-flex cursor-default after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 items-center transition-[scale,background-color,opacity] duration-fast ease-standard motion-reduce:transition-none [:where(&)]:relative',
 		'data-hovered:bg-(--chip-hover-fill,var(--color-surface)) hover:enabled:bg-(--chip-hover-fill,var(--color-surface)) data-pressed:scale-(--chip-press-scale)',
 		'data-disabled:bg-bleed/12 data-disabled:text-muted data-disabled:shadow-none',
 	],

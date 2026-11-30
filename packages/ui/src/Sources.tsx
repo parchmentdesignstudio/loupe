@@ -13,7 +13,7 @@ import { focusRing, tv } from './tv.js';
 // in full, it's marked data-expanded, as React Aria marks what it opens, so its classes are the same either way
 export const sources = tv({
 	slots: {
-		base: 'relative flex min-w-0 flex-nowrap items-center gap-x-(--sources-gap) gap-y-(--sources-row-gap) font-(family-name:--typeface-body) text-label data-expanded:flex-wrap',
+		base: 'flex min-w-0 flex-nowrap items-center gap-x-(--sources-gap) gap-y-(--sources-row-gap) font-(family-name:--typeface-body) text-label data-expanded:flex-wrap [:where(&)]:relative',
 		item: 'flex min-w-0 transition-[opacity,scale] delay-(--delay) duration-base ease-standard motion-reduce:transition-none arrive:scale-[0.975] arrive:opacity-0',
 	},
 });

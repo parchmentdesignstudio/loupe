@@ -7,7 +7,7 @@ import { Cross } from './glyphs.js';
 import { tv } from './tv.js';
 export { DialogTrigger } from 'react-aria-components/Dialog';
 // In a popover the padding is --dialog-popover-padding, 16px, not 24px. DialogActions reads it to sit flush to the edges either way
-const dialog = tv({ base: 'relative max-h-[inherit] overflow-auto rounded-[inherit] p-(--dialog-padding) outline-0 [[data-placement]>&]:[--dialog-padding:var(--dialog-popover-padding)]' });
+const dialog = tv({ base: 'max-h-[inherit] overflow-auto rounded-[inherit] p-(--dialog-padding) outline-0 [[data-placement]>&]:[--dialog-padding:var(--dialog-popover-padding)] [:where(&)]:relative' });
 const heading = tv({
     base: 'pr-(--dialog-heading-padding-right) font-(family-name:--typeface-body) text-balance text-ink',
     variants: {

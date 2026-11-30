@@ -7507,6 +7507,10 @@
     position: relative;
   }
 
+  :where(.\[\:where\(\&\)\]\:w-fit) {
+    width: fit-content;
+  }
+
   :where(.\[\:where\(\&\)\]\:w-full) {
     width: 100%;
   }

@@ -32,7 +32,7 @@ export function ColorSwatchPicker({ columns, ...props }: ColorSwatchPickerProps)
 // out. Chosen, pressed and disabled are React Aria's data attributes
 const item = tv({
 	extend: focusOutline,
-	base: 'relative shrink-0 cursor-default rounded-(--color-swatch-picker-item-radius) outline-offset-4 outline-ink forced-colors:outline-[Highlight] transition-[scale] duration-fast ease-standard after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-paper after:opacity-0 after:outline-2 after:outline-ink after:transition-opacity after:duration-fast motion-reduce:transition-none motion-reduce:after:transition-none forced-colors:after:outline-[Highlight] data-selected:after:opacity-100 data-pressed:scale-95 data-disabled:grayscale',
+	base: 'shrink-0 cursor-default rounded-(--color-swatch-picker-item-radius) outline-offset-4 outline-ink forced-colors:outline-[Highlight] transition-[scale] duration-fast ease-standard after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-paper after:opacity-0 after:outline-2 after:outline-ink after:transition-opacity after:duration-fast motion-reduce:transition-none motion-reduce:after:transition-none forced-colors:after:outline-[Highlight] data-selected:after:opacity-100 data-pressed:scale-95 data-disabled:grayscale [:where(&)]:relative',
 	variants: {
 		// Its own size, or in a grid of columns, a square that fills its cell
 		isInGrid: {

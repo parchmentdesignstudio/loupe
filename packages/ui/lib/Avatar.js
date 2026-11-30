@@ -17,7 +17,7 @@ export const avatar = tv({
         // shape on the ground as a button's does, and the dark edge in the dark, with --avatar-sheen a lighter ring just
         // inside it, as a raised panel has, so a dark tint keeps its shape without a pale outline. --avatar-gap is the gap
         // cut around a status dot and between avatars in a group
-        base: 'relative inline-flex shrink-0 align-top [--avatar-gap:2px] [--avatar-edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))] [--avatar-sheen:light-dark(transparent,color-mix(in_oklab,var(--color-white)_40%,transparent))]',
+        base: 'inline-flex shrink-0 align-top [--avatar-gap:2px] [--avatar-edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))] [--avatar-sheen:light-dark(transparent,color-mix(in_oklab,var(--color-white)_40%,transparent))] [:where(&)]:relative',
         face: [
             'relative flex size-(--avatar-size) items-center justify-center overflow-hidden rounded-(--avatar-radius) bg-(color:--avatar-fill) font-(--avatar-font-weight) text-(color:--avatar-text) select-none',
             // The edge is a see-through border with the fill clipped inside it, so like a button's it darkens whatever the
