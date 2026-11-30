@@ -272,6 +272,8 @@ import { Button, Chip, ChipGroup } from '@parchment/ui'
 </ChipGroup>
 ```
 
+Rendered on a server, as an Astro page renders a component without a `client:` directive, a component’s HTML has the classes for every one of its states, as they’re in its CSS. What has no behaviour of its own works as plain HTML, never hydrated: `Activity`, `Alert` (but its dismiss button), `Aside`, `Avatar` with initials (a photo fades in once React has it), `Card`, `Code` with the HTML Shiki highlighted as the site built (but Copy), `EmptyState`, `Keyboard`, `Link`, `List`, `Message` and `MessageList`, `Meter`, `ProgressBar` and `ProgressCircle`, `Prose`, `Quote`, `Separator`, `Status` and `Swatch`. The rest need hydrating to work, but a button, field or link shows its hover and keyboard focus before then, through the browser’s own `:hover` and `:focus-visible`, so a page doesn’t look broken while its script loads.
+
 Each token is one of Tailwind’s own variables, named in `styles/theme.css`, so `--color-ink` is `bg-ink` and `text-ink`, and `--text-label` is `text-label`. A colour's value is set in the brand, `styles/brands/parchment.css`, and the rest in `theme.css`. The brand also sets the weights, `--weight-regular`, `--weight-medium` and `--weight-bold`, and the motion, `--duration-fast`, `-base` and `-slow` with `--ease-standard`, `-move`, `-exit` and `-spring`, as `duration-fast` and `ease-standard`. A brand replaces a button's shadow with `--button-secondary-shadow`, `--button-primary-shadow` and the like, with `-shadow-lifted` for its hover and, on a filled button, `-bevel` for the light inside it, or sets them to `none` for a flat button. Each recipe is in `styles/theme.css`, the variants side by side. To change one, set its variable on `:root`, such as `--text-body`. A colour takes both modes, as in `--color-ink: light-dark(var(--color-pine-20), var(--color-cream-99))`, or one value for both. The type is Elza Round Variable, with Auger Mono for small labels and Livory's italic for quotes, from Adobe Fonts: load a kit with them, or set the brand's `--typeface-body`, `--typeface-mono` and `--typeface-quote` to your own. Every component sets its own typeface, so a site set in another face doesn't reach them, and the site's `font-sans` stays its own.
 
 ### Code
@@ -306,20 +308,20 @@ A component takes the name and props of the React Aria component it wraps: React
 
 Name props as React Aria does, too. A boolean starts with `is` for a state, as in `isMultiline`, or `has` for a part, as in `hasTitles`. `showArrow`, from React Aria’s starter kit, is the one exception. `label` is always text you can see, and a name only screen readers get is `aria-label`, as on `Composer` and `DialogClose`. A props type is the component’s name and `Props`, and where a component adds nothing, it re-exports React Aria’s own. A recipe is the component’s name in camelCase, and a part’s name follows it, as in `selectTrigger`. Export a recipe when something outside its file draws with it, as `ColorField` does with `textFieldInput`.
 
-Wrap the React Aria component and style it with a `tv()` recipe. Name the variants after React Aria’s render props (`isHovered`, `isPressed`, `isFocusVisible`, `isDisabled`), so each state’s classes live in the recipe rather than in conditions. `composeRenderProps` hands React Aria’s state to the recipe, and keeps a `className` prop working, as a string or a function.
+Wrap the React Aria component and style it with a `tv()` recipe, whose variants are the component’s own props, such as `variant` and `size`. Style each state with the data attribute React Aria sets for it, which Tailwind reads as a variant: `data-hovered:`, `data-pressed:`, `data-focus-visible:`, `data-focused:`, `data-disabled:`, `data-selected:`, `data-invalid:` and the rest. A component’s classes are then the same in every state, so a page rendered on a server has every state’s, and nothing a state sets is baked into its HTML. `composeRenderProps` keeps a `className` prop working, as a string or a function of React Aria’s render props.
+
+Where the browser has a pseudo-class that means the same, put it beside the data attribute, so the state shows before React Aria hydrates: `hover:`, which Tailwind keeps to devices that can hover, `focus-visible:` and `focus:`. Guard it where the two would differ once hydrated. React Aria doesn’t hover a disabled control, so a button’s is `hover:enabled:`, or `hover:not-data-disabled:` on anything else. A keyboard ring’s `focus-visible:not-data-focused:` gives way to React Aria’s own judgement once it marks the control focused, as `focusRing` does. A press is `data-pressed:` alone, as `:active` stays on a press dragged off the control, which React Aria lets go of. In a collection, an item’s hover and focus are React Aria’s alone: it hovers only an item that can be chosen or acted on, which nothing in the HTML says, and in a combo box the option the arrow keys are on is marked focused while the field keeps the browser’s focus.
+
+A part inside answers to its parent’s state through a named group, as a checkbox’s box does with `group-data-selected/choice:`, so it doesn’t take the states of a row it sits in. Where two states set the same property, say which wins with a guard, as a hover gives way to a press with `data-hovered:not-data-pressed:`, as they’re on different variants and both apply. `pnpm test` renders each component on a server and fails if a state changes its classes, or if it has no style for hover and keyboard focus without hydration.
 
 ```tsx
 export const chip = tv({
   extend: focusRing,
-  base: 'rounded-lg bg-raised px-3 py-1.5 text-control shadow-raised',
-  variants: {
-    isPressed: { true: 'scale-97' },
-    isDisabled: { true: 'opacity-40' },
-  },
+  base: 'rounded-lg bg-raised px-3 py-1.5 text-control shadow-raised data-hovered:bg-surface hover:enabled:bg-surface data-pressed:scale-97 data-disabled:opacity-40',
 })
 
 export function Chip(props: ChipProps) {
-  return <AriaButton {...props} className={composeRenderProps(props.className, (className, state) => chip({ ...state, className }))} />
+  return <AriaButton {...props} className={composeRenderProps(props.className, (className) => chip({ className }))} />
 }
 ```
 
@@ -332,7 +334,7 @@ Size bars, headers and rows by padding around their content, not a fixed height,
 | Command | What it does |
 |---|---|
 | `pnpm ui` | The preview page, the palette and every component in its states, at localhost:5199 |
-| `pnpm test` | Vitest across the workspace, with an axe check for each component, then a check that the Elyx tokens match the brand and `styles/theme.css` |
+| `pnpm test` | Vitest across the workspace, with an axe check for each component and a server render of each that fails if a state is baked into its HTML, then a check that the Elyx tokens match the brand and `styles/theme.css` |
 | `pnpm lint` | oxlint, with the accessibility rules on. The icons package and device aren’t linted yet |
 | `pnpm --filter @parchment/ui build` | Builds `lib`, which is committed so releases can install it |
 | `pnpm --filter @parchment/ui site` | Builds the preview and puts it up at loupe.parchment.studio, with Wrangler signed in to Parchment Studio’s Cloudflare |

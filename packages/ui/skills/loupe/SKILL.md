@@ -22,8 +22,13 @@ component. Light and dark are one set of roles, so nothing is coloured per theme
    raw values (`bg-[#fff]`, `text-[13px]`, `shadow-[…]`, `rounded-[10px]`). Roles carry light and dark, and the
    palette doesn't. See [tokens](references/tokens.md).
 
-`pnpm lint` fails on breaking rules 1 and 3, and on a Button with no variant, with `packages/ui/lint/misuse.mjs`.
-Where a raw value is meant, say why on the line above: `// loupe-lint-ignore: a specimen, set larger than any text`.
+`pnpm lint` fails on breaking rules 1 and 3, on a Button with no variant, and on a class picked from React Aria's
+state, with `packages/ui/lint/misuse.mjs`. Where a raw value is meant, say why on the line above:
+`// loupe-lint-ignore: a specimen, set larger than any text`.
+
+A state is styled by the data attribute React Aria sets for it, as `data-hovered:bg-bleed/12` or
+`data-selected:text-ink`, never by a className worked out from its render props, as `({ isHovered }) => …`. A page
+rendered on a server would have that class in whatever state the server saw.
 
 ## Defaults to reach for
 
