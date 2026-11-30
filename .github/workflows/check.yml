@@ -44,7 +44,7 @@ jobs:
             pnpm -r --parallel --no-bail test
           fi
       - run: pnpm elyx:tokens --check
-      - name: Built lib matches its source
+      - name: Built lib and css match source
         run: |
           pnpm --filter @parchment/ui build
-          git diff --exit-code -- packages/ui/lib
+          git diff --exit-code -- packages/ui/lib packages/ui/css

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { describe, expect, it } from 'vitest';
 import { codeTheme } from '../src/shiki.js';
-import themes from '../styles/code-themes.css?raw';
+import themes from '../styles/code.css?raw';
 
 // A role the Shiki theme reads with a fallback, such as quotes falling back to strings, is set on :root, so a theme that
 // left it out would keep Parchment's. Each theme sets it outright, as one pointing it at its fallback is two hops

@@ -41,6 +41,15 @@ export function sheets() {
 	}
 	components.add('docs.js');
 
+	// Stylesheets in styles/ that belong to specific components rather than every page. Root tokens.css still imports
+	// them for sites taking everything at once; css/tokens.css leaves them out and each component's sheet imports its own
+	const componentStyles = {
+		'Code.js': ['styles/code.css'],
+		'Prose.js': ['styles/prose.css'],
+		'Quote.js': ['styles/prose.css'],
+	};
+	const ownedStyles = new Set(Object.values(componentStyles).flat());
+
 	const css = new Map();
 	for (const sheet of ['tokens.css', 'base.css']) {
 		// Only imports and the @source, so anything else stops the build rather than going missing from css
@@ -52,13 +61,17 @@ export function sheets() {
 			.map((statement) => {
 				const path = /^@import '\.\/([^']+)'$/.exec(statement)?.[1];
 				if (!path) throw new Error(`${sheet} has ${statement}, which css.mjs doesn't know how to carry into css/${sheet}. Teach it there`);
-				return `@import '../${path}';\n`;
-			});
+				return path;
+			})
+			.filter((path) => !ownedStyles.has(path))
+			.map((path) => `@import '../${path}';\n`);
 		css.set(sheet, `/* ${sheet} without @source "./lib", so Tailwind reads none of the components until a site imports the sheet here\n   for each one it uses. Made from ${sheet} by pnpm --filter @parchment/ui build */\n${imported.join('')}`);
 	}
 	for (const file of components) {
 		const sources = [file, ...[...reach(file)].filter((each) => each !== file).toSorted()];
-		css.set(file.replace(/\.js$/, '.css'), `/* Tailwind reads ${file} and each file it brings in, for the classes they draw with and no others.\n   Made from lib by pnpm --filter @parchment/ui build */\n${sources.map((each) => `@source "../lib/${each}";\n`).join('')}`);
+		const styles = [...new Set(sources.flatMap((each) => componentStyles[each] ?? []))].toSorted();
+		const importsText = styles.map((each) => `@import '../${each}';\n`).join('');
+		css.set(file.replace(/\.js$/, '.css'), `/* Tailwind reads ${file} and each file it brings in, for the classes they draw with and no others.\n   Made from lib by pnpm --filter @parchment/ui build */\n${importsText}${sources.map((each) => `@source "../lib/${each}";\n`).join('')}`);
 	}
 	return css;
 }
