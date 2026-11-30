@@ -187,7 +187,7 @@ const isAlpha = version.startsWith('0.');
 function Brand() {
 	return (
 		<>
-			<Link href="#/" className="flex items-center no-underline">
+			<Link href="#/" variant="plain" className="flex items-center">
 				<Lockup word="loupe" height={16} />
 			</Link>
 			<DocsBadge>

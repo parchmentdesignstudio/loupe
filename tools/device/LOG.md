@@ -162,3 +162,12 @@ Asked for, in `packages/ui`: oklch preferred over hex, for its wider gamut, so a
 Asked for, in `packages/ui`: each state styled by the data attribute React Aria sets, so a page rendered on a server has every state’s classes.
 
 - The inspector’s button for choosing a screen darkens on hover by its `data-hovered`, rather than a class picked as it’s hovered. It looks the same
+
+### 14. The library’s classes joined rather than merged
+
+30 November 2026 · Open
+
+Asked for, in `packages/ui`: a className added to a component’s own classes rather than merged over them, so a site’s script has no merge in it, and a component restyled by its tokens.
+
+- The fill’s swatches are a picker of seven `columns`, its gap `--color-swatch-picker-gap`, rather than a grid set over the picker’s own row. They look the same
+- Another colour’s square sets the button’s padding, text and ring by `--button-padding-x`, `--button-padding-y`, `--button-secondary-text` and `--focus-ring-offset`, and its colour is a `fill` swatch, rather than classes over the button’s and the swatch’s own. It looks the same

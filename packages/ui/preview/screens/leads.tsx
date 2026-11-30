@@ -205,9 +205,9 @@ function Sidebar({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isO
 	// Its button on phones is the toolbar's, so the menu doesn't take a row of its own. The card beside it has its own
 	// edge, so the column's line would double it
 	return (
-		<Navigation aria-label="Menu" hasTrigger={false} isOpen={isOpen} onOpenChange={onOpenChange} className="bg-ground md:w-64 md:border-r-0">
+		<Navigation aria-label="Menu" hasTrigger={false} hasDivider={false} isOpen={isOpen} onOpenChange={onOpenChange} className="bg-ground [--navigation-width:--spacing(64)]">
 			<div className="-mt-2 flex items-center justify-between px-1">
-				<Link href="#/screens" aria-label="Back to loupe’s screens" className="flex size-8 items-center justify-center rounded-lg text-ink no-underline hover:bg-bleed/4">
+				<Link href="#/screens" aria-label="Back to loupe’s screens" variant="plain" className="flex size-8 items-center justify-center [--link-radius:var(--radius-lg)] hover:bg-bleed/4">
 					<Icon name="house" />
 				</Link>
 				<Button variant="ghost" size="small" aria-label="Hide the menu">
@@ -215,7 +215,7 @@ function Sidebar({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isO
 				</Button>
 			</div>
 			<div className="flex gap-2">
-				<Button variant="secondary" start={<Icon name="plus" />} className="flex-1 justify-start">
+				<Button variant="secondary" align="start" start={<Icon name="plus" />} className="flex-1">
 					New lead
 				</Button>
 				<Button variant="outline" aria-label="Search" start={<Icon name="magnifyingglass" />}>
@@ -584,9 +584,9 @@ export function LeadsScreen() {
 					density={density}
 					onDensity={setDensity}
 				/>
-				<Tabs selectedKey={tab} onSelectionChange={(key) => (setTab(key), reset())} className="min-h-0 flex-1 gap-0">
+				<Tabs selectedKey={tab} onSelectionChange={(key) => (setTab(key), reset())} className="min-h-0 flex-1 [--tabs-gap:0px]">
 					{/* loupe-lint-ignore: the tabs' bar sits on the line under them, which takes a 3px nudge */}
-					<TabList aria-label="Status" items={tabs} className="mx-0 border-b border-bleed/8 bg-none px-4 pt-2 pb-[3px]">
+					<TabList aria-label="Status" items={tabs} variant="flush" className="-mt-1 border-b border-bleed/8 px-4 pt-2 pb-[3px]">
 						{(each) => (
 							<Tab id={each.id}>
 								{each.name}

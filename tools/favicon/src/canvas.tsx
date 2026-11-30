@@ -30,7 +30,7 @@ export function Canvas({ art, site, selected, onSelect }: CanvasProps) {
           </h2>
           <GridList
             aria-labelledby={`${id}-${group.id}`}
-            layout="grid"
+            layout="wrap"
             selectionMode="single"
             disallowEmptySelection
             selectedKeys={group.outputs.some((output) => output.id === selected) ? [selected] : []}
@@ -38,7 +38,7 @@ export function Canvas({ art, site, selected, onSelect }: CanvasProps) {
               const [key] = keys === 'all' ? [] : keys
               if (key != null) onSelect(String(key))
             }}
-            className="flex flex-wrap items-end gap-x-6 gap-y-7"
+            className="gap-x-6 gap-y-7"
           >
             {group.outputs.map((output) => (
               <Board key={output.id} output={output} art={art} showMasks={showMasks} />
@@ -52,7 +52,7 @@ export function Canvas({ art, site, selected, onSelect }: CanvasProps) {
 }
 
 // A board is a tile without the tile’s own frame, as its art carries one, which shows it’s chosen
-const tile = 'max-w-full items-start border-0 p-0 shadow-none'
+const tile = 'max-w-full items-start [--grid-list-tile-edge-width:0px] [--grid-list-tile-padding:0px]'
 const artFrame = `flex max-w-full items-end gap-3 rounded-lg border border-bleed/8 p-2.5 group-data-[hovered]/item:border-bleed/24 group-data-[selected]/item:outline-2 group-data-[selected]/item:-outline-offset-1 group-data-[selected]/item:outline-ink ${checker}`
 
 interface BoardProps {

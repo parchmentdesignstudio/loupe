@@ -349,9 +349,11 @@ function CopySwatch({ name }: { name: string }) {
 				onPress={() => void navigator.clipboard.writeText(`--color-${name}`).then(() => setCopied(true))}
 				className="block w-full cursor-default rounded-md outline-offset-2 outline-ink focus-visible:outline-2"
 			>
-				<ColorSwatch color={hex} className="aspect-square size-auto w-full rounded-md" />
+				<ColorSwatch color={hex} size="fill" className="aspect-square" />
 			</AriaButton>
-			<Tooltip className="font-mono">{isCopied ? 'Copied' : `${name} ${hex}`}</Tooltip>
+			<Tooltip>
+				<span className="font-mono">{isCopied ? 'Copied' : `${name} ${hex}`}</span>
+			</Tooltip>
 		</TooltipTrigger>
 	);
 }
@@ -875,7 +877,7 @@ const groups: Group[] = [
 					{
 						name: 'Mixed sizes, in a row that wraps',
 						render: () => (
-							<GridList aria-label="Icons" layout="grid" items={icons} selectionMode="single" disallowEmptySelection defaultSelectedKeys={['apple-touch']} className="flex w-full flex-wrap items-end">
+							<GridList aria-label="Icons" layout="wrap" items={icons} selectionMode="single" disallowEmptySelection defaultSelectedKeys={['apple-touch']} className="w-full">
 								{(icon) => (
 									<GridListItem textValue={`${icon.name}, ${icon.size}`}>
 										<span aria-hidden="true" className={`flex items-center justify-center bg-paper ${icon.preview}`}>

@@ -389,7 +389,7 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 				    beside it, and in a shell its end leaves room for the toggles over it, 14px in, with 4px before them */}
 				{/* loupe-lint-ignore: frosted drawer surface over scrolling messages */}
 				<div className="sticky top-0 z-1 flex h-12 shrink-0 items-center gap-1 border-b border-bleed/8 bg-[color-mix(in_oklab,var(--drawer-surface,var(--color-panel))_80%,transparent)] ps-(--dialog-padding) pe-[calc(var(--docs-toggles,-0.375rem)+1.125rem)] backdrop-blur-md">
-					<DialogHeading className="min-w-0 flex-1 truncate pr-0 text-body font-medium">{title}</DialogHeading>
+					<DialogHeading size="body" className="min-w-0 flex-1 truncate [--dialog-heading-padding-right:0px] font-medium">{title}</DialogHeading>
 					{/* Only once there's a conversation to start over from */}
 					{!isEmpty && (
 						<Button variant="ghost" shape="full" size="small" aria-label="New conversation" onPress={restart}>
@@ -564,8 +564,7 @@ function ContextChips({ conversation }: { conversation: Conversation }) {
 		<>
 			{/* The page is always there to ask about, so it stays in the row. Off, it's only an outline, dashed, to press
 			    to put back */}
-			<Chip size="small" aria-label={`Send ${page.name} with the question`} aria-pressed={hasPage}
-				className={hasPage ? undefined : 'bg-transparent text-muted shadow-none outline-1 -outline-offset-1 outline-bleed/24 outline-dashed'}
+			<Chip size="small" variant={hasPage ? 'raised' : 'dashed'} aria-label={`Send ${page.name} with the question`} aria-pressed={hasPage}
 				onPress={() => conversation.setAttached(hasPage ? conversation.attached.filter((key) => key !== PAGE) : [...conversation.attached, PAGE])}>
 				<Icon name={page.icon} />
 				{page.name}

@@ -133,13 +133,15 @@ export function CopyChip({ name, property, colour }: { name: string; property: s
 	}, [isCopied]);
 	return (
 		<TooltipTrigger delay={300}>
-			<Chip size="small" aria-label={`${name}, copy ${property}`} className="grid font-mono" onPress={() => void navigator.clipboard.writeText(property).then(() => setCopied(true))}>
-				<span className={`col-start-1 row-start-1 flex items-center gap-1 ${swap} ${isCopied ? gone : ''}`}>
-					{colour && <Swatch color={colour} size="small" />}
-					{name}
-				</span>
-				<span className={`col-start-1 row-start-1 flex items-center justify-center ${swap} ${isCopied ? '' : gone}`}>
-					<Icon name="checkmark" />
+			<Chip size="small" aria-label={`${name}, copy ${property}`} onPress={() => void navigator.clipboard.writeText(property).then(() => setCopied(true))}>
+				<span className="grid font-mono">
+					<span className={`col-start-1 row-start-1 flex items-center gap-1 ${swap} ${isCopied ? gone : ''}`}>
+						{colour && <Swatch color={colour} size="small" />}
+						{name}
+					</span>
+					<span className={`col-start-1 row-start-1 flex items-center justify-center ${swap} ${isCopied ? '' : gone}`}>
+						<Icon name="checkmark" />
+					</span>
 				</span>
 				<output className="sr-only">{isCopied ? `Copied ${property}` : ''}</output>
 			</Chip>
@@ -163,15 +165,17 @@ function TokenValue({ token }: { token: ComponentToken }) {
 	}, [isCopied]);
 	return (
 		<PreviewTrigger>
-			<Chip size="small" aria-label={`${shown}, copy ${token.name}`} className="grid font-mono" onPress={() => void navigator.clipboard.writeText(token.name).then(() => setCopied(true))}>
+			<Chip size="small" aria-label={`${shown}, copy ${token.name}`} onPress={() => void navigator.clipboard.writeText(token.name).then(() => setCopied(true))}>
 				{/* The value and the tick stacked, as Code's copy button swaps its icons: one blurs, fades and shrinks a
 				little as the other comes in, and the value keeps its room so the chip holds its width */}
-				<span className={`col-start-1 row-start-1 flex items-center gap-1 ${swap} ${isCopied ? gone : ''}`}>
-					{colour && <Swatch color={`var(${token.name}, ${token.value})`} size="small" />}
-					{shown}
-				</span>
-				<span className={`col-start-1 row-start-1 flex items-center justify-center ${swap} ${isCopied ? '' : gone}`}>
-					<Icon name="checkmark" />
+				<span className="grid font-mono">
+					<span className={`col-start-1 row-start-1 flex items-center gap-1 ${swap} ${isCopied ? gone : ''}`}>
+						{colour && <Swatch color={`var(${token.name}, ${token.value})`} size="small" />}
+						{shown}
+					</span>
+					<span className={`col-start-1 row-start-1 flex items-center justify-center ${swap} ${isCopied ? '' : gone}`}>
+						<Icon name="checkmark" />
+					</span>
 				</span>
 				<output className="sr-only">
 					{isCopied ? `Copied ${token.name}` : ''}
