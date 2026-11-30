@@ -1,0 +1,65 @@
+# Every pull request: build the preview and upload it to the loupe Worker as a version, without deploying it, under the
+# alias pr-<number>, so the pull request keeps one link however many commits it gets, and put that link in its
+# description. loupe.parchment.studio still goes up by hand, with pnpm --filter @parchment/ui site
+name: Preview
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# A newer commit's preview replaces an older one's still building, so the alias ends on the latest
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # A pull request from a fork gets none of the repository's secrets, so it can't upload
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PULL_REQUEST: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @parchment/ui exec vite build
+      - name: Upload a version of the Worker, without deploying it
+        id: upload
+        working-directory: packages/ui
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
+        run: |
+          pnpm exec wrangler versions upload --preview-alias "pr-$PULL_REQUEST" --message "Preview of #$PULL_REQUEST at $(git rev-parse --short HEAD)"
+          url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // empty' "$WRANGLER_OUTPUT_FILE_PATH")
+          if [ -z "$url" ]; then
+            echo "::error::No preview link came back, so the Worker's preview URLs are off"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+      # Once only, as the link stays the same. It goes above a closing rule, such as Claude Code's footer, if there is one
+      - name: Put the link in the description
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.upload.outputs.url }}
+        run: |
+          body=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST" --jq '.body // ""')
+          body=${body//$'\r'/}
+          if [[ $body == *"$URL"* ]]; then exit 0; fi
+          above=${body%$'\n---\n'*}
+          below=${body#"$above"}
+          while [[ $above == *$'\n' ]]; do above=${above%$'\n'}; done
+          printf '%s\n\n## Preview\n\n%s\n%s' "$above" "$URL" "$below" > "$RUNNER_TEMP/body.md"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST" -F "body=@$RUNNER_TEMP/body.md" --silent
