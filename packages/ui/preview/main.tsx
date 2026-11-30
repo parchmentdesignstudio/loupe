@@ -1,12 +1,13 @@
 import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { RouterProvider } from 'react-aria-components';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import type { SolidIconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
 // Loupe's one version, which every package is released at (pnpm bump)
 import manifest from '../../../package.json?raw';
 import {
 	Button,
+	Code,
 	Link,
 	NavigationTree,
 	NavigationTreeItem,
@@ -23,11 +24,11 @@ import { pages as searchPages } from './search.js';
 import { SettingsDrawer, SettingsPanels, useStored } from './settings.js';
 import { forward, href, pageAt } from './routes.js';
 import { addressOf, followLinks, navigate, replace, useAddress } from './router.js';
-import { finishHydrating, useAsRemembered } from './hydration.js';
+import { finishHydrating, startHydrating, useAsRemembered } from './hydration.js';
 import { screenAt } from './screens/index.js';
 import { type Entry, areas, blocks, categoryId, library } from './stories.js';
 import { drawingSkill, loupeSkill, skillPages, uiSkills } from './skills.js';
-import { useBuilt } from './built.js';
+import { type Drawn, drawnHtml, setDrawn, useBuilt } from './built.js';
 import { LiveCode, Snippet } from './code-block.js';
 import { usageOf } from './snippets.js';
 
@@ -337,14 +338,14 @@ function Part({ name, children }: { name: string; children: ReactNode }) {
 	);
 }
 
-// What the page's playground builds, highlighted in the browser as it follows the playground's controls
+// What the page's playground builds: as the build highlighted it, for the page as it was drawn, and highlighted in the
+// browser once the playground's controls change it
 function Built() {
 	const code = useBuilt();
-	return code ? (
-		<Part name="Component">
-			<LiveCode code={code} highlight={{ language: 'tsx' }} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />
-		</Part>
-	) : null;
+	if (!code) return null;
+	const html = drawnHtml(code);
+	const props = { code, copyIcon: <Icon name="square-on-square" />, copiedIcon: <Icon name="checkmark" /> };
+	return <Part name="Component">{html ? <Code {...props} html={html} /> : <LiveCode {...props} highlight={{ language: 'tsx' }} />}</Part>;
 }
 
 // The page's import line, or how to use what it shows, as a block like the Component one below it, highlighted as the
@@ -388,8 +389,18 @@ function Overview({ entries, page }: { entries: Entry[]; page: string }) {
 }
 
 // A screen fills the window on its own, without loupe's sidebar and bar around it
-function Root() {
-	const address = useAddress(addressOf());
+/** A page's title, as the browser's tab shows it */
+export function titleOf(asked: string) {
+	const screen = screenAt(asked);
+	if (screen) return `${screen.name} · loupe`;
+	const address = forward(asked) ?? asked;
+	const entry = pageAt(address)?.entry;
+	return entry ? `${entry.name} · loupe` : address === 'ui' ? 'ui · loupe' : 'loupe';
+}
+
+/** The preview at an address, which it follows from there */
+export function Root({ initial }: { initial: string }) {
+	const address = useAddress(initial);
 	// What's shown beside each component updates in place as its code changes, so draw it again when it does
 	const [, redraw] = useReducer((count: number) => count + 1, 0);
 	useEffect(() => {
@@ -401,8 +412,8 @@ function Root() {
 	useLayoutEffect(finishHydrating, []);
 	const screen = screenAt(address);
 	useEffect(() => {
-		if (screen) document.title = `${screen.name} · loupe`;
-	}, [screen]);
+		if (screen) document.title = titleOf(address);
+	}, [screen, address]);
 	// React Aria's links, as in the navigation and the breadcrumbs, move within the page rather than loading another
 	return (
 		<RouterProvider navigate={navigate}>
@@ -450,8 +461,8 @@ function Preview({ asked }: { asked: string }) {
 	}, [address, asked]);
 
 	useEffect(() => {
-		document.title = entry ? `${entry.name} · loupe` : address === 'ui' ? 'ui · loupe' : 'loupe';
-	}, [entry, address]);
+		document.title = titleOf(address);
+	}, [address]);
 
 	useEffect(() => {
 		if (shown.current === address) return;
@@ -544,29 +555,49 @@ if (import.meta.hot) {
 
 // What a page draws, fetched before it's first drawn, so it comes up whole rather than its frame first and its stories
 // a moment later, which React would hold back while it shows a fallback
-function preloadPage(address: string) {
+export function preloadPage(address: string) {
 	const path = forward(address) ?? address;
 	const entry = pageAt(path)?.entry;
 	const entries = entry?.id === 'blocks' ? blocks : entry ? [entry] : [];
 	return Promise.all([...(path === 'ui' ? [Category.preload()] : []), ...entries.flatMap(({ stories }) => stories.map((story) => story.render.preload?.()))]);
 }
 
-const root = createRoot(document.getElementById('root')!);
-// A page that can't be fetched is drawn all the same, as its stories show what went wrong
-void preloadPage(addressOf())
-	.catch(() => {})
-	.then(() =>
-		root.render(
-			<StrictMode>
-				<Root />
-			</StrictMode>,
-		),
+// In the browser, a page the build drew is brought to life from that drawing, which it says it's the drawing of. A page
+// it didn't draw, as in development or at an address that isn't a page, is drawn afresh
+function start() {
+	const root = document.getElementById('root')!;
+	const address = addressOf();
+	// An address that's moved, such as /button, goes where it lives now, as the build drew that page
+	const moved = forward(address);
+	if (address !== '' && moved !== undefined && root.dataset.address !== address) return location.replace(`/${moved}`);
+	const app = (
+		<StrictMode>
+			<Root initial={address} />
+		</StrictMode>
 	);
+	// A page that can't be fetched is drawn all the same, as its stories show what went wrong
+	void preloadPage(address)
+		.catch(() => {})
+		.then(() => {
+			if (root.dataset.address !== address) {
+				root.replaceChildren();
+				createRoot(root).render(app);
+				return;
+			}
+			// What the playground built as the page was drawn, so the Component section comes up as it was drawn
+			const drawn = document.getElementById('drawn')?.textContent;
+			if (drawn) setDrawn(JSON.parse(drawn) as Drawn);
+			startHydrating();
+			hydrateRoot(root, app);
+		});
+}
+
+if (!import.meta.env.SSR) start();
 
 // Compose is on the page in development, from its Vite plugin, and says what it can do. Listing that in search opens
 // it from ⌘K, with no button of its own on the page
 type ComposeWindow = { parchmentCompose?: { commands(): { id: string; name: string; keys?: string; run(): void }[] } };
-const readComposeCommands = (): DocsSearchCommand[] => ((window as ComposeWindow).parchmentCompose?.commands() ?? []).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Compose', onAction: run }));
+const readComposeCommands = (): DocsSearchCommand[] => (typeof window === 'undefined' ? [] : ((window as ComposeWindow).parchmentCompose?.commands() ?? [])).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Compose', onAction: run }));
 function useComposeCommands(): DocsSearchCommand[] {
 	const [commands, setCommands] = useState<DocsSearchCommand[]>(readComposeCommands);
 	useEffect(() => {

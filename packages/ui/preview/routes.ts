@@ -31,6 +31,9 @@ for (const entry of blocks) pages.set(`blocks/${entry.id}`, { entry, trail: [{ n
 
 const paths = new Map([...pages].flatMap(([path, page]) => (page.entry ? [[page.entry, path] as const] : [])));
 
+/** Every page's address, as ui/button */
+export const addresses = () => [...pages.keys()];
+
 /** An entry's address, as /ui/button */
 export const href = (entry: Entry) => `/${paths.get(entry)}`;
 

@@ -15,6 +15,14 @@
 		<link rel="stylesheet" href="/preview.css" />
 	</head>
 	<body class="bg-ground">
+		<script>
+			// A theme tried in the settings, put on before the page is drawn, after the stylesheets so it takes over from them,
+			// as a page comes up drawn as the preview built, before its own script has run (settings.tsx)
+			try {
+				const css = localStorage.getItem('theme-css');
+				if (css) document.head.append(Object.assign(document.createElement('style'), { id: 'loupe-theme', textContent: css }));
+			} catch {}
+		</script>
 		<div id="root"></div>
 		<script type="module" src="/main.tsx"></script>
 	</body>

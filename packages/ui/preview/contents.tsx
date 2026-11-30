@@ -79,14 +79,18 @@ const subscribe = (onChange: () => void) => {
 	return () => observer.disconnect();
 };
 const hasRoom = () => fits;
+const nothing = () => () => {};
 
 /** The same sections as a menu, beside the breadcrumbs where there's no room for the column */
 export function ContentsMenu({ headings }: { headings: Heading[] }) {
 	const isRoomy = useSyncExternalStore(subscribe, hasRoom, () => false);
+	// A page drawn as the preview built can't be measured until it comes to life, so until then the menu hides where the
+	// window has room for the page's 56rem beside the sidebar's 15rem and the card's margin
+	const isLive = useSyncExternalStore(nothing, () => true, () => false);
 	if (isRoomy) return null;
 	return (
 		<MenuTrigger>
-			<Button variant="ghost" shape="full" size="small" aria-label="On this page" className="-ml-1.5">
+			<Button variant="ghost" shape="full" size="small" aria-label="On this page" className={isLive ? '-ml-1.5' : '-ml-1.5 min-[71.5rem]:hidden'}>
 				<Icon name="text-alignleft" />
 			</Button>
 			<Menu items={headings} onAction={(id) => jump(String(id))} placement="bottom start">

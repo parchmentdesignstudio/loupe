@@ -1,8 +1,9 @@
-// The preview, served as static files at loupe.parchment.studio. Each page is a path, as /ui/button, and the preview
-// finds its page from the address, so every path that isn't a file is index.html
+// The preview, served as static files at loupe.parchment.studio. vite build draws each page as HTML, as ui/button.html
+// for /ui/button, which is served at that path. An address that isn't a page gets 404.html, which the preview draws in
+// the browser, or sends on to where the page lives now
 {
 	"name": "loupe",
 	"compatibility_date": "2026-11-01",
-	"assets": { "directory": "./preview/dist", "not_found_handling": "single-page-application" },
+	"assets": { "directory": "./preview/dist", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
 	"routes": [{ "pattern": "loupe.parchment.studio", "custom_domain": true }]
 }

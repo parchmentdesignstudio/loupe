@@ -135,6 +135,8 @@ export function Playground({ children, controls, preview, onRandom, box, code: w
 	const [ground, setGround] = useRemembered('ground', 'page', groundNames);
 	const [isCopied, setCopied] = useState(false);
 	const code = written ?? codeOf(children);
+	// As the build draws the page, where effects don't run, so it can draw the Component section with it next time round
+	if (typeof window === 'undefined') setBuilt(code);
 	useEffect(() => setBuilt(code), [code]);
 	useEffect(() => () => setBuilt(undefined), []);
 	useLayoutEffect(() => {

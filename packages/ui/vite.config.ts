@@ -7,6 +7,7 @@ import { compose } from '../compose/vite.js';
 import { details } from './preview/details.mjs';
 import { highlightedCode } from './preview/highlighted.mjs';
 import { componentNames } from './preview/names.mjs';
+import { prerender } from './preview/prerender.mjs';
 import { claude } from './preview/genui/claude.mjs';
 import { saveReviews } from './preview/genui/evals/save-reviews.mjs';
 import { saveTokens } from './preview/save-tokens.mjs';
@@ -19,7 +20,7 @@ export default defineConfig({
 	root: 'preview',
 	define: { LOUPE_BUILT_ON: JSON.stringify(builtOn) },
 	// Compose has no button of its own here: ⌥G opens it, or search does
-	plugins: [locate(), compose({ launcher: false }), details(), highlightedCode(), componentNames(), saveTokens(), saveReviews(), claude(), react(), tailwindcss()],
+	plugins: [locate(), compose({ launcher: false }), details(), highlightedCode(), componentNames(), saveTokens(), saveReviews(), claude(), react(), tailwindcss(), prerender()],
 	build: {
 		rolldownOptions: {
 			output: {
