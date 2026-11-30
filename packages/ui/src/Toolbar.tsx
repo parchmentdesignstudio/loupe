@@ -21,7 +21,7 @@ export function Toolbar(props: ToolbarProps) {
 	const across = props.orientation === 'vertical' ? 'horizontal' : 'vertical';
 	return (
 		<SeparatorContext.Provider value={{ orientation: across }}>
-			<AriaToolbar {...props} className={composeRenderProps(props.className, (className, state) => toolbar({ ...state, className }))} />
+			<AriaToolbar {...props} className={composeRenderProps(props.className, (className) => toolbar({ orientation: props.orientation ?? 'horizontal', className }))} />
 		</SeparatorContext.Provider>
 	);
 }

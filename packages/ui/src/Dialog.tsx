@@ -48,10 +48,11 @@ export function DialogClose({ 'aria-label': label = 'Close', className = 'absolu
 	);
 }
 
+// The backdrop and the panel come and go by the data-entering and data-exiting React Aria sets on each
 const modal = tv({
 	slots: {
-		overlay: 'fixed inset-0 z-50 flex min-h-full items-center justify-center bg-(--modal-backdrop,color-mix(in_oklab,var(--color-ground)_88%,transparent)) p-4',
-		panel: 'max-h-full w-full overflow-hidden rounded-(--modal-radius) bg-(--modal-fill,var(--color-overlay)) [--bleed:var(--overlay-bleed)] text-ink shadow-overlay [--shadow-overlay-color:var(--modal-shadow)]',
+		overlay: 'fixed inset-0 z-50 flex min-h-full items-center justify-center bg-(--modal-backdrop,color-mix(in_oklab,var(--color-ground)_88%,transparent)) p-4 data-entering:animate-fade-in data-exiting:animate-fade-out',
+		panel: 'max-h-full w-full overflow-hidden rounded-(--modal-radius) bg-(--modal-fill,var(--color-overlay)) [--bleed:var(--overlay-bleed)] text-ink shadow-overlay [--shadow-overlay-color:var(--modal-shadow)] data-entering:animate-enter motion-reduce:data-entering:animate-fade-in data-exiting:animate-exit motion-reduce:data-exiting:animate-fade-out',
 	},
 	variants: {
 		size: {
@@ -60,12 +61,6 @@ const modal = tv({
 			large: { panel: 'max-w-2xl' },
 			// The whole window but its margin, for a view that needs the room, such as a page drawn in a chat
 			full: { panel: 'h-full max-w-none' },
-		},
-		isEntering: {
-			true: { overlay: 'animate-fade-in', panel: 'animate-enter motion-reduce:animate-fade-in' },
-		},
-		isExiting: {
-			true: { overlay: 'animate-fade-out', panel: 'animate-exit motion-reduce:animate-fade-out' },
 		},
 	},
 	defaultVariants: {
@@ -79,9 +74,10 @@ export interface ModalProps extends ModalOverlayProps {
 
 /** A dialog over the page, which it dims. isDismissable lets a click outside close it */
 export function Modal({ size, children, ...props }: ModalProps) {
+	const slots = modal({ size });
 	return (
-		<ModalOverlay {...props} className={composeRenderProps(props.className, (className, state) => modal({ ...state, size }).overlay({ className }))}>
-			<AriaModal className={(state) => modal({ ...state, size }).panel()}>{children}</AriaModal>
+		<ModalOverlay {...props} className={composeRenderProps(props.className, (className) => slots.overlay({ className }))}>
+			<AriaModal className={slots.panel()}>{children}</AriaModal>
 		</ModalOverlay>
 	);
 }

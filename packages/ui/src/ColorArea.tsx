@@ -5,19 +5,15 @@ import { tv } from './tv.js';
 
 export type { ColorAreaProps };
 
+// Grey by the data-disabled React Aria sets on it
 const colorArea = tv({
-	base: 'aspect-square w-full shrink-0 rounded-(--color-area-radius) inset-ring inset-ring-bleed/12',
-	variants: {
-		isDisabled: {
-			true: 'grayscale',
-		},
-	},
+	base: 'aspect-square w-full shrink-0 rounded-(--color-area-radius) inset-ring inset-ring-bleed/12 data-disabled:grayscale',
 });
 
 /** Two channels of a colour at once, such as saturation across and brightness up, picked by dragging its thumb or with the arrow keys */
 export function ColorArea(props: ColorAreaProps) {
 	return (
-		<AriaColorArea {...props} className={composeRenderProps(props.className, (className, state) => colorArea({ ...state, className }))}>
+		<AriaColorArea {...props} className={composeRenderProps(props.className, (className) => colorArea({ className }))}>
 			<ColorThumb />
 		</AriaColorArea>
 	);

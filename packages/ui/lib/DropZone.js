@@ -14,29 +14,22 @@ export function FileTrigger(props) {
     const accepted = useContext(AcceptedContext);
     return _jsx(AriaFileTrigger, { acceptedFileTypes: accepted, ...props });
 }
-// Relative, so React Aria's hidden drop button stays inside. Otherwise focusing it can scroll the whole page
+// Relative, so React Aria's hidden drop button stays inside. Otherwise focusing it can scroll the whole page. Its states
+// are React Aria's data attributes. Focus is on that hidden button, the first thing in the zone, so before React Aria
+// hydrates, the ring shows for that button's own :focus-visible, and not for a FileTrigger's button beside it
 export const dropZone = tv({
     extend: focusRing,
-    base: 'relative',
+    base: 'relative has-[>span:first-child>button:focus-visible]:not-data-focused:outline-2 data-disabled:text-muted',
     variants: {
         variant: {
-            dashed: 'flex flex-col items-center justify-center gap-3 rounded-(--drop-zone-radius) border border-dashed border-bleed/16 p-(--drop-zone-padding) text-center font-(family-name:--typeface-body) text-label text-(color:--drop-zone-text,var(--color-muted)) transition-colors duration-fast ease-standard motion-reduce:transition-none',
-            quiet: '',
-        },
-        isDropTarget: {
-            true: '',
-        },
-        isDisabled: {
-            true: 'text-muted',
+            dashed: [
+                'flex flex-col items-center justify-center gap-3 rounded-(--drop-zone-radius) border border-dashed border-bleed/16 p-(--drop-zone-padding) text-center font-(family-name:--typeface-body) text-label text-(color:--drop-zone-text,var(--color-muted)) transition-colors duration-fast ease-standard motion-reduce:transition-none',
+                'data-drop-target:border-solid data-drop-target:border-(color:--drop-zone-target,var(--color-ink)) data-drop-target:bg-bleed/4 data-drop-target:text-(color:--drop-zone-target,var(--color-ink))',
+            ],
+            // A quiet zone fills its panel, so its rings sit inside the edges rather than outside, where they'd be cut off
+            quiet: 'data-focus-visible:-outline-offset-8 has-[>span:first-child>button:focus-visible]:not-data-focused:-outline-offset-8 data-[show-focus]:-outline-offset-8 data-drop-target:outline-2 data-drop-target:-outline-offset-8 data-drop-target:outline-dashed',
         },
     },
-    compoundVariants: [
-        { variant: 'dashed', isDropTarget: true, class: 'border-solid border-(color:--drop-zone-target,var(--color-ink)) bg-bleed/4 text-(color:--drop-zone-target,var(--color-ink))' },
-        // A quiet zone fills its panel, so its rings sit inside the edges rather than outside, where they'd be cut off
-        { variant: 'quiet', isFocusVisible: true, class: '-outline-offset-8' },
-        { variant: 'quiet', class: 'data-[show-focus]:-outline-offset-8' },
-        { variant: 'quiet', isDropTarget: true, class: 'outline-2 -outline-offset-8 outline-dashed' },
-    ],
     defaultVariants: {
         variant: 'dashed',
     },
@@ -47,5 +40,5 @@ export function DropZone({ variant, label, acceptedFileTypes, ...props }) {
     // drop. With one in the list, any drag is taken
     const types = acceptedFileTypes?.some((type) => type.startsWith('.')) ? undefined : acceptedFileTypes;
     const getDropOperation = props.getDropOperation ?? (types ? (dragTypes, allowed) => (dragTypes.has(types) ? allowed[0] : 'cancel') : undefined);
-    return (_jsx(AriaDropZone, { ...props, getDropOperation: getDropOperation, className: composeRenderProps(props.className, (className, state) => dropZone({ ...state, variant, className })), children: composeRenderProps(props.children, (children) => (_jsxs(AcceptedContext.Provider, { value: acceptedFileTypes, children: [variant !== 'quiet' && label != null && label !== '' && _jsx(Text, { slot: "label", children: label }), props.isDisabled ? _jsx(ButtonContext.Provider, { value: { isDisabled: true }, children: children }) : children] }))) }));
+    return (_jsx(AriaDropZone, { ...props, getDropOperation: getDropOperation, className: composeRenderProps(props.className, (className) => dropZone({ variant, className })), children: composeRenderProps(props.children, (children) => (_jsxs(AcceptedContext.Provider, { value: acceptedFileTypes, children: [variant !== 'quiet' && label != null && label !== '' && _jsx(Text, { slot: "label", children: label }), props.isDisabled ? _jsx(ButtonContext.Provider, { value: { isDisabled: true }, children: children }) : children] }))) }));
 }

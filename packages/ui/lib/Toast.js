@@ -73,39 +73,19 @@ function useSlide(ref) {
         slide.current = element.animate([{ translate: `0 ${before + shownBy - top}px` }, { translate: '0 0' }], { duration: 200, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
     });
 }
-// On ink, so its tints are paper
+// On ink, so its tints are paper. It goes by the data-exiting the queue sets on it as it's let go
 const surface = tv({
     extend: focusRing,
-    base: 'flex w-[min(22rem,calc(100vw-2rem))] animate-toast-in items-start gap-3 rounded-(--toast-radius) bg-(--toast-fill,var(--color-inverse)) py-3 pr-2 pl-4 text-(color:--toast-text,var(--color-paper)) shadow-overlay [--shadow-overlay-color:var(--toast-shadow)] [--bleed:var(--inverse-bleed)] forced-colors:outline forced-colors:outline-[CanvasText] motion-reduce:animate-fade-in',
-    variants: {
-        isExiting: {
-            true: 'pointer-events-none animate-toast-out motion-reduce:animate-fade-out',
-        },
-    },
+    base: 'flex w-[min(22rem,calc(100vw-2rem))] animate-toast-in items-start gap-3 rounded-(--toast-radius) bg-(--toast-fill,var(--color-inverse)) py-3 pr-2 pl-4 text-(color:--toast-text,var(--color-paper)) shadow-overlay [--shadow-overlay-color:var(--toast-shadow)] [--bleed:var(--inverse-bleed)] forced-colors:outline forced-colors:outline-[CanvasText] motion-reduce:animate-fade-in data-exiting:pointer-events-none data-exiting:animate-toast-out motion-reduce:data-exiting:animate-fade-out',
 });
+// Its buttons' hovers give way to their presses, with the browser's own :hover standing in until React Aria hydrates
 const action = tv({
     extend: focusRing,
-    base: '-my-0.5 shrink-0 cursor-default rounded-md px-2 py-1 font-(family-name:--typeface-body) text-control font-(--weight-medium) text-paper outline-paper transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
-    variants: {
-        isHovered: {
-            true: 'bg-bleed/12',
-        },
-        isPressed: {
-            true: 'bg-bleed/16',
-        },
-    },
+    base: '-my-0.5 shrink-0 cursor-default rounded-md px-2 py-1 font-(family-name:--typeface-body) text-control font-(--weight-medium) text-paper outline-paper transition-[background-color] duration-fast ease-standard motion-reduce:transition-none data-hovered:not-data-pressed:bg-bleed/12 hover:enabled:not-data-pressed:bg-bleed/12 data-pressed:bg-bleed/16',
 });
 const close = tv({
     extend: focusRing,
-    base: 'relative -my-0.5 flex shrink-0 cursor-default items-center justify-center rounded-md p-1 text-paper/70 outline-paper transition-[background-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none',
-    variants: {
-        isHovered: {
-            true: 'bg-bleed/12 text-paper',
-        },
-        isPressed: {
-            true: 'bg-bleed/16 text-paper',
-        },
-    },
+    base: 'relative -my-0.5 flex shrink-0 cursor-default items-center justify-center rounded-md p-1 text-paper/70 outline-paper transition-[background-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none data-hovered:not-data-pressed:bg-bleed/12 hover:enabled:not-data-pressed:bg-bleed/12 data-hovered:text-paper hover:enabled:text-paper data-pressed:bg-bleed/16 data-pressed:text-paper',
 });
 /** One toast, on ink, with a button that closes it. It shows its ToastMessage, or its children */
 export function Toast({ children, ...props }) {
@@ -115,10 +95,10 @@ export function Toast({ children, ...props }) {
     const ref = useRef(null);
     useSlide(ref);
     const message = content;
-    return (_jsxs(AriaToast, { ...props, ref: ref, "data-exiting": isExiting || undefined, className: composeRenderProps(props.className, (className, state) => surface({ ...state, isExiting, className })), children: [_jsx(ToastContent, { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: children ?? (_jsxs(_Fragment, { children: [_jsx(Text, { slot: "title", className: "font-(family-name:--typeface-body) text-body font-(--toast-title-font-weight)", children: message.title }), message.description && (_jsx(Text, { slot: "description", className: "font-(family-name:--typeface-body) text-label text-paper/70", children: message.description }))] })) }), children == null && message.action && (_jsx(Button, { onPress: () => {
+    return (_jsxs(AriaToast, { ...props, ref: ref, "data-exiting": isExiting || undefined, className: composeRenderProps(props.className, (className) => surface({ className })), children: [_jsx(ToastContent, { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: children ?? (_jsxs(_Fragment, { children: [_jsx(Text, { slot: "title", className: "font-(family-name:--typeface-body) text-body font-(--toast-title-font-weight)", children: message.title }), message.description && (_jsx(Text, { slot: "description", className: "font-(family-name:--typeface-body) text-label text-paper/70", children: message.description }))] })) }), children == null && message.action && (_jsx(Button, { onPress: () => {
                     message.action?.onAction();
                     queue?.close(key);
-                }, className: (state) => action(state), children: message.action.label })), _jsx(Button, { slot: "close", className: (state) => close(state), children: _jsx(Cross, {}) })] }));
+                }, className: action(), children: message.action.label })), _jsx(Button, { slot: "close", className: close(), children: _jsx(Cross, {}) })] }));
 }
 const region = 'fixed bottom-[max(--spacing(4),env(safe-area-inset-bottom,0px))] left-1/2 z-60 flex -translate-x-1/2 flex-col-reverse items-center gap-2 rounded-lg outline-offset-4 outline-ink data-[focus-visible]:outline-2';
 /** Where a queue's toasts show: the bottom of the screen, newest lowest, above everything. Render one for the app */

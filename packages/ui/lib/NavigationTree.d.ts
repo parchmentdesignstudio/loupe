@@ -14,20 +14,7 @@ export declare function NavigationTree<T extends object>({ hasTitles, hasIcons, 
 export declare function NavigationTreeSection<T extends object>(props: NavigationTreeSectionProps<T>): import("react").JSX.Element;
 export declare function NavigationTreeHeader({ children, ...props }: NavigationTreeHeaderProps): import("react").JSX.Element;
 export declare function NavigationTreeItem<T extends object>(props: NavigationTreeItemProps<T>): import("react").JSX.Element;
-export declare const navigationTreeLink: import("tailwind-variants").TVReturnType<{
-    isHovered: {
-        true: string;
-    };
-    isPressed: {
-        true: string;
-    };
-    isCurrent: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-}, undefined, "flex cursor-default items-center gap-2 rounded-(--navigation-tree-item-radius) px-(--navigation-tree-item-padding-x) py-(--navigation-tree-item-padding-y) font-(family-name:--typeface-body) text-control font-(--navigation-tree-item-font-weight) text-(color:--navigation-tree-item-text,var(--color-ink)) in-data-[show-focus]:outline-2", {
+export declare const navigationTreeLink: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
     isFocusVisible: {
         true: string;
     };

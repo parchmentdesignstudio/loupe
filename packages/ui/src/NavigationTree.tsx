@@ -62,28 +62,21 @@ export function NavigationTreeHeader({ children, ...props }: NavigationTreeHeade
 	);
 }
 
+// A group, so its folder's triangle can turn by the data-expanded React Aria sets on it
 export function NavigationTreeItem<T extends object>(props: NavigationTreeItemProps<T>) {
-	return <AriaNavigationTreeItem {...props} className={composeClassName(props.className, 'outline-0')} />;
+	return <AriaNavigationTreeItem {...props} className={composeClassName(props.className, 'group/tree-item outline-0')} />;
 }
 
-// The link fills its row, so the row's states are the link's: hovered, the current page and the focus ring
+// The link fills its row, so the row's states are the link's: hovered, the current page and the focus ring. They're
+// React Aria's data attributes, with the browser's own :hover standing in until it hydrates on a link that isn't
+// disabled. A press deepens the hover, and a disabled page is muted, even the current one
 export const navigationTreeLink = tv({
 	extend: focusRing,
-	base: 'flex cursor-default items-center gap-2 rounded-(--navigation-tree-item-radius) px-(--navigation-tree-item-padding-x) py-(--navigation-tree-item-padding-y) font-(family-name:--typeface-body) text-control font-(--navigation-tree-item-font-weight) text-(color:--navigation-tree-item-text,var(--color-ink)) in-data-[show-focus]:outline-2',
-	variants: {
-		isHovered: {
-			true: 'bg-bleed/4',
-		},
-		isPressed: {
-			true: 'bg-bleed/8',
-		},
-		isCurrent: {
-			true: 'text-(color:--navigation-tree-item-current-text,var(--color-accent))',
-		},
-		isDisabled: {
-			true: 'text-muted',
-		},
-	},
+	base: [
+		'flex cursor-default items-center gap-2 rounded-(--navigation-tree-item-radius) px-(--navigation-tree-item-padding-x) py-(--navigation-tree-item-padding-y) font-(family-name:--typeface-body) text-control font-(--navigation-tree-item-font-weight) text-(color:--navigation-tree-item-text,var(--color-ink)) in-data-[show-focus]:outline-2',
+		'data-hovered:not-data-pressed:bg-bleed/4 hover:not-data-disabled:not-data-pressed:bg-bleed/4 data-pressed:bg-bleed/8',
+		'data-current:not-data-disabled:text-(color:--navigation-tree-item-current-text,var(--color-accent)) data-disabled:text-muted',
+	],
 });
 
 // What React Aria hands an item's content, for its tree's state
@@ -114,8 +107,8 @@ function CurrentMark({ depth, hasIcons }: { depth: number; hasIcons: boolean }) 
 }
 
 // The triangle is drawn at 12px rather than its 16px, so it sits quietly by the text. It points along the line while
-// closed, and turns down to open
-const triangle = 'size-3 shrink-0 fill-current transition-transform duration-fast ease-move motion-reduce:transition-none';
+// closed, and turns down to open, by the data-expanded React Aria sets on the item's row
+const triangle = 'size-3 shrink-0 fill-current transition-transform duration-fast ease-move motion-reduce:transition-none group-not-data-expanded/tree-item:-rotate-90 rtl:group-not-data-expanded/tree-item:rotate-90';
 
 /**
  * An item’s text, with the link React Aria gives each item laid over its row, so the text can sit beside the triangle that
@@ -143,7 +136,7 @@ export function NavigationTreeItemContent({ children, icon }: NavigationTreeItem
 					<div className={['group/row relative flex items-center', isTitle && !isFirst && 'mt-5'].filter(Boolean).join(' ')}>
 						<AriaLink
 							onPress={tree?.press}
-							className={(state) => navigationTreeLink({ ...state, className: 'absolute inset-y-0 end-0' })}
+							className={navigationTreeLink({ className: 'absolute inset-y-0 end-0' })}
 							style={{ insetInlineStart: fillAt(depth, tree?.hasIcons) }}
 						>
 							<span className="sr-only">{text}</span>
@@ -167,12 +160,10 @@ export function NavigationTreeItemContent({ children, icon }: NavigationTreeItem
 						{values.hasChildItems && (isTitle || tree?.hasFolderTriangles !== false) && (
 							<AriaButton
 								slot="chevron"
-								className={(state) =>
-									// The triangle sits right by the text, in its colour, with the space to press it reaching past it
-									focusRing({ ...state, className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') })
-								}
+								// The triangle sits right by the text, in its colour, with the space to press it reaching past it
+								className={focusRing({ className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') })}
 							>
-								<TriangleDown className={values.isExpanded ? triangle : `${triangle} -rotate-90 rtl:rotate-90`} />
+								<TriangleDown className={triangle} />
 							</AriaButton>
 						)}
 					</div>

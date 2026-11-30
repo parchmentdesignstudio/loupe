@@ -8,20 +8,7 @@ export interface TagGroupProps<T extends object> extends Omit<AriaTagGroupProps,
 }
 /** Tags under one label. selectionMode lets them be chosen, and onRemove gives each a remove button */
 export declare function TagGroup<T extends object>({ label, description, errorMessage, items, children, renderEmptyState, ...props }: TagGroupProps<T>): import("react").JSX.Element;
-export declare const tag: import("tailwind-variants").TVReturnType<{
-    isHovered: {
-        true: string;
-    };
-    isSelected: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-    allowsRemoving: {
-        true: string;
-    };
-}, undefined, "inline-flex max-w-full cursor-default items-center gap-1 rounded-(--tag-radius) bg-bleed/8 px-(--tag-padding-x) py-(--tag-padding-y) font-(family-name:--typeface-body) text-label leading-4 text-ink transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none", {
+export declare const tag: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
     isFocusVisible: {
         true: string;
     };

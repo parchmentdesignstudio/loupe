@@ -10,28 +10,17 @@ export const breadcrumbs = tv({
 	base: 'relative flex min-w-0 flex-1 font-(family-name:--typeface-body) text-control font-(--breadcrumbs-font-weight) text-(color:--breadcrumbs-text,var(--color-muted))',
 });
 
+// The page you're on gives way first, so it's the one that truncates when there's no room. React Aria marks it
+// data-current, as the copies measured for the trail are marked by hand
 export const breadcrumb = tv({
-	base: 'flex items-center gap-1.5',
-	variants: {
-		// The page you're on gives way first, so it's the one that truncates when there's no room
-		isCurrent: {
-			true: 'min-w-0 text-(color:--breadcrumbs-current-text,var(--color-ink))',
-			false: 'shrink-0',
-		},
-	},
+	base: 'flex items-center gap-1.5 data-current:min-w-0 data-current:text-(color:--breadcrumbs-current-text,var(--color-ink)) not-data-current:shrink-0',
 });
 
+// Hovered, a crumb's link is ink, by React Aria's data-hovered or, until it hydrates, the browser's own :hover on one
+// that isn't disabled
 const crumbLink = tv({
 	extend: focusRing,
-	base: 'min-w-0 truncate rounded-sm transition-colors duration-fast ease-standard motion-reduce:transition-none in-data-[show-focus]:outline-2',
-	variants: {
-		isHovered: {
-			true: 'text-(color:--breadcrumbs-current-text,var(--color-ink))',
-		},
-		isDisabled: {
-			true: 'text-muted',
-		},
-	},
+	base: 'min-w-0 truncate rounded-sm transition-colors duration-fast ease-standard motion-reduce:transition-none in-data-[show-focus]:outline-2 data-hovered:text-(color:--breadcrumbs-current-text,var(--color-ink)) hover:not-data-disabled:text-(color:--breadcrumbs-current-text,var(--color-ink)) data-disabled:text-muted',
 });
 
 // Smaller than the 16px chevron in glyphs, so it sits between words without competing with them
@@ -52,7 +41,7 @@ export interface BreadcrumbProps extends Omit<AriaBreadcrumbProps, 'children'> {
 /** One step in a trail of Breadcrumbs. The last is the page you’re on, so it’s text rather than a link */
 export function Breadcrumb({ href, children, ...props }: BreadcrumbProps) {
 	return (
-		<AriaBreadcrumb {...props} className={composeRenderProps(props.className, (className, { isCurrent }) => breadcrumb({ isCurrent, className }))}>
+		<AriaBreadcrumb {...props} className={composeRenderProps(props.className, (className) => breadcrumb({ className }))}>
 			{({ isCurrent }) => (
 				<>
 					{isCurrent ? (
@@ -60,7 +49,7 @@ export function Breadcrumb({ href, children, ...props }: BreadcrumbProps) {
 							{children}
 						</span>
 					) : href ? (
-						<AriaLink href={href} className={(state) => crumbLink(state)}>
+						<AriaLink href={href} className={crumbLink()}>
 							{children}
 						</AriaLink>
 					) : (
@@ -152,7 +141,7 @@ export function Breadcrumbs({ children, maxVisible, className, 'aria-label': lab
 					{crumbs.map((crumb, index) => {
 						const isCurrent = index === crumbs.length - 1;
 						return (
-							<span key={crumb.key} className={breadcrumb({ isCurrent, className: typeof crumb.props.className === 'string' ? crumb.props.className : undefined })}>
+							<span key={crumb.key} data-current={isCurrent || undefined} className={breadcrumb({ className: typeof crumb.props.className === 'string' ? crumb.props.className : undefined })}>
 								<span className="whitespace-nowrap">{crumb.props.children}</span>
 								{!isCurrent && <Separator />}
 							</span>
@@ -176,7 +165,7 @@ const ellipsisButton = '-mx-1 -my-1 text-muted';
 /** The crumbs that don't fit, behind an ellipsis, in a menu in the order they'd have been in the trail */
 function Folded({ crumbs, isDisabled, onAction }: { crumbs: Crumb[]; isDisabled?: boolean; onAction?: (key: Key) => void }) {
 	return (
-		<AriaBreadcrumb className={breadcrumb({ isCurrent: false })}>
+		<AriaBreadcrumb className={breadcrumb()}>
 			<MenuTrigger>
 				<Button variant="ghost" size="small" aria-label="Show hidden pages" isDisabled={isDisabled} className={ellipsisButton}>
 					<Ellipsis />

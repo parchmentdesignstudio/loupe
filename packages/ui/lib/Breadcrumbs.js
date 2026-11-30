@@ -9,33 +9,22 @@ import { focusRing, tv } from './tv.js';
 export const breadcrumbs = tv({
     base: 'relative flex min-w-0 flex-1 font-(family-name:--typeface-body) text-control font-(--breadcrumbs-font-weight) text-(color:--breadcrumbs-text,var(--color-muted))',
 });
+// The page you're on gives way first, so it's the one that truncates when there's no room. React Aria marks it
+// data-current, as the copies measured for the trail are marked by hand
 export const breadcrumb = tv({
-    base: 'flex items-center gap-1.5',
-    variants: {
-        // The page you're on gives way first, so it's the one that truncates when there's no room
-        isCurrent: {
-            true: 'min-w-0 text-(color:--breadcrumbs-current-text,var(--color-ink))',
-            false: 'shrink-0',
-        },
-    },
+    base: 'flex items-center gap-1.5 data-current:min-w-0 data-current:text-(color:--breadcrumbs-current-text,var(--color-ink)) not-data-current:shrink-0',
 });
+// Hovered, a crumb's link is ink, by React Aria's data-hovered or, until it hydrates, the browser's own :hover on one
+// that isn't disabled
 const crumbLink = tv({
     extend: focusRing,
-    base: 'min-w-0 truncate rounded-sm transition-colors duration-fast ease-standard motion-reduce:transition-none in-data-[show-focus]:outline-2',
-    variants: {
-        isHovered: {
-            true: 'text-(color:--breadcrumbs-current-text,var(--color-ink))',
-        },
-        isDisabled: {
-            true: 'text-muted',
-        },
-    },
+    base: 'min-w-0 truncate rounded-sm transition-colors duration-fast ease-standard motion-reduce:transition-none in-data-[show-focus]:outline-2 data-hovered:text-(color:--breadcrumbs-current-text,var(--color-ink)) hover:not-data-disabled:text-(color:--breadcrumbs-current-text,var(--color-ink)) data-disabled:text-muted',
 });
 // Smaller than the 16px chevron in glyphs, so it sits between words without competing with them
 const Separator = () => (_jsx("svg", { "aria-hidden": "true", viewBox: "0 0 8 8", className: "size-2 shrink-0 fill-none stroke-current stroke-1 opacity-48", children: _jsx("path", { d: "M2.75 1.5 5.25 4 2.75 6.5", strokeLinecap: "round", strokeLinejoin: "round" }) }));
 /** One step in a trail of Breadcrumbs. The last is the page you’re on, so it’s text rather than a link */
 export function Breadcrumb({ href, children, ...props }) {
-    return (_jsx(AriaBreadcrumb, { ...props, className: composeRenderProps(props.className, (className, { isCurrent }) => breadcrumb({ isCurrent, className })), children: ({ isCurrent }) => (_jsxs(_Fragment, { children: [isCurrent ? (_jsx("span", { "aria-current": "page", className: "min-w-0 truncate", children: children })) : href ? (_jsx(AriaLink, { href: href, className: (state) => crumbLink(state), children: children })) : (_jsx("span", { className: "truncate", children: children })), !isCurrent && _jsx(Separator, {})] })) }));
+    return (_jsx(AriaBreadcrumb, { ...props, className: composeRenderProps(props.className, (className) => breadcrumb({ className })), children: ({ isCurrent }) => (_jsxs(_Fragment, { children: [isCurrent ? (_jsx("span", { "aria-current": "page", className: "min-w-0 truncate", children: children })) : href ? (_jsx(AriaLink, { href: href, className: crumbLink(), children: children })) : (_jsx("span", { className: "truncate", children: children })), !isCurrent && _jsx(Separator, {})] })) }));
 }
 /**
  * The crumbs to hide, as how many after the first, so the trail fits the room it has. It keeps the first and as many
@@ -96,14 +85,14 @@ export function Breadcrumbs({ children, maxVisible, className, 'aria-label': lab
     const shown = hidden > 0 ? [crumbs[0], _jsx(Folded, { crumbs: crumbs.slice(1, hidden + 1), isDisabled: props.isDisabled, onAction: props.onAction }, "folded"), ...crumbs.slice(hidden + 1)] : crumbs;
     return (_jsxs("nav", { ref: navRef, "aria-label": label, className: breadcrumbs({ className }), children: [_jsx(AriaBreadcrumbs, { ...props, className: "flex min-w-0 items-center gap-1.5", render: (list) => _jsx("ol", { ...list, "aria-label": undefined }), children: shown }), _jsxs("div", { "aria-hidden": "true", inert: true, className: "pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden", children: [_jsx("div", { ref: trailRef, className: "flex w-max items-center gap-1.5", children: crumbs.map((crumb, index) => {
                             const isCurrent = index === crumbs.length - 1;
-                            return (_jsxs("span", { className: breadcrumb({ isCurrent, className: typeof crumb.props.className === 'string' ? crumb.props.className : undefined }), children: [_jsx("span", { className: "whitespace-nowrap", children: crumb.props.children }), !isCurrent && _jsx(Separator, {})] }, crumb.key));
+                            return (_jsxs("span", { "data-current": isCurrent || undefined, className: breadcrumb({ className: typeof crumb.props.className === 'string' ? crumb.props.className : undefined }), children: [_jsx("span", { className: "whitespace-nowrap", children: crumb.props.children }), !isCurrent && _jsx(Separator, {})] }, crumb.key));
                         }) }), _jsxs("span", { ref: ellipsisRef, className: "flex w-max items-center gap-1.5", children: [_jsx("span", { className: button({ variant: 'ghost', size: 'small', className: ellipsisButton }), children: _jsx(Ellipsis, {}) }), _jsx(Separator, {})] })] })] }));
 }
 // Pulled in on each side so it takes about the room of a word, and stays on the line's height
 const ellipsisButton = '-mx-1 -my-1 text-muted';
 /** The crumbs that don't fit, behind an ellipsis, in a menu in the order they'd have been in the trail */
 function Folded({ crumbs, isDisabled, onAction }) {
-    return (_jsxs(AriaBreadcrumb, { className: breadcrumb({ isCurrent: false }), children: [_jsxs(MenuTrigger, { children: [_jsx(Button, { variant: "ghost", size: "small", "aria-label": "Show hidden pages", isDisabled: isDisabled, className: ellipsisButton, children: _jsx(Ellipsis, {}) }), _jsx(Menu, { placement: "bottom start", onAction: onAction, children: crumbs.map((crumb) => {
+    return (_jsxs(AriaBreadcrumb, { className: breadcrumb(), children: [_jsxs(MenuTrigger, { children: [_jsx(Button, { variant: "ghost", size: "small", "aria-label": "Show hidden pages", isDisabled: isDisabled, className: ellipsisButton, children: _jsx(Ellipsis, {}) }), _jsx(Menu, { placement: "bottom start", onAction: onAction, children: crumbs.map((crumb) => {
                             const { id, href, children, textValue } = crumb.props;
                             return (_jsx(MenuItem, { id: id ?? crumb.key ?? undefined, href: href, textValue: textValue, isDisabled: href == null, className: href == null ? 'text-muted opacity-100' : undefined, children: children }, crumb.key));
                         }) })] }), _jsx(Separator, {})] }));

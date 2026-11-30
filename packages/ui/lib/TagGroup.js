@@ -9,33 +9,22 @@ const group = tv({ base: 'flex flex-col gap-1.5' });
 export function TagGroup({ label, description, errorMessage, items, children, renderEmptyState, ...props }) {
     return (_jsxs(AriaTagGroup, { ...props, className: group({ className: props.className }), children: [label && _jsx(Label, { children: label }), _jsx(TagList, { items: items, renderEmptyState: renderEmptyState && ((state) => _jsx("span", { className: "font-(family-name:--typeface-body) text-label text-muted", children: renderEmptyState(state) })), className: "flex flex-wrap gap-1.5 outline-0", children: children }), description && _jsx(Description, { children: description }), errorMessage && (_jsx(Text, { slot: "errorMessage", className: field().error(), children: errorMessage }))] }));
 }
+// Its states are React Aria's data attributes. Only a tag that can be chosen or acted on takes the hover, which React
+// Aria knows and nothing in the HTML says, so there's no :hover to stand in before it hydrates. Chosen, it's ink, a
+// touch lighter when hovered, and muted when it's disabled as well
 export const tag = tv({
     extend: focusRing,
-    base: 'inline-flex max-w-full cursor-default items-center gap-1 rounded-(--tag-radius) bg-bleed/8 px-(--tag-padding-x) py-(--tag-padding-y) font-(family-name:--typeface-body) text-label leading-4 text-ink transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
-    variants: {
-        // Only a tag that can be chosen or acted on takes the hover
-        isHovered: {
-            true: 'bg-bleed/12',
-        },
-        isSelected: {
-            true: 'bg-(--tag-selected-fill,var(--color-ink)) text-(color:--tag-selected-text,var(--color-paper))',
-        },
-        isDisabled: {
-            true: 'text-muted',
-        },
-        allowsRemoving: {
-            true: 'pr-1',
-        },
-    },
-    compoundVariants: [
-        { isSelected: true, isHovered: true, class: 'bg-ink/88' },
-        { isSelected: true, isDisabled: true, class: 'bg-muted text-paper' },
+    base: [
+        'inline-flex max-w-full cursor-default items-center gap-1 rounded-(--tag-radius) bg-bleed/8 px-(--tag-padding-x) py-(--tag-padding-y) font-(family-name:--typeface-body) text-label leading-4 text-ink transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+        'data-hovered:not-data-selected:bg-bleed/12 data-disabled:not-data-selected:text-muted data-allows-removing:pr-1',
+        'data-selected:bg-(--tag-selected-fill,var(--color-ink)) data-selected:text-(color:--tag-selected-text,var(--color-paper)) data-selected:data-hovered:bg-ink/88 data-selected:data-disabled:bg-muted data-selected:data-disabled:text-paper',
     ],
 });
-// Tinted from the tag's own colour, so it suits a chosen tag as well
-const remove = 'flex shrink-0 cursor-default items-center justify-center rounded-sm p-0.5 outline-0 data-[hovered]:bg-current/12 data-[pressed]:bg-current/24';
+// Tinted from the tag's own colour, so it suits a chosen tag as well. The hover gives way to the press, with the
+// browser's own :hover standing in until React Aria hydrates
+const remove = 'flex shrink-0 cursor-default items-center justify-center rounded-sm p-0.5 outline-0 data-hovered:not-data-pressed:bg-current/12 hover:enabled:not-data-pressed:bg-current/12 data-pressed:bg-current/24';
 /** A tag with its text as children. In a group with onRemove, it ends with a button to remove it */
 export function Tag(props) {
     const textValue = props.textValue ?? (typeof props.children === 'string' ? props.children : undefined);
-    return (_jsx(AriaTag, { ...props, textValue: textValue, className: composeRenderProps(props.className, (className, state) => tag({ ...state, className })), children: composeRenderProps(props.children, (children, { allowsRemoving }) => (_jsxs(_Fragment, { children: [children, allowsRemoving && (_jsx(Button, { slot: "remove", className: remove, children: _jsx(Cross, { className: "size-3 shrink-0 fill-none stroke-current stroke-2" }) }))] }))) }));
+    return (_jsx(AriaTag, { ...props, textValue: textValue, className: composeRenderProps(props.className, (className) => tag({ className })), children: composeRenderProps(props.children, (children, { allowsRemoving }) => (_jsxs(_Fragment, { children: [children, allowsRemoving && (_jsx(Button, { slot: "remove", className: remove, children: _jsx(Cross, { className: "size-3 shrink-0 fill-none stroke-current stroke-2" }) }))] }))) }));
 }

@@ -9,22 +9,10 @@ export declare const gridList: import("tailwind-variants").TVReturnType<{
 }, undefined, "outline-0", undefined, undefined, undefined>;
 export declare const gridListItem: import("tailwind-variants").TVReturnType<{
     layout: {
-        stack: string;
-        grid: string;
+        stack: string[];
+        grid: string[];
     };
-    isHovered: {
-        true: string;
-    };
-    isSelected: {
-        true: string;
-    };
-    isPressed: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-}, undefined, "group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none", {
+}, undefined, "group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none data-disabled:text-muted", {
     isFocusVisible: {
         true: string;
     };

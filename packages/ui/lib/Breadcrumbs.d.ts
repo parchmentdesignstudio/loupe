@@ -1,12 +1,7 @@
 import { type ReactNode } from 'react';
 import { type BreadcrumbProps as AriaBreadcrumbProps, type BreadcrumbsProps as AriaBreadcrumbsProps } from 'react-aria-components/Breadcrumbs';
 export declare const breadcrumbs: import("tailwind-variants").TVReturnType<{}, undefined, "relative flex min-w-0 flex-1 font-(family-name:--typeface-body) text-control font-(--breadcrumbs-font-weight) text-(color:--breadcrumbs-text,var(--color-muted))", undefined, undefined, undefined>;
-export declare const breadcrumb: import("tailwind-variants").TVReturnType<{
-    isCurrent: {
-        true: string;
-        false: string;
-    };
-}, undefined, "flex items-center gap-1.5", undefined, undefined, undefined>;
+export declare const breadcrumb: import("tailwind-variants").TVReturnType<{}, undefined, "flex items-center gap-1.5 data-current:min-w-0 data-current:text-(color:--breadcrumbs-current-text,var(--color-ink)) not-data-current:shrink-0", undefined, undefined, undefined>;
 export interface BreadcrumbProps extends Omit<AriaBreadcrumbProps, 'children'> {
     /** Where the crumb goes. Leave it out for a step with no page of its own, such as a group, and it shows as text */
     href?: string;

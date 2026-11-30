@@ -9,31 +9,23 @@ import { focusRing, tv } from './tv.js';
 // and a chip saying how many more, which shows them all when pressed, so a long list never outweighs the answer. Each
 // chip's hit area reaches 44px, as Chip's does, without taking up the room. A brand can set --source-border-style,
 // to dotted say
+// Folded it's one line, where a source too long for it is cut short rather than pushing the rest onto another. Shown
+// in full, it's marked data-expanded, as React Aria marks what it opens, so its classes are the same either way
 export const sources = tv({
 	slots: {
-		base: 'relative flex min-w-0 items-center gap-x-(--sources-gap) gap-y-(--sources-row-gap) font-(family-name:--typeface-body) text-label',
+		base: 'relative flex min-w-0 flex-nowrap items-center gap-x-(--sources-gap) gap-y-(--sources-row-gap) font-(family-name:--typeface-body) text-label data-expanded:flex-wrap',
 		item: 'flex min-w-0 transition-[opacity,scale] delay-(--delay) duration-base ease-standard motion-reduce:transition-none arrive:scale-[0.975] arrive:opacity-0',
-	},
-	variants: {
-		// Folded it's one line, where a source too long for it is cut short rather than pushing the rest onto another
-		isExpanded: {
-			false: { base: 'flex-nowrap' },
-			true: { base: 'flex-wrap' },
-		},
 	},
 });
 
+// A source's link, or the button for the rest. Hovered or pressed it's ink, by React Aria's data attributes, with the
+// browser's own :hover standing in until React Aria hydrates
 const chip = tv({
 	extend: focusRing,
-	base: 'relative inline-flex max-w-(--source-max-width) min-w-0 cursor-default items-center gap-(--source-gap) rounded-(--source-radius) border border-bleed/16 px-(--source-padding-x) py-(--source-padding-y) font-(--weight-medium) whitespace-nowrap text-muted [&>img]:size-3.5 [&>img]:shrink-0 [&>svg]:size-3.5 [&>svg]:shrink-0 [border-style:var(--source-border-style,solid)] transition-[border-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none',
-	variants: {
-		isHovered: {
-			true: 'border-bleed/32 text-ink',
-		},
-		isPressed: {
-			true: 'text-ink',
-		},
-	},
+	base: [
+		'relative inline-flex max-w-(--source-max-width) min-w-0 cursor-default items-center gap-(--source-gap) rounded-(--source-radius) border border-bleed/16 px-(--source-padding-x) py-(--source-padding-y) font-(--weight-medium) whitespace-nowrap text-muted [&>img]:size-3.5 [&>img]:shrink-0 [&>svg]:size-3.5 [&>svg]:shrink-0 [border-style:var(--source-border-style,solid)] transition-[border-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none',
+		'data-hovered:border-bleed/32 data-hovered:text-ink hover:not-data-disabled:border-bleed/32 hover:not-data-disabled:text-ink data-pressed:text-ink',
+	],
 });
 
 /** How many sources fit on one line beside a chip for the rest, at least one, which is cut short if it must be */
@@ -69,7 +61,7 @@ export interface SourcesProps {
 export function Sources({ 'aria-label': label = 'Sources', maxVisible = Number.POSITIVE_INFINITY, moreLabel = moreOf, newTabLabel = '(opens in a new tab)', children, className }: SourcesProps) {
 	const all = Children.toArray(children);
 	const [isExpanded, setExpanded] = useState(false);
-	const { base, item } = sources({ isExpanded });
+	const { base, item } = sources();
 	const [fit, setFit] = useState(all.length);
 	const focusFrom = useRef<number>(undefined);
 	const listRef = useRef<HTMLUListElement>(null);
@@ -109,7 +101,7 @@ export function Sources({ 'aria-label': label = 'Sources', maxVisible = Number.P
 
 	return (
 		<NewTabLabelContext.Provider value={newTabLabel}>
-			<ul ref={listRef} aria-label={label} className={base({ className })}>
+			<ul ref={listRef} aria-label={label} data-expanded={isExpanded || undefined} className={base({ className })}>
 				{shown.map((source, index) => (
 					<li key={isValidElement(source) && source.key != null ? source.key : index} className={item()} style={index >= visible ? ({ '--delay': `${Math.min(index - visible, 3) * 50}ms` } as CSSProperties) : undefined}>
 						{source}
@@ -123,7 +115,7 @@ export function Sources({ 'aria-label': label = 'Sources', maxVisible = Number.P
 								if (event.pointerType === 'keyboard' || event.pointerType === 'virtual') focusFrom.current = visible;
 								setExpanded(true);
 							}}
-							className={(state) => chip({ ...state, className: 'tabular-nums' })}
+							className={chip({ className: 'tabular-nums' })}
 						>
 							+{rest}
 						</Button>
@@ -162,7 +154,7 @@ export interface SourceProps {
 export function Source({ href, children, icon, isExternal = /^https?:\/\//.test(href), className }: SourceProps) {
 	const newTabLabel = useContext(NewTabLabelContext);
 	return (
-		<Link href={href} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined} className={(state) => chip({ ...state, className })}>
+		<Link href={href} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined} className={chip({ className })}>
 			{icon}
 			<span className="min-w-0 truncate">{children}</span>
 			{isExternal && (

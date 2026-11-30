@@ -7,16 +7,10 @@ export { isFileDropItem } from 'react-aria-components/useDrop';
 export declare function FileTrigger(props: FileTriggerProps): import("react").JSX.Element;
 export declare const dropZone: import("tailwind-variants").TVReturnType<{
     variant: {
-        dashed: string;
+        dashed: string[];
         quiet: string;
     };
-    isDropTarget: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-}, undefined, "relative", {
+}, undefined, "relative has-[>span:first-child>button:focus-visible]:not-data-focused:outline-2 data-disabled:text-muted", {
     isFocusVisible: {
         true: string;
     };

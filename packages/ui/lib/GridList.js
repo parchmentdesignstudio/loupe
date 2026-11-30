@@ -15,36 +15,26 @@ export const gridList = tv({
         },
     },
 });
+// Its states are React Aria's data attributes. React Aria only hovers an item that can be chosen or acted on, which
+// nothing in the HTML says, so there's no :hover to stand in before it hydrates. In a stack the fill deepens from
+// hovered to chosen to pressed, and in a grid the chosen tile's edge wins over a hovered one's
 export const gridListItem = tv({
     extend: focusRing,
-    base: 'group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+    base: 'group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none data-disabled:text-muted',
     variants: {
         layout: {
             // The ring sits inside a row, clear of the rows next to it
-            stack: 'flex items-center gap-3 px-(--grid-list-item-padding-x) py-(--grid-list-item-padding-y) font-(family-name:--typeface-body) text-control -outline-offset-2',
-            grid: 'flex flex-col gap-2 border border-bleed/8 p-2 font-(family-name:--typeface-body) text-control',
-        },
-        isHovered: {
-            true: '',
-        },
-        isSelected: {
-            true: '',
-        },
-        isPressed: {
-            true: '',
-        },
-        isDisabled: {
-            true: 'text-muted',
+            stack: [
+                'flex items-center gap-3 px-(--grid-list-item-padding-x) py-(--grid-list-item-padding-y) font-(family-name:--typeface-body) text-control -outline-offset-2',
+                'data-hovered:not-data-selected:not-data-pressed:bg-bleed/4 data-selected:not-data-pressed:bg-bleed/8 data-pressed:bg-bleed/12',
+            ],
+            // Two pixels of ink when chosen, from the border and a ring over it, so nothing moves
+            grid: [
+                'flex flex-col gap-2 border border-bleed/8 p-2 font-(family-name:--typeface-body) text-control',
+                'data-hovered:not-data-selected:border-bleed/24 data-selected:border-(--grid-list-item-selected-edge,var(--color-ink)) data-selected:shadow-[0_0_0_1px_var(--grid-list-item-selected-edge,var(--color-ink))]',
+            ],
         },
     },
-    compoundVariants: [
-        { layout: 'stack', isHovered: true, class: 'bg-bleed/4' },
-        { layout: 'stack', isSelected: true, class: 'bg-bleed/8' },
-        { layout: 'stack', isPressed: true, class: 'bg-bleed/12' },
-        { layout: 'grid', isHovered: true, class: 'border-bleed/24' },
-        // Two pixels of ink, from the border and a ring over it, so nothing moves
-        { layout: 'grid', isSelected: true, class: 'border-(--grid-list-item-selected-edge,var(--color-ink)) shadow-[0_0_0_1px_var(--grid-list-item-selected-edge,var(--color-ink))]' },
-    ],
 });
 const empty = tv({
     base: 'col-span-full py-2 font-(family-name:--typeface-body) text-label text-muted',
@@ -73,7 +63,7 @@ const selection = tv({
 export function GridListItem(props) {
     const layout = useContext(LayoutContext);
     const textValue = props.textValue ?? (typeof props.children === 'string' ? props.children : undefined);
-    return (_jsx(AriaGridListItem, { ...props, textValue: textValue, className: composeRenderProps(props.className, (className, state) => gridListItem({ ...state, layout, className })), children: composeRenderProps(props.children, (children, { selectionMode, selectionBehavior }) => (_jsxs(_Fragment, { children: [selectionMode === 'multiple' && selectionBehavior === 'toggle' && _jsx(Checkbox, { slot: "selection", className: selection({ layout }) }), children] }))) }));
+    return (_jsx(AriaGridListItem, { ...props, textValue: textValue, className: composeRenderProps(props.className, (className) => gridListItem({ layout, className })), children: composeRenderProps(props.children, (children, { selectionMode, selectionBehavior }) => (_jsxs(_Fragment, { children: [selectionMode === 'multiple' && selectionBehavior === 'toggle' && _jsx(Checkbox, { slot: "selection", className: selection({ layout }) }), children] }))) }));
 }
 const section = tv({
     variants: {

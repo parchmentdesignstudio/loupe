@@ -16,14 +16,7 @@ export declare const table: import("tailwind-variants").TVReturnType<{
     container: string;
     grid: string;
 }, undefined, undefined, undefined, undefined>;
-export declare const tableColumn: import("tailwind-variants").TVReturnType<{
-    isHovered: {
-        true: string;
-    };
-    isSorted: {
-        true: string;
-    };
-}, undefined, "sticky top-0 z-1 cursor-default border-b border-bleed/8 bg-(--table-fill) px-3 py-2 text-start font-(family-name:--typeface-body) text-label font-(--table-column-font-weight) text-(color:--table-column-text,var(--color-muted)) transition-[color] duration-fast ease-standard select-none first:pl-4 last:pr-4 in-data-[density=compact]:py-1.5 motion-reduce:transition-none", {
+export declare const tableColumn: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
     isFocusVisible: {
         true: string;
     };
@@ -36,24 +29,7 @@ export declare const tableColumn: import("tailwind-variants").TVReturnType<{
         true: string;
     };
 }, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
-export declare const tableRow: import("tailwind-variants").TVReturnType<{
-    isHovered: {
-        true: string;
-    };
-    isSelected: {
-        true: string;
-    };
-    isPressed: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-    isFocusVisible: {
-        false: string;
-        true: string;
-    };
-}, undefined, "group/row cursor-default font-(family-name:--typeface-body) text-control text-ink transition-[background-color] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none", undefined, undefined, undefined>;
+export declare const tableRow: import("tailwind-variants").TVReturnType<{}, undefined, string[], undefined, undefined, undefined>;
 export declare const tableCell: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
     isFocusVisible: {
         true: string;

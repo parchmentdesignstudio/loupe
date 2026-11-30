@@ -42,7 +42,7 @@ export function ColorPicker({ label, 'aria-label': ariaLabel = 'Colour', childre
 							aria-label={label ? undefined : ariaLabel}
 							aria-describedby={label ? undefined : valueId}
 							// The swatch sits as far in from the edge as from the top, so it reads as part of the field
-							className={(state) => selectTrigger({ ...state, className: 'pl-2' })}
+							className={selectTrigger({ className: 'pl-2' })}
 						>
 							<ColorSwatch size="field" />
 							<span id={valueId} className="min-w-0 flex-1 truncate tabular-nums">

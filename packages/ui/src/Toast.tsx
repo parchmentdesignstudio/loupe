@@ -88,41 +88,21 @@ function useSlide(ref: RefObject<HTMLDivElement | null>) {
 	});
 }
 
-// On ink, so its tints are paper
+// On ink, so its tints are paper. It goes by the data-exiting the queue sets on it as it's let go
 const surface = tv({
 	extend: focusRing,
-	base: 'flex w-[min(22rem,calc(100vw-2rem))] animate-toast-in items-start gap-3 rounded-(--toast-radius) bg-(--toast-fill,var(--color-inverse)) py-3 pr-2 pl-4 text-(color:--toast-text,var(--color-paper)) shadow-overlay [--shadow-overlay-color:var(--toast-shadow)] [--bleed:var(--inverse-bleed)] forced-colors:outline forced-colors:outline-[CanvasText] motion-reduce:animate-fade-in',
-	variants: {
-		isExiting: {
-			true: 'pointer-events-none animate-toast-out motion-reduce:animate-fade-out',
-		},
-	},
+	base: 'flex w-[min(22rem,calc(100vw-2rem))] animate-toast-in items-start gap-3 rounded-(--toast-radius) bg-(--toast-fill,var(--color-inverse)) py-3 pr-2 pl-4 text-(color:--toast-text,var(--color-paper)) shadow-overlay [--shadow-overlay-color:var(--toast-shadow)] [--bleed:var(--inverse-bleed)] forced-colors:outline forced-colors:outline-[CanvasText] motion-reduce:animate-fade-in data-exiting:pointer-events-none data-exiting:animate-toast-out motion-reduce:data-exiting:animate-fade-out',
 });
 
+// Its buttons' hovers give way to their presses, with the browser's own :hover standing in until React Aria hydrates
 const action = tv({
 	extend: focusRing,
-	base: '-my-0.5 shrink-0 cursor-default rounded-md px-2 py-1 font-(family-name:--typeface-body) text-control font-(--weight-medium) text-paper outline-paper transition-[background-color] duration-fast ease-standard motion-reduce:transition-none',
-	variants: {
-		isHovered: {
-			true: 'bg-bleed/12',
-		},
-		isPressed: {
-			true: 'bg-bleed/16',
-		},
-	},
+	base: '-my-0.5 shrink-0 cursor-default rounded-md px-2 py-1 font-(family-name:--typeface-body) text-control font-(--weight-medium) text-paper outline-paper transition-[background-color] duration-fast ease-standard motion-reduce:transition-none data-hovered:not-data-pressed:bg-bleed/12 hover:enabled:not-data-pressed:bg-bleed/12 data-pressed:bg-bleed/16',
 });
 
 const close = tv({
 	extend: focusRing,
-	base: 'relative -my-0.5 flex shrink-0 cursor-default items-center justify-center rounded-md p-1 text-paper/70 outline-paper transition-[background-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none',
-	variants: {
-		isHovered: {
-			true: 'bg-bleed/12 text-paper',
-		},
-		isPressed: {
-			true: 'bg-bleed/16 text-paper',
-		},
-	},
+	base: 'relative -my-0.5 flex shrink-0 cursor-default items-center justify-center rounded-md p-1 text-paper/70 outline-paper transition-[background-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none data-hovered:not-data-pressed:bg-bleed/12 hover:enabled:not-data-pressed:bg-bleed/12 data-hovered:text-paper hover:enabled:text-paper data-pressed:bg-bleed/16 data-pressed:text-paper',
 });
 
 export interface ToastProps<T> extends Omit<AriaToastProps<T>, 'children'> {
@@ -139,7 +119,7 @@ export function Toast<T>({ children, ...props }: ToastProps<T>) {
 	useSlide(ref);
 	const message = content as ToastMessage;
 	return (
-		<AriaToast {...props} ref={ref} data-exiting={isExiting || undefined} className={composeRenderProps(props.className, (className, state) => surface({ ...state, isExiting, className }))}>
+		<AriaToast {...props} ref={ref} data-exiting={isExiting || undefined} className={composeRenderProps(props.className, (className) => surface({ className }))}>
 			<ToastContent className="flex min-w-0 flex-1 flex-col gap-0.5">
 				{children ?? (
 					<>
@@ -160,12 +140,12 @@ export function Toast<T>({ children, ...props }: ToastProps<T>) {
 						message.action?.onAction();
 						queue?.close(key);
 					}}
-					className={(state) => action(state)}
+					className={action()}
 				>
 					{message.action.label}
 				</Button>
 			)}
-			<Button slot="close" className={(state) => close(state)}>
+			<Button slot="close" className={close()}>
 				<Cross />
 			</Button>
 		</AriaToast>
