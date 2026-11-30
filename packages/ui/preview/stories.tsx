@@ -327,7 +327,7 @@ const groups: Group[] = [
 			{
 				id: 'reasoning',
 				name: 'Reasoning',
-				description: 'What a model thought before it answered, shut under a small heading that opens it, and quieter than the reply',
+				description: 'What a model thought before it answered, shut under a small heading that opens it, and quieter than the reply. Its line is marked as an activity’s is, with a pen that writes while it thinks',
 				exports: ['Reasoning'],
 				stories: [{ name: 'Build one', render: modules.reasoning('ReasoningPlayground') }],
 			},
@@ -352,7 +352,7 @@ const groups: Group[] = [
 			{
 				id: 'suggestions',
 				name: 'Suggestions',
-				description: 'Questions to press: raised starters for what to ask first, or plain follow-ups after a reply. Each fades in after the last, and a ray crosses a question as it changes',
+				description: 'Questions to press: raised starters for what to ask first, or plain follow-ups hung off a reply by an arrow. Each fades in after the last, and a ray crosses a question as it changes',
 				exports: ['Suggestions', 'Suggestion'],
 				stories: [{ name: 'Build one', render: modules.suggestions('SuggestionsPlayground') }],
 			},

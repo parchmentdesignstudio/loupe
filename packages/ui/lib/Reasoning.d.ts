@@ -2,10 +2,13 @@ import type { ReactNode } from 'react';
 export declare const reasoning: import("tailwind-variants").TVReturnType<{}, {
     base: string;
     header: string;
+    pen: string;
+    mark: string;
     content: string;
 }, undefined, undefined, undefined, undefined>;
 export interface ReasoningProps {
-    /** Whether the model is still thinking. The heading says Thinking, with a ray running over it */
+    /** Whether the model is still thinking. The heading says Thinking, with a ray running over it and a pen writing
+        before it */
     isThinking?: boolean;
     /** The heading once it has thought, Thought it through unless set */
     label?: string;

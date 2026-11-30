@@ -114,6 +114,7 @@ mode on their own.
 | --- | --- |
 | `shadow-raised` | Something that sits on the page and can be pressed, such as a card that's a control |
 | `shadow-panel` | A card or panel that holds things |
+| `shadow-field` | Set by the fields, such as TextField and Select: raised, with a button's edge. Don't add it to anything else |
 | `shadow-button` | Set by Button, as are each filled variant's, such as `shadow-button-primary`. Don't add them to anything else |
 | `shadow-floating` | A floating toolbar |
 | `shadow-overlay` | Set by Popover, Menu, Modal and Drawer |

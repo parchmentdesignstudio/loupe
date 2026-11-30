@@ -34,12 +34,14 @@ interface Turn {
 	isError?: boolean;
 }
 
+// Olive is too dark to show on a dark row, so in the dark it's mixed halfway to the light olive
+const olive = 'light-dark(var(--color-olive-47), color-mix(in oklch, var(--color-olive-47), var(--color-olive-91)))';
 // Each with an icon in a colour of its own, so they're told apart at a glance
 type Starter = { question: string; icon: IconName; colour: string };
 const starters: Starter[] = [
-	{ question: 'What should I cook tonight?', icon: 'clock', colour: 'var(--color-orange-41)' },
-	{ question: 'Plan a week of lunches', icon: 'list-bullet-rectangle-portrait', colour: 'var(--color-green-46)' },
-	{ question: 'What’s in season now?', icon: 'sun-max', colour: 'var(--color-blue-56)' },
+	{ question: 'What should I cook tonight?', icon: 'clock', colour: 'var(--color-marigold-83)' },
+	{ question: 'Plan a week of lunches', icon: 'list-bullet-rectangle-portrait', colour: 'var(--color-apricot-73)' },
+	{ question: 'What’s in season now?', icon: 'sun-max', colour: olive },
 ];
 const replies: Record<string, string[]> = {
 	'What should I cook tonight?': ['A leek and potato soup is the quickest, about 40 minutes start to finish.', 'Soften the leeks in butter first, slowly, so they turn sweet rather than brown.'],
@@ -49,9 +51,9 @@ const replies: Record<string, string[]> = {
 const followUps = ['Could it be vegan?', 'How long does it keep?', 'What goes with it?'];
 const fallback = ['Good question. In a real chat the answer would stream in here, a line at a time.'];
 const claudeStarters: Starter[] = [
-	{ question: 'Show this month’s overdue invoices', icon: 'tablecells', colour: 'var(--color-blue-56)' },
-	{ question: 'A settings panel for notifications', icon: 'bell', colour: 'var(--color-violet-54)' },
-	{ question: 'How did the shop do this week?', icon: 'sun-horizon', colour: 'var(--color-orange-41)' },
+	{ question: 'Show this month’s overdue invoices', icon: 'tablecells', colour: 'var(--color-marigold-83)' },
+	{ question: 'A settings panel for notifications', icon: 'bell', colour: 'var(--color-apricot-73)' },
+	{ question: 'How did the shop do this week?', icon: 'sun-horizon', colour: olive },
 ];
 
 /** A file added in the composer, read in the browser, and sent with the next question */
@@ -406,8 +408,9 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 				<div className="flex flex-1 flex-col gap-6 px-(--dialog-padding) pt-4 pb-6">
 					{isEmpty && (
 						<div className="mt-auto flex flex-col gap-4">
-							{/* Who's answering: Loupe's mark for now, on a raised disc, as Notion's assistant has its face */}
-							<span className="grid size-12 place-items-center rounded-full bg-raised shadow-raised [&>svg]:ml-0">
+							{/* Who's answering: Loupe's mark for now. The 24px mark drawn at 32px, with its margin scaled to match, so
+							    its page still lines up with the text */}
+							<span className="flex [&>svg]:-ml-1 [&>svg]:size-8">
 								<ParchmentLogo size={24} />
 							</span>
 							<div className="flex flex-col gap-1">
@@ -471,7 +474,7 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 							)}
 					</MessageList>
 					{!isEmpty && !isThinking && !isClaude && (
-						<Suggestions key={turns.length} aria-label="Follow-up questions" variant="follow-up" className="-mx-2">
+						<Suggestions key={turns.length} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
 							{followUps.map((question) => (
 								<Suggestion key={question} onPress={() => ask(question)}>
 									{question}

@@ -1,5 +1,4 @@
 import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
-import { RouterProvider } from 'react-aria-components';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import type { SolidIconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
@@ -12,6 +11,7 @@ import {
 	NavigationTree,
 	NavigationTreeItem,
 	NavigationTreeItemContent,
+	RouterProvider,
 	Tooltip,
 	TooltipTrigger,
 } from '../src/index.js';

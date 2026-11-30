@@ -2,6 +2,4 @@
    for each one it uses. Made from tokens.css by pnpm --filter @parchment/ui build */
 @import '../styles/brands/parchment.css';
 @import '../styles/theme.css';
-@import '../styles/code-themes.css';
-@import '../styles/prose.css';
 @import '../styles/components.css';

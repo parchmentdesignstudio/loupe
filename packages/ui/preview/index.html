@@ -6,7 +6,7 @@
 		<title>loupe/ui</title>
 		<script>
 			// A page's old address, from when pages were # links, as /#/ui/button, goes to its own, as /ui/button
-			if (location.hash.startsWith('#/')) location.replace(location.hash.slice(1));
+			if (/^#\/(?![/\\])/.test(location.hash)) location.replace(location.hash.slice(1));
 		</script>
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="preconnect" href="https://use.typekit.net" crossorigin />

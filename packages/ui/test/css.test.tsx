@@ -39,4 +39,12 @@ describe('css', () => {
 		expect(await readFor(`@import 'tailwindcss'; @import '../css/tokens.css';`)).toEqual([]);
 		expect(await readFor(`@import 'tailwindcss'; @import '../css/base.css';`)).toEqual([]);
 	});
+
+	it('keeps code and prose styles out of css/tokens.css and brings them in with Code, Prose and Quote', () => {
+		expect(made.get('tokens.css')).not.toContain('styles/code.css');
+		expect(made.get('tokens.css')).not.toContain('styles/prose.css');
+		expect(made.get('Code.css')).toContain(`@import '../styles/code.css';`);
+		expect(made.get('Prose.css')).toContain(`@import '../styles/prose.css';`);
+		expect(made.get('Quote.css')).toContain(`@import '../styles/prose.css';`);
+	});
 });

@@ -40,9 +40,9 @@ The UI’s components need React 19 and Tailwind 4. Import a brand, its theme an
 @import "./brands/my-brand.css";
 ```
 
-Or import Parchment’s own look directly with `@import "@parchment/loupe/tokens.css"`. `base.css` gathers `styles/theme.css`, `styles/components.css` and `@source "./lib"`, so a site with a brand of its own only imports its brand CSS alongside it. `styles/prose.css` and `styles/code-themes.css` are there too, for a site that wants Loupe’s prose and code styles. For zero-JS HTML/Markdown icons, import `@parchment/loupe/icons/css` and use `<span class="icon-arrow-up size-4" aria-hidden="true"></span>`.
+Or import Parchment’s own look directly with `@import "@parchment/loupe/tokens.css"`. `base.css` gathers `styles/theme.css`, `styles/components.css` and `@source "./lib"`, so a site with a brand of its own only imports its brand CSS alongside it. `styles/prose.css` and `styles/code.css` are there too, for a site that wants Loupe’s prose and code styles. For zero-JS HTML/Markdown icons, import `@parchment/loupe/icons/css` and use `<span class="icon-arrow-up size-4" aria-hidden="true"></span>`.
 
-`@source "./lib"` has Tailwind read every component, so the site’s CSS has all their classes, whether it uses them or not: 177KB minified with Parchment’s tokens, or 28KB gzipped. To take only the components it uses, a site imports the same sheet from `css`, which leaves `lib` out, then the sheet in `css` for each component:
+`@source "./lib"` has Tailwind read every component, so the site’s CSS has all their classes, whether it uses them or not: 177KB minified with Parchment’s tokens, or 28KB gzipped. To take only the components it uses, a site imports the same sheet from `css`, which leaves `lib`, `prose.css` and `code.css` out, then the sheet in `css` for each component (`Prose.css`, `Quote.css` and `Code.css` bring those styles back in):
 
 ```css
 @import "tailwindcss";
@@ -216,7 +216,7 @@ A site imports `tokens.css`, which only gathers five files in `styles`, each wit
 |---|---|
 | `brands/parchment.css` | Parchment's look: the palette, the value of every role, the layers' bleed, the shadows' colours, the weights and the motion. Another brand is a copy of it, imported in its place |
 | `theme.css` | What every brand shares, and only values: the roles' and motion's names, type, shadows, corners, spacing and the overlays' keyframes. Also the `arrive:` variant, for where something starts as it arrives, which skips what arrives inside something that's arriving too |
-| `code-themes.css` | Code coloured as another of Parchment’s sites colours it, with `data-code-theme` |
+| `code.css` | Code coloured as another of Parchment’s sites colours it, with `data-code-theme` |
 | `prose.css` | Styles for HTML no component renders, through the `prose` and `quote` classes. The only file with rules for elements |
 | `components.css` | Each component’s own tokens, such as `--button-radius`, in the sidebar’s order. Each starts at a value from the brand or `theme.css`, so a value they lack goes there first. A colour is listed but left unset, and read with that value as its fallback, so it follows a section that re-sets the roles |
 

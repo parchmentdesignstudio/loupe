@@ -24,7 +24,7 @@ export const numberField = tv({
 		// As a text field's. Raised tints its steppers' hover from white's bleed, and filled keeps the layer's. Filled is
 		// already grey, so disabled goes lighter rather than darker
 		variant: {
-			raised: { group: 'bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] shadow-raised [--shadow-raised-color:var(--field-shadow)] group-data-disabled/field:not-in-data-readonly:bg-bleed/12' },
+			raised: { group: 'bg-(--field-fill,var(--color-raised)) [--bleed:var(--raised-bleed)] shadow-field [--shadow-raised-color:var(--field-shadow)] group-data-disabled/field:not-in-data-readonly:bg-bleed/12' },
 			filled: { group: 'bg-bleed/8 shadow-none group-data-disabled/field:not-in-data-readonly:bg-bleed/4' },
 		},
 		// As a text field's: 32px, or 28px when small

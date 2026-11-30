@@ -2,6 +2,7 @@
    Made from lib by pnpm --filter @parchment/ui build */
 @source "../lib/Reasoning.js";
 @source "../lib/Disclosure.js";
+@source "../lib/Scribble.js";
 @source "../lib/TextEffect.js";
 @source "../lib/arriving.js";
 @source "../lib/glyphs.js";

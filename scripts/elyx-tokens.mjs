@@ -35,7 +35,8 @@ const steps = [0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16]
 
 // The fill and corners each shadow goes with in the components, and what it’s for
 const levels = {
-  raised: { fill: 'raised', corners: 'radius-lg', caption: 'Chips, fields and checkboxes' },
+  raised: { fill: 'raised', corners: 'radius-lg', caption: 'Chips and checkboxes' },
+  field: { fill: 'raised', corners: 'radius-lg', caption: 'Fields, raised with a button’s edge' },
   panel: { fill: 'panel', corners: 'radius-xl', caption: 'Panels and cards, an even edge without the top light' },
   button: { fill: 'raised', corners: 'radius-lg', caption: 'Buttons, raised with a 1px edge' },
   'button-lifted': { fill: 'raised', corners: 'radius-lg', caption: 'A button hovered, lifted a little' },
