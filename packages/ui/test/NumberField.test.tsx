@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { NumberField } from '../src/index.js';
+import { NumberField } from '../src/NumberField.js';
 import { expectAccessible } from './accessible.js';
 
 describe('NumberField', () => {

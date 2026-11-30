@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { Activity, ActivityGroup } from '../src/index.js';
+import { Activity } from '../src/Activity.js';
+import { ActivityGroup } from '../src/ActivityGroup.js';
 import { expectAccessible } from './accessible.js';
 
 describe('ActivityGroup', () => {

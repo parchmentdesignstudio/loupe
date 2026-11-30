@@ -1,0 +1,6 @@
+/* Tailwind reads ColorSwatchPicker.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/ColorSwatchPicker.js";
+@source "../lib/ColorSwatch.js";
+@source "../lib/Swatch.js";
+@source "../lib/tv.js";

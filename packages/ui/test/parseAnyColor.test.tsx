@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatOklch, parseAnyColor } from '../src/index.js';
+import { formatOklch, parseAnyColor } from '../src/parseAnyColor.js';
 
 const hex = (text: string) => parseAnyColor(text)?.color.toString('hexa');
 

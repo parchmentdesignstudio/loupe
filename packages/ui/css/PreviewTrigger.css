@@ -1,0 +1,3 @@
+/* Tailwind reads PreviewTrigger.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/PreviewTrigger.js";

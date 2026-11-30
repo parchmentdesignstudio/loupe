@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, DropZone, FileTrigger, isFileDropItem } from '../src/index.js';
+import { Button } from '../src/Button.js';
+import { DropZone, FileTrigger, isFileDropItem } from '../src/DropZone.js';
 import { expectAccessible } from './accessible.js';
 
 // jsdom has no DataTransfer, so a drag carries this stand-in, shaped as React Aria reads it

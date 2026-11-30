@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Checkbox, CheckboxGroup, Radio, RadioGroup, Switch, setOnOffLabels } from '../src/index.js';
+import { Checkbox, CheckboxGroup } from '../src/Checkbox.js';
+import { setOnOffLabels } from '../src/OnOffLabels.js';
+import { Radio, RadioGroup } from '../src/RadioGroup.js';
+import { Switch } from '../src/Switch.js';
 import { expectAccessible } from './accessible.js';
 
 const trackOf = (name: string) => screen.getByRole('switch', { name }).closest('label')?.querySelector('.w-7');

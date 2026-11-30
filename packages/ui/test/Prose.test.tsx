@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Prose } from '../src/index.js';
+import { Prose } from '../src/Prose.js';
 import { expectAccessible } from './accessible.js';
 
 describe('Prose', () => {

@@ -1,0 +1,9 @@
+/* Tailwind reads Code.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/Code.js";
+@source "../lib/Button.js";
+@source "../lib/Field.js";
+@source "../lib/Keyboard.js";
+@source "../lib/ProgressBar.js";
+@source "../lib/Tooltip.js";
+@source "../lib/tv.js";

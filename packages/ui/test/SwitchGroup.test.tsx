@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Switch, SwitchGroup } from '../src/index.js';
+import { Switch, SwitchGroup } from '../src/Switch.js';
 import { expectAccessible } from './accessible.js';
 
 describe('SwitchGroup', () => {

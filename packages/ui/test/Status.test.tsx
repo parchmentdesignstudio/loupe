@@ -1,8 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Pagination, Status } from '../src/index.js';
-import { pageRange } from '../src/Pagination.js';
+import { Pagination, pageRange } from '../src/Pagination.js';
+import { Status } from '../src/Status.js';
 import { expectAccessible } from './accessible.js';
 
 describe('Status', () => {

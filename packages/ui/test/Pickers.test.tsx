@@ -2,7 +2,9 @@ import { User } from '@react-aria/test-utils';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ComboBox, ListBoxItem, Select } from '../src/index.js';
+import { ComboBox } from '../src/ComboBox.js';
+import { ListBoxItem } from '../src/ListBox.js';
+import { Select } from '../src/Select.js';
 import { expectAccessible } from './accessible.js';
 
 const services = [
