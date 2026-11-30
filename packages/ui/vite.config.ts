@@ -32,6 +32,9 @@ export default defineConfig({
 						{ name: 'react-aria', tags: ['$initial'], test: /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react-aria|react-aria-components|react-stately|@react-aria|@react-stately|@react-types|@internationalized)[\\/]/ },
 						{ name: 'react', test: /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react|react-dom|scheduler)[\\/]/ },
 						{ name: 'icons', test: /packages[\\/]icons[\\/]/ },
+						// The library's components every page draws, and tailwind-variants, which draws them, as one file rather than a
+						// dozen, as each file a page fetches costs it a little more to start
+						{ name: 'components', tags: ['$initial'], test: /packages[\\/]ui[\\/]src[\\/]|node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?tailwind-(?:variants|merge)[\\/]/ },
 					],
 				},
 			},
