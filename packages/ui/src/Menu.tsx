@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Menu as AriaMenu, MenuItem as AriaMenuItem, type MenuItemProps as AriaMenuItemProps, type MenuProps as AriaMenuProps, MenuSection as AriaMenuSection, type MenuSectionProps, Separator, type SeparatorProps, SubmenuTrigger as AriaSubmenuTrigger, type SubmenuTriggerProps } from 'react-aria-components/Menu';
 import { Check, ChevronRight } from './glyphs.js';
-import { listBoxItem, section, truncateText } from './ListBox.js';
+import { option, section, truncateText } from './ListBox.js';
 import { Popover, type PopoverProps } from './Popover.js';
 import { composeClassName, tv } from './tv.js';
 
@@ -35,13 +35,14 @@ export function Menu<T extends object>({ placement, ...props }: MenuProps<T>) {
 }
 
 const menuItem = tv({
-	extend: listBoxItem,
+	base: option,
 	variants: {
 		variant: {
-			default: '',
+			default: 'text-(color:--option-text,var(--color-ink))',
 			danger: 'text-danger',
 		},
 	},
+	defaultVariants: { variant: 'default' },
 });
 
 export interface MenuItemProps extends AriaMenuItemProps {

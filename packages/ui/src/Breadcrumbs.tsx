@@ -7,7 +7,9 @@ import { Menu, MenuItem, MenuTrigger } from './Menu.js';
 import { focusRing, tv } from './tv.js';
 
 export const breadcrumbs = tv({
-	base: 'relative flex min-w-0 flex-1 font-(family-name:--typeface-body) text-control font-(--breadcrumbs-font-weight) text-(color:--breadcrumbs-text,var(--color-muted))',
+	// It takes the rest of its bar, and is relative, so what's measured inside it sits in it, both at no weight, as where
+	// it sits is the page's: a className that places or sizes it wins
+	base: 'flex min-w-0 font-(family-name:--typeface-body) text-control font-(--breadcrumbs-font-weight) text-(color:--breadcrumbs-text,var(--color-muted)) [:where(&)]:relative [:where(&)]:flex-1',
 });
 
 // The page you're on gives way first, so it's the one that truncates when there's no room. React Aria marks it
@@ -160,7 +162,7 @@ export function Breadcrumbs({ children, maxVisible, className, 'aria-label': lab
 }
 
 // Pulled in on each side so it takes about the room of a word, and stays on the line's height
-const ellipsisButton = '-mx-1 -my-1 text-muted';
+const ellipsisButton = '-mx-1 -my-1 [--button-ghost-text:var(--color-muted)]';
 
 /** The crumbs that don't fit, behind an ellipsis, in a menu in the order they'd have been in the trail */
 function Folded({ crumbs, isDisabled, onAction }: { crumbs: Crumb[]; isDisabled?: boolean; onAction?: (key: Key) => void }) {
@@ -175,7 +177,7 @@ function Folded({ crumbs, isDisabled, onAction }: { crumbs: Crumb[]; isDisabled?
 						const { id, href, children, textValue } = crumb.props;
 						return (
 							// A step with no page can't be chosen, but stays legible, so the menu still reads as the path
-							<MenuItem key={crumb.key} id={id ?? crumb.key ?? undefined} href={href} textValue={textValue} isDisabled={href == null} className={href == null ? 'text-muted opacity-100' : undefined}>
+							<MenuItem key={crumb.key} id={id ?? crumb.key ?? undefined} href={href} textValue={textValue} isDisabled={href == null} className={href == null ? '[--option-text:var(--color-muted)] opacity-100' : undefined}>
 								{children}
 							</MenuItem>
 						);

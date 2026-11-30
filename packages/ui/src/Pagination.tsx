@@ -81,7 +81,7 @@ export function Pagination({ page, count, onChange, siblings, 'aria-label': labe
 function Folded({ pages, onChange }: { pages: number[]; onChange: (page: number) => void }) {
 	return (
 		<MenuTrigger>
-			<Button variant="ghost" size="small" aria-label={`Pages ${pages[0]} to ${pages.at(-1)}`} className="min-w-7 text-muted">
+			<Button variant="ghost" size="small" aria-label={`Pages ${pages[0]} to ${pages.at(-1)}`} className="min-w-7 [--button-ghost-text:var(--color-muted)]">
 				<Ellipsis />
 			</Button>
 			{/* Above, as pages usually sit under what they page through, and it flips when there's no room */}

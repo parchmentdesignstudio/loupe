@@ -4,8 +4,8 @@ import { tv } from './tv.js';
 // same in every tone and theme, and the colour only backs up what the label says. The hues match an avatar's status dot
 export const status = tv({
     slots: {
-        base: 'inline-flex max-w-full min-w-0 items-center gap-2 align-middle whitespace-nowrap text-ink',
-        dot: 'size-2 shrink-0 rounded-full bg-(--status)',
+        base: 'inline-flex max-w-full min-w-0 items-center align-middle whitespace-nowrap text-ink',
+        dot: 'shrink-0 rounded-full bg-(--status)',
         label: 'truncate',
         // Short of room, the detail gives way first, so the label, which says it all, stays whole for longest
         detail: 'flex min-w-0 shrink-[99] items-center gap-2 text-muted',
@@ -21,7 +21,7 @@ export const status = tv({
         // A dot beside the text for a table or list, or a badge, a pill tinted in the tone, to stand out on a card or a heading.
         // The badge is 20px tall, on the label's 16px line, so it fits a 20px line of text without growing it
         variant: {
-            dot: { base: 'font-(family-name:--typeface-body) text-control' },
+            dot: { base: 'gap-2 font-(family-name:--typeface-body) text-control', dot: 'size-2' },
             badge: { base: 'gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--status)_16%,transparent)] px-(--status-badge-padding-x) py-(--status-badge-padding-y) font-(family-name:--typeface-body) text-label font-(--status-badge-font-weight)', dot: 'size-1.5' },
         },
     },

@@ -3,7 +3,7 @@ import type { PressEvent } from 'react-aria-components/Button';
 import { Button as AriaButton, Link as AriaLink, NavigationTree as AriaNavigationTree, NavigationTreeHeader as AriaNavigationTreeHeader, type NavigationTreeHeaderProps, NavigationTreeItem as AriaNavigationTreeItem, NavigationTreeItemContent as AriaNavigationTreeItemContent, type NavigationTreeItemContentProps as AriaNavigationTreeItemContentProps, type NavigationTreeItemProps, type NavigationTreeProps as AriaNavigationTreeProps, NavigationTreeSection as AriaNavigationTreeSection, type NavigationTreeSectionProps, type Key } from 'react-aria-components/NavigationTree';
 import { TriangleDown } from './glyphs.js';
 import { header } from './Header.js';
-import { composeClassName, focusRing, tv } from './tv.js';
+import { composeClassName, focusOutline, focusRing, tv } from './tv.js';
 
 // The app only moves selectedRoute once the page has changed, so a pressed link would drop back to its hover fill in
 // between and flicker. Each link reports its press here, and shows as current until selectedRoute moves on
@@ -57,7 +57,7 @@ export function NavigationTreeSection<T extends object>(props: NavigationTreeSec
 export function NavigationTreeHeader({ children, ...props }: NavigationTreeHeaderProps) {
 	return (
 		<AriaNavigationTreeHeader {...props}>
-			<span className={header({ className: 'block pt-0' })}>{children}</span>
+			<span className={header({ isInTree: true })}>{children}</span>
 		</AriaNavigationTreeHeader>
 	);
 }
@@ -161,7 +161,7 @@ export function NavigationTreeItemContent({ children, icon }: NavigationTreeItem
 							<AriaButton
 								slot="chevron"
 								// The triangle sits right by the text, in its colour, with the space to press it reaching past it
-								className={focusRing({ className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') })}
+								className={focusOutline({ className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 outline-ink forced-colors:outline-[Highlight] after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') })}
 							>
 								<TriangleDown className={triangle} />
 							</AriaButton>

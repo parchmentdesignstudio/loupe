@@ -10,7 +10,7 @@ import { focusRing, tv } from './tv.js';
 // two chosen side by side don't share an edge, and a hairline divides each from the next, as macOS's segmented controls
 // do, unless it's turned off
 export const toggleButtonGroup = tv({
-    base: 'group/toggle isolate inline-flex w-fit gap-(--gap) rounded-(--toggle-button-group-radius) p-(--inset) [--divider:light-dark(color-mix(in_oklab,var(--bleed)_14%,transparent),color-mix(in_oklab,white_10%,transparent))] [--chosen-tint:var(--toggle-button-group-raised-chosen-fill,var(--color-chosen-tint))] [--chosen-edge:light-dark(color-mix(in_oklab,var(--bleed)_16%,transparent),var(--dark-edge))] [--chosen:var(--toggle-button-group-chosen-fill,var(--color-chosen))] [--inset:var(--toggle-button-group-inset)] forced-colors:border forced-colors:border-[ButtonBorder]',
+    base: 'group/toggle isolate inline-flex gap-(--gap) rounded-(--toggle-button-group-radius) p-(--inset) [--divider:light-dark(color-mix(in_oklab,var(--bleed)_14%,transparent),color-mix(in_oklab,white_10%,transparent))] [--chosen-tint:var(--toggle-button-group-raised-chosen-fill,var(--color-chosen-tint))] [--chosen-edge:light-dark(color-mix(in_oklab,var(--bleed)_16%,transparent),var(--dark-edge))] [--chosen:var(--toggle-button-group-chosen-fill,var(--color-chosen))] [--inset:var(--toggle-button-group-inset)] forced-colors:border forced-colors:border-[ButtonBorder]',
     variants: {
         orientation: {
             horizontal: '',
@@ -18,7 +18,7 @@ export const toggleButtonGroup = tv({
         },
         // Filling, it takes the width it's given and shares it between its buttons equally
         width: {
-            hug: '',
+            hug: 'w-fit',
             fill: 'w-full',
         },
         // Flat when disabled, as a button is. The well and the raise are only there when it's not, as their -none utilities
@@ -28,6 +28,7 @@ export const toggleButtonGroup = tv({
             raised: 'bg-raised [--edge:var(--chosen-edge)] not-data-disabled:shadow-raised data-disabled:bg-bleed/8',
         },
     },
+    defaultVariants: { width: 'hug' },
 });
 // The divider sits in the middle of the gap before each button but the first. It goes from beside the chosen button
 // and the pressed one, as the fill marks those edges already, from beside the hovered one where hovering fills it, and
@@ -54,8 +55,8 @@ const ringAbove = [
 // one that isn't. In a group its ring is drawn above it, and on its own it's the ring every control has
 export const toggleButton = tv({
     base: [
-        'relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] px-2.5 py-1 font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none',
-        'data-selected:not-data-disabled:text-ink forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:not-data-disabled:text-[HighlightText]',
+        'relative inline-flex cursor-default items-center justify-center gap-1.5 group-data-[width=fill]/toggle:flex-1 rounded-[calc(var(--toggle-button-group-radius)-var(--inset,0px))] font-(family-name:--typeface-body) text-control font-(--toggle-button-group-font-weight) text-muted [&>svg]:my-[calc((1lh-1rem)/2)] transition-[color,background-color] duration-fast ease-standard group-data-[size=small]/toggle:px-2 group-data-[size=small]/toggle:py-0.5 motion-reduce:transition-none',
+        'forced-colors:data-selected:bg-[Highlight] forced-colors:data-selected:not-data-disabled:text-[HighlightText]',
         'data-hovered:not-data-selected:text-ink hover:enabled:not-data-selected:text-ink',
         'forced-colors:data-disabled:text-[GrayText]',
     ],
@@ -64,7 +65,7 @@ export const toggleButton = tv({
         // On its own, a toggle is a button's 32px
         isInGroup: {
             false: ['px-3 py-1.5', focusRing()],
-            true: [divider, ringAbove],
+            true: ['px-2.5 py-1', divider, ringAbove],
         },
         // In a well, a single choice has a fill that slides between the buttons, and several each fill as a raised button,
         // as a toggle on its own does. In a raised group a chosen one is tinted pink, with pink text: the brand board's pink
@@ -72,7 +73,7 @@ export const toggleButton = tv({
         // shows as chosen. In a raised group, the hovered one sinks in the dark, to the panel's fill below the group's,
         // rather than lift
         variant: {
-            well: '',
+            well: 'data-selected:not-data-disabled:text-ink',
             raised: [
                 'data-selected:bg-(--chosen-tint) data-selected:not-data-disabled:text-(color:--toggle-button-group-raised-chosen-text,var(--color-on-chosen-tint)) data-selected:data-disabled:bg-bleed/12',
                 'data-hovered:not-data-selected:bg-[light-dark(color-mix(in_oklab,var(--bleed)_4%,transparent),var(--color-panel))] hover:enabled:not-data-selected:bg-[light-dark(color-mix(in_oklab,var(--bleed)_4%,transparent),var(--color-panel))]',

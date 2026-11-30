@@ -4,6 +4,7 @@ import { type FieldTextProps } from './Field.js';
 export declare const dateInput: import("tailwind-variants").TVReturnType<{}, undefined, string[], undefined, undefined, undefined>;
 export declare const dateSegment: import("tailwind-variants").TVReturnType<{
     isLiteral: {
+        false: string;
         true: string;
     };
 }, undefined, string[], undefined, undefined, undefined>;

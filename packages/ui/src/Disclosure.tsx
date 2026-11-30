@@ -14,14 +14,24 @@ const SizeContext = createContext<Size>('medium');
 // gives it, which the server's HTML has too
 const trigger = tv({
 	extend: focusRing,
-	base: 'group/trigger flex w-full cursor-default items-center justify-between gap-4 rounded-sm text-left font-(family-name:--typeface-body) font-(--disclosure-header-font-weight) text-ink in-data-[show-focus]:outline-2 data-disabled:text-muted',
+	base: 'group/trigger flex w-full cursor-default items-center rounded-sm text-left font-(family-name:--typeface-body) font-(--disclosure-header-font-weight) in-data-[show-focus]:outline-2 data-disabled:text-muted',
 	variants: {
 		size: {
-			medium: 'py-(--disclosure-header-padding-y) text-base',
+			medium: 'justify-between gap-4 py-(--disclosure-header-padding-y) text-base',
 			// The chevron follows the title, so it stays put when a wider panel opens
-			small: 'justify-start gap-1.5 py-(--disclosure-header-small-padding-y) text-body',
+			small: 'justify-start py-(--disclosure-header-small-padding-y)',
+		},
+		// Quiet is a line among others, smaller and muted, as a step in a reply is, with its own gap to the triangle
+		variant: {
+			default: 'text-ink',
+			quiet: 'text-muted',
 		},
 	},
+	compoundVariants: [
+		{ size: 'small', variant: 'default', class: 'gap-1.5 text-body' },
+		{ size: 'small', variant: 'quiet', class: 'text-label' },
+	],
+	defaultVariants: { variant: 'default' },
 });
 
 const hovered = 'group-data-hovered/trigger:text-ink group-hover/trigger:group-not-data-disabled/trigger:text-ink';
@@ -83,16 +93,18 @@ export interface DisclosureHeaderProps {
 	/** What turns as it opens: a chevron, or a triangle, as a navigation tree's folder has, for a line among others such
 	    as a step in a reply */
 	indicator?: 'chevron' | 'triangle';
+	/** Quiet is smaller and muted, for a line among others, such as a step in a reply */
+	variant?: 'default' | 'quiet';
 	/** Classes for the header's button, such as padding to line it up with what's beside it */
 	className?: string;
 }
 
 /** A heading whose button opens and closes its disclosure, with a chevron or triangle that turns as it does */
-export function DisclosureHeader({ children, level, indicator = 'chevron', className }: DisclosureHeaderProps) {
+export function DisclosureHeader({ children, level, indicator = 'chevron', variant, className }: DisclosureHeaderProps) {
 	const size = useContext(SizeContext);
 	return (
 		<Heading level={level}>
-			<Button slot="trigger" className={trigger({ size, className })}>
+			<Button slot="trigger" className={trigger({ size, variant, className })}>
 				{children}
 				{indicator === 'triangle' ? <TriangleDown className={triangle} /> : <ChevronDown className={chevron} />}
 			</Button>

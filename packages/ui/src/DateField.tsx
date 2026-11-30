@@ -22,13 +22,14 @@ export const dateInput = tv({
 // browser's own :focus, which are the same, and the fill's ink wins over a placeholder's grey
 export const dateSegment = tv({
 	base: [
-		'rounded-sm px-0.5 whitespace-pre tabular-nums caret-transparent outline-0 forced-color-adjust-none',
+		'rounded-sm whitespace-pre tabular-nums caret-transparent outline-0 forced-color-adjust-none',
 		'data-placeholder:not-data-focused:not-focus:text-(color:--field-placeholder,var(--color-muted))',
 		'data-focused:bg-highlight data-focused:text-ink forced-colors:data-focused:bg-[Highlight] forced-colors:data-focused:text-[HighlightText]',
 		'focus:bg-highlight focus:text-ink forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText]',
 	],
 	variants: {
 		isLiteral: {
+			false: 'px-0.5',
 			true: 'px-0 text-muted',
 		},
 	},

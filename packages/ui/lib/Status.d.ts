@@ -21,6 +21,7 @@ export declare const status: import("tailwind-variants").TVReturnType<{
     variant: {
         dot: {
             base: string;
+            dot: string;
         };
         badge: {
             base: string;

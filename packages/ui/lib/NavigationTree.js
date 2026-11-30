@@ -3,7 +3,7 @@ import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState }
 import { Button as AriaButton, Link as AriaLink, NavigationTree as AriaNavigationTree, NavigationTreeHeader as AriaNavigationTreeHeader, NavigationTreeItem as AriaNavigationTreeItem, NavigationTreeItemContent as AriaNavigationTreeItemContent, NavigationTreeSection as AriaNavigationTreeSection } from 'react-aria-components/NavigationTree';
 import { TriangleDown } from './glyphs.js';
 import { header } from './Header.js';
-import { composeClassName, focusRing, tv } from './tv.js';
+import { composeClassName, focusOutline, focusRing, tv } from './tv.js';
 const TreeContext = createContext(null);
 /** Links to the pages of a site or tool, in sections. The item whose href matches selectedRoute is the current page */
 export function NavigationTree({ hasTitles = false, hasIcons = false, hasFolderTriangles = true, ...props }) {
@@ -32,7 +32,7 @@ export function NavigationTreeSection(props) {
     return _jsx(AriaNavigationTreeSection, { ...props, className: section({ className: props.className }) });
 }
 export function NavigationTreeHeader({ children, ...props }) {
-    return (_jsx(AriaNavigationTreeHeader, { ...props, children: _jsx("span", { className: header({ className: 'block pt-0' }), children: children }) }));
+    return (_jsx(AriaNavigationTreeHeader, { ...props, children: _jsx("span", { className: header({ isInTree: true }), children: children }) }));
 }
 // A group, so its folder's triangle can turn by the data-expanded React Aria sets on it
 export function NavigationTreeItem(props) {
@@ -93,6 +93,6 @@ export function NavigationTreeItemContent({ children, icon }) {
                                     : 'font-(family-name:--typeface-body) text-control font-(--weight-medium) text-ink',
                         ].join(' '), style: { paddingInlineStart: textAt(depth, tree?.hasIcons) }, children: [icon && _jsx("span", { className: isTitle ? 'flex shrink-0 [&>svg]:size-3' : 'flex shrink-0 [&>svg]:size-3.5', children: icon }), _jsx("span", { className: "min-w-0 truncate", children: text })] }), values.hasChildItems && (isTitle || tree?.hasFolderTriangles !== false) && (_jsx(AriaButton, { slot: "chevron", 
                         // The triangle sits right by the text, in its colour, with the space to press it reaching past it
-                        className: focusRing({ className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') }), children: _jsx(TriangleDown, { className: triangle }) }))] }));
+                        className: focusOutline({ className: ['relative flex size-4 shrink-0 cursor-default items-center justify-center rounded-sm outline-offset-1 outline-ink forced-colors:outline-[Highlight] after:absolute after:-inset-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-2', isTitle ? 'text-muted' : 'text-ink'].join(' ') }), children: _jsx(TriangleDown, { className: triangle }) }))] }));
         } }));
 }

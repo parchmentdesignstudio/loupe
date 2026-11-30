@@ -11,15 +11,30 @@ export type { DialogProps };
 
 // In a popover the padding is --dialog-popover-padding, 16px, not 24px. DialogActions reads it to sit flush to the edges either way
 const dialog = tv({ base: 'relative max-h-[inherit] overflow-auto rounded-[inherit] p-(--dialog-padding) outline-0 [[data-placement]>&]:[--dialog-padding:var(--dialog-popover-padding)]' });
-const heading = tv({ base: 'pr-10 font-(family-name:--typeface-body) text-title text-balance text-ink' });
+const heading = tv({
+	base: 'pr-(--dialog-heading-padding-right) font-(family-name:--typeface-body) text-balance text-ink',
+	variants: {
+		// A title, or the body's size, for a popover's or a bar's, which sits closer to what's round it
+		size: {
+			title: 'text-title',
+			body: 'text-body',
+		},
+	},
+	defaultVariants: { size: 'title' },
+});
 
 /** What a Modal or Popover holds. Give it a DialogHeading, or an aria-label */
 export function Dialog(props: DialogProps) {
 	return <AriaDialog {...props} className={dialog({ className: props.className })} />;
 }
 
-export function DialogHeading(props: HeadingProps) {
-	return <Heading slot="title" {...props} className={heading({ className: props.className })} />;
+export interface DialogHeadingProps extends HeadingProps {
+	/** A title, or the body's size, for a popover's or a bar's. A title unless set */
+	size?: 'title' | 'body';
+}
+
+export function DialogHeading({ size, ...props }: DialogHeadingProps) {
+	return <Heading slot="title" {...props} className={heading({ size, className: props.className })} />;
 }
 
 /** The dialog's actions, in a footer flush to its edges. A Button with slot="close" closes it */
@@ -51,8 +66,8 @@ export function DialogClose({ 'aria-label': label = 'Close', className = 'absolu
 // The backdrop and the panel come and go by the data-entering and data-exiting React Aria sets on each
 const modal = tv({
 	slots: {
-		overlay: 'fixed inset-0 z-50 flex min-h-full items-center justify-center bg-(--modal-backdrop,color-mix(in_oklab,var(--color-ground)_88%,transparent)) p-4 data-entering:animate-fade-in data-exiting:animate-fade-out',
-		panel: 'max-h-full w-full overflow-hidden rounded-(--modal-radius) bg-(--modal-fill,var(--color-overlay)) [--bleed:var(--overlay-bleed)] text-ink shadow-overlay [--shadow-overlay-color:var(--modal-shadow)] data-entering:animate-enter motion-reduce:data-entering:animate-fade-in data-exiting:animate-exit motion-reduce:data-exiting:animate-fade-out',
+		overlay: 'fixed inset-0 z-50 flex min-h-full justify-center bg-(--modal-backdrop,color-mix(in_oklab,var(--color-ground)_88%,transparent)) p-4 data-entering:animate-fade-in data-exiting:animate-fade-out',
+		panel: 'max-h-(--modal-max-height) w-full overflow-hidden rounded-(--modal-radius) bg-(--modal-fill,var(--color-overlay)) [--bleed:var(--overlay-bleed)] text-ink shadow-overlay [--shadow-overlay-color:var(--modal-shadow)] data-entering:animate-enter motion-reduce:data-entering:animate-fade-in data-exiting:animate-exit motion-reduce:data-exiting:animate-fade-out',
 	},
 	variants: {
 		size: {
@@ -62,19 +77,27 @@ const modal = tv({
 			// The whole window but its margin, for a view that needs the room, such as a page drawn in a chat
 			full: { panel: 'h-full max-w-none' },
 		},
+		// In the middle of the window, or near its top, as a search does, so what it finds grows down
+		placement: {
+			center: { overlay: 'items-center' },
+			top: { overlay: 'items-start pt-[12vh]' },
+		},
 	},
 	defaultVariants: {
 		size: 'medium',
+		placement: 'center',
 	},
 });
 
 export interface ModalProps extends ModalOverlayProps {
 	size?: 'small' | 'medium' | 'large' | 'full';
+	/** In the middle of the window, or near its top, as a search is. In the middle unless set */
+	placement?: 'center' | 'top';
 }
 
 /** A dialog over the page, which it dims. isDismissable lets a click outside close it */
-export function Modal({ size, children, ...props }: ModalProps) {
-	const slots = modal({ size });
+export function Modal({ size, placement, children, ...props }: ModalProps) {
+	const slots = modal({ size, placement });
 	return (
 		<ModalOverlay {...props} className={composeRenderProps(props.className, (className) => slots.overlay({ className }))}>
 			<AriaModal className={slots.panel()}>{children}</AriaModal>

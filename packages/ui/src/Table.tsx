@@ -6,7 +6,7 @@ import { Checkbox } from './Checkbox.js';
 import { ChevronDown, Ellipsis } from './glyphs.js';
 import { truncateText } from './ListBox.js';
 import { Menu, MenuTrigger, type MenuProps } from './Menu.js';
-import { focusRing, tv } from './tv.js';
+import { focusOutline, tv } from './tv.js';
 
 export type { RowProps, TableBodyProps, TableHeaderProps, TableLoadMoreItemProps };
 
@@ -36,7 +36,7 @@ export const table = tv({
 });
 
 // A cell's ring sits inside it, clear of the cells and rows around it and of the box's clipped edge
-const inset = tv({ extend: focusRing, base: '-outline-offset-2' });
+const inset = tv({ extend: focusOutline, base: '-outline-offset-2 outline-ink forced-colors:outline-[Highlight]' });
 
 // Opaque and sticky, so rows scroll under the header when the box has a height. A column that sorts is ink while it's
 // hovered or sorted, by React Aria's data attributes, with the browser's own :hover standing in until it hydrates, as
@@ -44,9 +44,17 @@ const inset = tv({ extend: focusRing, base: '-outline-offset-2' });
 export const tableColumn = tv({
 	extend: inset,
 	base: [
-		'group/column sticky top-0 z-1 cursor-default border-b border-bleed/8 bg-(--table-fill) px-3 py-2 text-start font-(family-name:--typeface-body) text-label font-(--table-column-font-weight) text-(color:--table-column-text,var(--color-muted)) transition-[color] duration-fast ease-standard select-none first:pl-4 last:pr-4 in-data-[density=compact]:py-1.5 motion-reduce:transition-none',
+		'group/column sticky top-0 cursor-default border-b border-bleed/8 bg-(--table-fill) px-3 py-2 text-start font-(family-name:--typeface-body) text-label font-(--table-column-font-weight) text-(color:--table-column-text,var(--color-muted)) transition-[color] duration-fast ease-standard select-none first:pl-4 last:pr-4 in-data-[density=compact]:py-1.5 motion-reduce:transition-none',
 		'data-hovered:text-ink hover:data-allows-sorting:text-ink data-sort-direction:text-ink',
 	],
+	variants: {
+		// The column that holds the checkbox for every row is just as wide as the box, and the next header is opaque and
+		// sticky too, so this one sits above it to keep the box's edge and shadow
+		hasCheckbox: {
+			false: 'z-1',
+			true: 'z-2 pr-0',
+		},
+	},
 });
 
 // Chrome draws a row's outline over the rows beside it, and the box clips its ends, so the row's ring is drawn by its
@@ -66,7 +74,7 @@ export const tableRow = tv({
 export const tableCell = tv({
 	extend: inset,
 	base: [
-		'overflow-hidden border-t border-bleed/8 px-(--table-cell-padding-x) py-(--table-cell-padding-y) align-middle first:pl-4 last:pr-4 in-[tr:first-child]:border-t-0 in-data-[density=compact]:py-(--table-compact-cell-padding-y)',
+		'border-t border-bleed/8 px-(--table-cell-padding-x) py-(--table-cell-padding-y) align-middle first:pl-4 last:pr-4 in-[tr:first-child]:border-t-0 in-data-[density=compact]:py-(--table-compact-cell-padding-y)',
 		// The focused row's ring, 2px of ink inside its edges, as the inset ring on a GridList row
 		'group-data-[focus-visible]/row:shadow-[inset_0_2px_var(--color-ink),inset_0_-2px_var(--color-ink)]',
 		'group-data-[focus-visible]/row:first:rounded-s-sm group-data-[focus-visible]/row:first:shadow-[inset_0_2px_var(--color-ink),inset_0_-2px_var(--color-ink),inset_2px_0_var(--color-ink)]',
@@ -78,6 +86,13 @@ export const tableCell = tv({
 		'group-data-[show-focus]/row:last:rounded-e-sm group-data-[show-focus]/row:last:shadow-[inset_0_2px_var(--color-ink),inset_0_-2px_var(--color-ink),inset_-2px_0_var(--color-ink)]',
 		'group-data-[show-focus]/row:only:shadow-[inset_0_0_0_2px_var(--color-ink)]',
 	],
+	variants: {
+		// A cell clips what's too wide for it, but the one that holds a row's checkbox lets the checkbox's ring show
+		hasCheckbox: {
+			false: 'overflow-hidden',
+			true: 'overflow-visible pr-0',
+		},
+	},
 });
 
 const cellContent = tv({
@@ -114,7 +129,7 @@ export function Table({ density = 'comfortable', variant, className, ...props }:
 }
 
 // An unticked box is raised, like the table under it, so its edge mixes from the table's own bleed to stand apart
-const selectionBox = 'py-0 [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))]';
+const selectionBox = '[--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))]';
 
 // With no rows, React Aria counts them all as chosen and ticks the box, so an empty table shows it clear instead
 function SelectAll() {
@@ -127,10 +142,8 @@ export function TableHeader<T extends object>({ columns, children, ...props }: T
 	const { selectionBehavior, selectionMode } = useTableOptions();
 	return (
 		<AriaTableHeader {...props}>
-			{/* The column is just as wide as the box, and the next header is opaque and sticky too, so this one sits above it
-			    to keep the box's edge and shadow */}
 			{selectionBehavior === 'toggle' && selectionMode === 'multiple' && (
-				<AriaColumn width={36} minWidth={36} className={tableColumn({ className: 'z-2 pr-0' })}>
+				<AriaColumn width={36} minWidth={36} className={tableColumn({ hasCheckbox: true })}>
 					<SelectAll />
 				</AriaColumn>
 			)}
@@ -193,7 +206,7 @@ export function Row<T extends object>({ columns, children, ...props }: RowProps<
 	return (
 		<AriaRow {...props} className={composeRenderProps(props.className, (className) => tableRow({ className }))}>
 			{selectionBehavior === 'toggle' && selectionMode === 'multiple' && (
-				<AriaCell className={tableCell({ className: 'overflow-visible pr-0' })}>
+				<AriaCell className={tableCell({ hasCheckbox: true })}>
 					<Checkbox slot="selection" className={selectionBox} />
 				</AriaCell>
 			)}
@@ -241,7 +254,7 @@ export interface RowActionsProps<T> extends Omit<MenuProps<T>, 'aria-label'> {
 export function RowActions<T extends object>({ 'aria-label': label, placement = 'bottom end', ...props }: RowActionsProps<T>) {
 	return (
 		<MenuTrigger>
-			<Button variant="ghost" size="small" aria-label={label} className="-my-1 text-muted data-hovered:text-ink hover:enabled:text-ink aria-expanded:text-ink">
+			<Button variant="ghost" size="small" aria-label={label} className="-my-1 [--button-ghost-text:var(--color-muted)] data-hovered:text-ink hover:enabled:text-ink aria-expanded:text-ink">
 				<Ellipsis />
 			</Button>
 			<Menu placement={placement} {...props} />

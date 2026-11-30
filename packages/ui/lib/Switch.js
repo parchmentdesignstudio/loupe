@@ -51,7 +51,7 @@ const toggle = tv({
         shape: 'rounded',
     },
 });
-// Where the switch sits beside its label, and whether it's one of a group's rows
+// The label's words beside the switch, and the line between a group's rows. Where the switch sits is the choice's
 const row = tv({
     slots: {
         base: '',
@@ -59,12 +59,6 @@ const row = tv({
         description: 'font-(family-name:--typeface-body) text-control text-muted',
     },
     variants: {
-        // At the end, the label leads and the switches line up down the far side, however long the labels, as a phone's
-        // settings have them. The whole row still presses it
-        placement: {
-            start: '',
-            end: { base: 'flex-row-reverse justify-between gap-4' },
-        },
         // A line between each of a group's rows, as a divided list has
         isInGroup: {
             true: { base: 'border-t border-bleed/8 py-(--switch-group-padding-y) first:border-t-0 first:pt-0 last:pb-0' },
@@ -80,8 +74,10 @@ export function Switch({ shape, placement, description, ...props }) {
     // into the description
     const labelledBy = useId();
     const describedBy = useId();
-    const layout = row({ placement: placement ?? (isInGroup ? 'end' : 'start'), isInGroup });
-    return (_jsx(AriaSwitch, { ...props, "aria-labelledby": props['aria-labelledby'] ?? (description ? labelledBy : undefined), "aria-describedby": [props['aria-describedby'], description ? describedBy : undefined].filter(Boolean).join(' ') || undefined, className: composeRenderProps(props.className, (className) => choice({ className: layout.base({ className }) })), children: composeRenderProps(props.children, (children) => {
+    const layout = row({ isInGroup });
+    return (_jsx(AriaSwitch, { ...props, "aria-labelledby": props['aria-labelledby'] ?? (description ? labelledBy : undefined), "aria-describedby": [props['aria-describedby'], description ? describedBy : undefined].filter(Boolean).join(' ') || undefined, 
+        // In a group it's at the end of its row, as a phone's settings have them. The whole row still presses it
+        className: composeRenderProps(props.className, (className) => choice({ placement: placement ?? (isInGroup ? 'end' : 'start'), isInRow: isInGroup, className: layout.base({ className }) })), children: composeRenderProps(props.children, (children) => {
             const slots = toggle({ shape });
             return (_jsxs(_Fragment, { children: [_jsxs("span", { className: slots.track(), children: [_jsx("span", { "aria-hidden": true, className: slots.on(), children: _jsx("span", { className: "h-1.5 w-px rounded-full bg-current" }) }), _jsx("span", { "aria-hidden": true, className: slots.off(), children: _jsx("span", { className: "size-1 rounded-full border border-muted" }) }), _jsx("span", { className: slots.handle() })] }), description ? (_jsxs("span", { className: layout.text(), children: [_jsx("span", { id: labelledBy, children: children }), _jsx("span", { id: describedBy, className: layout.description(), children: description })] })) : (children)] }));
         }) }));

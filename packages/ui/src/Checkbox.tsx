@@ -6,13 +6,28 @@ import { Description, FieldError, type FieldTextProps, Label } from './Field.js'
 import { composeClassName, focusRing, tv } from './tv.js';
 
 // A choice and its label. The label is part of what's pressed, so it's a large target
-// Relative, so React Aria's hidden input stays inside the label. Otherwise focusing it can scroll the whole page. The box
+// Positioned, so React Aria's hidden input stays inside the label. Otherwise focusing it can scroll the whole page. It's
+// relative at no weight, so a className that places it, as a grid list's tile does at its corner, wins. The box
 // centres on the label's first line, so it stays put when the label wraps. React Aria sets each state on the label, as a
 // data attribute, and the box, dot or track inside answers to it through the label's group, choice, so a checkbox in a
 // list's or table's row doesn't take the row's states for its own. Disabled, it's muted rather than faded, as a
 // disabled button is, with each control going flat
 export const choice = tv({
-	base: 'group group/choice relative flex cursor-default items-start gap-2 py-1 font-(family-name:--typeface-body) text-control text-ink [-webkit-tap-highlight-color:transparent] data-disabled:text-muted forced-colors:data-disabled:text-[GrayText]',
+	base: 'group group/choice flex cursor-default items-start font-(family-name:--typeface-body) text-control text-ink [-webkit-tap-highlight-color:transparent] data-disabled:text-muted forced-colors:data-disabled:text-[GrayText] [:where(&)]:relative',
+	variants: {
+		// Before its label, or at the end of the row, after it, as a switch in a group is, so the label leads and the
+		// controls line up down the far side, however long the labels
+		placement: {
+			start: 'gap-2',
+			end: 'flex-row-reverse justify-between gap-4',
+		},
+		// A row of its own pads it, as a list's or table's does a checkbox that chooses the row, and a group a switch
+		isInRow: {
+			false: 'py-1',
+			true: '',
+		},
+	},
+	defaultVariants: { placement: 'start' },
 });
 
 /** The ring a choice's box, dot or track shows for keyboard focus on its label. Until React Aria hydrates, it shows for
@@ -49,7 +64,7 @@ export type { CheckboxProps };
 
 export function Checkbox(props: CheckboxProps) {
 	return (
-		<AriaCheckbox {...props} className={composeRenderProps(props.className, (className) => choice({ className }))}>
+		<AriaCheckbox {...props} className={composeRenderProps(props.className, (className) => choice({ isInRow: props.slot === 'selection', className }))}>
 			{composeRenderProps(props.children, (children, { isIndeterminate }) => (
 				<>
 					<span className={box}>

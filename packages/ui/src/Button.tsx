@@ -17,10 +17,12 @@ import { focusRing, tv } from './tv.js';
 export const button = tv({
 	extend: focusRing,
 	base: [
-		'relative z-0 [--tray:0px] inline-flex shrink-0 cursor-default items-center justify-center rounded-(--button-radius) font-(family-name:--typeface-body) text-control font-(--button-font-weight) [--shadow-raised-color:var(--button-shadow)] transition-[background-color,box-shadow,opacity] duration-fast ease-standard forced-colors:border forced-colors:border-[ButtonBorder] motion-reduce:transition-none',
+		// Relative, so its layers sit in it, and kept from shrinking in a row, both at no weight, as where it sits is the
+		// page's: a className that places it, as a dialog's close button is in its corner, or flexes it, wins
+		'z-0 cursor-default items-center font-(family-name:--typeface-body) font-(--button-font-weight) [--shadow-raised-color:var(--button-shadow)] forced-colors:border forced-colors:border-[ButtonBorder] motion-reduce:transition-none [:where(&)]:relative [:where(&)]:shrink-0',
 		// What's inside presses in as one, so the button's edge and shadow stay where they are
 		'*:transition-[scale] *:duration-fast *:ease-standard motion-reduce:*:transition-none',
-		'before:absolute before:inset-px before:-z-1 before:rounded-[calc(var(--button-radius)-1px)] before:transition-[background-color,box-shadow] before:duration-fast before:ease-standard motion-reduce:before:transition-none',
+		'before:absolute before:-z-1 before:transition-[background-color,box-shadow] before:duration-fast before:ease-standard motion-reduce:before:transition-none',
 		'data-pressed:*:scale-(--button-press-scale)',
 		'data-disabled:text-muted forced-colors:data-disabled:border-[GrayText] forced-colors:data-disabled:text-[GrayText]',
 	],
@@ -42,7 +44,7 @@ export const button = tv({
 			// In the dark, surface's fill and the dark edge, as a chosen toggle has, so it stands clear of the panel and of outline.
 			// There the edge is half a pixel, as a field's is, since a full pixel of dark makes the button look a pixel smaller
 			secondary: [
-				'bg-[light-dark(var(--color-raised),var(--color-surface))] text-ink shadow-button [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),transparent)] [--fine-edge:light-dark(transparent,var(--dark-edge))] before:bg-[light-dark(var(--color-raised),var(--color-surface))]',
+				'bg-[light-dark(var(--color-raised),var(--color-surface))] text-(color:--button-secondary-text,var(--color-ink)) shadow-button [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),transparent)] [--fine-edge:light-dark(transparent,var(--dark-edge))] before:bg-[light-dark(var(--color-raised),var(--color-surface))]',
 				'data-hovered:shadow-button-lifted data-hovered:bg-linear-to-r data-hovered:from-bleed/4 data-hovered:to-bleed/4 data-hovered:before:bg-linear-to-r data-hovered:before:from-bleed/4 data-hovered:before:to-bleed/4',
 				'hover:enabled:not-data-pending:shadow-button-lifted hover:enabled:not-data-pending:bg-linear-to-r hover:enabled:not-data-pending:from-bleed/4 hover:enabled:not-data-pending:to-bleed/4 hover:enabled:not-data-pending:before:bg-linear-to-r hover:enabled:not-data-pending:before:from-bleed/4 hover:enabled:not-data-pending:before:to-bleed/4',
 			],
@@ -63,13 +65,13 @@ export const button = tv({
 				'data-hovered:shadow-button-danger-lifted hover:enabled:not-data-pending:shadow-button-danger-lifted',
 			],
 			// Fainter in the dark, where secondary's lighter fill would otherwise be all that tells them apart
-			outline: 'text-ink shadow-[0_0_0_1px_var(--edge)] [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),color-mix(in_oklab,var(--bleed)_8%,transparent))] data-hovered:bg-bleed/4 hover:enabled:not-data-pending:bg-bleed/4',
-			ghost: 'text-ink data-hovered:bg-bleed/4 hover:enabled:not-data-pending:bg-bleed/4',
+			outline: 'text-(color:--button-outline-text,var(--color-ink)) shadow-[0_0_0_1px_var(--edge)] [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),color-mix(in_oklab,var(--bleed)_8%,transparent))] data-hovered:bg-bleed/4 hover:enabled:not-data-pending:bg-bleed/4',
+			ghost: 'text-(color:--button-ghost-text,var(--color-ink)) data-hovered:bg-bleed/4 hover:enabled:not-data-pending:bg-bleed/4',
 		},
 		// Rounded corners, from --button-radius, or full: a pill round a label and a circle round an icon
 		shape: {
 			rounded: '',
-			full: 'rounded-full before:rounded-full',
+			full: 'rounded-full',
 		},
 		// No set height: the padding, a token for each size, adds to the 20px line. An icon sits on the line, as text does,
 		// so a button with only an icon is as tall. The label brings 4px of its own each side, tucking an icon closer to the
@@ -77,6 +79,17 @@ export const button = tv({
 		size: {
 			medium: 'px-[calc(var(--button-padding-x)+var(--tray))] py-[calc(var(--button-padding-y)+var(--tray))]',
 			small: 'px-[calc(var(--button-small-padding-x)+var(--tray))] py-[calc(var(--button-small-padding-y)+var(--tray))]',
+		},
+		// Its label and icons sit in its middle, or at its start, as in a list of suggestions
+		align: {
+			center: 'justify-center',
+			start: 'justify-start',
+		},
+		// A button lays itself out round its label, at a control's text size, its fill and shadow easing as they change.
+		// A face is the rest, its fill, edge and shadow, for something that lays itself out, as a person's message does
+		layout: {
+			button: 'inline-flex text-control transition-[background-color,box-shadow,opacity] duration-fast ease-standard',
+			face: '',
 		},
 	},
 	compoundVariants: [
@@ -92,7 +105,7 @@ export const button = tv({
 				// do its job. Under it, raised's shadow, whose first layer in the light is a fainter, wider contact shadow
 				'[--contact:light-dark(color-mix(in_oklab,var(--shadow-raised-color)_var(--button-filled-contact),transparent),transparent)] [--close:light-dark(transparent,var(--shadow-raised-color))]',
 				'[--edge:light-dark(var(--rim),transparent)]',
-				'before:inset-(--tray) before:rounded-[inherit]',
+				'before:inset-(--tray)',
 				// The fill: lighter at the top, to its colour at the bottom, or in the light a touch deeper than it
 				'[--fill-bottom:light-dark(oklch(from_var(--fill)_calc(l_-_var(--button-filled-depth))_calc(c*var(--button-filled-depth-chroma))_h),var(--fill))]',
 				'before:bg-linear-to-b before:from-[color-mix(in_oklab,var(--fill),white_var(--button-filled-light))] before:to-(color:--fill-bottom)',
@@ -110,6 +123,11 @@ export const button = tv({
 		// With a tray, the button's corners are the face's plus the tray, so the two curves run side by side. A full button's
 		// face inherits its rounding, which stays round
 		{ variant: ['primary', 'quiet', 'danger'], shape: 'rounded', class: 'rounded-[calc(var(--button-radius)+var(--tray))] before:rounded-(--button-radius)' },
+		{ variant: ['primary', 'quiet', 'danger'], shape: 'full', class: 'before:rounded-[inherit]' },
+		// The rest have no tray, and their face sits a pixel inside the edge, its corners a pixel tighter
+		{ variant: ['secondary', 'outline', 'ghost'], class: '[--tray:0px] before:inset-px' },
+		{ variant: ['secondary', 'outline', 'ghost'], shape: 'rounded', class: 'rounded-(--button-radius) before:rounded-[calc(var(--button-radius)-1px)]' },
+		{ variant: ['secondary', 'outline', 'ghost'], shape: 'full', class: 'before:rounded-full' },
 		// Hovered, the gradient lightens, unless it's pressed as well, when the press flattens it
 		{
 			variant: ['primary', 'quiet', 'danger'],
@@ -133,6 +151,8 @@ export const button = tv({
 		variant: 'primary',
 		shape: 'rounded',
 		size: 'medium',
+		align: 'center',
+		layout: 'button',
 	},
 });
 
@@ -147,7 +167,7 @@ const contents = 'inline-flex items-center gap-[round(1em*4/13,1px)] [&>svg]:my-
 const pending = 'opacity-0';
 const spinner = 'absolute inset-0 m-auto';
 
-export interface ButtonProps extends AriaButtonProps, Pick<VariantProps<typeof button>, 'variant' | 'shape' | 'size'> {
+export interface ButtonProps extends AriaButtonProps, Pick<VariantProps<typeof button>, 'variant' | 'shape' | 'size' | 'align'> {
 	/** An icon before the label, on the left in a left-to-right language */
 	start?: ReactNode;
 	/** An icon after the label, on the right in a left-to-right language */
@@ -167,9 +187,9 @@ const isText = (children: ReactNode) => typeof children === 'string' || (Array.i
 /** How a button looks, from primary for the main action to ghost for the least */
 export type ButtonVariant = NonNullable<ButtonProps['variant']>;
 
-export function Button({ variant, shape, size, start, end, ...props }: ButtonProps) {
+export function Button({ variant, shape, size, align, start, end, ...props }: ButtonProps) {
 	return (
-		<AriaButton {...props} className={composeRenderProps(props.className, (className) => button({ variant, shape, size, className }))}>
+		<AriaButton {...props} className={composeRenderProps(props.className, (className) => button({ variant, shape, size, align, className }))}>
 			{composeRenderProps(props.children, (children, { isPending }) => (
 				<>
 					<span className={isPending ? `${contents} ${pending}` : contents}>

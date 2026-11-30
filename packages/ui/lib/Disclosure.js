@@ -11,14 +11,24 @@ const SizeContext = createContext('medium');
 // gives it, which the server's HTML has too
 const trigger = tv({
     extend: focusRing,
-    base: 'group/trigger flex w-full cursor-default items-center justify-between gap-4 rounded-sm text-left font-(family-name:--typeface-body) font-(--disclosure-header-font-weight) text-ink in-data-[show-focus]:outline-2 data-disabled:text-muted',
+    base: 'group/trigger flex w-full cursor-default items-center rounded-sm text-left font-(family-name:--typeface-body) font-(--disclosure-header-font-weight) in-data-[show-focus]:outline-2 data-disabled:text-muted',
     variants: {
         size: {
-            medium: 'py-(--disclosure-header-padding-y) text-base',
+            medium: 'justify-between gap-4 py-(--disclosure-header-padding-y) text-base',
             // The chevron follows the title, so it stays put when a wider panel opens
-            small: 'justify-start gap-1.5 py-(--disclosure-header-small-padding-y) text-body',
+            small: 'justify-start py-(--disclosure-header-small-padding-y)',
+        },
+        // Quiet is a line among others, smaller and muted, as a step in a reply is, with its own gap to the triangle
+        variant: {
+            default: 'text-ink',
+            quiet: 'text-muted',
         },
     },
+    compoundVariants: [
+        { size: 'small', variant: 'default', class: 'gap-1.5 text-body' },
+        { size: 'small', variant: 'quiet', class: 'text-label' },
+    ],
+    defaultVariants: { variant: 'default' },
 });
 const hovered = 'group-data-hovered/trigger:text-ink group-hover/trigger:group-not-data-disabled/trigger:text-ink';
 const chevron = ['size-4 shrink-0 fill-none stroke-current stroke-[1.5] text-muted transition-transform duration-base ease-move motion-reduce:transition-none group-aria-expanded/trigger:rotate-180', hovered].join(' ');
@@ -49,9 +59,9 @@ export function Disclosure({ size, ...props }) {
     return (_jsx(SizeContext.Provider, { value: size ?? groupSize, children: _jsx(AriaDisclosure, { ...props }) }));
 }
 /** A heading whose button opens and closes its disclosure, with a chevron or triangle that turns as it does */
-export function DisclosureHeader({ children, level, indicator = 'chevron', className }) {
+export function DisclosureHeader({ children, level, indicator = 'chevron', variant, className }) {
     const size = useContext(SizeContext);
-    return (_jsx(Heading, { level: level, children: _jsxs(Button, { slot: "trigger", className: trigger({ size, className }), children: [children, indicator === 'triangle' ? _jsx(TriangleDown, { className: triangle }) : _jsx(ChevronDown, { className: chevron })] }) }));
+    return (_jsx(Heading, { level: level, children: _jsxs(Button, { slot: "trigger", className: trigger({ size, variant, className }), children: [children, indicator === 'triangle' ? _jsx(TriangleDown, { className: triangle }) : _jsx(ChevronDown, { className: chevron })] }) }));
 }
 /** What a disclosure shows when it's open. A closed panel stays in the page, hidden until found */
 export function DisclosurePanel({ children, ...props }) {

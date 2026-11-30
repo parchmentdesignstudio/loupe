@@ -76,7 +76,7 @@ export function DocsShell({ brand, nav, navLabel, trail, barStart, actions, phon
 		<div className="font-(family-name:--typeface-body) text-body text-ink md:flex">
 			{/* Navigation has its own button for phones, which the phone bar takes the place of */}
 			<div className="contents max-md:hidden">
-				<Navigation aria-label={navLabel} className="md:border-r-0">
+				<Navigation aria-label={navLabel} hasDivider={false}>
 					{/* As tall as the page's bar and level with it, so the logo lines up with the breadcrumbs */}
 					<div className="-mt-4 flex h-12 shrink-0 items-center gap-2.5 px-3">{brand}</div>
 					{nav}
@@ -248,8 +248,8 @@ export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, onNavig
 
 	// It opens over the page, outside DocsShell, so it sets its own type
 	return (
-		<Modal isOpen={isOpen} onOpenChange={onOpenChange} isDismissable className="items-start pt-[12vh]">
-			<Dialog aria-label="Search" className="flex max-h-[min(28rem,70vh)] flex-col gap-2 p-3 font-(family-name:--typeface-body) text-body">
+		<Modal isOpen={isOpen} onOpenChange={onOpenChange} isDismissable placement="top" className="[--modal-max-height:min(28rem,70vh)]">
+			<Dialog aria-label="Search" className="flex flex-col gap-2 [--dialog-padding:--spacing(3)] font-(family-name:--typeface-body) text-body">
 				{({ close }) => (
 					<Autocomplete filter={contains}>
 						<SearchField aria-label="Search" placeholder={placeholder} autoFocus />

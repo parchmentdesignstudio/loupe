@@ -9,11 +9,17 @@ export const chip = tv({
 	// data attributes, with the browser's own :hover standing in for an enabled one until React Aria hydrates, as a
 	// button's does
 	base: [
-		'relative inline-flex cursor-default after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 items-center bg-(--chip-fill,var(--color-raised)) text-(color:--chip-text,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--chip-shadow)] transition-[scale,background-color,opacity] duration-fast ease-standard motion-reduce:transition-none',
+		'relative inline-flex cursor-default after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 items-center transition-[scale,background-color,opacity] duration-fast ease-standard motion-reduce:transition-none',
 		'data-hovered:bg-(--chip-hover-fill,var(--color-surface)) hover:enabled:bg-(--chip-hover-fill,var(--color-surface)) data-pressed:scale-(--chip-press-scale)',
 		'data-disabled:bg-bleed/12 data-disabled:text-muted data-disabled:shadow-none',
 	],
 	variants: {
+		// Raised, a chip to tap, or dashed, only an edge in its place, as for one that's off and pressed to put back. The
+		// dash is drawn inside the edge, so the ring for keyboard focus is every chip's
+		variant: {
+			raised: 'bg-(--chip-fill,var(--color-raised)) text-(color:--chip-text,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--chip-shadow)]',
+			dashed: 'bg-transparent text-muted before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-dashed before:border-bleed/24',
+		},
 		// Small and medium share the label's 16px line, so a swatch or 12px icon sits level with the text
 		size: {
 			small: 'gap-1 rounded-(--chip-small-radius) px-(--chip-small-padding-x) py-(--chip-small-padding-y) font-(family-name:--typeface-body) text-label',
@@ -21,18 +27,20 @@ export const chip = tv({
 			large: 'gap-1.5 rounded-(--chip-radius) px-(--chip-padding-x) py-(--chip-padding-y) font-(family-name:--typeface-body) text-control',
 		},
 	},
-	defaultVariants: { size: 'large' },
+	defaultVariants: { size: 'large', variant: 'raised' },
 });
 
 export interface ChipProps extends AriaButtonProps {
 	/** Small is 20px tall and medium 24px, for a value in a table or a line of text. Large, 32px, is a reply to tap */
 	size?: 'small' | 'medium' | 'large';
+	/** Raised unless set. Dashed is only an edge, for a chip that's off, to press to put back */
+	variant?: 'raised' | 'dashed';
 }
 export type ChipGroupProps = GroupProps;
 
 /** A suggestion to tap, such as a reply in the chat. Several sit in a ChipGroup */
-export function Chip({ size, ...props }: ChipProps) {
-	return <AriaButton {...props} className={composeRenderProps(props.className, (className) => chip({ size, className }))} />;
+export function Chip({ size, variant, ...props }: ChipProps) {
+	return <AriaButton {...props} className={composeRenderProps(props.className, (className) => chip({ size, variant, className }))} />;
 }
 
 /** Chips that go together, under a name for screen readers: give it an aria-label, or aria-labelledby */

@@ -10,13 +10,15 @@ export function ListBox(props) {
 }
 // One option in a list or menu. Keyboard and pointer both move the highlight, so focus shows as a fill, which a press
 // deepens. The focus is React Aria's data-focused alone: in a combo box it marks the option the arrow keys are on while
-// the field keeps the browser's focus, so :focus wouldn't follow it, and an option does nothing before hydration anyway
+// the field keeps the browser's focus, so :focus wouldn't follow it, and an option does nothing before hydration anyway.
+// This is all but its text's colour, which a menu's item sets by its variant
+export const option = [
+    'group flex cursor-default items-center gap-3 rounded-(--option-radius) px-(--option-padding-x) py-(--option-padding-y) font-(family-name:--typeface-body) text-control outline-0 select-none forced-color-adjust-none',
+    'data-focused:not-data-pressed:bg-bleed/8 forced-colors:data-focused:bg-[Highlight] forced-colors:data-focused:text-[HighlightText] data-pressed:bg-bleed/12',
+    'data-disabled:text-muted',
+];
 export const listBoxItem = tv({
-    base: [
-        'group flex cursor-default items-center gap-3 rounded-(--option-radius) px-(--option-padding-x) py-(--option-padding-y) font-(family-name:--typeface-body) text-control text-(color:--option-text,var(--color-ink)) outline-0 select-none forced-color-adjust-none',
-        'data-focused:not-data-pressed:bg-bleed/8 forced-colors:data-focused:bg-[Highlight] forced-colors:data-focused:text-[HighlightText] data-pressed:bg-bleed/12',
-        'data-disabled:text-muted',
-    ],
+    base: [...option, 'text-(color:--option-text,var(--color-ink))'],
 });
 // Text runs straight in a flex row can't take an ellipsis, so each gets a span that can, beside any icon
 export function truncateText(children) {

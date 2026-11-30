@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Menu as AriaMenu, MenuItem as AriaMenuItem, MenuSection as AriaMenuSection, Separator, SubmenuTrigger as AriaSubmenuTrigger } from 'react-aria-components/Menu';
 import { Check, ChevronRight } from './glyphs.js';
-import { listBoxItem, section, truncateText } from './ListBox.js';
+import { option, section, truncateText } from './ListBox.js';
 import { Popover } from './Popover.js';
 import { composeClassName, tv } from './tv.js';
 export { MenuTrigger } from 'react-aria-components/Menu';
@@ -18,13 +18,14 @@ export function Menu({ placement, ...props }) {
     return (_jsx(Popover, { placement: placement, offset: isSubmenu ? -2 : undefined, crossOffset: isSubmenu ? -4 : undefined, className: "min-w-52", children: _jsx(AriaMenu, { ...props, className: composeClassName(props.className, 'max-h-[inherit] overflow-auto p-(--option-list-padding) outline-0') }) }));
 }
 const menuItem = tv({
-    extend: listBoxItem,
+    base: option,
     variants: {
         variant: {
-            default: '',
+            default: 'text-(color:--option-text,var(--color-ink))',
             danger: 'text-danger',
         },
     },
+    defaultVariants: { variant: 'default' },
 });
 export function MenuItem({ variant, ...props }) {
     const textValue = props.textValue ?? (typeof props.children === 'string' ? props.children : undefined);

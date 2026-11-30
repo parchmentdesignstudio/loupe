@@ -16,33 +16,49 @@ export declare const table: import("tailwind-variants").TVReturnType<{
     container: string;
     grid: string;
 }, undefined, undefined, undefined, undefined>;
-export declare const tableColumn: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
-    isFocusVisible: {
+export declare const tableColumn: import("tailwind-variants").TVReturnType<{
+    hasCheckbox: {
+        false: string;
         true: string;
     };
-}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "-outline-offset-2", {
+}, undefined, string[], {
     isFocusVisible: {
+        false: string;
+        true: string;
+    };
+}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "-outline-offset-2 outline-ink forced-colors:outline-[Highlight]", {
+    isFocusVisible: {
+        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
+        false: string;
         true: string;
     };
-}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
+}, undefined, "focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
 export declare const tableRow: import("tailwind-variants").TVReturnType<{}, undefined, string[], undefined, undefined, undefined>;
-export declare const tableCell: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
-    isFocusVisible: {
+export declare const tableCell: import("tailwind-variants").TVReturnType<{
+    hasCheckbox: {
+        false: string;
         true: string;
     };
-}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "-outline-offset-2", {
+}, undefined, string[], {
     isFocusVisible: {
+        false: string;
+        true: string;
+    };
+}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "-outline-offset-2 outline-ink forced-colors:outline-[Highlight]", {
+    isFocusVisible: {
+        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
+        false: string;
         true: string;
     };
-}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
+}, undefined, "focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
 export interface TableProps extends Omit<AriaTableProps, 'className'> {
     /** Compact rows are 32px, as tall as a control, for dense data. Comfortable rows are 40px */
     density?: Density;

@@ -135,7 +135,7 @@ function AnyColorField({ ref: givenRef, ...given }) {
     const behind = [
         far,
         '[--lead:var(--inset)] [--trail:var(--far)] rtl:[--lead:var(--far)] rtl:[--trail:var(--inset)] rtl:text-right',
-        'ps-0 indent-(--lead) pe-(--trail) [mask-image:linear-gradient(to_right,transparent,black_var(--lead))]',
+        'indent-(--lead) pe-(--trail) [mask-image:linear-gradient(to_right,transparent,black_var(--lead))]',
     ];
     return (_jsx(AriaTextField, { ...rest, ref: ref, name: name, form: form, value: draft ?? shown, onChange: (text) => {
             if (!isResetting.current)
@@ -144,8 +144,9 @@ function AnyColorField({ ref: givenRef, ...given }) {
             commit();
             onBlur?.(event);
         }, onKeyDown: keyDown, className: composeClassName(className, boxField), children: ({ isInvalid, isDisabled }) => {
-            const slots = numberField({ variant, size });
-            return (_jsxs(_Fragment, { children: [label && _jsx(Label, { className: boxLabel, children: label }), _jsxs(Group, { isDisabled: isDisabled, isInvalid: isInvalid, className: slots.group({ className: ['pe-0 ps-(--inset)', inset] }), children: [_jsx(Swatch, { color: css ?? undefined, size: "field" }), _jsx(Input, { ref: input, dir: "ltr", name: name ? '' : undefined, placeholder: placeholder, spellCheck: false, autoComplete: "off", onPaste: onPaste, onKeyDown: (event) => cross(event, opacityInput.current, 'end'), className: slots.input({ className: ['truncate', behind] }) }), hasOpacity && _jsx("span", { className: "h-4 shrink-0 border-s border-bleed/8" }), hasOpacity && (_jsx(AriaNumberField, { "aria-label": "Opacity", value: color ? color.getChannelValue('alpha') : Number.NaN, onChange: (next) => {
+            // A number field's box and text, with no steppers, and the swatch's inset in place of the field's padding
+            const slots = numberField({ variant, size, hasSteppers: false, lead: 'none' });
+            return (_jsxs(_Fragment, { children: [label && _jsx(Label, { className: boxLabel, children: label }), _jsxs(Group, { isDisabled: isDisabled, isInvalid: isInvalid, className: slots.group({ className: ['ps-(--inset)', inset] }), children: [_jsx(Swatch, { color: css ?? undefined, size: "field" }), _jsx(Input, { ref: input, dir: "ltr", name: name ? '' : undefined, placeholder: placeholder, spellCheck: false, autoComplete: "off", onPaste: onPaste, onKeyDown: (event) => cross(event, opacityInput.current, 'end'), className: slots.input({ className: ['truncate', behind] }) }), hasOpacity && _jsx("span", { className: "h-4 shrink-0 border-s border-bleed/8" }), hasOpacity && (_jsx(AriaNumberField, { "aria-label": "Opacity", value: color ? color.getChannelValue('alpha') : Number.NaN, onChange: (next) => {
                                     if (!isResetting.current && color && !Number.isNaN(next))
                                         set(color.withChannelValue('alpha', next), exact);
                                 }, minValue: 0, maxValue: 1, step: 0.01, formatOptions: percent, isDisabled: isDisabled || !color, isReadOnly: props.isReadOnly, className: "contents", children: _jsxs("span", { className: "relative flex-none", children: [_jsx("span", { "aria-hidden": true, className: slots.input({ className: ['invisible block whitespace-pre', opacity] }), children: widest }), _jsx(Input, { ref: opacityInput, onKeyDown: (event) => cross(event, input.current, 'start'), className: slots.input({ className: ['absolute inset-0 size-full', opacity] }) })] }) }))] }), name && _jsx("input", { type: "hidden", name: name, form: form, disabled: isDisabled, value: color && css ? (format === 'hex' ? color.toString('hexa') : css) : '' }), description && _jsx(Description, { children: description }), _jsx(FieldError, { children: errorMessage })] }));

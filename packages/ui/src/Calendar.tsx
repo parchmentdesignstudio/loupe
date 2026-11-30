@@ -113,7 +113,7 @@ function Month({ state, offset, count, isRange }: { state: CalendarState | Range
 		<div className={month()}>
 			<div className={header()}>
 				{offset === 0 ? (
-					<Button slot="previous" variant="ghost" size="small" className="text-muted">
+					<Button slot="previous" variant="ghost" size="small" className="[--button-ghost-text:var(--color-muted)]">
 						<ChevronLeft className="size-4 shrink-0 fill-none stroke-current stroke-[1.5] rtl:rotate-180" />
 					</Button>
 				) : (
@@ -121,7 +121,7 @@ function Month({ state, offset, count, isRange }: { state: CalendarState | Range
 				)}
 				<MonthHeading state={state} offset={offset} />
 				{offset === count - 1 ? (
-					<Button slot="next" variant="ghost" size="small" className="text-muted">
+					<Button slot="next" variant="ghost" size="small" className="[--button-ghost-text:var(--color-muted)]">
 						<ChevronRight className="size-4 shrink-0 fill-none stroke-current stroke-[1.5] rtl:rotate-180" />
 					</Button>
 				) : (

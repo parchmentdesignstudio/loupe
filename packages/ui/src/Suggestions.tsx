@@ -23,10 +23,10 @@ export const suggestions = tv({
 
 // The row fills the column, its text at the start and the arrow at the end. The arrow is faint, and nudges along on hover
 const row = {
-	starter: 'group/suggestion w-full justify-start py-2.5 text-start [&>span]:w-full',
+	starter: 'group/suggestion w-full [--button-padding-y:--spacing(2.5)] text-start [&>span]:w-full',
 	// Ghost rows drawn in their own padding, which is given back, so the icons line up with the text above
-	quiet: 'group/suggestion -mx-(--button-padding-x) w-[calc(100%+var(--button-padding-x)*2)] justify-start text-start [&>span]:w-full',
-	'follow-up': 'group/suggestion w-full justify-start text-start text-muted data-hovered:text-ink [&>span]:w-full',
+	quiet: 'group/suggestion -mx-(--button-padding-x) w-[calc(100%+var(--button-padding-x)*2)] text-start [&>span]:w-full',
+	'follow-up': 'group/suggestion w-full [--button-ghost-text:var(--color-muted)] text-start data-hovered:text-ink [&>span]:w-full',
 };
 const arrow = 'ms-auto opacity-50 transition-[translate] duration-fast ease-standard group-data-hovered/suggestion:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100 rtl:group-data-hovered/suggestion:-translate-x-0.5';
 
@@ -68,7 +68,7 @@ export interface SuggestionProps {
 export function Suggestion({ children, icon, onPress, isDisabled, className }: SuggestionProps) {
 	const variant = useContext(VariantContext);
 	return (
-		<Button variant={variant === 'starter' ? 'secondary' : 'ghost'} onPress={onPress} isDisabled={isDisabled} start={icon} end={<ChevronRight className={`size-4 shrink-0 fill-none stroke-current stroke-[1.5] ${arrow}`} />} className={`${row[variant]} ${className ?? ''}`}>
+		<Button variant={variant === 'starter' ? 'secondary' : 'ghost'} align="start" onPress={onPress} isDisabled={isDisabled} start={icon} end={<ChevronRight className={`size-4 shrink-0 fill-none stroke-current stroke-[1.5] ${arrow}`} />} className={`${row[variant]} ${className ?? ''}`}>
 			<TextEffect variant="ray" className="px-[round(1em*4/13,1px)]">
 				{children}
 			</TextEffect>

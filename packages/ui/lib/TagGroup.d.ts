@@ -10,12 +10,19 @@ export interface TagGroupProps<T extends object> extends Omit<AriaTagGroupProps,
 export declare function TagGroup<T extends object>({ label, description, errorMessage, items, children, renderEmptyState, ...props }: TagGroupProps<T>): import("react").JSX.Element;
 export declare const tag: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
     isFocusVisible: {
+        false: string;
+        true: string;
+    };
+}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "outline-offset-(--focus-ring-offset) outline-ink forced-colors:outline-[Highlight]", {
+    isFocusVisible: {
+        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
+        false: string;
         true: string;
     };
-}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
 /** A tag with its text as children. In a group with onRemove, it ends with a button to remove it */
 export declare function Tag(props: TagProps): import("react").JSX.Element;

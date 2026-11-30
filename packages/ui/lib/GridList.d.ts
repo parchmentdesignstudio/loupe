@@ -1,28 +1,33 @@
 import { type GridListHeaderProps, type GridListItemProps, type GridListProps as AriaGridListProps, type GridListSectionProps } from 'react-aria-components/GridList';
 export type { GridListHeaderProps, GridListItemProps, GridListSectionProps };
-type Layout = 'stack' | 'grid';
+type Layout = 'stack' | 'grid' | 'wrap';
 export declare const gridList: import("tailwind-variants").TVReturnType<{
     layout: {
         stack: string;
         grid: string;
+        wrap: string;
     };
 }, undefined, "outline-0", undefined, undefined, undefined>;
 export declare const gridListItem: import("tailwind-variants").TVReturnType<{
     layout: {
         stack: string[];
         grid: string[];
+        wrap: string[];
     };
-}, undefined, "group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none data-disabled:text-muted", {
+}, undefined, "group/item relative cursor-default rounded-(--grid-list-item-radius) text-ink outline-ink forced-colors:outline-[Highlight] transition-[background-color,border-color,box-shadow] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none data-disabled:text-muted", {
     isFocusVisible: {
+        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
+        false: string;
         true: string;
     };
-}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
-export interface GridListProps<T> extends AriaGridListProps<T> {
-    /** Stack lays the items out as rows, and grid as tiles that wrap. Give the list a className to set its own columns */
+}, undefined, "focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+export interface GridListProps<T> extends Omit<AriaGridListProps<T>, 'layout'> {
+    /** Stack lays the items out as rows, grid as tiles in columns, and wrap as tiles at their own sizes in a row that
+     * wraps. Set --grid-list-columns on the list for a grid's own columns */
     layout?: Layout;
 }
 /** Items to choose or act on, as rows or tiles, which can hold buttons of their own. Give it an aria-label */

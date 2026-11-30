@@ -23,10 +23,20 @@ export const selectTrigger = tv({
 			filled: 'bg-bleed/8 shadow-none data-disabled:bg-bleed/4',
 		},
 		size: {
-			medium: 'py-(--field-padding-y) pr-2 pl-(--field-padding-x)',
-			small: 'py-(--field-small-padding-y) pr-1.5 pl-(--field-small-padding-x)',
+			medium: 'py-(--field-padding-y) pr-2',
+			small: 'py-(--field-small-padding-y) pr-1.5',
+		},
+		// A swatch at the start sits as far in from the edge as from the top, as a colour picker's does, so it reads as
+		// part of the field
+		hasSwatch: {
+			false: '',
+			true: 'pl-2',
 		},
 	},
+	compoundVariants: [
+		{ hasSwatch: false, size: 'medium', class: 'pl-(--field-padding-x)' },
+		{ hasSwatch: false, size: 'small', class: 'pl-(--field-small-padding-x)' },
+	],
 	defaultVariants: { variant: 'raised', size: 'medium' },
 });
 

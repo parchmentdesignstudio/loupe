@@ -334,7 +334,7 @@ Size bars, headers and rows by padding around their content, not a fixed height,
 | Command | What it does |
 |---|---|
 | `pnpm ui` | The preview page, the palette and every component in its states, at localhost:5199 |
-| `pnpm test` | Vitest across the workspace, with an axe check for each component and a server render of each that fails if a state is baked into its HTML, then a check that the Elyx tokens match the brand and `styles/theme.css` |
+| `pnpm test` | Vitest across the workspace, with an axe check for each component, a server render of each that fails if a state is baked into its HTML, and a check that no recipe sets the same property twice, then a check that the Elyx tokens match the brand and `styles/theme.css` |
 | `pnpm lint` | oxlint, with the accessibility rules on. The icons package and device aren’t linted yet |
 | `pnpm --filter @parchment/ui build` | Builds `lib`, which is committed so releases can install it |
 | `pnpm --filter @parchment/ui site` | Builds the preview and puts it up at loupe.parchment.studio, with Wrangler signed in to Parchment Studio’s Cloudflare |

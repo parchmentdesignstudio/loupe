@@ -9,7 +9,7 @@ const tabs = tv({
     base: 'flex',
     variants: {
         orientation: {
-            horizontal: 'flex-col gap-5',
+            horizontal: 'flex-col gap-(--tabs-gap)',
             vertical: 'items-start gap-8',
         },
     },
@@ -20,10 +20,23 @@ const tabList = tv({
     base: 'flex border-bleed/8',
     variants: {
         orientation: {
-            horizontal: '-mx-1 -mt-1 gap-(--tab-list-gap) overflow-x-auto bg-[linear-gradient(color-mix(in_oklab,var(--color-bleed)_8%,transparent))] bg-size-[calc(100%-0.5rem)_1px] bg-position-[0.25rem_100%] bg-no-repeat px-1 pt-1 pb-1 [scrollbar-width:none]',
+            horizontal: 'gap-(--tab-list-gap) overflow-x-auto [scrollbar-width:none]',
             vertical: 'shrink-0 flex-col border-s',
         },
+        // Flush has no line or room of its own, for a bar that draws them, as under a page's header
+        variant: {
+            inset: '',
+            flush: '',
+        },
     },
+    compoundVariants: [
+        {
+            orientation: 'horizontal',
+            variant: 'inset',
+            class: '-mx-1 -mt-1 bg-[linear-gradient(color-mix(in_oklab,var(--color-bleed)_8%,transparent))] bg-size-[calc(100%-0.5rem)_1px] bg-position-[0.25rem_100%] bg-no-repeat px-1 pt-1 pb-1',
+        },
+    ],
+    defaultVariants: { variant: 'inset' },
 });
 // Chosen or hovered, a tab's text is ink, and muted when it's disabled, by React Aria's data attributes, with the
 // browser's own :hover standing in until React Aria hydrates, for a tab that isn't disabled, as React Aria doesn't
@@ -69,9 +82,9 @@ export function Tabs(props) {
     return (_jsx(OrientationContext.Provider, { value: props.orientation ?? 'horizontal', children: _jsx(AriaTabs, { ...props, className: composeRenderProps(props.className, (className) => tabs({ orientation: props.orientation ?? 'horizontal', className })) }) }));
 }
 /** The tabs, with a bar under the chosen one that slides to the next. Give it an aria-label */
-export function TabList(props) {
+export function TabList({ variant, ...props }) {
     const orientation = useContext(OrientationContext);
-    return _jsx(AriaTabList, { ...props, className: composeRenderProps(props.className, (className) => tabList({ orientation, className })) });
+    return _jsx(AriaTabList, { ...props, className: composeRenderProps(props.className, (className) => tabList({ orientation, variant, className })) });
 }
 /** One tab, with an id its TabPanel shares. With an href, it's a link to the page it shows */
 export function Tab(props) {

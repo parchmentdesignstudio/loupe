@@ -14,12 +14,26 @@ export declare const numberField: import("tailwind-variants").TVReturnType<{
         medium: {
             input: string;
             start: string;
+            stepper: string;
         };
         small: {
             input: string;
             start: string;
             stepper: string;
         };
+    };
+    hasSteppers: {
+        true: {
+            group: string;
+        };
+        false: string;
+    };
+    lead: {
+        padding: string;
+        icon: {
+            input: string;
+        };
+        none: string;
     };
 }, {
     group: string[];

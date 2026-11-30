@@ -3,7 +3,7 @@ import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Button, type QueuedToast, Text, type ToastOptions, UNSTABLE_Toast as AriaToast, UNSTABLE_ToastContent as ToastContent, UNSTABLE_ToastQueue as AriaToastQueue, UNSTABLE_ToastRegion as AriaToastRegion, type ToastProps as AriaToastProps, type ToastRegionProps as AriaToastRegionProps } from 'react-aria-components/Toast';
 import { Cross } from './glyphs.js';
 import { reducesMotion } from './media.js';
-import { composeClassName, focusRing, tv } from './tv.js';
+import { composeClassName, focusOutline, tv } from './tv.js';
 
 /** What a toast says: a title, and a line under it if it needs one */
 export interface ToastMessage {
@@ -90,19 +90,19 @@ function useSlide(ref: RefObject<HTMLDivElement | null>) {
 
 // On ink, so its tints are paper. It goes by the data-exiting the queue sets on it as it's let go
 const surface = tv({
-	extend: focusRing,
-	base: 'flex w-[min(22rem,calc(100vw-2rem))] animate-toast-in items-start gap-3 rounded-(--toast-radius) bg-(--toast-fill,var(--color-inverse)) py-3 pr-2 pl-4 text-(color:--toast-text,var(--color-paper)) shadow-overlay [--shadow-overlay-color:var(--toast-shadow)] [--bleed:var(--inverse-bleed)] forced-colors:outline forced-colors:outline-[CanvasText] motion-reduce:animate-fade-in data-exiting:pointer-events-none data-exiting:animate-toast-out motion-reduce:data-exiting:animate-fade-out',
+	extend: focusOutline,
+	base: 'flex w-[min(22rem,calc(100vw-2rem))] animate-toast-in items-start gap-3 rounded-(--toast-radius) bg-(--toast-fill,var(--color-inverse)) py-3 pr-2 pl-4 text-(color:--toast-text,var(--color-paper)) shadow-overlay [--shadow-overlay-color:var(--toast-shadow)] [--bleed:var(--inverse-bleed)] outline-offset-(--focus-ring-offset) outline-ink forced-colors:outline forced-colors:outline-[CanvasText] motion-reduce:animate-fade-in data-exiting:pointer-events-none data-exiting:animate-toast-out motion-reduce:data-exiting:animate-fade-out',
 });
 
 // Its buttons' hovers give way to their presses, with the browser's own :hover standing in until React Aria hydrates
 const action = tv({
-	extend: focusRing,
-	base: '-my-0.5 shrink-0 cursor-default rounded-md px-2 py-1 font-(family-name:--typeface-body) text-control font-(--weight-medium) text-paper outline-paper transition-[background-color] duration-fast ease-standard motion-reduce:transition-none data-hovered:not-data-pressed:bg-bleed/12 hover:enabled:not-data-pressed:bg-bleed/12 data-pressed:bg-bleed/16',
+	extend: focusOutline,
+	base: '-my-0.5 shrink-0 cursor-default rounded-md px-2 py-1 font-(family-name:--typeface-body) text-control font-(--weight-medium) text-paper outline-offset-(--focus-ring-offset) outline-paper forced-colors:outline-[Highlight] transition-[background-color] duration-fast ease-standard motion-reduce:transition-none data-hovered:not-data-pressed:bg-bleed/12 hover:enabled:not-data-pressed:bg-bleed/12 data-pressed:bg-bleed/16',
 });
 
 const close = tv({
-	extend: focusRing,
-	base: 'relative -my-0.5 flex shrink-0 cursor-default items-center justify-center rounded-md p-1 text-paper/70 outline-paper transition-[background-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none data-hovered:not-data-pressed:bg-bleed/12 hover:enabled:not-data-pressed:bg-bleed/12 data-hovered:text-paper hover:enabled:text-paper data-pressed:bg-bleed/16 data-pressed:text-paper',
+	extend: focusOutline,
+	base: 'relative -my-0.5 flex shrink-0 cursor-default items-center justify-center rounded-md p-1 text-paper/70 outline-offset-(--focus-ring-offset) outline-paper forced-colors:outline-[Highlight] transition-[background-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none data-hovered:not-data-pressed:bg-bleed/12 hover:enabled:not-data-pressed:bg-bleed/12 data-hovered:text-paper hover:enabled:text-paper data-pressed:bg-bleed/16 data-pressed:text-paper',
 });
 
 export interface ToastProps<T> extends Omit<AriaToastProps<T>, 'children'> {

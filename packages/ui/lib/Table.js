@@ -7,7 +7,7 @@ import { Checkbox } from './Checkbox.js';
 import { ChevronDown, Ellipsis } from './glyphs.js';
 import { truncateText } from './ListBox.js';
 import { Menu, MenuTrigger } from './Menu.js';
-import { focusRing, tv } from './tv.js';
+import { focusOutline, tv } from './tv.js';
 // The scroll box is React Aria's ResizableTableContainer, which works out each column's width from the space there is,
 // so cells truncate rather than push the table wider, until every column is at its minimum and the box scrolls sideways.
 // Density is a data attribute here, read by the cells with in-data-[density], so it needs no context
@@ -30,16 +30,24 @@ export const table = tv({
     defaultVariants: { variant: 'raised' },
 });
 // A cell's ring sits inside it, clear of the cells and rows around it and of the box's clipped edge
-const inset = tv({ extend: focusRing, base: '-outline-offset-2' });
+const inset = tv({ extend: focusOutline, base: '-outline-offset-2 outline-ink forced-colors:outline-[Highlight]' });
 // Opaque and sticky, so rows scroll under the header when the box has a height. A column that sorts is ink while it's
 // hovered or sorted, by React Aria's data attributes, with the browser's own :hover standing in until it hydrates, as
 // React Aria hovers only a column that sorts. It's a group, so its arrow can answer to it too
 export const tableColumn = tv({
     extend: inset,
     base: [
-        'group/column sticky top-0 z-1 cursor-default border-b border-bleed/8 bg-(--table-fill) px-3 py-2 text-start font-(family-name:--typeface-body) text-label font-(--table-column-font-weight) text-(color:--table-column-text,var(--color-muted)) transition-[color] duration-fast ease-standard select-none first:pl-4 last:pr-4 in-data-[density=compact]:py-1.5 motion-reduce:transition-none',
+        'group/column sticky top-0 cursor-default border-b border-bleed/8 bg-(--table-fill) px-3 py-2 text-start font-(family-name:--typeface-body) text-label font-(--table-column-font-weight) text-(color:--table-column-text,var(--color-muted)) transition-[color] duration-fast ease-standard select-none first:pl-4 last:pr-4 in-data-[density=compact]:py-1.5 motion-reduce:transition-none',
         'data-hovered:text-ink hover:data-allows-sorting:text-ink data-sort-direction:text-ink',
     ],
+    variants: {
+        // The column that holds the checkbox for every row is just as wide as the box, and the next header is opaque and
+        // sticky too, so this one sits above it to keep the box's edge and shadow
+        hasCheckbox: {
+            false: 'z-1',
+            true: 'z-2 pr-0',
+        },
+    },
 });
 // Chrome draws a row's outline over the rows beside it, and the box clips its ends, so the row's ring is drawn by its
 // cells instead, as below. Forced colours drop shadows, so there the outline stays. Its states are React Aria's data
@@ -57,7 +65,7 @@ export const tableRow = tv({
 export const tableCell = tv({
     extend: inset,
     base: [
-        'overflow-hidden border-t border-bleed/8 px-(--table-cell-padding-x) py-(--table-cell-padding-y) align-middle first:pl-4 last:pr-4 in-[tr:first-child]:border-t-0 in-data-[density=compact]:py-(--table-compact-cell-padding-y)',
+        'border-t border-bleed/8 px-(--table-cell-padding-x) py-(--table-cell-padding-y) align-middle first:pl-4 last:pr-4 in-[tr:first-child]:border-t-0 in-data-[density=compact]:py-(--table-compact-cell-padding-y)',
         // The focused row's ring, 2px of ink inside its edges, as the inset ring on a GridList row
         'group-data-[focus-visible]/row:shadow-[inset_0_2px_var(--color-ink),inset_0_-2px_var(--color-ink)]',
         'group-data-[focus-visible]/row:first:rounded-s-sm group-data-[focus-visible]/row:first:shadow-[inset_0_2px_var(--color-ink),inset_0_-2px_var(--color-ink),inset_2px_0_var(--color-ink)]',
@@ -69,6 +77,13 @@ export const tableCell = tv({
         'group-data-[show-focus]/row:last:rounded-e-sm group-data-[show-focus]/row:last:shadow-[inset_0_2px_var(--color-ink),inset_0_-2px_var(--color-ink),inset_-2px_0_var(--color-ink)]',
         'group-data-[show-focus]/row:only:shadow-[inset_0_0_0_2px_var(--color-ink)]',
     ],
+    variants: {
+        // A cell clips what's too wide for it, but the one that holds a row's checkbox lets the checkbox's ring show
+        hasCheckbox: {
+            false: 'overflow-hidden',
+            true: 'overflow-visible pr-0',
+        },
+    },
 });
 const cellContent = tv({
     base: 'flex min-w-0 items-center gap-2',
@@ -89,7 +104,7 @@ export function Table({ density = 'comfortable', variant, className, ...props })
     return (_jsx(ResizableTableContainer, { "data-density": density, className: container({ className }), children: _jsx(AriaTable, { ...props, className: grid() }) }));
 }
 // An unticked box is raised, like the table under it, so its edge mixes from the table's own bleed to stand apart
-const selectionBox = 'py-0 [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))]';
+const selectionBox = '[--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))]';
 // With no rows, React Aria counts them all as chosen and ticks the box, so an empty table shows it clear instead
 function SelectAll() {
     const isEmpty = useContext(TableStateContext)?.collection.size === 0;
@@ -98,7 +113,7 @@ function SelectAll() {
 /** The header row, holding a Column for each column. With several rows to choose, it starts with a checkbox that chooses them all */
 export function TableHeader({ columns, children, ...props }) {
     const { selectionBehavior, selectionMode } = useTableOptions();
-    return (_jsxs(AriaTableHeader, { ...props, children: [selectionBehavior === 'toggle' && selectionMode === 'multiple' && (_jsx(AriaColumn, { width: 36, minWidth: 36, className: tableColumn({ className: 'z-2 pr-0' }), children: _jsx(SelectAll, {}) })), _jsx(Collection, { items: columns, dependencies: props.dependencies, children: children })] }));
+    return (_jsxs(AriaTableHeader, { ...props, children: [selectionBehavior === 'toggle' && selectionMode === 'multiple' && (_jsx(AriaColumn, { width: 36, minWidth: 36, className: tableColumn({ hasCheckbox: true }), children: _jsx(SelectAll, {}) })), _jsx(Collection, { items: columns, dependencies: props.dependencies, children: children })] }));
 }
 // The arrow beside a column that sorts. It's always there, so the name doesn't shift when it shows. On hover it hints at
 // the first sort, descending, and it turns for ascending, by the data attributes React Aria sets on the column
@@ -125,7 +140,7 @@ export function TableBody({ renderEmptyState, ...props }) {
 /** A row of cells. An href makes it a link and onAction an action; with several to choose, it starts with a checkbox */
 export function Row({ columns, children, ...props }) {
     const { selectionBehavior, selectionMode } = useTableOptions();
-    return (_jsxs(AriaRow, { ...props, className: composeRenderProps(props.className, (className) => tableRow({ className })), children: [selectionBehavior === 'toggle' && selectionMode === 'multiple' && (_jsx(AriaCell, { className: tableCell({ className: 'overflow-visible pr-0' }), children: _jsx(Checkbox, { slot: "selection", className: selectionBox }) })), _jsx(Collection, { items: columns, dependencies: props.dependencies, children: children })] }));
+    return (_jsxs(AriaRow, { ...props, className: composeRenderProps(props.className, (className) => tableRow({ className })), children: [selectionBehavior === 'toggle' && selectionMode === 'multiple' && (_jsx(AriaCell, { className: tableCell({ hasCheckbox: true }), children: _jsx(Checkbox, { slot: "selection", className: selectionBox }) })), _jsx(Collection, { items: columns, dependencies: props.dependencies, children: children })] }));
 }
 // Reads the column's alignment as the cell renders, where the table's state is to hand
 function CellContent({ align, columnIndex, children }) {
@@ -142,7 +157,7 @@ export function Cell({ align, ...props }) {
  * It's 28px, pulled into the row's 20px line, so it doesn't make the row taller; give its column a width of 52
  */
 export function RowActions({ 'aria-label': label, placement = 'bottom end', ...props }) {
-    return (_jsxs(MenuTrigger, { children: [_jsx(Button, { variant: "ghost", size: "small", "aria-label": label, className: "-my-1 text-muted data-hovered:text-ink hover:enabled:text-ink aria-expanded:text-ink", children: _jsx(Ellipsis, {}) }), _jsx(Menu, { placement: placement, ...props })] }));
+    return (_jsxs(MenuTrigger, { children: [_jsx(Button, { variant: "ghost", size: "small", "aria-label": label, className: "-my-1 [--button-ghost-text:var(--color-muted)] data-hovered:text-ink hover:enabled:text-ink aria-expanded:text-ink", children: _jsx(Ellipsis, {}) }), _jsx(Menu, { placement: placement, ...props })] }));
 }
 /** The last thing in a TableBody when there's more to load: onLoadMore runs as it scrolls into view, and isLoading shows a row saying so */
 export function TableLoadMoreItem({ children = 'Loading more…', className, ...props }) {

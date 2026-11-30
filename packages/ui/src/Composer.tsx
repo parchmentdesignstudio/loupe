@@ -22,7 +22,7 @@ const composer = tv({
 		input: 'max-h-40 min-w-0 flex-1 resize-none bg-transparent py-2 font-(family-name:--typeface-body) text-control leading-6 text-(color:--field-text,var(--color-ink)) outline-none field-sizing-content placeholder:text-(color:--field-placeholder,var(--color-muted))',
 		// Centres the send button on the line of text. It sits further in than the box's radius, so it takes the smallest
 		// corner rather than a concentric one, which would be square
-		send: 'mb-1.5 [--button-radius:var(--radius-sm)]',
+		send: '[--button-radius:var(--radius-sm)]',
 		// With a start or actions, the text takes the box's width and a toolbar under it holds them and the send button,
 		// as Claude's composer does: what to add at the start, how it's sent at the end, by the button that sends it
 		toolbar: 'flex basis-full items-center gap-1 pb-1.5',
@@ -33,6 +33,7 @@ const composer = tv({
 	},
 	variants: {
 		hasToolbar: {
+			false: { send: 'mb-1.5' },
 			true: { input: 'basis-full', send: 'mb-0' },
 		},
 	},

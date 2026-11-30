@@ -16,13 +16,20 @@ export declare function NavigationTreeHeader({ children, ...props }: NavigationT
 export declare function NavigationTreeItem<T extends object>(props: NavigationTreeItemProps<T>): import("react").JSX.Element;
 export declare const navigationTreeLink: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
     isFocusVisible: {
+        false: string;
+        true: string;
+    };
+}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "outline-offset-(--focus-ring-offset) outline-ink forced-colors:outline-[Highlight]", {
+    isFocusVisible: {
+        false: string;
         true: string;
     };
 }, undefined, import("tailwind-variants").TVReturnType<{
     isFocusVisible: {
+        false: string;
         true: string;
     };
-}, undefined, "outline-0 outline-offset-2 outline-ink forced-colors:outline-[Highlight] focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
 /**
  * An item’s text, with the link React Aria gives each item laid over its row, so the text can sit beside the triangle that
  * opens it. The triangle is a button of its own, over the link rather than in it, so a screen reader can open and close it.

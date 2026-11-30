@@ -15,7 +15,7 @@ export const activityGroup = tv({
 		list: 'flex flex-col gap-(--activity-group-gap)',
 		// The triangle sits closer to the words than the mark does, so the mark makes up the rest of its own space
 		// It fades in as the run finishes and the lines fold under it, its mark with it
-		header: 'gap-(--activity-group-triangle-gap) text-label text-muted transition-opacity duration-base ease-standard motion-reduce:transition-none arrive:opacity-0',
+		header: 'gap-(--activity-group-triangle-gap) transition-opacity duration-base ease-standard motion-reduce:transition-none arrive:opacity-0',
 		mark: 'me-[calc(var(--activity-gap)-var(--activity-group-triangle-gap))] size-4 shrink-0 fill-none stroke-current stroke-[1.5]',
 		label: 'min-w-0 truncate',
 		// The rule runs down from the middle of the mark above it: half its 16px, less half the rule's 1px. It's drawn
@@ -71,7 +71,7 @@ export function ActivityGroup({ state = 'done', label, defaultExpanded = false, 
 			className={base({ className })}
 		>
 			{!isWorking && (
-				<DisclosureHeader indicator="triangle" className={header()}>
+				<DisclosureHeader indicator="triangle" variant="quiet" className={header()}>
 					{state === 'done' ? <Check className={mark()} /> : <Cross className={mark()} />}
 					<span className={words()}>{label}</span>
 				</DisclosureHeader>
