@@ -1,3 +1,5 @@
+/** The day the preview was built, as YYYY-MM-DD (vite.config.ts) */
+declare const LOUPE_BUILT_ON: string;
 declare module 'virtual:details' {
 	const details: import('./details.mjs').Details;
 	export default details;

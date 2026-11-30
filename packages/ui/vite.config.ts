@@ -11,8 +11,13 @@ import { claude } from './preview/genui/claude.mjs';
 import { saveReviews } from './preview/genui/evals/save-reviews.mjs';
 import { saveTokens } from './preview/save-tokens.mjs';
 
+// The day the preview's built, which a page it draws then takes as today until it comes to life (preview/hydration.ts)
+const now = new Date();
+const builtOn = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
 export default defineConfig({
 	root: 'preview',
+	define: { LOUPE_BUILT_ON: JSON.stringify(builtOn) },
 	// Compose has no button of its own here: ⌥G opens it, or search does
 	plugins: [locate(), compose({ launcher: false }), details(), highlightedCode(), componentNames(), saveTokens(), saveReviews(), claude(), react(), tailwindcss()],
 	build: {

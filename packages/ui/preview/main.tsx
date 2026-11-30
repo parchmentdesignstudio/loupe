@@ -20,9 +20,10 @@ import { Contents, ContentsMenu, type Heading } from './contents.js';
 import { lazily } from './lazily.js';
 import { Lockup, ParchmentLogo } from './logo.js';
 import { pages as searchPages } from './search.js';
-import { SettingsDrawer, SettingsPanels, remember, remembered } from './settings.js';
+import { SettingsDrawer, SettingsPanels, useStored } from './settings.js';
 import { forward, href, pageAt } from './routes.js';
 import { addressOf, followLinks, navigate, replace, useAddress } from './router.js';
+import { finishHydrating, useAsRemembered } from './hydration.js';
 import { screenAt } from './screens/index.js';
 import { type Entry, areas, blocks, categoryId, library } from './stories.js';
 import { drawingSkill, loupeSkill, skillPages, uiSkills } from './skills.js';
@@ -294,7 +295,9 @@ class StoryBoundary extends Component<{ children: ReactNode }, { error?: Error }
 	}
 }
 
-function Stories({ entry, heading: Heading }: { entry: Entry; heading: 'h2' | 'h3' }) {
+// A page's stories. Its address names what its playgrounds remember, as it's the page they're on
+function Stories({ entry, heading: Heading, page }: { entry: Entry; heading: 'h2' | 'h3'; page: string }) {
+	const drawn = useAsRemembered(page);
 	if (entry.empty) return <div className="rounded-lg border border-bleed/8">{entry.empty()}</div>;
 	return entry.stories.map((story, index) => (
 		<section key={story.name} id={`${entry.id}-${index}`} className="flex scroll-mt-25 md:scroll-mt-18 flex-col gap-3">
@@ -302,7 +305,7 @@ function Stories({ entry, heading: Heading }: { entry: Entry; heading: 'h2' | 'h
 			{/* A ground reaches past the column by its padding, so what's on it lines up with the text */}
 			<div className={['flex flex-wrap items-center gap-2', story.ground ? `-mx-4 rounded-lg px-4 py-6 md:-mx-6 md:px-6 ${story.ground}` : 'border-t border-bleed/8 py-6', story.box].filter(Boolean).join(' ')}>
 				<StoryBoundary>
-					<story.render />
+					<story.render key={drawn} />
 				</StoryBoundary>
 			</div>
 		</section>
@@ -375,11 +378,11 @@ function Title({ entry }: { entry?: Entry }) {
 }
 
 // Every component's stories on one page, or every block's
-function Overview({ entries }: { entries: Entry[] }) {
+function Overview({ entries, page }: { entries: Entry[]; page: string }) {
 	return entries.map((entry) => (
 		<section key={entry.id} id={entry.id} className="flex scroll-mt-25 md:scroll-mt-18 flex-col gap-6">
 			<h2 className="text-title">{entry.name}</h2>
-			<Stories entry={entry} heading="h3" />
+			<Stories entry={entry} heading="h3" page={page} />
 		</section>
 	));
 }
@@ -394,6 +397,8 @@ function Root() {
 		return () => window.removeEventListener('loupe:details', redraw);
 	}, []);
 	useEffect(followLinks, []);
+	// Last of the effects as the page first comes to life, so what's drawn after it reads what the reader set
+	useLayoutEffect(finishHydrating, []);
 	const screen = screenAt(address);
 	useEffect(() => {
 		if (screen) document.title = `${screen.name} · loupe`;
@@ -424,8 +429,10 @@ function Preview({ asked }: { asked: string }) {
 	const listed = entry?.id === 'blocks' && blocks.length > 0 ? blocks : undefined;
 	const shown = useRef(address);
 	const scroller = useRef<HTMLElement>(null);
-	const [isOpen, setOpen] = useState(() => remembered<string>('settings', 'closed') === 'open');
-	const [isChatting, setChatting] = useState(() => hasClaude && !isOpen && remembered<string>('chat', 'closed') === 'open');
+	const [settings, setSettings] = useStored<'open' | 'closed'>('settings', 'closed');
+	const [chat, setChat] = useStored<'open' | 'closed'>('chat', 'closed');
+	const isOpen = settings === 'open';
+	const isChatting = hasClaude && !isOpen && chat === 'open';
 	const [isSearching, setSearching] = useState(false);
 	const search = () => setSearching(true);
 
@@ -455,18 +462,13 @@ function Preview({ asked }: { asked: string }) {
 
 	// One drawer beside the page at a time, so the page keeps the room to be read: opening one closes the other
 	const openSettings = (next: boolean) => {
-		setOpen(next);
-		remember('settings', next ? 'open' : 'closed');
-		if (next) openChat(false);
+		setSettings(next ? 'open' : 'closed');
+		if (next) setChat('closed');
 	};
 	const toggle = () => openSettings(!isOpen);
 	const openChat = (next: boolean) => {
-		setChatting(next);
-		remember('chat', next ? 'open' : 'closed');
-		if (next && isOpen) {
-			setOpen(false);
-			remember('settings', 'closed');
-		}
+		setChat(next ? 'open' : 'closed');
+		if (next) setSettings('closed');
 	};
 
 	const commands = useComposeCommands();
@@ -508,10 +510,10 @@ function Preview({ asked }: { asked: string }) {
 						{isComponents ? (
 							componentGroups.map((group) => <Category key={group.name} name={group.name} id={categoryId(group.name)} />)
 						) : listed ? (
-							<Overview entries={listed} />
+							<Overview entries={listed} page={`/${address}`} />
 						) : entry ? (
 							<>
-								<Stories entry={entry} heading="h2" />
+								<Stories entry={entry} heading="h2" page={`/${address}`} />
 								<Later key={address}>
 									<Suspense fallback={null}>
 										<Reference entry={entry} />

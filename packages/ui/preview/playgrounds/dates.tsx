@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { type DateValue, getLocalTimeZone, isWeekend, today } from '@internationalized/date';
+import { type DateValue, isWeekend, parseDate } from '@internationalized/date';
 import { I18nProvider, isRTL } from 'react-aria-components';
+import { todayAsDrawn } from '../hydration.js';
 
 // What the date playgrounds share: a few locales to read dates in, one of them right to left, and the limits and
 // unavailable days to try against
@@ -21,7 +22,8 @@ export function InLocale({ name, children }: { name: LocaleName; children: React
 	);
 }
 
-export const now = () => today(getLocalTimeZone());
+/** Today in the reader's time zone, or the day the preview was built, as a page it drew then comes to life */
+export const now = () => parseDate(todayAsDrawn());
 
 /** A month either side of today */
 export const limits = () => ({ minValue: now().subtract({ months: 1 }), maxValue: now().add({ months: 1 }) });

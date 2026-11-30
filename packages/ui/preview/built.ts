@@ -17,4 +17,6 @@ export const useBuilt = () =>
 			return () => builders.delete(listener);
 		},
 		() => built,
+		// The same, where a page drawn as the preview built comes to life, as the build left what it drew there
+		() => built,
 	);

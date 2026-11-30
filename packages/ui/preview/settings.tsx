@@ -30,6 +30,25 @@ export function remember(key: string, value: string) {
 	try {
 		localStorage.setItem(key, value);
 	} catch {}
+	for (const listener of keepers) listener();
+}
+
+const keepers = new Set<() => void>();
+
+/**
+ * A setting kept between visits, as remembered and remember keep it. A page drawn as the preview built comes up as if
+ * there were none, and takes it as it comes to life, so the two agree
+ */
+export function useStored<T extends string>(key: string, fallback: T) {
+	const value = useSyncExternalStore(
+		(onChange) => {
+			keepers.add(onChange);
+			return () => keepers.delete(onChange);
+		},
+		() => remembered(key, fallback),
+		() => fallback,
+	);
+	return [value, (next: T) => remember(key, next)] as const;
 }
 
 // Compose, which rearranges the page's layout, is on the page in development, from its Vite plugin. Only its loader

@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '../../src/index.js';
 import { type Name, hex, surface } from '../brand.js';
 import { named } from '../names.js';
@@ -193,14 +193,20 @@ function whenNear(element: Element, onNear: () => void) {
  * An example that's only drawn once its card is near the screen. The index has sixty of them and shows eight, and drawing
  * them all at once held the page up. A card's image area keeps its shape without one, so nothing moves as it arrives
  */
+// Whether the browser can say when a card comes near, which a page drawn as the preview built takes it can, so its
+// cards come up without their examples, as they do in the browser
+const nothing = () => () => {};
+const canWatch = () => typeof IntersectionObserver !== 'undefined';
+
 function Near({ children }: { children: ReactNode }) {
-	const [isNear, setNear] = useState(typeof IntersectionObserver === 'undefined');
+	const [isNear, setNear] = useState(false);
+	const isWatching = useSyncExternalStore(nothing, canWatch, () => true);
 	const place = useRef<HTMLSpanElement>(null);
 	useEffect(() => {
-		if (isNear || !place.current) return;
+		if (isNear || !isWatching || !place.current) return;
 		return whenNear(place.current, () => setNear(true));
-	}, [isNear]);
-	return isNear ? children : <span ref={place} className="size-full" />;
+	}, [isNear, isWatching]);
+	return isNear || !isWatching ? children : <span ref={place} className="size-full" />;
 }
 
 /** A group of the library under its name, each component in a card with itself drawn in the image area */

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type IconName, type IconVariant, iconNames, matchesIcon } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
 import { Button, ComboBox, ListBoxItem } from '../src/index.js';
@@ -29,31 +29,69 @@ export const grounds = {
 export type Ground = keyof typeof grounds;
 const groundNames = Object.keys(grounds) as Ground[];
 
+// What's remembered, as JSON by its key, read from storage the first time and kept here too, so a playground still
+// works where storage doesn't, and each one's listeners
+const memory = new Map<string, string | null>();
+const watchers = new Map<string, Set<() => void>>();
+const stored = (key: string) => {
+	if (!memory.has(key)) {
+		let text: string | null = null;
+		try {
+			text = localStorage.getItem(key);
+		} catch {}
+		memory.set(key, text);
+	}
+	return memory.get(key) ?? null;
+};
+const store = (key: string, text: string | null) => {
+	memory.set(key, text);
+	try {
+		if (text === null) localStorage.removeItem(key);
+		else localStorage.setItem(key, text);
+	} catch {}
+	for (const listener of watchers.get(key) ?? []) listener();
+};
+
 /**
  * State that's remembered for the page it's on, so a reload or a visit later shows what was last set, by a control or
- * by Random. It's read as the playground first renders, whichever controls are showing. A name has to be unique on its
- * page, and Playground has `ground`. `takes`, the options or a test, turns away a stored value the playground no longer
- * takes, such as an option since removed. For strings, numbers and booleans. Storage can be unavailable, such as in a
- * private window, and then it starts as `initial`
+ * by Random, whichever controls are showing. A page drawn as the preview built comes up as the playground starts, and
+ * takes what's remembered as it comes to life, so the two agree. A name has to be unique on its page, and Playground
+ * has `ground`. `takes`, the options or a test, turns away a stored value the playground no longer takes, such as an
+ * option since removed. For strings, numbers and booleans. Storage can be unavailable, such as in a private window,
+ * and then it starts as `initial`
  */
 export function useRemembered<T>(name: string, initial: T, takes?: readonly T[] | ((stored: T) => boolean)) {
 	// Filed under the page's address as it was when pages were # links, as #/ui/button, so what was set then is kept
-	const [key] = useState(() => `loupe:#${location.pathname}:${name}`);
-	const [value, setValue] = useState(() => {
+	const [key] = useState(() => (typeof location === 'undefined' ? name : `loupe:#${location.pathname}:${name}`));
+	const subscribe = useCallback(
+		(onChange: () => void) => {
+			const listeners = watchers.get(key) ?? new Set();
+			watchers.set(key, listeners.add(onChange));
+			return () => listeners.delete(onChange);
+		},
+		[key],
+	);
+	const read = (text: string | null) => {
 		try {
-			const stored: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
-			if (typeof stored === typeof initial && (typeof takes === 'function' ? takes(stored as T) : (takes?.includes(stored as T) ?? true))) return stored as T;
+			const value: unknown = JSON.parse(text ?? 'null');
+			if (typeof value === typeof initial && (typeof takes === 'function' ? takes(value as T) : (takes?.includes(value as T) ?? true))) return value as T;
 		} catch {}
 		return initial;
-	});
+	};
+	const value = read(useSyncExternalStore(subscribe, () => stored(key), () => null));
 	// Kept only while it differs from where the playground starts it, so a value left alone follows the playground if that
-	// changes
-	useEffect(() => {
-		try {
-			if (value === initial) localStorage.removeItem(key);
-			else localStorage.setItem(key, JSON.stringify(value));
-		} catch {}
-	}, [key, value, initial]);
+	// changes. The setter stays the same from render to render, as a playground's effect can depend on it
+	const latest = useRef({ read, initial });
+	useLayoutEffect(() => {
+		latest.current = { read, initial };
+	});
+	const setValue = useCallback(
+		(next: T | ((current: T) => T)) => {
+			const chosen = typeof next === 'function' ? (next as (current: T) => T)(latest.current.read(stored(key))) : next;
+			store(key, chosen === latest.current.initial ? null : JSON.stringify(chosen));
+		},
+		[key],
+	);
 	return [value, setValue] as const;
 }
 
