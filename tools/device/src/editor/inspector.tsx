@@ -137,7 +137,7 @@ function Screen({ device }: { device: Device }) {
           <Button
             variant="secondary"
             aria-label={url ? 'Replace the screenshot' : 'Choose a screenshot'}
-            className={({ isHovered }) => cx('grid place-items-center overflow-hidden p-0 text-muted', 'h-16', isHovered ? 'bg-bleed/12' : 'bg-bleed/8')}
+            className={cx('grid place-items-center overflow-hidden p-0 text-muted', 'h-16', 'bg-bleed/8 data-hovered:bg-bleed/12')}
             style={{ aspectRatio: `${size.width} / ${size.height}`, maxWidth: 112 }}
           >
             {url ? <img src={url} alt="" className="size-full object-cover object-top" /> : <Icon name="photo" />}
