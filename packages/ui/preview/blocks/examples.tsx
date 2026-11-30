@@ -15,7 +15,6 @@ import {
 	Checkbox,
 	Chip,
 	ChipGroup,
-	Code,
 	ColorArea,
 	ColorField,
 	ColorPicker,
@@ -90,7 +89,8 @@ import {
 	Toolbar,
 	popover,
 } from '../../src/index.js';
-import { useHighlight } from '../../src/shiki.js';
+import { Snippet } from '../code-block.js';
+import { cardSnippet } from '../snippets.js';
 
 // Each component small enough for a card's image area. They're drawn live but sit in an inert box, so nothing in them
 // needs to work. The tall ones are scaled down to fit, and the overlays are drawn open, in place, with their own surfaces
@@ -149,11 +149,9 @@ function Page({ part }: { part: 'prose' | 'chat' }) {
 	);
 }
 
-const snippet = "<Button variant=\"primary\">\n\tNew project\n</Button>";
-
-/** A hook needs a component of its own, as an example is called where the card is drawn */
+/** The Code card's sample, highlighted as the preview built */
 function CodeExample() {
-	return <Code code={snippet} html={useHighlight(snippet)} isCopyable={false} className="w-56" />;
+	return <Snippet code={cardSnippet} isCopyable={false} className="w-56" />;
 }
 
 export const examples: Record<string, () => ReactNode> = {
@@ -305,8 +303,8 @@ export const examples: Record<string, () => ReactNode> = {
 	),
 	Sources: () => (
 		<Sources className="w-56">
-			<Source href="#/ui/sources">Form builder</Source>
-			<Source href="#/ui/sources">CV</Source>
+			<Source href="/ui/sources">Form builder</Source>
+			<Source href="/ui/sources">CV</Source>
 		</Sources>
 	),
 	Suggestions: () => (

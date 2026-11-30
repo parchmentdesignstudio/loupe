@@ -83,3 +83,15 @@ export function FileTriggerPlayground() {
 		</Playground>
 	);
 }
+
+export function ChoosingFiles() {
+	const [names, setNames] = useState<string[]>([]);
+	return (
+		<>
+			<FileTrigger acceptedFileTypes={['image/svg+xml', 'image/png']} allowsMultiple onSelect={(files) => setNames([...(files ?? [])].map((file) => file.name))}>
+				<Button variant="secondary">Choose artwork</Button>
+			</FileTrigger>
+			<p className="font-mono text-label text-muted">{names.length > 0 ? names.join(', ') : 'Nothing chosen yet'}</p>
+		</>
+	);
+}

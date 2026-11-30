@@ -6,6 +6,13 @@ import { parseAst } from 'vite';
 
 const id = 'virtual:details';
 const loaded = `\0${id}`;
+// Only each export's props' defaults, for the JSX a playground copies and for which pages have a reference, so a page
+// loads the whole of the details only where it shows them
+const defaultsId = 'virtual:details/defaults';
+const loadedDefaults = `\0${defaultsId}`;
+
+const defaultsOf = (data) =>
+	Object.fromEntries(Object.entries(data.components).map(([name, detail]) => [name, Object.fromEntries((detail.props ?? []).flatMap((prop) => (prop.default === undefined ? [] : [[prop.name, prop.default]])))]));
 
 export function details() {
 	let ui = '';
@@ -20,8 +27,19 @@ export function details() {
 			root = nearest(config.root, 'pnpm-workspace.yaml') ?? ui;
 			packages = packagesOf(root, ui);
 		},
-		resolveId: (source) => (source === id ? loaded : undefined),
+		resolveId: (source) => (source === id ? loaded : source === defaultsId ? loadedDefaults : undefined),
 		load(module) {
+			if (module === loadedDefaults) {
+				data ??= read(root, ui, packages);
+				// Filled in place as the details are, which say when to draw again
+				return `const defaults = ${JSON.stringify(defaultsOf(data))};
+export default defaults;
+if (import.meta.hot) import.meta.hot.accept((next) => {
+	if (!next) return;
+	for (const key of Object.keys(defaults)) delete defaults[key];
+	Object.assign(defaults, next.default);
+});`;
+			}
 			if (module !== loaded) return;
 			data ??= read(root, ui, packages);
 			// It takes its own updates, filling the same object, so an edit to a style or a component doesn't reach the
@@ -42,8 +60,8 @@ if (import.meta.hot) import.meta.hot.accept((next) => {
 		hotUpdate({ file, modules }) {
 			if (this.environment.name !== 'client' || !concerns(file)) return;
 			data = undefined;
-			const module = this.environment.moduleGraph.getModuleById(loaded);
-			if (module) return [...modules, module];
+			const virtual = [loadedDefaults, loaded].map((each) => this.environment.moduleGraph.getModuleById(each)).filter(Boolean);
+			if (virtual.length) return [...modules, ...virtual];
 		},
 	};
 }

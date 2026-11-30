@@ -165,3 +165,29 @@ export function NavigationTreePlayground() {
 		</Playground>
 	);
 }
+
+const services = [
+	{ id: 'identity', name: 'Brand identity' },
+	{ id: 'website', name: 'Website' },
+	{ id: 'design-system', name: 'Design system' },
+	{ id: 'illustration', name: 'Illustration' },
+];
+
+// The router keeps each click inside the story, moving the current page rather than leaving the preview
+export function CurrentPage() {
+	const [route, setRoute] = useState('#website');
+	return (
+		<RouterProvider navigate={(href) => setRoute(href)}>
+			<NavigationTree aria-label="Services" selectedRoute={route} className="w-60">
+				<NavigationTreeSection id="services">
+					<NavigationTreeHeader>Services</NavigationTreeHeader>
+					{services.map((service) => (
+						<NavigationTreeItem key={service.id} id={service.id} href={`#${service.id}`} textValue={service.name}>
+							<NavigationTreeItemContent>{service.name}</NavigationTreeItemContent>
+						</NavigationTreeItem>
+					))}
+				</NavigationTreeSection>
+			</NavigationTree>
+		</RouterProvider>
+	);
+}

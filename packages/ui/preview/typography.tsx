@@ -188,7 +188,7 @@ export function Article() {
 					<p>“We thought we needed a website. It turned out we needed a better way to answer the phone.”</p>
 				</blockquote>
 				<p>
-					On the code side the same idea holds. We keep tokens such as <code className="rounded-sm bg-bleed/8 px-1 py-0.5 font-mono text-[0.875em]">text-body</code> loose until the first screens are real, then settle them. You can read more about how we name them on the <Link href="#/ui/colour">colour page</Link>.
+					On the code side the same idea holds. We keep tokens such as <code className="rounded-sm bg-bleed/8 px-1 py-0.5 font-mono text-[0.875em]">text-body</code> loose until the first screens are real, then settle them. You can read more about how we name them on the <Link href="/ui/colour">colour page</Link>.
 				</p>
 			</div>
 		</article>
@@ -205,7 +205,7 @@ export function Writing({ showRhythm = false }: { showRhythm?: boolean }) {
 			<h1>A guide to the studio handbook</h1>
 			<p>
 				This handbook covers how we plan, design and ship work. It’s <em>a living document</em>, so if something here doesn’t match how we work, <strong>change it</strong>. Start with the{' '}
-				<a href="#/ui/colour">colour tokens</a> if you’re new, or read on for the rest.
+				<a href="/ui/colour">colour tokens</a> if you’re new, or read on for the rest.
 			</p>
 			<p>
 				<small>Last reviewed on <time dateTime="2026-11-12">12 November 2026</time>. Version 2.4.</small>

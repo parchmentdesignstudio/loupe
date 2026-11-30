@@ -12,7 +12,7 @@ const names = ['Parchment', 'Clients', 'Hartley & Webb', 'Projects', 'Brand iden
 const trailFor = (count: Count, text: 'short' | 'long', hasGroup: boolean) =>
 	names.slice(-counts[count]).map((name, index, all) => ({
 		name: text === 'long' && (index === all.length - 1 || index === 2) ? `${name}: ${longWords.toLowerCase()}` : name,
-		href: hasGroup && index === 1 ? undefined : `#/ui/breadcrumbs`,
+		href: hasGroup && index === 1 ? undefined : `/ui/breadcrumbs`,
 	}));
 
 export function BreadcrumbsPlayground() {

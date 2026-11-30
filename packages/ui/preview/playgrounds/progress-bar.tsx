@@ -86,3 +86,5 @@ export function Saving() {
 		</div>
 	);
 }
+
+export const StorageMeter = () => <Meter label="Storage" value={7.2} maxValue={10} valueLabel="7.2 of 10 GB" className="w-full max-w-md" />;

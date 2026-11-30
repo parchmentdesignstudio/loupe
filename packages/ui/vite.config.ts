@@ -6,24 +6,35 @@ import { locate } from '../../scripts/locate.mjs';
 import { compose } from '../compose/vite.js';
 import { details } from './preview/details.mjs';
 import { highlightedCode } from './preview/highlighted.mjs';
+import { componentNames } from './preview/names.mjs';
+import { prerender } from './preview/prerender.mjs';
 import { claude } from './preview/genui/claude.mjs';
 import { saveReviews } from './preview/genui/evals/save-reviews.mjs';
 import { saveTokens } from './preview/save-tokens.mjs';
 
+// The day the preview's built, which a page it draws then takes as today until it comes to life (preview/hydration.ts)
+const now = new Date();
+const builtOn = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
 export default defineConfig({
 	root: 'preview',
+	define: { LOUPE_BUILT_ON: JSON.stringify(builtOn) },
 	// Compose has no button of its own here: ⌥G opens it, or search does
-	plugins: [locate(), compose({ launcher: false }), details(), highlightedCode(), saveTokens(), saveReviews(), claude(), react(), tailwindcss()],
+	plugins: [locate(), compose({ launcher: false }), details(), highlightedCode(), componentNames(), saveTokens(), saveReviews(), claude(), react(), tailwindcss(), prerender()],
 	build: {
 		rolldownOptions: {
 			output: {
 				// What the preview is built on, apart from the preview itself. Two thirds of the script is React, React Aria and
-				// the icons, which a release of Loupe seldom changes, so a returning visitor fetches only what did change
+				// the icons, which a release of Loupe seldom changes, so a returning visitor fetches only what did change. Only
+				// the part of React Aria every page needs, as $initial says, so the rest comes with the pages that draw it
 				codeSplitting: {
 					groups: [
-						{ name: 'react-aria', test: /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react-aria|react-aria-components|react-stately|@react-aria|@react-stately|@react-types|@internationalized)[\\/]/ },
+						{ name: 'react-aria', tags: ['$initial'], test: /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react-aria|react-aria-components|react-stately|@react-aria|@react-stately|@react-types|@internationalized)[\\/]/ },
 						{ name: 'react', test: /node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:react|react-dom|scheduler)[\\/]/ },
 						{ name: 'icons', test: /packages[\\/]icons[\\/]/ },
+						// The library's components every page draws, and tailwind-variants, which draws them, as one file rather than a
+						// dozen, as each file a page fetches costs it a little more to start
+						{ name: 'components', tags: ['$initial'], test: /packages[\\/]ui[\\/]src[\\/]|node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?tailwind-(?:variants|merge)[\\/]/ },
 					],
 				},
 			},

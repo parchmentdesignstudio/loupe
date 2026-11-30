@@ -68,23 +68,32 @@ export function Contents({ headings, scroller }: { headings: Heading[]; scroller
 }
 
 // Whether the page has room for the column, as its @4xl/page query has it: 56rem. The menu sits in the bar, outside the
-// page, so it can't ask the page's container in CSS and measures it instead
+// page, so it can't ask the page's container in CSS and measures it instead. It's measured as the page resizes, from
+// the size the observer hands over, and kept, as measuring each time React asked forced a layout on every render
 const page = () => document.querySelector('[data-docs-page]');
+let fits = false;
 const subscribe = (onChange: () => void) => {
-	const observer = new ResizeObserver(onChange);
+	const observer = new ResizeObserver(([entry]) => {
+		fits = entry.contentRect.width >= 56 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+		onChange();
+	});
 	const element = page();
 	if (element) observer.observe(element);
 	return () => observer.disconnect();
 };
-const hasRoom = () => (page()?.clientWidth ?? 0) >= 56 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+const hasRoom = () => fits;
+const nothing = () => () => {};
 
 /** The same sections as a menu, beside the breadcrumbs where there's no room for the column */
 export function ContentsMenu({ headings }: { headings: Heading[] }) {
 	const isRoomy = useSyncExternalStore(subscribe, hasRoom, () => false);
+	// A page drawn as the preview built can't be measured until it comes to life, so until then the menu hides where the
+	// window has room for the page's 56rem beside the sidebar's 15rem and the card's margin
+	const isLive = useSyncExternalStore(nothing, () => true, () => false);
 	if (isRoomy) return null;
 	return (
 		<MenuTrigger>
-			<Button variant="ghost" shape="full" size="small" aria-label="On this page" className="-ml-1.5">
+			<Button variant="ghost" shape="full" size="small" aria-label="On this page" className={isLive ? '-ml-1.5' : '-ml-1.5 min-[71.5rem]:hidden'}>
 				<Icon name="text-alignleft" />
 			</Button>
 			<Menu items={headings} onAction={(id) => jump(String(id))} placement="bottom start">

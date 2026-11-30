@@ -181,7 +181,7 @@ function NavItem({ id, href, icon, count, isAlert, children, items }: { id: stri
 				</span>
 			</NavigationTreeItemContent>
 			{items?.map((item) => (
-				<NavigationTreeItem key={item.id} id={item.id} href={item.href ?? `#/screens/leads/${item.id}`} textValue={item.name}>
+				<NavigationTreeItem key={item.id} id={item.id} href={item.href ?? `/screens/leads/${item.id}`} textValue={item.name}>
 					<NavigationTreeItemContent>{item.name}</NavigationTreeItemContent>
 				</NavigationTreeItem>
 			))}
@@ -207,7 +207,7 @@ function Sidebar({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isO
 	return (
 		<Navigation aria-label="Menu" hasTrigger={false} hasDivider={false} isOpen={isOpen} onOpenChange={onOpenChange} className="bg-ground [--navigation-width:--spacing(64)]">
 			<div className="-mt-2 flex items-center justify-between px-1">
-				<Link href="#/screens" aria-label="Back to loupe’s screens" variant="plain" className="flex size-8 items-center justify-center [--link-radius:var(--radius-lg)] hover:bg-bleed/4">
+				<Link href="/screens" aria-label="Back to loupe’s screens" variant="plain" className="flex size-8 items-center justify-center [--link-radius:var(--radius-lg)] hover:bg-bleed/4">
 					<Icon name="house" />
 				</Link>
 				<Button variant="ghost" size="small" aria-label="Hide the menu">
@@ -223,12 +223,12 @@ function Sidebar({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isO
 				</Button>
 			</div>
 			{/* Enough to try counts, a section and pages under a page, not the whole app's menu */}
-			<NavigationTree aria-label="Menu" selectedRoute="#/screens/leads/open" defaultExpandedKeys={['leads']}>
+			<NavigationTree aria-label="Menu" selectedRoute="/screens/leads/open" defaultExpandedKeys={['leads']}>
 				<NavigationTreeSection id="you">
-					<NavItem id="tasks" href="#/screens/leads/tasks" icon="checkmark-square" count={17}>
+					<NavItem id="tasks" href="/screens/leads/tasks" icon="checkmark-square" count={17}>
 						Tasks
 					</NavItem>
-					<NavItem id="inbox" href="#/screens/leads/inbox" icon="envelope" count={13} isAlert>
+					<NavItem id="inbox" href="/screens/leads/inbox" icon="envelope" count={13} isAlert>
 						Inbox
 					</NavItem>
 				</NavigationTreeSection>
@@ -245,7 +245,7 @@ function Sidebar({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isO
 					>
 						Leads
 					</NavItem>
-					<NavItem id="companies" href="#/screens/leads/companies" icon="building">
+					<NavItem id="companies" href="/screens/leads/companies" icon="building">
 						Companies
 					</NavItem>
 				</NavigationTreeSection>

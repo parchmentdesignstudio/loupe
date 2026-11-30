@@ -221,9 +221,6 @@ function Type({ token, kind }: { token: TypeToken; kind: 'text' | 'fonts' }) {
 	);
 }
 
-// Whether a page lists its tokens under its stories
-export const hasInspector = (entry?: Entry) => entry?.id === 'colour' || entry?.id === 'typography';
-
 /** Under the colour and typography pages' stories, each token as the code has it, and the components that use it */
 export function Inspector({ entry }: { entry: Entry }) {
 	const heading = useId();

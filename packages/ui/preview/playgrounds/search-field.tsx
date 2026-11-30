@@ -84,3 +84,24 @@ export function SearchFieldPlayground() {
 		</Playground>
 	);
 }
+
+const typefaces = ['Elza', 'Helvetica', 'Roc Grotesk', 'Sentinel'].map((name) => ({ id: name, name }));
+
+export function FindingTypefaces() {
+	const [search, setSearch] = useState('');
+	const found = typefaces.filter((typeface) => typeface.name.toLowerCase().includes(search.trim().toLowerCase()));
+	return (
+		<div className="flex w-full flex-col gap-4">
+			<SearchField label="Typeface" placeholder="Search typefaces" value={search} onChange={setSearch} />
+			{found.length > 0 ? (
+				<ul aria-label="Typefaces found" className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+					{found.map((typeface) => (
+						<li key={typeface.id}>{typeface.name}</li>
+					))}
+				</ul>
+			) : (
+				<p className="text-muted">No typeface matches “{search.trim()}”</p>
+			)}
+		</div>
+	);
+}

@@ -387,7 +387,6 @@ const cases: Record<string, ReactElement> = {
 			<Status tone="success">Paid</Status>
 			<Swatch color="#ff8800" />
 			<Activity>Read the guide</Activity>
-			<Activity state="working">Drawing the view</Activity>
 			<Code code="const a = 1" title="a.ts" />
 		</>
 	),
@@ -529,6 +528,9 @@ function ringOf(el: HTMLElement) {
 // A range calendar works out where its band runs and rounds from the range as it's chosen, which moves with the pointer
 // while it's being chosen, so those are variants, and only its server's HTML is checked
 const onTheServer: Record<string, ReactElement> = {
+	// A working activity's ray starts once it's in the browser, where it can tell whether motion's reduced, so its server's
+	// HTML is the plain text React hydrates over, and only that is checked
+	WorkingActivity: <Activity state="working">Drawing the view</Activity>,
 	RangeCalendar: <RangeCalendar aria-label="Stay" defaultValue={{ start: day, end: day.add({ days: 3 }) }} visibleDuration={{ months: 2 }} />,
 };
 

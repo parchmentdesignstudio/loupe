@@ -12,9 +12,6 @@ type Sample = (props: Record<string, unknown>) => ReactNode;
 
 const documented = (detail?: Detail): detail is Detail => detail?.kind === 'component' && Boolean(detail.props?.length || detail.rest?.length);
 
-/** Whether a page has exports to list, for the contents beside it */
-export const hasReference = (entry?: Entry) => entry?.exports?.some((name) => details.components[name]) ?? false;
-
 const chip = 'rounded-md bg-bleed/8 px-1.5 py-0.5 font-mono text-label text-ink';
 
 // Text with a dotted underline rather than a chip, as a term with a definition behind it, so it reads as something to hover

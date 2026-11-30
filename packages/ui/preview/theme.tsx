@@ -105,19 +105,31 @@ function load(): Theme {
 	}
 }
 
+// The overrides are kept as CSS as well, so the page can put them on before this panel is fetched (settings.tsx). With no
+// overrides, nothing is kept
+function keep(next: Theme, css: string) {
+	try {
+		if (css) {
+			localStorage.setItem('theme', JSON.stringify(next));
+			localStorage.setItem('theme-css', css);
+		} else {
+			localStorage.removeItem('theme');
+			localStorage.removeItem('theme-css');
+		}
+	} catch {}
+}
+
 let theme = load();
 const listeners = new Set<() => void>();
-const sheet = document.createElement('style');
-sheet.id = 'loupe-theme';
+// The sheet the page put the kept overrides in, if it did
+const sheet = (document.getElementById('loupe-theme') as HTMLStyleElement | null) ?? document.head.appendChild(Object.assign(document.createElement('style'), { id: 'loupe-theme' }));
 sheet.textContent = cssOf(theme);
-document.head.append(sheet);
+keep(theme, sheet.textContent);
 
 function setTheme(next: Theme) {
 	theme = next;
 	sheet.textContent = cssOf(theme);
-	try {
-		localStorage.setItem('theme', JSON.stringify(theme));
-	} catch {}
+	keep(theme, sheet.textContent);
 	for (const listener of listeners) listener();
 }
 

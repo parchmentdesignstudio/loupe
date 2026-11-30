@@ -4,14 +4,26 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>loupe/ui</title>
+		<script>
+			// A page's old address, from when pages were # links, as /#/ui/button, goes to its own, as /ui/button
+			if (location.hash.startsWith('#/')) location.replace(location.hash.slice(1));
+		</script>
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="preconnect" href="https://use.typekit.net" crossorigin />
 		<link rel="preconnect" href="https://p.typekit.net" crossorigin />
 		<link rel="stylesheet" href="https://use.typekit.net/peo4gpu.css" />
-		<link rel="stylesheet" href="./preview.css" />
+		<link rel="stylesheet" href="/preview.css" />
 	</head>
 	<body class="bg-ground">
+		<script>
+			// A theme tried in the settings, put on before the page is drawn, after the stylesheets so it takes over from them,
+			// as a page comes up drawn as the preview built, before its own script has run (settings.tsx)
+			try {
+				const css = localStorage.getItem('theme-css');
+				if (css) document.head.append(Object.assign(document.createElement('style'), { id: 'loupe-theme', textContent: css }));
+			} catch {}
+		</script>
 		<div id="root"></div>
-		<script type="module" src="./main.tsx"></script>
+		<script type="module" src="/main.tsx"></script>
 	</body>
 </html>

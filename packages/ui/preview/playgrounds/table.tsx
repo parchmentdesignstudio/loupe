@@ -141,7 +141,7 @@ export function TablePlayground() {
 					</TableHeader>
 					<TableBody items={rows} dependencies={[columnCount, hasNumbers, hasMenu, rowsDo, isFocused]} renderEmptyState={() => <EmptyState title="No members yet">Invite someone and they’ll show up here</EmptyState>}>
 						{(person) => (
-							<Row href={rowsDo === 'link' ? `#/ui/table?person=${person.id}` : undefined} data-show-focus={(isFocused && person.id === rows[0]?.id) || undefined}>
+							<Row href={rowsDo === 'link' ? `/ui/table?person=${person.id}` : undefined} data-show-focus={(isFocused && person.id === rows[0]?.id) || undefined}>
 								<Cell>
 									<span className="min-w-0 truncate font-medium">{person.name}</span>
 								</Cell>

@@ -1,5 +1,6 @@
-import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
-import { createRoot } from 'react-dom/client';
+import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { RouterProvider } from 'react-aria-components';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import type { SolidIconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
 // Loupe's one version, which every package is released at (pnpm bump)
@@ -14,33 +15,35 @@ import {
 	Tooltip,
 	TooltipTrigger,
 } from '../src/index.js';
+import defaults from 'virtual:details/defaults';
 import { DocsBadge, DocsPage, DocsSearch, DocsSearchButton, DocsShell, type DocsSearchCommand } from '../src/docs.js';
 import { Contents, ContentsMenu, type Heading } from './contents.js';
-import { Inspector, hasInspector } from './inspector.js';
-import { Reference, hasReference } from './reference.js';
+import { lazily } from './lazily.js';
 import { Lockup, ParchmentLogo } from './logo.js';
 import { pages as searchPages } from './search.js';
-import { ChatDrawer } from './assistant.js';
-import { useConversation } from './blocks/chat.js';
-import { SettingsDrawer, SettingsPanels, remember, remembered } from './settings.js';
+import { SettingsDrawer, SettingsPanels, useStored } from './settings.js';
 import { forward, href, pageAt } from './routes.js';
+import { addressOf, followLinks, navigate, replace, useAddress } from './router.js';
+import { finishHydrating, startHydrating, useAsRemembered } from './hydration.js';
 import { screenAt } from './screens/index.js';
-import { type Entry, areas, blocks, library } from './stories.js';
+import { type Entry, areas, blocks, categoryId, library } from './stories.js';
 import { drawingSkill, loupeSkill, skillPages, uiSkills } from './skills.js';
-import { Category, categoryId } from './blocks/card.js';
-import { useBuilt } from './playground.js';
-import { highlight, useHighlight } from '../src/shiki.js';
+import { type Drawn, drawnHtml, setDrawn, useBuilt } from './built.js';
+import { LiveCode, Snippet } from './code-block.js';
+import { usageOf } from './snippets.js';
 
 
 // The gallery of evals is a page few visits open, so it's fetched when one does
 const Evals = lazy(() => import('./genui/evals/gallery.js').then((module) => ({ default: module.Evals })));
 
-const subscribe = (onChange: () => void) => {
-	window.addEventListener('hashchange', onChange);
-	return () => window.removeEventListener('hashchange', onChange);
-};
+// What's under a page's stories, and the components page's cards, each drawn from what's fetched for the pages that show it
+const Reference = lazily(() => import('./reference.js'))('Reference');
+const Inspector = lazily(() => import('./inspector.js'))('Inspector');
+const Category = lazily(() => import('./blocks/card.js'))('Category');
 
-const useAddress = () => useSyncExternalStore(subscribe, () => window.location.hash.replace(/^#\/?/, ''));
+// Whether a page lists its exports under its stories, read from their defaults, or its tokens, as colour and typography do
+const hasReference = (entry?: Entry) => entry?.exports?.some((name) => name in defaults) ?? false;
+const hasInspector = (entry?: Entry) => entry?.id === 'colour' || entry?.id === 'typography';
 
 const { version } = JSON.parse(manifest) as { version: string };
 
@@ -85,7 +88,7 @@ const loupeSkillKey = groupKey('Loupe skill');
 function openFolders(current: string) {
 	const icons = groupKey('Icons');
 	if (current.split('/')[0] !== 'skills') return [icons];
-	const inLoupe = current === 'skills/loupe' || skillPages.some((entry) => href(entry) === `#/${current}`);
+	const inLoupe = current === 'skills/loupe' || skillPages.some((entry) => href(entry) === `/${current}`);
 	return inLoupe ? [icons, groupKey('Skills'), loupeSkillKey] : [icons, groupKey('Skills')];
 }
 
@@ -107,10 +110,10 @@ const treeItems = (
 					// The icons, then how they're drawn, which is the skill an agent draws them with, so it's under Skills too
 					<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
 						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
-						<NavigationTreeItem id="icons" href="#/icons" textValue="Library">
+						<NavigationTreeItem id="icons" href="/icons" textValue="Library">
 							<NavigationTreeItemContent>Library</NavigationTreeItemContent>
 						</NavigationTreeItem>
-						<NavigationTreeItem id="icons-drawing" href="#/icons/drawing" textValue="Drawing">
+						<NavigationTreeItem id="icons-drawing" href="/icons/drawing" textValue="Drawing">
 							<NavigationTreeItemContent>Drawing</NavigationTreeItemContent>
 						</NavigationTreeItem>
 					</NavigationTreeItem>
@@ -119,7 +122,7 @@ const treeItems = (
 					// whole skill is too long for one
 					<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
 						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
-						<NavigationTreeItem id="skills" href="#/skills" textValue="Overview">
+						<NavigationTreeItem id="skills" href="/skills" textValue="Overview">
 							<NavigationTreeItemContent>Overview</NavigationTreeItemContent>
 						</NavigationTreeItem>
 						<NavigationTreeItem id={loupeSkillKey} textValue={loupeSkill.name}>
@@ -136,13 +139,13 @@ const treeItems = (
 						))}
 					</NavigationTreeItem>
 				) : (
-					<NavigationTreeItem key={page.id} id={page.id} href={`#/${page.id}`} textValue={page.name}>
+					<NavigationTreeItem key={page.id} id={page.id} href={`/${page.id}`} textValue={page.name}>
 						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
 					</NavigationTreeItem>
 				),
 			)}
 		</NavigationTreeItem>
-		<NavigationTreeItem id="components" href="#/ui" textValue="Components">
+		<NavigationTreeItem id="components" href="/ui" textValue="Components">
 			<NavigationTreeItemContent>Components</NavigationTreeItemContent>
 			{componentGroups.map((group) => (
 				<NavigationTreeItem key={group.name} id={groupKey(group.name)} textValue={group.name}>
@@ -153,7 +156,7 @@ const treeItems = (
 				</NavigationTreeItem>
 			))}
 		</NavigationTreeItem>
-		<NavigationTreeItem id="blocks" href="#/blocks" textValue="Blocks">
+		<NavigationTreeItem id="blocks" href="/blocks" textValue="Blocks">
 			<NavigationTreeItemContent>Blocks</NavigationTreeItemContent>
 			{blocks.map((entry) => (
 				<Page key={entry.id} entry={entry} />
@@ -172,8 +175,8 @@ function Tree({ current }: { current: string }) {
 			hasIcons
 			hasFolderTriangles={false}
 			aria-label="Loupe"
-			selectedRoute={`#/${current}`}
-			defaultExpandedKeys={['loupe', 'components', 'blocks', ...library.filter((group) => group.components.some((entry) => href(entry) === `#/${current}`)).map((group) => groupKey(group.name)), ...openFolders(current)]}
+			selectedRoute={`/${current}`}
+			defaultExpandedKeys={['loupe', 'components', 'blocks', ...library.filter((group) => group.components.some((entry) => href(entry) === `/${current}`)).map((group) => groupKey(group.name)), ...openFolders(current)]}
 		>
 			{treeItems}
 		</NavigationTree>
@@ -187,7 +190,7 @@ const isAlpha = version.startsWith('0.');
 function Brand() {
 	return (
 		<>
-			<Link href="#/" variant="plain" className="flex items-center">
+			<Link href="/" variant="plain" className="flex items-center">
 				<Lockup word="loupe" height={16} />
 			</Link>
 			<DocsBadge>
@@ -236,8 +239,10 @@ function SidebarIcon({ isOpen, isPressed }: { isOpen: boolean; isPressed: boolea
 	);
 }
 
-// Claude, while the preview runs locally, as the key stays on the server
+// Claude, while the preview runs locally, as the key stays on the server. Its drawer, with the conversation in it, is
+// fetched only there, so the published preview never loads the chat or the views Claude draws
 const hasClaude = import.meta.env.DEV;
+const ChatDrawer = lazily(() => import('./assistant.js'))('ChatDrawer');
 
 /** Opens or closes the chat with Claude, marked expanded while it's open */
 function ChatButton({ isOpen, onToggle, tooltip }: { isOpen: boolean; onToggle: () => void; tooltip?: boolean }) {
@@ -291,7 +296,9 @@ class StoryBoundary extends Component<{ children: ReactNode }, { error?: Error }
 	}
 }
 
-function Stories({ entry, heading: Heading }: { entry: Entry; heading: 'h2' | 'h3' }) {
+// A page's stories. Its address names what its playgrounds remember, as it's the page they're on
+function Stories({ entry, heading: Heading, page }: { entry: Entry; heading: 'h2' | 'h3'; page: string }) {
+	const drawn = useAsRemembered(page);
 	if (entry.empty) return <div className="rounded-lg border border-bleed/8">{entry.empty()}</div>;
 	return entry.stories.map((story, index) => (
 		<section key={story.name} id={`${entry.id}-${index}`} className="flex scroll-mt-25 md:scroll-mt-18 flex-col gap-3">
@@ -299,7 +306,7 @@ function Stories({ entry, heading: Heading }: { entry: Entry; heading: 'h2' | 'h
 			{/* A ground reaches past the column by its padding, so what's on it lines up with the text */}
 			<div className={['flex flex-wrap items-center gap-2', story.ground ? `-mx-4 rounded-lg px-4 py-6 md:-mx-6 md:px-6 ${story.ground}` : 'border-t border-bleed/8 py-6', story.box].filter(Boolean).join(' ')}>
 				<StoryBoundary>
-					<story.render />
+					<story.render key={drawn} />
 				</StoryBoundary>
 			</div>
 		</section>
@@ -331,21 +338,20 @@ function Part({ name, children }: { name: string; children: ReactNode }) {
 	);
 }
 
-// What the page's playground builds, highlighted, and following it as its controls change
+// What the page's playground builds: as the build highlighted it, for the page as it was drawn, and highlighted in the
+// browser once the playground's controls change it
 function Built() {
 	const code = useBuilt();
-	const html = useHighlight(code ?? '', { language: 'tsx' });
-	return code ? (
-		<Part name="Component">
-			<Code code={code} html={html} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />
-		</Part>
-	) : null;
+	if (!code) return null;
+	const html = drawnHtml(code);
+	const props = { code, copyIcon: <Icon name="square-on-square" />, copiedIcon: <Icon name="checkmark" /> };
+	return <Part name="Component">{html ? <Code {...props} html={html} /> : <LiveCode {...props} highlight={{ language: 'tsx' }} />}</Part>;
 }
 
-// The page's import line, or how to use what it shows, as a block like the Component one below it
+// The page's import line, or how to use what it shows, as a block like the Component one below it, highlighted as the
+// preview built
 function Usage({ code }: { code: string }) {
-	const html = useHighlight(code, { language: 'tsx' });
-	return <Code code={code} html={html} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />;
+	return <Snippet code={code} copyIcon={<Icon name="square-on-square" />} copiedIcon={<Icon name="checkmark" />} />;
 }
 
 // The page's name and what it is, above the stories, so the columns beside them start level with the first
@@ -356,7 +362,7 @@ function Title({ entry }: { entry?: Entry }) {
 			<p className="text-pretty text-muted">{entry.description}</p>
 			{(entry.exports || entry.usage) && (
 				<Part name="Import">
-					<Usage code={entry.exports ? `import { ${entry.exports.join(', ')} } from '@parchment/ui'` : (entry.usage ?? '')} />
+					<Usage code={usageOf(entry)} />
 				</Part>
 			)}
 			<Built />
@@ -373,35 +379,55 @@ function Title({ entry }: { entry?: Entry }) {
 }
 
 // Every component's stories on one page, or every block's
-function Overview({ entries }: { entries: Entry[] }) {
+function Overview({ entries, page }: { entries: Entry[]; page: string }) {
 	return entries.map((entry) => (
 		<section key={entry.id} id={entry.id} className="flex scroll-mt-25 md:scroll-mt-18 flex-col gap-6">
 			<h2 className="text-title">{entry.name}</h2>
-			<Stories entry={entry} heading="h3" />
+			<Stories entry={entry} heading="h3" page={page} />
 		</section>
 	));
 }
 
 // A screen fills the window on its own, without loupe's sidebar and bar around it
-function Root() {
-	const address = useAddress();
+/** A page's title, as the browser's tab shows it */
+export function titleOf(asked: string) {
+	const screen = screenAt(asked);
+	if (screen) return `${screen.name} · loupe`;
+	const address = forward(asked) ?? asked;
+	const entry = pageAt(address)?.entry;
+	return entry ? `${entry.name} · loupe` : address === 'ui' ? 'ui · loupe' : 'loupe';
+}
+
+/** The preview at an address, which it follows from there */
+export function Root({ initial }: { initial: string }) {
+	const address = useAddress(initial);
 	// What's shown beside each component updates in place as its code changes, so draw it again when it does
 	const [, redraw] = useReducer((count: number) => count + 1, 0);
 	useEffect(() => {
 		window.addEventListener('loupe:details', redraw);
 		return () => window.removeEventListener('loupe:details', redraw);
 	}, []);
+	useEffect(followLinks, []);
+	// Last of the effects as the page first comes to life, so what's drawn after it reads what the reader set
+	useLayoutEffect(finishHydrating, []);
 	const screen = screenAt(address);
 	useEffect(() => {
-		if (screen) document.title = `${screen.name} · loupe`;
-	}, [screen]);
-	if (address === 'evals')
-		return (
-			<Suspense fallback={null}>
-				<Evals />
-			</Suspense>
-		);
-	return screen ? <screen.render /> : <Preview asked={address} />;
+		if (screen) document.title = titleOf(address);
+	}, [screen, address]);
+	// React Aria's links, as in the navigation and the breadcrumbs, move within the page rather than loading another
+	return (
+		<RouterProvider navigate={navigate}>
+			{address === 'evals' ? (
+				<Suspense fallback={null}>
+					<Evals />
+				</Suspense>
+			) : screen ? (
+				<screen.render />
+			) : (
+				<Preview asked={address} />
+			)}
+		</RouterProvider>
+	);
 }
 
 // The address comes from Root, which already follows it. Following it here as well drew every page twice, once for each
@@ -414,9 +440,10 @@ function Preview({ asked }: { asked: string }) {
 	const listed = entry?.id === 'blocks' && blocks.length > 0 ? blocks : undefined;
 	const shown = useRef(address);
 	const scroller = useRef<HTMLElement>(null);
-	const [isOpen, setOpen] = useState(() => remembered<string>('settings', 'closed') === 'open');
-	const [isChatting, setChatting] = useState(() => hasClaude && !isOpen && remembered<string>('chat', 'closed') === 'open');
-	const conversation = useConversation('claude');
+	const [settings, setSettings] = useStored<'open' | 'closed'>('settings', 'closed');
+	const [chat, setChat] = useStored<'open' | 'closed'>('chat', 'closed');
+	const isOpen = settings === 'open';
+	const isChatting = hasClaude && !isOpen && chat === 'open';
 	const [isSearching, setSearching] = useState(false);
 	const search = () => setSearching(true);
 
@@ -428,14 +455,14 @@ function Preview({ asked }: { asked: string }) {
 					? [...entry.stories.map((story, index) => ({ id: `${entry.id}-${index}`, name: story.name })), ...(hasReference(entry) ? [{ id: 'api', name: 'API reference' }] : []), ...(hasInspector(entry) ? [{ id: 'code', name: 'Code' }] : [])]
 					: [];
 
-	// An old address, such as #/button, is swapped for where it lives now, so going back skips it
+	// An old address, such as /button, is swapped for where it lives now, so going back skips it
 	useEffect(() => {
-		if (address !== asked) window.location.replace(`#/${address}`);
+		if (address !== asked) replace(`/${address}`);
 	}, [address, asked]);
 
 	useEffect(() => {
-		document.title = entry ? `${entry.name} · loupe` : address === 'ui' ? 'ui · loupe' : 'loupe';
-	}, [entry, address]);
+		document.title = titleOf(address);
+	}, [address]);
 
 	useEffect(() => {
 		if (shown.current === address) return;
@@ -446,18 +473,13 @@ function Preview({ asked }: { asked: string }) {
 
 	// One drawer beside the page at a time, so the page keeps the room to be read: opening one closes the other
 	const openSettings = (next: boolean) => {
-		setOpen(next);
-		remember('settings', next ? 'open' : 'closed');
-		if (next) openChat(false);
+		setSettings(next ? 'open' : 'closed');
+		if (next) setChat('closed');
 	};
 	const toggle = () => openSettings(!isOpen);
 	const openChat = (next: boolean) => {
-		setChatting(next);
-		remember('chat', next ? 'open' : 'closed');
-		if (next && isOpen) {
-			setOpen(false);
-			remember('settings', 'closed');
-		}
+		setChat(next ? 'open' : 'closed');
+		if (next) setSettings('closed');
 	};
 
 	const commands = useComposeCommands();
@@ -468,7 +490,7 @@ function Preview({ asked }: { asked: string }) {
 				brand={<Brand />}
 				nav={<Tree current={address} />}
 				navLabel="Components"
-				trail={[{ name: 'loupe', href: '#/' }, ...(page?.trail ?? [])]}
+				trail={[{ name: 'loupe', href: '/' }, ...(page?.trail ?? [])]}
 				barStart={headings.length > 0 && <ContentsMenu headings={headings} />}
 				actions={<DocsSearchButton onPress={search} icon={searchIcon} tooltip="Search ⌘K" />}
 				toggles={<Toggles isOpen={isOpen} onToggle={toggle} isChatting={isChatting} onChat={() => openChat(!isChatting)} />}
@@ -483,31 +505,40 @@ function Preview({ asked }: { asked: string }) {
 				aside={
 					<>
 						<SettingsDrawer isOpen={isOpen} onOpenChange={openSettings} />
-						{hasClaude && <ChatDrawer isOpen={isChatting} onOpenChange={openChat} conversation={conversation} />}
+						{hasClaude && (
+							<Suspense fallback={null}>
+								<ChatDrawer isOpen={isChatting} onOpenChange={openChat} />
+							</Suspense>
+						)}
 					</>
 				}
 				current={address}
 				scrollerRef={scroller}
 			>
 				<DocsPage header={<Title entry={entry} />} contents={headings.length > 0 && <Contents key={`contents-${address}`} headings={headings} scroller={scroller} />}>
-					{isComponents ? (
-						componentGroups.map((group) => <Category key={group.name} name={group.name} id={categoryId(group.name)} />)
-					) : listed ? (
-						<Overview entries={listed} />
-					) : entry ? (
-						<>
-							<Stories entry={entry} heading="h2" />
-							<Later key={address}>
-								<Reference entry={entry} />
-								<Inspector entry={entry} />
-							</Later>
-						</>
-					) : (
-						<p className="text-muted">Nothing at this address</p>
-					)}
+					{/* One boundary for every page, so moving to another keeps this one until the next one's stories arrive */}
+					<Suspense fallback={null}>
+						{isComponents ? (
+							componentGroups.map((group) => <Category key={group.name} name={group.name} id={categoryId(group.name)} />)
+						) : listed ? (
+							<Overview entries={listed} page={`/${address}`} />
+						) : entry ? (
+							<>
+								<Stories entry={entry} heading="h2" page={`/${address}`} />
+								<Later key={address}>
+									<Suspense fallback={null}>
+										<Reference entry={entry} />
+										<Inspector entry={entry} />
+									</Suspense>
+								</Later>
+							</>
+						) : (
+							<p className="text-muted">Nothing at this address</p>
+						)}
+					</Suspense>
 				</DocsPage>
 			</DocsShell>
-			<DocsSearch pages={searchPages} commands={commands} isOpen={isSearching} onOpenChange={setSearching} />
+			<DocsSearch pages={searchPages} commands={commands} isOpen={isSearching} onOpenChange={setSearching} onNavigate={navigate} />
 		</>
 	);
 }
@@ -522,21 +553,51 @@ if (import.meta.hot) {
 	});
 }
 
-createRoot(document.getElementById('root')!).render(
-	<StrictMode>
-		<Root />
-	</StrictMode>,
-);
+// What a page draws, fetched before it's first drawn, so it comes up whole rather than its frame first and its stories
+// a moment later, which React would hold back while it shows a fallback
+export function preloadPage(address: string) {
+	const path = forward(address) ?? address;
+	const entry = pageAt(path)?.entry;
+	const entries = entry?.id === 'blocks' ? blocks : entry ? [entry] : [];
+	return Promise.all([...(path === 'ui' ? [Category.preload()] : []), ...entries.flatMap(({ stories }) => stories.map((story) => story.render.preload?.()))]);
+}
 
-// Shiki and its TSX grammar, which highlight only imports when it's first called, loaded once the page is idle, so the
-// first Code block to need them doesn't wait. Safari has no requestIdleCallback, so it waits a moment instead
-const whenIdle = (task: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(task) : setTimeout(task, 1000));
-whenIdle(() => void highlight('', { language: 'tsx' }));
+// In the browser, a page the build drew is brought to life from that drawing, which it says it's the drawing of. A page
+// it didn't draw, as in development or at an address that isn't a page, is drawn afresh
+function start() {
+	const root = document.getElementById('root')!;
+	const address = addressOf();
+	// An address that's moved, such as /button, goes where it lives now, as the build drew that page
+	const moved = forward(address);
+	if (address !== '' && moved !== undefined && root.dataset.address !== address) return location.replace(`/${moved}`);
+	const app = (
+		<StrictMode>
+			<Root initial={address} />
+		</StrictMode>
+	);
+	// A page that can't be fetched is drawn all the same, as its stories show what went wrong
+	void preloadPage(address)
+		.catch(() => {})
+		.then(() => {
+			if (root.dataset.address !== address) {
+				root.replaceChildren();
+				createRoot(root).render(app);
+				return;
+			}
+			// What the playground built as the page was drawn, so the Component section comes up as it was drawn
+			const drawn = document.getElementById('drawn')?.textContent;
+			if (drawn) setDrawn(JSON.parse(drawn) as Drawn);
+			startHydrating();
+			hydrateRoot(root, app);
+		});
+}
+
+if (!import.meta.env.SSR) start();
 
 // Compose is on the page in development, from its Vite plugin, and says what it can do. Listing that in search opens
 // it from ⌘K, with no button of its own on the page
 type ComposeWindow = { parchmentCompose?: { commands(): { id: string; name: string; keys?: string; run(): void }[] } };
-const readComposeCommands = (): DocsSearchCommand[] => ((window as ComposeWindow).parchmentCompose?.commands() ?? []).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Compose', onAction: run }));
+const readComposeCommands = (): DocsSearchCommand[] => (typeof window === 'undefined' ? [] : ((window as ComposeWindow).parchmentCompose?.commands() ?? [])).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Compose', onAction: run }));
 function useComposeCommands(): DocsSearchCommand[] {
 	const [commands, setCommands] = useState<DocsSearchCommand[]>(readComposeCommands);
 	useEffect(() => {

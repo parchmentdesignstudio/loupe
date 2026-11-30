@@ -1,119 +1,88 @@
-import { type ReactNode, useState } from 'react';
-import { Button as AriaButton, RouterProvider, parseColor } from 'react-aria-components';
-import { type IconName, type IconSize, type IconVariant, iconNames } from '@parchment/icons';
-import { byCategory } from './icon-categories.js';
-// PROTOTYPE: icon motion
-import { IconMotionPrototype } from './proto/icon-motion.js';
+import type { ReactNode } from 'react';
 import { Icon } from '@parchment/icons/react';
-import {
-	Avatar,
-	Button,
-	ColorArea,
-	ColorField,
-	ColorSlider,
-	ColorSwatch,
-	ColorSwatchPicker,
-	ColorSwatchPickerItem,
-	Swatch,
-	Composer,
-	EmptyState,
-	FileTrigger,
-	GridList,
-	GridListItem,
-	Keyboard,
-	Link,
-	Menu,
-	MenuItem,
-	MenuSeparator,
-	MenuTrigger,
-	NavigationTree,
-	NavigationTreeHeader,
-	NavigationTreeItem,
-	NavigationTreeItemContent,
-	NavigationTreeSection,
-	Meter,
-	Popover,
-	PreviewTrigger,
-	SearchField,
-	Separator,
-	Switch,
-	ToggleButton,
-	ToggleButtonGroup,
-	Toolbar,
-	Tooltip,
-	TooltipTrigger,
-} from '../src/index.js';
-import { ParchmentLogo } from './logo.js';
-import { Article, Families, Figures, Scale, Together, Weights, Writing } from './typography.js';
-import { AppIcons, BrandButtons, Cards, Crops, Curls, Lockups, OnColour, Pairings, Palette, ProjectCards, System } from './brand.js';
-import { AlertPlayground, EveryTone, NoticeInForm } from './playgrounds/alert.js';
-import { AsidePlayground, AsidesInProse } from './playgrounds/aside.js';
-import { AvatarPlayground, AvatarsInText, photo } from './playgrounds/avatar.js';
-import { ButtonPlayground } from './playgrounds/button.js';
-import { CardPlayground, Category } from './blocks/card.js';
-import { ChatPlayground, ClaudeChatPlayground } from './blocks/chat.js';
-import { CalendarPlayground } from './playgrounds/calendar.js';
-import { DateFieldPlayground } from './playgrounds/date-field.js';
-import { DatePickerPlayground } from './playgrounds/date-picker.js';
-import { CheckboxPlayground } from './playgrounds/checkbox.js';
-import { ChipPlayground } from './playgrounds/chip.js';
-import { ColorAreaPlayground } from './playgrounds/color-area.js';
-import { ColorFieldPlayground } from './playgrounds/color-field.js';
-import { ColorPickerPlayground } from './playgrounds/color-picker.js';
-import { ColorSliderPlayground } from './playgrounds/color-slider.js';
-import { ColorSwatchPickerPlayground } from './playgrounds/color-swatch-picker.js';
-import { ComboBoxPlayground } from './playgrounds/combo-box.js';
-import { ComposerPlayground } from './playgrounds/composer.js';
-import { TextEffectPlayground, Thinking } from './playgrounds/text-effect.js';
-import { ActivityPlayground, Steps } from './playgrounds/activity.js';
-import { ActivityGroupPlayground, Folding } from './playgrounds/activity-group.js';
-import { SourcesPlayground } from './playgrounds/sources.js';
-import { Answering, ApprovalPlayground, WithDetails } from './playgrounds/approval.js';
-import { MessagePlayground } from './playgrounds/message.js';
-import { ReasoningPlayground } from './playgrounds/reasoning.js';
-import { SuggestionsPlayground } from './playgrounds/suggestions.js';
-import { DialogPlayground } from './playgrounds/dialog.js';
-import { DisclosurePlayground } from './playgrounds/disclosure.js';
-import { DropZonePlayground, FileStates } from './playgrounds/drop-zone.js';
-import { EmptyStatePlayground } from './playgrounds/empty-state.js';
-import { CardPlayground as LoupeCardPlayground, PricingCards, StatCards, StatPlayground } from './playgrounds/card.js';
-import { FileTriggerPlayground } from './playgrounds/file-trigger.js';
-import { GridListPlayground } from './playgrounds/grid-list.js';
-import { ListPlayground } from './playgrounds/list.js';
-import { KeyboardPlayground } from './playgrounds/keyboard.js';
-import { CodePlayground } from './playgrounds/code.js';
-import { LinkPlayground } from './playgrounds/link.js';
-import { MenuPlayground } from './playgrounds/menu.js';
-import { NavigationTreePlayground } from './playgrounds/navigation-tree.js';
-import { NavigationPlayground } from './playgrounds/navigation.js';
-import { BreadcrumbsPlayground } from './playgrounds/breadcrumbs.js';
-import { NumberFieldPlayground } from './playgrounds/number-field.js';
-import { PopoverPlayground } from './playgrounds/popover.js';
-import { ProgressBarPlayground, Saving } from './playgrounds/progress-bar.js';
-import { QuoteInProse, QuotePlayground, Testimonials } from './playgrounds/quote.js';
+import { EmptyState, Link } from '../src/index.js';
+import { lazily } from './lazily.js';
 import { screens } from './screens/index.js';
-import { PaginationPlayground, PaginationUnderTable, StatusPlayground } from './playgrounds/status.js';
-import { RadioGroupPlayground } from './playgrounds/radio-group.js';
-import { SearchFieldPlayground } from './playgrounds/search-field.js';
-import { SelectPlayground } from './playgrounds/select.js';
-import { DrawerPlayground } from './playgrounds/drawer.js';
-import { SliderPlayground } from './playgrounds/slider.js';
-import { Notifications, SwitchPlayground } from './playgrounds/switch.js';
-import { EmptyTable, LoadingMoreTable, TablePlayground } from './playgrounds/table.js';
-import { TabsPlayground } from './playgrounds/tabs.js';
-import { TagGroupPlayground } from './playgrounds/tag-group.js';
-import { FieldsInARow, FieldsWithIcons, TextFieldPlayground } from './playgrounds/text-field.js';
-import { OnItsOwn, WaitingForAnAnswer } from './playgrounds/scribble.js';
-import { ToastPlayground } from './playgrounds/toast.js';
-import { ToggleButtonGroupPlayground } from './playgrounds/toggle-button-group.js';
-import { ToolbarPlayground } from './playgrounds/toolbar.js';
-import { TooltipPlayground } from './playgrounds/tooltip.js';
-import { hexOf } from './palette.js';
 import { skillIndex } from './skills.js';
+
+// What each page is and the names of its stories, which the navigation, search and the contents need on every page.
+// What the stories draw is in a module for the page, fetched when it's shown, so a page loads only what it draws
+const modules = {
+	typography: lazily(() => import('./typography.js')),
+	colour: lazily(() => import('./colour.js')),
+	brand: lazily(() => import('./brand.js')),
+	icons: lazily(() => import('./icons.js')),
+	// PROTOTYPE: icon motion
+	iconMotion: lazily(() => import('./proto/icon-motion.js')),
+	mediaCard: lazily(() => import('./blocks/card.js')),
+	chat: lazily(() => import('./blocks/chat.js')),
+	activity: lazily(() => import('./playgrounds/activity.js')),
+	activityGroup: lazily(() => import('./playgrounds/activity-group.js')),
+	alert: lazily(() => import('./playgrounds/alert.js')),
+	approval: lazily(() => import('./playgrounds/approval.js')),
+	aside: lazily(() => import('./playgrounds/aside.js')),
+	avatar: lazily(() => import('./playgrounds/avatar.js')),
+	breadcrumbs: lazily(() => import('./playgrounds/breadcrumbs.js')),
+	button: lazily(() => import('./playgrounds/button.js')),
+	calendar: lazily(() => import('./playgrounds/calendar.js')),
+	card: lazily(() => import('./playgrounds/card.js')),
+	checkbox: lazily(() => import('./playgrounds/checkbox.js')),
+	chip: lazily(() => import('./playgrounds/chip.js')),
+	code: lazily(() => import('./playgrounds/code.js')),
+	colorArea: lazily(() => import('./playgrounds/color-area.js')),
+	colorField: lazily(() => import('./playgrounds/color-field.js')),
+	colorPicker: lazily(() => import('./playgrounds/color-picker.js')),
+	colorSlider: lazily(() => import('./playgrounds/color-slider.js')),
+	colorSwatchPicker: lazily(() => import('./playgrounds/color-swatch-picker.js')),
+	comboBox: lazily(() => import('./playgrounds/combo-box.js')),
+	composer: lazily(() => import('./playgrounds/composer.js')),
+	dateField: lazily(() => import('./playgrounds/date-field.js')),
+	datePicker: lazily(() => import('./playgrounds/date-picker.js')),
+	dialog: lazily(() => import('./playgrounds/dialog.js')),
+	disclosure: lazily(() => import('./playgrounds/disclosure.js')),
+	drawer: lazily(() => import('./playgrounds/drawer.js')),
+	dropZone: lazily(() => import('./playgrounds/drop-zone.js')),
+	emptyState: lazily(() => import('./playgrounds/empty-state.js')),
+	fileTrigger: lazily(() => import('./playgrounds/file-trigger.js')),
+	gridList: lazily(() => import('./playgrounds/grid-list.js')),
+	keyboard: lazily(() => import('./playgrounds/keyboard.js')),
+	link: lazily(() => import('./playgrounds/link.js')),
+	list: lazily(() => import('./playgrounds/list.js')),
+	menu: lazily(() => import('./playgrounds/menu.js')),
+	message: lazily(() => import('./playgrounds/message.js')),
+	navigation: lazily(() => import('./playgrounds/navigation.js')),
+	navigationTree: lazily(() => import('./playgrounds/navigation-tree.js')),
+	numberField: lazily(() => import('./playgrounds/number-field.js')),
+	popover: lazily(() => import('./playgrounds/popover.js')),
+	previewTrigger: lazily(() => import('./playgrounds/preview-trigger.js')),
+	progressBar: lazily(() => import('./playgrounds/progress-bar.js')),
+	quote: lazily(() => import('./playgrounds/quote.js')),
+	radioGroup: lazily(() => import('./playgrounds/radio-group.js')),
+	reasoning: lazily(() => import('./playgrounds/reasoning.js')),
+	scribble: lazily(() => import('./playgrounds/scribble.js')),
+	searchField: lazily(() => import('./playgrounds/search-field.js')),
+	select: lazily(() => import('./playgrounds/select.js')),
+	slider: lazily(() => import('./playgrounds/slider.js')),
+	sources: lazily(() => import('./playgrounds/sources.js')),
+	status: lazily(() => import('./playgrounds/status.js')),
+	suggestions: lazily(() => import('./playgrounds/suggestions.js')),
+	swatch: lazily(() => import('./playgrounds/swatch.js')),
+	switch: lazily(() => import('./playgrounds/switch.js')),
+	table: lazily(() => import('./playgrounds/table.js')),
+	tabs: lazily(() => import('./playgrounds/tabs.js')),
+	tagGroup: lazily(() => import('./playgrounds/tag-group.js')),
+	textEffect: lazily(() => import('./playgrounds/text-effect.js')),
+	textField: lazily(() => import('./playgrounds/text-field.js')),
+	toast: lazily(() => import('./playgrounds/toast.js')),
+	toggleButtonGroup: lazily(() => import('./playgrounds/toggle-button-group.js')),
+	toolbar: lazily(() => import('./playgrounds/toolbar.js')),
+	tooltip: lazily(() => import('./playgrounds/tooltip.js')),
+};
 
 export interface Story {
 	name: string;
-	render: () => ReactNode;
+	/** What it draws. One drawn from its page's module can fetch it ahead with `preload`, before the page is shown */
+	render: (() => ReactNode) & { preload?: () => Promise<unknown> };
 	/** Classes for the box it sits in, such as the layer a colour is for */
 	box?: string;
 	/** A ground of its own, such as the layer a colour is for. It's drawn as a padded, rounded area in place of the line above */
@@ -121,7 +90,7 @@ export interface Story {
 }
 
 export interface Entry {
-	/** The page’s name in its address, as text-field in #/ui/text-field */
+	/** The page’s name in its address, as text-field in /ui/text-field */
 	id: string;
 	name: string;
 	description: ReactNode;
@@ -140,311 +109,8 @@ export interface Group {
 	components: Entry[];
 }
 
-const services = [
-	{ id: 'identity', name: 'Brand identity' },
-	{ id: 'website', name: 'Website' },
-	{ id: 'design-system', name: 'Design system' },
-	{ id: 'illustration', name: 'Illustration' },
-];
-
-const typefaces = ['Elza', 'Helvetica', 'Roc Grotesk', 'Sentinel'].map((name) => ({ id: name, name }));
-
-// Tools, history and zoom, as in the device tool's toolbar
-function Editing({ className }: { className?: string }) {
-	const [zoom, setZoom] = useState(100);
-	return (
-		<Toolbar aria-label="Editing" className={className}>
-			<ToggleButtonGroup aria-label="Tool" defaultSelectedKeys={['select']}>
-				<TooltipTrigger delay={300}>
-					<ToggleButton id="select" aria-label="Select">
-						<Icon name="cursorarrow" />
-					</ToggleButton>
-					<Tooltip>
-						Select
-						<Keyboard>V</Keyboard>
-					</Tooltip>
-				</TooltipTrigger>
-				<TooltipTrigger delay={300}>
-					<ToggleButton id="pan" aria-label="Pan">
-						<Icon name="arrow-up-and-down-and-arrow-left-and-right" />
-					</ToggleButton>
-					<Tooltip>
-						Pan
-						<Keyboard>H</Keyboard>
-					</Tooltip>
-				</TooltipTrigger>
-			</ToggleButtonGroup>
-			<Separator />
-			<TooltipTrigger delay={300}>
-				<Button variant="ghost" shape="full" aria-label="Undo">
-					<Icon name="arrow-uturn-left" />
-				</Button>
-				<Tooltip>
-					Undo
-					<Keyboard>⌘Z</Keyboard>
-				</Tooltip>
-			</TooltipTrigger>
-			<TooltipTrigger delay={300}>
-				<Button variant="ghost" shape="full" aria-label="Redo">
-					<Icon name="arrow-uturn-right" />
-				</Button>
-				<Tooltip>
-					Redo
-					<Keyboard>⇧⌘Z</Keyboard>
-				</Tooltip>
-			</TooltipTrigger>
-			<Separator />
-			<MenuTrigger>
-				<Button variant="ghost" aria-label={`Zoom, ${zoom}%`}>
-					<span className="tabular-nums">{zoom}%</span>
-				</Button>
-				<Menu placement="bottom" onAction={(key) => setZoom(key === 'fit' ? 64 : Number(key))}>
-					<MenuItem id="fit" textValue="Zoom to fit">
-						Zoom to fit
-						<Keyboard>⇧1</Keyboard>
-					</MenuItem>
-					<MenuSeparator />
-					<MenuItem id="50">50%</MenuItem>
-					<MenuItem id="100" textValue="100%">
-						100%
-						<Keyboard>⇧0</Keyboard>
-					</MenuItem>
-					<MenuItem id="200">200%</MenuItem>
-				</Menu>
-			</MenuTrigger>
-		</Toolbar>
-	);
-}
-
-function Sending() {
-	const [sent, setSent] = useState<string[]>([]);
-	return (
-		<>
-			<Composer aria-label="Your message" placeholder="Tell me what you’re working on" submitIcon={<Icon name="arrow-up" />} onSubmit={(message) => setSent((list) => [...list, message])} className="w-full" />
-			{sent.length > 0 && <p className="font-mono text-label">Sent: {sent.join(', ')}</p>}
-		</>
-	);
-}
-
-function FindingTypefaces() {
-	const [search, setSearch] = useState('');
-	const found = typefaces.filter((typeface) => typeface.name.toLowerCase().includes(search.trim().toLowerCase()));
-	return (
-		<div className="flex w-full flex-col gap-4">
-			<SearchField label="Typeface" placeholder="Search typefaces" value={search} onChange={setSearch} />
-			{found.length > 0 ? (
-				<ul aria-label="Typefaces found" className="grid grid-cols-2 gap-x-6 gap-y-1.5">
-					{found.map((typeface) => (
-						<li key={typeface.id}>{typeface.name}</li>
-					))}
-				</ul>
-			) : (
-				<p className="text-muted">No typeface matches “{search.trim()}”</p>
-			)}
-		</div>
-	);
-}
-
-// The router keeps each click inside the story, moving the current page rather than leaving the preview
-function CurrentPage() {
-	const [route, setRoute] = useState('#website');
-	return (
-		<RouterProvider navigate={(href) => setRoute(href)}>
-			<NavigationTree aria-label="Services" selectedRoute={route} className="w-60">
-				<NavigationTreeSection id="services">
-					<NavigationTreeHeader>Services</NavigationTreeHeader>
-					{services.map((service) => (
-						<NavigationTreeItem key={service.id} id={service.id} href={`#${service.id}`} textValue={service.name}>
-							<NavigationTreeItemContent>{service.name}</NavigationTreeItemContent>
-						</NavigationTreeItem>
-					))}
-				</NavigationTreeSection>
-			</NavigationTree>
-		</RouterProvider>
-	);
-}
-
-const icons = [
-	{ id: 'favicon-16', name: 'Favicon', size: '16 × 16', preview: 'size-8', mark: 16 },
-	{ id: 'favicon-32', name: 'Favicon', size: '32 × 32', preview: 'size-12', mark: 16 },
-	{ id: 'apple-touch', name: 'Apple touch icon', size: '180 × 180', preview: 'size-24', mark: 24 },
-	{ id: 'android', name: 'Android', size: '512 × 512', preview: 'size-32', mark: 24 },
-] as const;
-
-function ChoosingFiles() {
-	const [names, setNames] = useState<string[]>([]);
-	return (
-		<>
-			<FileTrigger acceptedFileTypes={['image/svg+xml', 'image/png']} allowsMultiple onSelect={(files) => setNames([...(files ?? [])].map((file) => file.name))}>
-				<Button variant="secondary">Choose artwork</Button>
-			</FileTrigger>
-			<p className="font-mono text-label text-muted">{names.length > 0 ? names.join(', ') : 'Nothing chosen yet'}</p>
-		</>
-	);
-}
-
-// Some of Parchment’s own: linen, marigold, apricot, claret, olive and pine
-const palette = ['#fbfaf9', '#f5c03c', '#f68543', '#eea3a3', '#516426', '#0c2920'];
-
-// An artboard’s fills, as the device tool offers them: none, white, greys, cream and ink
-const fills = ['#0000', '#ffffff', '#f4f5f1', '#dfe2da', '#fbf6ef', '#1f2f31'];
-
-// One colour shared by the area and the slider, so moving the hue recolours the area
-function AreaAndHue() {
-	const [color, setColor] = useState(() => parseColor('#c6611f').toFormat('hsb'));
-	return (
-		<div className="flex w-56 flex-col gap-3">
-			<ColorArea aria-label="Colour" value={color} onChange={setColor} xChannel="saturation" yChannel="brightness" />
-			<ColorSlider value={color} onChange={setColor} channel="hue" />
-		</div>
-	);
-}
-
-// Parchment’s own, in the order of the parchment-brand board in Sketch, with the role each makes
-const brand = [
-	{ name: 'linen-99', role: 'panel' },
-	{ name: 'linen-97', role: 'ground' },
-	{ name: 'marigold-83' },
-	{ name: 'apricot-73' },
-	{ name: 'claret-79' },
-	{ name: 'claret-36' },
-	{ name: 'olive-47' },
-	{ name: 'slate-86' },
-	{ name: 'pine-26', role: 'ink' },
-];
-
-// Each hue’s light, mid and dark, in the order of Steve’s palette
-const hues = {
-	red: [87, 67, 35],
-	orange: [89, 72, 41],
-	yellow: [91, 76, 40],
-	green: [89, 68, 46],
-	teal: [88, 69, 48],
-	sky: [85, 69, 37],
-	blue: [82, 56, 29],
-	violet: [82, 54, 27],
-	pink: [87, 70, 33],
-};
-
-const greySteps = [97, 94, 90, 84, 76, 66, 56, 46, 36, 26];
-
-// What the roles take besides the five, by hue, such as the light mode’s ground, the dark mode’s layers and danger’s reds
-const derived = [
-	['white', 'black'],
-	['linen-99', 'linen-97', 'linen-30'],
-	['cream-95', 'cream-80', 'umber-30'],
-	['pine-95', 'pine-50', 'pine-35', 'pine-32', 'pine-29', 'pine-20', 'pine-16'],
-	['red-81', 'red-50'],
-];
-
-// A palette colour that copies its custom property when pressed, with its name and value in the tooltip. Square, at the
-// width of its column, as in Tailwind's palette
-function CopySwatch({ name }: { name: string }) {
-	const hex = hexOf(name);
-	const [isCopied, setCopied] = useState(false);
-	return (
-		<TooltipTrigger delay={300} shouldCloseOnPress={false} onOpenChange={(isOpen) => !isOpen && setCopied(false)}>
-			<AriaButton
-				aria-label={`${name}, ${hex}, copy --color-${name}`}
-				onPress={() => void navigator.clipboard.writeText(`--color-${name}`).then(() => setCopied(true))}
-				className="block w-full cursor-default rounded-md outline-offset-2 outline-ink focus-visible:outline-2"
-			>
-				<ColorSwatch color={hex} size="fill" className="aspect-square" />
-			</AriaButton>
-			<Tooltip>
-				<span className="font-mono">{isCopied ? 'Copied' : `${name} ${hex}`}</span>
-			</Tooltip>
-		</TooltipTrigger>
-	);
-}
-
-// A row of swatches under a name, in a grid shared with the rows above and below, so the columns line up
-function PaletteRow({ label, names }: { label: string; names: string[] }) {
-	return (
-		<div className="col-span-full grid grid-cols-subgrid items-center">
-			<p className="pr-1.5 text-label font-medium">{label}</p>
-			{names.map((name) => (
-				<CopySwatch key={name} name={name} />
-			))}
-		</div>
-	);
-}
-
-// The hues across and light, mid and dark down, as each hue's steps are its own
-function Hues() {
-	const entries = Object.entries(hues);
-	return (
-		<div className="grid w-full grid-cols-[auto_repeat(9,minmax(0,1fr))] gap-x-1.5 gap-y-1.5">
-			<div className="col-span-full grid grid-cols-subgrid text-center text-label font-medium text-muted">
-				<span />
-				{entries.map(([hue]) => (
-					<span key={hue} className="truncate">
-						{hue}
-					</span>
-				))}
-			</div>
-			{(['Light', 'Mid', 'Dark'] as const).map((label, index) => (
-				<PaletteRow key={label} label={label} names={entries.map(([hue, steps]) => `${hue}-${steps[index]}`)} />
-			))}
-		</div>
-	);
-}
-
-// The steps across, over one row of swatches
-function Greys({ name }: { name: string }) {
-	return (
-		<div className="grid w-full grid-cols-[auto_repeat(10,minmax(0,1fr))] gap-x-1.5 gap-y-1.5">
-			<div className="col-span-full grid grid-cols-subgrid text-center text-label font-medium text-muted">
-				<span />
-				{greySteps.map((step) => (
-					<span key={step}>{step}</span>
-				))}
-			</div>
-			<PaletteRow label={name} names={greySteps.map((step) => `${name}-${step}`)} />
-		</div>
-	);
-}
-
-// A swatch with its name under it, split at the step so a long hue such as marigold still fits its column
-function NamedSwatch({ name, role }: { name: string; role?: string }) {
-	const [hue, step] = name.split('-');
-	return (
-		<div className="flex min-w-0 flex-col gap-1.5 text-center text-label">
-			<CopySwatch name={name} />
-			<p className="flex min-w-0 flex-col">
-				<span className="truncate">{hue}</span>
-				{step && <span className="text-muted">{step}</span>}
-				{role && <span className="text-muted">{role}</span>}
-			</p>
-		</div>
-	);
-}
-
-// Parchment's own in a row, with the role each makes
-function Brand() {
-	return (
-		<div className="grid w-full grid-cols-[repeat(9,minmax(0,1fr))] gap-x-1.5">
-			{brand.map(({ name, role }) => (
-				<NamedSwatch key={name} name={name} role={role} />
-			))}
-		</div>
-	);
-}
-
-// A row for each set the roles take, in columns shared across the rows
-function Derived() {
-	return (
-		<div className="grid w-full grid-cols-[repeat(10,minmax(0,1fr))] gap-x-1.5 gap-y-4">
-			{derived.map((names) => (
-				<div key={names[0]} className="col-span-full grid grid-cols-subgrid">
-					{names.map((name) => (
-						<NamedSwatch key={name} name={name} />
-					))}
-				</div>
-			))}
-		</div>
-	);
-}
+/** A group's place on the components page, as #actions */
+export const categoryId = (name: string) => name.toLowerCase().replace(/\s+/g, '-');
 
 const groups: Group[] = [
 	{
@@ -457,14 +123,11 @@ const groups: Group[] = [
 					'The palette, named by hue and lightness, so the further apart two numbers, the stronger the contrast. Components use roles made from Parchment’s own, and the hues and greys are there for designs to draw on. On the layer each grey is for, 56 and darker pass 4.5:1 for text, and 66 and darker 3:1 for a control’s edge',
 				usage: 'var(--color-teal-48)',
 				stories: [
-					{
-						name: 'Parchment’s own',
-						render: Brand,
-					},
-					{ name: 'Nine hues, each light, mid and dark', render: Hues },
-					{ name: 'Sand, for the cream ground', render: () => <Greys name="sand" />, ground: 'scheme-light bg-ground text-ink' },
-					{ name: 'Grey, for white', render: () => <Greys name="grey" />, ground: 'scheme-light bg-white text-ink outline-1 -outline-offset-1 outline-bleed/8 [--bleed:var(--panel-bleed)]' },
-					{ name: 'Worked out for the roles', render: Derived },
+					{ name: 'Parchment’s own', render: modules.colour('Brand') },
+					{ name: 'Nine hues, each light, mid and dark', render: modules.colour('Hues') },
+					{ name: 'Sand, for the cream ground', render: modules.colour('Greys', { name: 'sand' }), ground: 'scheme-light bg-ground text-ink' },
+					{ name: 'Grey, for white', render: modules.colour('Greys', { name: 'grey' }), ground: 'scheme-light bg-white text-ink outline-1 -outline-offset-1 outline-bleed/8 [--bleed:var(--panel-bleed)]' },
+					{ name: 'Worked out for the roles', render: modules.colour('Derived') },
 				],
 			},
 			{
@@ -473,8 +136,8 @@ const groups: Group[] = [
 				description: 'Text that changes with an effect. Ray crosses it as a band of light split into colours, wiping what it said for what it says now, and loops while something is being worked on. With reduced motion, the text just changes',
 				exports: ['TextEffect'],
 				stories: [
-					{ name: 'Build one', render: TextEffectPlayground },
-					{ name: 'While it thinks', render: Thinking },
+					{ name: 'Build one', render: modules.textEffect('TextEffectPlayground') },
+					{ name: 'While it thinks', render: modules.textEffect('Thinking') },
 				],
 			},
 			{
@@ -483,12 +146,12 @@ const groups: Group[] = [
 				description: 'Two families and four sizes. Elza Round for everything, in normal and medium with bold titles, and Auger Mono for code. Controls sit on a 20px line, and on a touch screen their text grows to 16px so a field doesn’t zoom',
 				usage: 'text-body font-medium',
 				stories: [
-					{ name: 'The sizes, largest first', render: Scale },
-					{ name: 'Two families', render: Families },
-					{ name: 'Weights, as Elza Round is variable', render: Weights },
-					{ name: 'Figures that line up', render: Figures },
-					{ name: 'Together', render: Together, box: 'justify-center' },
-					{ name: 'A post, at length', render: Article, box: 'justify-center' },
+					{ name: 'The sizes, largest first', render: modules.typography('Scale') },
+					{ name: 'Two families', render: modules.typography('Families') },
+					{ name: 'Weights, as Elza Round is variable', render: modules.typography('Weights') },
+					{ name: 'Figures that line up', render: modules.typography('Figures') },
+					{ name: 'Together', render: modules.typography('Together'), box: 'justify-center' },
+					{ name: 'A post, at length', render: modules.typography('Article'), box: 'justify-center' },
 				],
 			},
 		],
@@ -503,7 +166,7 @@ const groups: Group[] = [
 				summary: 'Any action, in marigold, white or slate, outline or ghost, with or without an icon',
 				exports: ['Button'],
 				stories: [
-					{ name: 'Build one', render: ButtonPlayground },
+					{ name: 'Build one', render: modules.button('ButtonPlayground') },
 				],
 			},
 			{
@@ -512,7 +175,7 @@ const groups: Group[] = [
 				description: 'Suggestions to tap',
 				exports: ['Chip', 'ChipGroup'],
 				stories: [
-					{ name: 'Build one', render: ChipPlayground },
+					{ name: 'Build one', render: modules.chip('ChipPlayground') },
 				],
 			},
 			{
@@ -521,8 +184,8 @@ const groups: Group[] = [
 				description: 'Controls in a row, such as an editor’s tools. It’s one Tab stop, with the arrow keys between its controls, and a Separator stands upright in it',
 				exports: ['Toolbar', 'Separator'],
 				stories: [
-					{ name: 'Build one', render: ToolbarPlayground },
-					{ name: 'Tools, history and zoom', render: () => <Editing /> },
+					{ name: 'Build one', render: modules.toolbar('ToolbarPlayground') },
+					{ name: 'Tools, history and zoom', render: modules.toolbar('Editing') },
 				],
 			},
 			{
@@ -531,7 +194,7 @@ const groups: Group[] = [
 				description: 'A keyboard shortcut, in a sentence, a tooltip or at the end of a menu item',
 				exports: ['Keyboard'],
 				stories: [
-					{ name: 'Build one', render: KeyboardPlayground },
+					{ name: 'Build one', render: modules.keyboard('KeyboardPlayground') },
 				],
 			},
 			{
@@ -540,7 +203,7 @@ const groups: Group[] = [
 				description: 'A block of code, highlighted by Shiki in Loupe’s theme, with a title and Copy. Its colours are tokens, so a site can restyle it, and iamsteve’s and mcknny’s come with it',
 				exports: ['Code'],
 				stories: [
-					{ name: 'Build one', render: CodePlayground },
+					{ name: 'Build one', render: modules.code('CodePlayground') },
 				],
 			},
 			{
@@ -549,8 +212,8 @@ const groups: Group[] = [
 				description: 'Writing at length as plain HTML, such as a post from Markdown or a CMS, set in Loupe’s type with no classes inside. Every line height and space in it is a multiple of 4px, so each block starts and ends on Loupe’s grid. A site without React, such as one in Astro, puts the prose class from tokens.css on what holds it',
 				exports: ['Prose'],
 				stories: [
-					{ name: 'Every element of prose', render: () => <Writing />, box: 'justify-center' },
-					{ name: 'On the 4px grid', render: () => <Writing showRhythm />, box: 'justify-center' },
+					{ name: 'Every element of prose', render: modules.typography('Writing'), box: 'justify-center' },
+					{ name: 'On the 4px grid', render: modules.typography('Writing', { showRhythm: true }), box: 'justify-center' },
 				],
 			},
 			{
@@ -560,9 +223,9 @@ const groups: Group[] = [
 				summary: 'Someone else’s words, as a pull quote or a testimonial',
 				exports: ['Quote'],
 				stories: [
-					{ name: 'Build one', render: QuotePlayground },
-					{ name: 'A pull quote in prose', render: QuoteInProse, box: 'justify-center' },
-					{ name: 'Testimonials side by side', render: Testimonials, box: 'items-start' },
+					{ name: 'Build one', render: modules.quote('QuotePlayground') },
+					{ name: 'A pull quote in prose', render: modules.quote('QuoteInProse'), box: 'justify-center' },
+					{ name: 'Testimonials side by side', render: modules.quote('Testimonials'), box: 'items-start' },
 				],
 			},
 			{
@@ -572,8 +235,8 @@ const groups: Group[] = [
 				summary: 'The writer’s signpost or afterthought beside the main text',
 				exports: ['Aside'],
 				stories: [
-					{ name: 'Build one', render: AsidePlayground },
-					{ name: 'A signpost and an afterthought in a post', render: AsidesInProse, box: 'justify-center' },
+					{ name: 'Build one', render: modules.aside('AsidePlayground') },
+					{ name: 'A signpost and an afterthought in a post', render: modules.aside('AsidesInProse'), box: 'justify-center' },
 				],
 			},
 		],
@@ -591,9 +254,9 @@ const groups: Group[] = [
 				),
 				exports: ['TextField'],
 				stories: [
-					{ name: 'Build one', render: TextFieldPlayground },
-					{ name: 'In a row', render: FieldsInARow },
-					{ name: 'With an icon', render: FieldsWithIcons },
+					{ name: 'Build one', render: modules.textField('TextFieldPlayground') },
+					{ name: 'In a row', render: modules.textField('FieldsInARow') },
+					{ name: 'With an icon', render: modules.textField('FieldsWithIcons') },
 				],
 			},
 			{
@@ -602,7 +265,7 @@ const groups: Group[] = [
 				description: 'A number, typed or stepped with the arrow keys and its buttons',
 				exports: ['NumberField'],
 				stories: [
-					{ name: 'Build one', render: NumberFieldPlayground },
+					{ name: 'Build one', render: modules.numberField('NumberFieldPlayground') },
 				],
 			},
 			{
@@ -611,8 +274,8 @@ const groups: Group[] = [
 				description: 'Searching, with a button that clears what’s typed. Escape clears it too',
 				exports: ['SearchField'],
 				stories: [
-					{ name: 'Build one', render: SearchFieldPlayground },
-					{ name: 'Filtering a list', render: FindingTypefaces },
+					{ name: 'Build one', render: modules.searchField('SearchFieldPlayground') },
+					{ name: 'Filtering a list', render: modules.searchField('FindingTypefaces') },
 				],
 			},
 			{
@@ -621,7 +284,7 @@ const groups: Group[] = [
 				description: 'A number between two limits, dragged or moved with the arrow keys. Two values make a range',
 				exports: ['Slider'],
 				stories: [
-					{ name: 'Build one', render: SliderPlayground },
+					{ name: 'Build one', render: modules.slider('SliderPlayground') },
 				],
 			},
 			{
@@ -630,8 +293,8 @@ const groups: Group[] = [
 				description: 'A message field with its send button',
 				exports: ['Composer'],
 				stories: [
-					{ name: 'Build one', render: ComposerPlayground },
-					{ name: 'Sending', render: Sending },
+					{ name: 'Build one', render: modules.composer('ComposerPlayground') },
+					{ name: 'Sending', render: modules.composer('Sending') },
 				],
 			},
 			{
@@ -639,7 +302,7 @@ const groups: Group[] = [
 				name: 'Message',
 				description: 'One message in a conversation. A person’s sits in a tinted bubble at the end of the row, and a reply is plain text across it. In a MessageList, a screen reader reads each out as it arrives',
 				exports: ['Message', 'MessageList'],
-				stories: [{ name: 'Build one', render: MessagePlayground }],
+				stories: [{ name: 'Build one', render: modules.message('MessagePlayground') }],
 			},
 			{
 				id: 'activity',
@@ -647,8 +310,8 @@ const groups: Group[] = [
 				description: 'One thing an assistant did on the way to a reply, such as a tool it called, as a line. A pen writes beside it while it’s under way, then a tick, or a cross when it failed or was stopped',
 				exports: ['Activity'],
 				stories: [
-					{ name: 'Build one', render: ActivityPlayground },
-					{ name: 'Steps', render: Steps },
+					{ name: 'Build one', render: modules.activity('ActivityPlayground') },
+					{ name: 'Steps', render: modules.activity('Steps') },
 				],
 			},
 			{
@@ -657,8 +320,8 @@ const groups: Group[] = [
 				description: 'A run of Activity lines, all in view while they’re under way, that fold into one line saying what came of them once they’re done',
 				exports: ['ActivityGroup'],
 				stories: [
-					{ name: 'Build one', render: ActivityGroupPlayground },
-					{ name: 'Folding', render: Folding },
+					{ name: 'Build one', render: modules.activityGroup('ActivityGroupPlayground') },
+					{ name: 'Folding', render: modules.activityGroup('Folding') },
 				],
 			},
 			{
@@ -666,7 +329,7 @@ const groups: Group[] = [
 				name: 'Reasoning',
 				description: 'What a model thought before it answered, shut under a small heading that opens it, and quieter than the reply',
 				exports: ['Reasoning'],
-				stories: [{ name: 'Build one', render: ReasoningPlayground }],
+				stories: [{ name: 'Build one', render: modules.reasoning('ReasoningPlayground') }],
 			},
 			{
 				id: 'approval',
@@ -674,9 +337,9 @@ const groups: Group[] = [
 				description: 'A question an assistant asks before it does something that can’t be taken back, with a button for yes and one for no. Once answered it’s a line saying how it ended',
 				exports: ['Approval'],
 				stories: [
-					{ name: 'Build one', render: ApprovalPlayground },
-					{ name: 'Answering', render: Answering },
-					{ name: 'With details', render: WithDetails },
+					{ name: 'Build one', render: modules.approval('ApprovalPlayground') },
+					{ name: 'Answering', render: modules.approval('Answering') },
+					{ name: 'With details', render: modules.approval('WithDetails') },
 				],
 			},
 			{
@@ -684,14 +347,14 @@ const groups: Group[] = [
 				name: 'Sources',
 				description: 'The pages and sites a reply drew on, as a row of small links under it, so a reader can check them. It shows as many as fit on one line, and a chip shows the rest',
 				exports: ['Sources', 'Source'],
-				stories: [{ name: 'Build one', render: SourcesPlayground }],
+				stories: [{ name: 'Build one', render: modules.sources('SourcesPlayground') }],
 			},
 			{
 				id: 'suggestions',
 				name: 'Suggestions',
 				description: 'Questions to press: raised starters for what to ask first, or plain follow-ups after a reply. Each fades in after the last, and a ray crosses a question as it changes',
 				exports: ['Suggestions', 'Suggestion'],
-				stories: [{ name: 'Build one', render: SuggestionsPlayground }],
+				stories: [{ name: 'Build one', render: modules.suggestions('SuggestionsPlayground') }],
 			},
 		],
 	},
@@ -704,7 +367,7 @@ const groups: Group[] = [
 				description: 'Ticking any number of options',
 				exports: ['Checkbox', 'CheckboxGroup'],
 				stories: [
-					{ name: 'Build one', render: CheckboxPlayground },
+					{ name: 'Build one', render: modules.checkbox('CheckboxPlayground') },
 				],
 			},
 			{
@@ -713,7 +376,7 @@ const groups: Group[] = [
 				description: 'Choosing one option',
 				exports: ['RadioGroup', 'Radio'],
 				stories: [
-					{ name: 'Build one', render: RadioGroupPlayground },
+					{ name: 'Build one', render: modules.radioGroup('RadioGroupPlayground') },
 				],
 			},
 			{
@@ -723,17 +386,9 @@ const groups: Group[] = [
 				summary: 'A setting that takes effect straight away',
 				exports: ['Switch', 'SwitchGroup'],
 				stories: [
-					{ name: 'Build one', render: SwitchPlayground },
-					{ name: 'A group of settings', render: Notifications },
-					{
-						name: 'With on/off labels',
-						render: () => (
-							<div data-on-off-labels className="flex flex-col">
-								<Switch defaultSelected>On</Switch>
-								<Switch>Off</Switch>
-							</div>
-						),
-					},
+					{ name: 'Build one', render: modules.switch('SwitchPlayground') },
+					{ name: 'A group of settings', render: modules.switch('Notifications') },
+					{ name: 'With on/off labels', render: modules.switch('WithOnOffLabels') },
 				],
 			},
 			{
@@ -742,7 +397,7 @@ const groups: Group[] = [
 				description: 'A few options side by side, as a segmented control. A fill slides to the one you choose',
 				exports: ['ToggleButtonGroup', 'ToggleButton'],
 				stories: [
-					{ name: 'Build one', render: ToggleButtonGroupPlayground },
+					{ name: 'Build one', render: modules.toggleButtonGroup('ToggleButtonGroupPlayground') },
 				],
 			},
 		],
@@ -756,7 +411,7 @@ const groups: Group[] = [
 				description: 'Choosing one option from a list that opens',
 				exports: ['Select', 'ListBoxItem', 'ListBoxSection'],
 				stories: [
-					{ name: 'Build one', render: SelectPlayground },
+					{ name: 'Build one', render: modules.select('SelectPlayground') },
 				],
 			},
 			{
@@ -765,7 +420,7 @@ const groups: Group[] = [
 				description: 'Typing to filter a list of options',
 				exports: ['ComboBox', 'ListBoxItem'],
 				stories: [
-					{ name: 'Build one', render: ComboBoxPlayground },
+					{ name: 'Build one', render: modules.comboBox('ComboBoxPlayground') },
 				],
 			},
 			{
@@ -774,7 +429,7 @@ const groups: Group[] = [
 				description: 'A date or time typed a part at a time, in the order the reader’s locale writes it',
 				exports: ['DateField', 'TimeField'],
 				stories: [
-					{ name: 'Build one', render: DateFieldPlayground },
+					{ name: 'Build one', render: modules.dateField('DateFieldPlayground') },
 				],
 			},
 			{
@@ -784,7 +439,7 @@ const groups: Group[] = [
 				summary: 'A date or a range, typed or picked from a calendar below the field',
 				exports: ['DatePicker', 'DateRangePicker'],
 				stories: [
-					{ name: 'Build one', render: DatePickerPlayground },
+					{ name: 'Build one', render: modules.datePicker('DatePickerPlayground') },
 				],
 			},
 			{
@@ -793,7 +448,7 @@ const groups: Group[] = [
 				description: 'A month of days to pick a date or a range from, on its own or in a date picker',
 				exports: ['Calendar', 'RangeCalendar'],
 				stories: [
-					{ name: 'Build one', render: CalendarPlayground },
+					{ name: 'Build one', render: modules.calendar('CalendarPlayground') },
 				],
 			},
 		],
@@ -808,7 +463,7 @@ const groups: Group[] = [
 				summary: 'A colour as a swatch and its hex, opening an area, a hue slider and a field',
 				exports: ['ColorPicker'],
 				stories: [
-					{ name: 'Build one', render: ColorPickerPlayground },
+					{ name: 'Build one', render: modules.colorPicker('ColorPickerPlayground') },
 				],
 			},
 			{
@@ -817,21 +472,9 @@ const groups: Group[] = [
 				description: 'A colour picked from a few set ones',
 				exports: ['ColorSwatchPicker', 'ColorSwatchPickerItem', 'ColorSwatch'],
 				stories: [
-					{ name: 'Build one', render: ColorSwatchPickerPlayground },
-					{
-						name: 'With none',
-						render: () => (
-							<ColorSwatchPicker aria-label="Fill" defaultValue="#0000">
-								{fills.map((color) => (
-									<ColorSwatchPickerItem key={color} color={color} />
-								))}
-							</ColorSwatchPicker>
-						),
-					},
-					{
-						name: 'A swatch on its own',
-						render: () => palette.map((color) => <ColorSwatch key={color} color={color} />),
-					},
+					{ name: 'Build one', render: modules.colorSwatchPicker('ColorSwatchPickerPlayground') },
+					{ name: 'With none', render: modules.colorSwatchPicker('WithNone') },
+					{ name: 'A swatch on its own', render: modules.colorSwatchPicker('SwatchesOnTheirOwn') },
 				],
 			},
 			{
@@ -840,7 +483,7 @@ const groups: Group[] = [
 				description: 'Two channels of a colour at once, such as saturation across and brightness up',
 				exports: ['ColorArea'],
 				stories: [
-					{ name: 'Build one', render: ColorAreaPlayground },{ name: 'With a hue slider', render: AreaAndHue }],
+					{ name: 'Build one', render: modules.colorArea('ColorAreaPlayground') },{ name: 'With a hue slider', render: modules.colorArea('AreaAndHue') }],
 			},
 			{
 				id: 'color-slider',
@@ -848,7 +491,7 @@ const groups: Group[] = [
 				description: 'One channel of a colour along a track, such as its hue or opacity',
 				exports: ['ColorSlider'],
 				stories: [
-					{ name: 'Build one', render: ColorSliderPlayground },
+					{ name: 'Build one', render: modules.colorSlider('ColorSliderPlayground') },
 				],
 			},
 			{
@@ -857,9 +500,9 @@ const groups: Group[] = [
 				description: 'A colour pasted or typed in any CSS format, with its opacity beside it',
 				exports: ['ColorField', 'parseAnyColor'],
 				stories: [
-					{ name: 'Build one', render: ColorFieldPlayground },
-					{ name: 'Paste any colour', render: () => <ColorField label="Fill" description="Paste oklch(), rgb(), a name or hex" defaultValue="oklch(0.6 0.16 45 / 0.8)" className="w-64" /> },
-					{ name: 'Without opacity', render: () => <ColorField label="Theme colour" description="Browsers tint their toolbar with it" defaultValue="#0c2920" hasOpacity={false} className="w-56" /> },
+					{ name: 'Build one', render: modules.colorField('ColorFieldPlayground') },
+					{ name: 'Paste any colour', render: modules.colorField('PasteAnyColour') },
+					{ name: 'Without opacity', render: modules.colorField('WithoutOpacity') },
 				],
 			},
 		],
@@ -873,22 +516,8 @@ const groups: Group[] = [
 				description: 'Items to choose or act on, as rows or as tiles, which can hold buttons of their own',
 				exports: ['GridList', 'GridListItem', 'GridListSection', 'GridListHeader'],
 				stories: [
-					{ name: 'Build one', render: GridListPlayground },
-					{
-						name: 'Mixed sizes, in a row that wraps',
-						render: () => (
-							<GridList aria-label="Icons" layout="wrap" items={icons} selectionMode="single" disallowEmptySelection defaultSelectedKeys={['apple-touch']} className="w-full">
-								{(icon) => (
-									<GridListItem textValue={`${icon.name}, ${icon.size}`}>
-										<span aria-hidden="true" className={`flex items-center justify-center bg-paper ${icon.preview}`}>
-											<ParchmentLogo size={icon.mark} />
-										</span>
-										<span className="font-mono text-label text-muted">{icon.size}</span>
-									</GridListItem>
-								)}
-							</GridList>
-						),
-					},
+					{ name: 'Build one', render: modules.gridList('GridListPlayground') },
+					{ name: 'Mixed sizes, in a row that wraps', render: modules.gridList('MixedSizes') },
 				],
 			},
 			{
@@ -898,7 +527,7 @@ const groups: Group[] = [
 				summary: 'Things to read, one under another, with an icon or a value at the end',
 				exports: ['List', 'ListItem'],
 				stories: [
-					{ name: 'Build one', render: ListPlayground },
+					{ name: 'Build one', render: modules.list('ListPlayground') },
 				],
 			},
 			{
@@ -908,10 +537,10 @@ const groups: Group[] = [
 				summary: 'A panel for one thing among others like it, with its buttons at the foot',
 				exports: ['Card'],
 				stories: [
-					{ name: 'Build one', render: LoupeCardPlayground },
-					{ name: 'Plans side by side', render: PricingCards },
-					{ name: 'Stats in a row', render: StatCards },
-					{ name: 'Tune a stat', render: StatPlayground },
+					{ name: 'Build one', render: modules.card('CardPlayground') },
+					{ name: 'Plans side by side', render: modules.card('PricingCards') },
+					{ name: 'Stats in a row', render: modules.card('StatCards') },
+					{ name: 'Tune a stat', render: modules.card('StatPlayground') },
 				],
 			},
 			{
@@ -921,9 +550,9 @@ const groups: Group[] = [
 				summary: 'Rows of records under sortable columns, to choose, open or act on',
 				exports: ['Table', 'TableHeader', 'Column', 'TableBody', 'Row', 'Cell', 'RowActions', 'TableLoadMoreItem'],
 				stories: [
-					{ name: 'Build one', render: TablePlayground },
-					{ name: 'Empty', render: EmptyTable },
-					{ name: 'Loading more as it scrolls', render: LoadingMoreTable },
+					{ name: 'Build one', render: modules.table('TablePlayground') },
+					{ name: 'Empty', render: modules.table('EmptyTable') },
+					{ name: 'Loading more as it scrolls', render: modules.table('LoadingMoreTable') },
 				],
 			},
 			{
@@ -933,47 +562,10 @@ const groups: Group[] = [
 				summary: 'A colour as a square, from any CSS colour or token',
 				exports: ['Swatch'],
 				stories: [
-					{
-						name: 'Four sizes',
-						render: () => (
-							<div className="flex items-end gap-4">
-								{(['small', 'field', 'medium', 'large'] as const).map((size) => (
-									<Swatch key={size} color="var(--color-primary)" size={size} label={`Marigold, ${size}`} />
-								))}
-							</div>
-						),
-					},
-					{
-						name: 'From tokens, following the theme',
-						render: () => (
-							<ul className="flex flex-col gap-2 text-control">
-								{['primary', 'quiet', 'ink', 'muted', 'paper', 'danger'].map((name) => (
-									<li key={name} className="flex items-center gap-2">
-										<Swatch color={`var(--color-${name})`} size="medium" />
-										<code className="font-mono text-label">--color-{name}</code>
-									</li>
-								))}
-							</ul>
-						),
-					},
-					{
-						name: 'In a line of text, and see-through',
-						render: () => (
-							<p className="max-w-[36ch] text-pretty">
-								Buttons lead with marigold <Swatch color="var(--color-primary)" size="small" /> and a selection tints with olive at 24%{' '}
-								<Swatch color="color-mix(in oklab, var(--color-olive-91) 24%, transparent)" size="small" />, over the checkerboard.
-							</p>
-						),
-					},
-					{
-						name: 'Empty, before there’s a colour',
-						render: () => (
-							<div className="flex items-center gap-4">
-								<Swatch size="field" label="No colour yet" />
-								<Swatch color="var(--color-primary)" size="field" label="Marigold" />
-							</div>
-						),
-					},
+					{ name: 'Four sizes', render: modules.swatch('FourSizes') },
+					{ name: 'From tokens, following the theme', render: modules.swatch('FromTokens') },
+					{ name: 'In a line of text, and see-through', render: modules.swatch('InText') },
+					{ name: 'Empty, before there’s a colour', render: modules.swatch('Empty') },
 				],
 			},
 			{
@@ -982,7 +574,7 @@ const groups: Group[] = [
 				description: 'Short labels to choose from or remove, such as sizes or filters',
 				exports: ['TagGroup', 'Tag'],
 				stories: [
-					{ name: 'Build one', render: TagGroupPlayground },
+					{ name: 'Build one', render: modules.tagGroup('TagGroupPlayground') },
 				],
 			},
 			{
@@ -992,8 +584,8 @@ const groups: Group[] = [
 				summary: 'A person, organisation or project, as a photo or their initials',
 				exports: ['Avatar', 'AvatarGroup'],
 				stories: [
-					{ name: 'Build one', render: AvatarPlayground },
-					{ name: 'Beside text, on a 20px line', render: AvatarsInText },
+					{ name: 'Build one', render: modules.avatar('AvatarPlayground') },
+					{ name: 'Beside text, on a 20px line', render: modules.avatar('AvatarsInText') },
 				],
 			},
 			{
@@ -1002,7 +594,7 @@ const groups: Group[] = [
 				description: 'Where there’s nothing to show yet: what will be here, and the first step to fill it. Its title isn’t a heading, so it sits in a list or under a page’s own',
 				exports: ['EmptyState'],
 				stories: [
-					{ name: 'Build one', render: EmptyStatePlayground },
+					{ name: 'Build one', render: modules.emptyState('EmptyStatePlayground') },
 				],
 			},
 		],
@@ -1016,8 +608,8 @@ const groups: Group[] = [
 				description: 'Somewhere to drop files, or paste them, with a file trigger to choose them instead',
 				exports: ['DropZone', 'FileTrigger', 'FileList', 'FileListItem', 'isFileDropItem'],
 				stories: [
-					{ name: 'Build one', render: DropZonePlayground },
-					{ name: 'Each state of a file', render: FileStates },
+					{ name: 'Build one', render: modules.dropZone('DropZonePlayground') },
+					{ name: 'Each state of a file', render: modules.dropZone('FileStates') },
 				],
 			},
 			{
@@ -1026,7 +618,7 @@ const groups: Group[] = [
 				description: 'Opens the file picker from the button inside it',
 				exports: ['FileTrigger'],
 				stories: [
-					{ name: 'Build one', render: FileTriggerPlayground },{ name: 'Choosing artwork', render: ChoosingFiles }],
+					{ name: 'Build one', render: modules.fileTrigger('FileTriggerPlayground') },{ name: 'Choosing artwork', render: modules.fileTrigger('ChoosingFiles') }],
 			},
 		],
 	},
@@ -1040,9 +632,9 @@ const groups: Group[] = [
 				summary: 'Something to know, as a tinted alert or a quieter notice',
 				exports: ['Alert'],
 				stories: [
-					{ name: 'Build one', render: AlertPlayground },
-					{ name: 'Every tone', render: EveryTone },
-					{ name: 'Long text, actions and a dismiss button', render: NoticeInForm },
+					{ name: 'Build one', render: modules.alert('AlertPlayground') },
+					{ name: 'Every tone', render: modules.alert('EveryTone') },
+					{ name: 'Long text, actions and a dismiss button', render: modules.alert('NoticeInForm') },
 				],
 			},
 			{
@@ -1051,9 +643,9 @@ const groups: Group[] = [
 				description: 'How far along something is, as a bar or a ring, or a spinner when there’s no telling. A meter shows a quantity within limits the same way',
 				exports: ['ProgressBar', 'ProgressCircle', 'Meter'],
 				stories: [
-					{ name: 'Build one', render: ProgressBarPlayground },
-					{ name: 'A button while it saves', render: Saving },
-					{ name: 'A meter', render: () => <Meter label="Storage" value={7.2} maxValue={10} valueLabel="7.2 of 10 GB" className="w-full max-w-md" /> },
+					{ name: 'Build one', render: modules.progressBar('ProgressBarPlayground') },
+					{ name: 'A button while it saves', render: modules.progressBar('Saving') },
+					{ name: 'A meter', render: modules.progressBar('StorageMeter') },
 				],
 			},
 			{
@@ -1062,8 +654,8 @@ const groups: Group[] = [
 				description: 'A pen writing loops, for while something’s on its way, such as an answer. Its colour is the text’s',
 				exports: ['Scribble'],
 				stories: [
-					{ name: 'Waiting for an answer', render: WaitingForAnAnswer },
-					{ name: 'On its own', render: OnItsOwn },
+					{ name: 'Waiting for an answer', render: modules.scribble('WaitingForAnAnswer') },
+					{ name: 'On its own', render: modules.scribble('OnItsOwn') },
 				],
 			},
 			{
@@ -1073,7 +665,7 @@ const groups: Group[] = [
 				summary: 'Where something is up to, as a coloured dot and a label',
 				exports: ['Status'],
 				stories: [
-					{ name: 'Build one', render: StatusPlayground },
+					{ name: 'Build one', render: modules.status('StatusPlayground') },
 				],
 			},
 		],
@@ -1087,7 +679,7 @@ const groups: Group[] = [
 				description: 'A dialog over the page',
 				exports: ['DialogTrigger', 'Modal', 'Dialog', 'DialogHeading', 'DialogActions', 'DialogClose'],
 				stories: [
-					{ name: 'Build one', render: DialogPlayground },
+					{ name: 'Build one', render: modules.dialog('DialogPlayground') },
 				],
 			},
 			{
@@ -1096,7 +688,7 @@ const groups: Group[] = [
 				description: 'A panel that slides in from an edge of the screen, and swipes back out',
 				exports: ['DrawerTrigger', 'Drawer'],
 				stories: [
-					{ name: 'Build one', render: DrawerPlayground },
+					{ name: 'Build one', render: modules.drawer('DrawerPlayground') },
 				],
 			},
 			{
@@ -1105,7 +697,7 @@ const groups: Group[] = [
 				description: 'A dialog beside what opened it',
 				exports: ['DialogTrigger', 'Popover', 'Dialog', 'DialogHeading'],
 				stories: [
-					{ name: 'Build one', render: PopoverPlayground },
+					{ name: 'Build one', render: modules.popover('PopoverPlayground') },
 				],
 			},
 			{
@@ -1114,7 +706,7 @@ const groups: Group[] = [
 				description: 'Actions in a list that opens',
 				exports: ['MenuTrigger', 'Menu', 'MenuItem', 'MenuSection', 'MenuSeparator'],
 				stories: [
-					{ name: 'Build one', render: MenuPlayground },
+					{ name: 'Build one', render: modules.menu('MenuPlayground') },
 				],
 			},
 			{
@@ -1124,30 +716,7 @@ const groups: Group[] = [
 				summary: 'A popover on hover, focus or a long press, for a closer look at a link',
 				exports: ['PreviewTrigger'],
 				stories: [
-					{
-						name: 'On a link',
-						render: () => (
-							<p>
-								Say hello to{' '}
-								<PreviewTrigger>
-									<Link href="#/ui/avatar">Doris</Link>
-									<Popover placement="bottom start" className="flex w-64 flex-col gap-3 p-4">
-										<div className="flex items-center gap-3">
-											<Avatar name="Doris" src={photo} size={48} />
-											<div className="flex flex-col">
-												<span className="font-medium">Doris</span>
-												<span className="text-label text-muted">Head of naps, Rothbury</span>
-											</div>
-										</div>
-										<Button variant="secondary" size="small">
-											Follow
-										</Button>
-									</Popover>
-								</PreviewTrigger>
-								, the studio dog.
-							</p>
-						),
-					},
+					{ name: 'On a link', render: modules.previewTrigger('OnALink') },
 				],
 			},
 			{
@@ -1156,7 +725,7 @@ const groups: Group[] = [
 				description: 'A short label for a control, on hover and keyboard focus',
 				exports: ['TooltipTrigger', 'Tooltip'],
 				stories: [
-					{ name: 'Build one', render: TooltipPlayground },
+					{ name: 'Build one', render: modules.tooltip('TooltipPlayground') },
 				],
 			},
 			{
@@ -1166,7 +735,7 @@ const groups: Group[] = [
 				summary: 'A short message at the bottom of the screen that closes itself',
 				exports: ['ToastQueue', 'ToastRegion', 'Toast'],
 				stories: [
-					{ name: 'Build one', render: ToastPlayground },
+					{ name: 'Build one', render: modules.toast('ToastPlayground') },
 				],
 			},
 		],
@@ -1181,7 +750,7 @@ const groups: Group[] = [
 				summary: 'A page’s navigation, a sidebar on wide screens and a drawer on phones',
 				exports: ['Navigation'],
 				stories: [
-					{ name: 'Build one', render: NavigationPlayground },],
+					{ name: 'Build one', render: modules.navigation('NavigationPlayground') },],
 			},
 			{
 				id: 'breadcrumbs',
@@ -1189,7 +758,7 @@ const groups: Group[] = [
 				description: 'Where a page sits in a site, as a trail of links up to it. When the trail won’t fit, the crumbs in the middle fold into an ellipsis that opens a menu of them. The bar above this page is one',
 				exports: ['Breadcrumbs', 'Breadcrumb'],
 				stories: [
-					{ name: 'Build one', render: BreadcrumbsPlayground },
+					{ name: 'Build one', render: modules.breadcrumbs('BreadcrumbsPlayground') },
 				],
 			},
 			{
@@ -1198,8 +767,8 @@ const groups: Group[] = [
 				description: 'Buttons to move between the pages of a long table or list. Pages far from the current one fold into a gap, and the row stays the same length as you move through',
 				exports: ['Pagination'],
 				stories: [
-					{ name: 'Build one', render: PaginationPlayground },
-					{ name: 'Under a table', render: PaginationUnderTable },
+					{ name: 'Build one', render: modules.status('PaginationPlayground') },
+					{ name: 'Under a table', render: modules.status('PaginationUnderTable') },
 				],
 			},
 			{
@@ -1208,7 +777,7 @@ const groups: Group[] = [
 				description: 'A link to another page, or a place on this one',
 				exports: ['Link'],
 				stories: [
-					{ name: 'Build one', render: LinkPlayground },
+					{ name: 'Build one', render: modules.link('LinkPlayground') },
 				],
 			},
 			{
@@ -1217,7 +786,7 @@ const groups: Group[] = [
 				description: 'Links to the pages of a site or tool, in sections, with the current page marked',
 				exports: ['NavigationTree', 'NavigationTreeSection', 'NavigationTreeHeader', 'NavigationTreeItem', 'NavigationTreeItemContent'],
 				stories: [
-					{ name: 'Build one', render: NavigationTreePlayground },{ name: 'Current page', render: CurrentPage }],
+					{ name: 'Build one', render: modules.navigationTree('NavigationTreePlayground') },{ name: 'Current page', render: modules.navigationTree('CurrentPage') }],
 			},
 			{
 				id: 'disclosure',
@@ -1225,7 +794,7 @@ const groups: Group[] = [
 				description: 'A heading that shows or hides what’s under it',
 				exports: ['DisclosureGroup', 'Disclosure', 'DisclosureHeader', 'DisclosurePanel'],
 				stories: [
-					{ name: 'Build one', render: DisclosurePlayground },
+					{ name: 'Build one', render: modules.disclosure('DisclosurePlayground') },
 				],
 			},
 			{
@@ -1234,7 +803,7 @@ const groups: Group[] = [
 				description: 'Panels of content, one shown at a time, picked from a row of tabs. A bar slides to the one you pick',
 				exports: ['Tabs', 'TabList', 'Tab', 'TabPanel'],
 				stories: [
-					{ name: 'Build one', render: TabsPlayground },
+					{ name: 'Build one', render: modules.tabs('TabsPlayground') },
 				],
 			},
 		],
@@ -1265,79 +834,16 @@ export const library: Group[] = Object.entries(regrouped).map(([name, names]) =>
 }));
 if (entries.size !== library.reduce((count, group) => count + group.components.length, 0)) throw new Error('A page is in no group');
 
-// The guides: a dotted cross through the middle of each square, light enough to sit behind the icon, and the edge of the
-// icon's own canvas around it
-const cross = [
-	'before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-dashed before:border-bleed/12',
-	'after:absolute after:inset-y-0 after:left-1/2 after:border-l after:border-dashed after:border-bleed/12',
-].join(' ');
-
-// What the icons can be looked at in. Each is drawn at one size and scaled here, so 12px shows how it holds up small,
-// and 32px and 48px show its details
-const previewSizes = [12, 16, 24, 32, 48] as const;
-type PreviewSize = (typeof previewSizes)[number];
-
-// Every icon in a set, each in a square on a grid of hairlines, with the guides to turn off. The icons are in groups by
-// what they draw, or in one grid in the same order, so a family such as the train and its carriages stays together.
-// Its name shows on hover, and is its label for a screen reader
-function Icons({ variant, size }: { variant: IconVariant; size: IconSize }) {
-	const [hasGuides, setGuides] = useState(true);
-	const [isGrouped, setGrouped] = useState(true);
-	const [shown, setShown] = useState<PreviewSize>(size);
-	const categories = byCategory(iconNames({ variant, size }));
-	// The squares grow with the icons, so a 48px one keeps room around it
-	const grid = (names: IconName[]) => (
-		<ul className="grid border-t border-l border-bleed/8" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${Math.max(48, shown * 2.5)}px, 1fr))` }}>
-			{names.map((name) => (
-				<li key={name} title={name} className={`relative flex aspect-square items-center justify-center border-r border-b border-bleed/8 ${hasGuides ? cross : ''}`}>
-					<span className={`relative z-1 ${hasGuides ? 'outline outline-bleed/12' : ''}`}>
-						<Icon name={name} variant={variant} size={size} label={name} className="block" style={{ width: shown, height: shown }} />
-					</span>
-				</li>
-			))}
-		</ul>
-	);
-	return (
-		<div className="flex w-full flex-col gap-6">
-			<div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-				<ToggleButtonGroup aria-label="Size" size="small" selectedKeys={[String(shown)]} onSelectionChange={(keys) => setShown(Number([...keys][0]) as PreviewSize)}>
-					{previewSizes.map((each) => (
-						<ToggleButton key={each} id={String(each)}>
-							{each}px
-						</ToggleButton>
-					))}
-				</ToggleButtonGroup>
-				<Switch isSelected={isGrouped} onChange={setGrouped}>
-					By category
-				</Switch>
-				<Switch isSelected={hasGuides} onChange={setGuides}>
-					Guides
-				</Switch>
-			</div>
-			{isGrouped
-				? categories.map(([category, names]) => (
-						<section key={category} aria-labelledby={`icons-${category.toLowerCase().replaceAll(' ', '-')}`} className="flex flex-col gap-3">
-							<h3 id={`icons-${category.toLowerCase().replaceAll(' ', '-')}`} className="text-control font-medium">
-								{category} <span className="font-normal text-muted tabular-nums">{names.length}</span>
-							</h3>
-							{grid(names)}
-						</section>
-					))
-				: grid(categories.flatMap(([, names]) => names))}
-		</div>
-	);
-}
-
-// Pieces made from the components, each with its own page under Blocks, as #/blocks/sign-up-form
+// Pieces made from the components, each with its own page under Blocks, as /blocks/sign-up-form
 export const blocks: Entry[] = [
 	{
 		id: 'media-card',
 		name: 'Media card',
 		description: 'An image area, a title and a line under it, and a button or two, on a raised, quiet or brand fill. The image area’s corners are the card’s less its padding, so they stay concentric, and it can hold a component drawn live',
 		stories: [
-			{ name: 'Build one', render: CardPlayground },
-			{ name: 'A category', render: () => <Category name="Actions" /> },
-			{ name: 'A category, on pine', render: () => <Category name="Actions" fill="pine" /> },
+			{ name: 'Build one', render: modules.mediaCard('CardPlayground') },
+			{ name: 'A category', render: modules.mediaCard('Category', { name: 'Actions' }) },
+			{ name: 'A category, on pine', render: modules.mediaCard('Category', { name: 'Actions', fill: 'pine' }) },
 		],
 	},
 	{
@@ -1345,8 +851,8 @@ export const blocks: Entry[] = [
 		name: 'Chat',
 		description: 'A conversation in a drawer that pushes the page aside, so what’s asked about stays in view. It opens on suggested questions, thinks with a ray over the word, and offers follow-ups after each reply, with Composer at the foot. With Claude, while the preview runs locally, it answers with views drawn from Loupe’s blocks',
 		stories: [
-			{ name: 'Build one', render: ChatPlayground },
-			{ name: 'With Claude', render: ClaudeChatPlayground },
+			{ name: 'Build one', render: modules.chat('ChatPlayground') },
+			{ name: 'With Claude', render: modules.chat('ClaudeChatPlayground') },
 		],
 	},
 ];
@@ -1375,7 +881,7 @@ export const areas: Entry[] = [
 					<ul className="flex w-full flex-col gap-2">
 						{screens.map((screen) => (
 							<li key={screen.id} className="flex flex-col gap-1">
-								<Link href={`#/screens/${screen.id}`} className="font-medium">
+								<Link href={`/screens/${screen.id}`} className="font-medium">
 									{screen.name}
 								</Link>
 								<p className="text-control text-muted">{screen.description}</p>
@@ -1392,9 +898,9 @@ export const areas: Entry[] = [
 		description: 'Solid icons, drawn in Sketch. Each is named for what it draws, not what it’s for',
 		usage: "<Icon name=\"plus\" variant=\"solid\" size={16} /> from '@parchment/icons/react'",
 		stories: [
-			{ name: 'Solid, drawn at 16px', render: () => <Icons variant="solid" size={16} /> },
+			{ name: 'Solid, drawn at 16px', render: modules.icons('Icons', { variant: 'solid', size: 16 }) },
 			// PROTOTYPE: icon motion, see proto/icon-motion.tsx
-			{ name: 'Motion, a prototype', render: IconMotionPrototype },
+			{ name: 'Motion, a prototype', render: modules.iconMotion('IconMotionPrototype') },
 		],
 	},
 	// A scratch page for colours with the mark, to drop along with brand.tsx if it isn't kept
@@ -1403,17 +909,17 @@ export const areas: Entry[] = [
 		name: 'Brand',
 		description: 'Colours to try with the mark, before any of them are settled. Hover a pairing to see its contrast',
 		stories: [
-			{ name: 'Colours', render: Palette },
-			{ name: 'As a system', render: System },
-			{ name: 'As an app icon', render: AppIcons },
-			{ name: 'Each hue with itself and pine', render: Pairings },
-			{ name: 'Cards', render: Cards },
-			{ name: 'Cropped', render: Crops },
-			{ name: 'With the name', render: Lockups },
-			{ name: 'Curls', render: Curls },
-			{ name: 'Components on colour', render: OnColour },
-			{ name: 'Buttons in each brand colour', render: BrandButtons },
-			{ name: 'Cards with a button', render: ProjectCards },
+			{ name: 'Colours', render: modules.brand('Palette') },
+			{ name: 'As a system', render: modules.brand('System') },
+			{ name: 'As an app icon', render: modules.brand('AppIcons') },
+			{ name: 'Each hue with itself and pine', render: modules.brand('Pairings') },
+			{ name: 'Cards', render: modules.brand('Cards') },
+			{ name: 'Cropped', render: modules.brand('Crops') },
+			{ name: 'With the name', render: modules.brand('Lockups') },
+			{ name: 'Curls', render: modules.brand('Curls') },
+			{ name: 'Components on colour', render: modules.brand('OnColour') },
+			{ name: 'Buttons in each brand colour', render: modules.brand('BrandButtons') },
+			{ name: 'Cards with a button', render: modules.brand('ProjectCards') },
 		],
 	},
 	{
