@@ -18,6 +18,8 @@ export const swatch = tv({
 			field: 'size-4 rounded-(--swatch-field-radius) bg-size-[100%_100%,4px_4px]',
 			medium: 'size-5 rounded-(--swatch-medium-radius) bg-size-[100%_100%,6px_6px]',
 			large: 'size-8 rounded-(--swatch-radius) bg-size-[100%_100%,8px_8px]',
+			// The size and corners of what it's in, as a picker's item, with a large one's checks
+			fill: 'size-full rounded-[inherit] bg-size-[100%_100%,8px_8px]',
 		},
 	},
 	defaultVariants: { size: 'large' },
@@ -32,8 +34,9 @@ export const swatchStyle = (color: string) => ({ backgroundImage: `linear-gradie
 export interface SwatchProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color'> {
 	/** Any CSS colour, including a token, as var(--color-primary), or light-dark(). Without one it's an empty frame, as a field's is before there's a colour */
 	color?: string;
-	/** Small sits in a line of text, field before a field's value, medium in a list, and large on its own */
-	size?: 'small' | 'field' | 'medium' | 'large';
+	/** Small sits in a line of text, field before a field's value, medium in a list, and large on its own. Fill takes
+	 * the size and corners of what it's in, such as a button */
+	size?: 'small' | 'field' | 'medium' | 'large' | 'fill';
 	/** What a screen reader hears, such as Marigold. Without it the swatch is hidden from them, as beside its name */
 	label?: string;
 }

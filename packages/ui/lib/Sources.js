@@ -9,30 +9,22 @@ import { focusRing, tv } from './tv.js';
 // and a chip saying how many more, which shows them all when pressed, so a long list never outweighs the answer. Each
 // chip's hit area reaches 44px, as Chip's does, without taking up the room. A brand can set --source-border-style,
 // to dotted say
+// Folded it's one line, where a source too long for it is cut short rather than pushing the rest onto another. Shown
+// in full, it's marked data-expanded, as React Aria marks what it opens, so its classes are the same either way
 export const sources = tv({
     slots: {
-        base: 'relative flex min-w-0 items-center gap-x-(--sources-gap) gap-y-(--sources-row-gap) font-(family-name:--typeface-body) text-label',
+        base: 'flex min-w-0 flex-nowrap items-center gap-x-(--sources-gap) gap-y-(--sources-row-gap) font-(family-name:--typeface-body) text-label data-expanded:flex-wrap [:where(&)]:relative',
         item: 'flex min-w-0 transition-[opacity,scale] delay-(--delay) duration-base ease-standard motion-reduce:transition-none arrive:scale-[0.975] arrive:opacity-0',
     },
-    variants: {
-        // Folded it's one line, where a source too long for it is cut short rather than pushing the rest onto another
-        isExpanded: {
-            false: { base: 'flex-nowrap' },
-            true: { base: 'flex-wrap' },
-        },
-    },
 });
+// A source's link, or the button for the rest. Hovered or pressed it's ink, by React Aria's data attributes, with the
+// browser's own :hover standing in until React Aria hydrates
 const chip = tv({
     extend: focusRing,
-    base: 'relative inline-flex max-w-(--source-max-width) min-w-0 cursor-default items-center gap-(--source-gap) rounded-(--source-radius) border border-bleed/16 px-(--source-padding-x) py-(--source-padding-y) font-(--weight-medium) whitespace-nowrap text-muted [&>img]:size-3.5 [&>img]:shrink-0 [&>svg]:size-3.5 [&>svg]:shrink-0 [border-style:var(--source-border-style,solid)] transition-[border-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none',
-    variants: {
-        isHovered: {
-            true: 'border-bleed/32 text-ink',
-        },
-        isPressed: {
-            true: 'text-ink',
-        },
-    },
+    base: [
+        'relative inline-flex max-w-(--source-max-width) min-w-0 cursor-default items-center gap-(--source-gap) rounded-(--source-radius) border border-bleed/16 px-(--source-padding-x) py-(--source-padding-y) font-(--weight-medium) whitespace-nowrap text-muted [&>img]:size-3.5 [&>img]:shrink-0 [&>svg]:size-3.5 [&>svg]:shrink-0 [border-style:var(--source-border-style,solid)] transition-[border-color,color] duration-fast ease-standard after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-1/2 motion-reduce:transition-none',
+        'data-hovered:border-bleed/32 data-hovered:text-ink hover:not-data-disabled:border-bleed/32 hover:not-data-disabled:text-ink data-pressed:text-ink',
+    ],
 });
 /** How many sources fit on one line beside a chip for the rest, at least one, which is cut short if it must be */
 export function sourcesThatFit(widths, more, gap, room) {
@@ -52,7 +44,7 @@ const moreOf = (count) => (count === 1 ? 'Show 1 more source' : `Show ${count} m
 export function Sources({ 'aria-label': label = 'Sources', maxVisible = Number.POSITIVE_INFINITY, moreLabel = moreOf, newTabLabel = '(opens in a new tab)', children, className }) {
     const all = Children.toArray(children);
     const [isExpanded, setExpanded] = useState(false);
-    const { base, item } = sources({ isExpanded });
+    const { base, item } = sources();
     const [fit, setFit] = useState(all.length);
     const focusFrom = useRef(undefined);
     const listRef = useRef(null);
@@ -89,14 +81,14 @@ export function Sources({ 'aria-label': label = 'Sources', maxVisible = Number.P
         listRef.current?.querySelectorAll('a')[focusFrom.current]?.focus();
         focusFrom.current = undefined;
     }, [isExpanded]);
-    return (_jsxs(NewTabLabelContext.Provider, { value: newTabLabel, children: [_jsxs("ul", { ref: listRef, "aria-label": label, className: base({ className }), children: [shown.map((source, index) => (_jsx("li", { className: item(), style: index >= visible ? { '--delay': `${Math.min(index - visible, 3) * 50}ms` } : undefined, children: source }, isValidElement(source) && source.key != null ? source.key : index))), rest > 0 && (_jsx("li", { className: item({ className: 'shrink-0' }), children: _jsxs(Button, { "aria-label": moreLabel(rest), onPress: (event) => {
+    return (_jsxs(NewTabLabelContext.Provider, { value: newTabLabel, children: [_jsxs("ul", { ref: listRef, "aria-label": label, "data-expanded": isExpanded || undefined, className: base({ className }), children: [shown.map((source, index) => (_jsx("li", { className: item(), style: index >= visible ? { '--delay': `${Math.min(index - visible, 3) * 50}ms` } : undefined, children: source }, isValidElement(source) && source.key != null ? source.key : index))), rest > 0 && (_jsx("li", { className: item({ className: 'shrink-0' }), children: _jsxs(Button, { "aria-label": moreLabel(rest), onPress: (event) => {
                                 if (event.pointerType === 'keyboard' || event.pointerType === 'virtual')
                                     focusFrom.current = visible;
                                 setExpanded(true);
-                            }, className: (state) => chip({ ...state, className: 'tabular-nums' }), children: ["+", rest] }) }))] }), _jsxs("div", { "aria-hidden": "true", inert: true, className: "pointer-events-none invisible absolute h-0 overflow-hidden", children: [_jsx("div", { ref: copyRef, className: "flex w-max", children: all.map((source, index) => (_jsx("span", { className: "flex", children: source }, isValidElement(source) && source.key != null ? source.key : index))) }), _jsxs("span", { ref: moreRef, className: chip({ className: 'tabular-nums' }), children: ["+", all.length] })] })] }));
+                            }, className: chip({ className: 'tabular-nums' }), children: ["+", rest] }) }))] }), _jsxs("div", { "aria-hidden": "true", inert: true, className: "pointer-events-none invisible absolute h-0 overflow-hidden", children: [_jsx("div", { ref: copyRef, className: "flex w-max", children: all.map((source, index) => (_jsx("span", { className: "flex", children: source }, isValidElement(source) && source.key != null ? source.key : index))) }), _jsxs("span", { ref: moreRef, className: chip({ className: 'tabular-nums' }), children: ["+", all.length] })] })] }));
 }
 /** A page or site a reply drew on, as a link in Sources */
 export function Source({ href, children, icon, isExternal = /^https?:\/\//.test(href), className }) {
     const newTabLabel = useContext(NewTabLabelContext);
-    return (_jsxs(Link, { href: href, target: isExternal ? '_blank' : undefined, rel: isExternal ? 'noopener noreferrer' : undefined, className: (state) => chip({ ...state, className }), children: [icon, _jsx("span", { className: "min-w-0 truncate", children: children }), isExternal && (_jsxs(_Fragment, { children: [_jsx(ArrowUpRight, { className: "size-3.5 shrink-0 fill-none stroke-current stroke-2 rtl:-scale-x-100" }), ' ', _jsx("span", { className: "sr-only", children: newTabLabel })] }))] }));
+    return (_jsxs(Link, { href: href, target: isExternal ? '_blank' : undefined, rel: isExternal ? 'noopener noreferrer' : undefined, className: chip({ className }), children: [icon, _jsx("span", { className: "min-w-0 truncate", children: children }), isExternal && (_jsxs(_Fragment, { children: [_jsx(ArrowUpRight, { className: "size-3.5 shrink-0 fill-none stroke-current stroke-2 rtl:-scale-x-100" }), ' ', _jsx("span", { className: "sr-only", children: newTabLabel })] }))] }));
 }

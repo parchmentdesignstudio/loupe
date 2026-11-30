@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Composer } from '../src/index.js';
+import { Composer } from '../src/Composer.js';
 import { expectAccessible } from './accessible.js';
 
 const setup = () => {

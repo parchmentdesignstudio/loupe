@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TextEffect } from '../src/index.js';
+import { TextEffect } from '../src/TextEffect.js';
 
 const reduce = (isReduced: boolean) =>
 	vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ matches: isReduced && String(media).includes('reduce'), media: String(media), onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }));

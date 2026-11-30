@@ -17,7 +17,7 @@ export const avatar = tv({
         // shape on the ground as a button's does, and the dark edge in the dark, with --avatar-sheen a lighter ring just
         // inside it, as a raised panel has, so a dark tint keeps its shape without a pale outline. --avatar-gap is the gap
         // cut around a status dot and between avatars in a group
-        base: 'relative inline-flex shrink-0 align-top [--avatar-gap:2px] [--avatar-edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))] [--avatar-sheen:light-dark(transparent,color-mix(in_oklab,var(--color-white)_40%,transparent))]',
+        base: 'inline-flex shrink-0 align-top [--avatar-gap:2px] [--avatar-edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))] [--avatar-sheen:light-dark(transparent,color-mix(in_oklab,var(--color-white)_40%,transparent))] [:where(&)]:relative',
         face: [
             'relative flex size-(--avatar-size) items-center justify-center overflow-hidden rounded-(--avatar-radius) bg-(color:--avatar-fill) font-(--avatar-font-weight) text-(color:--avatar-text) select-none',
             // The edge is a see-through border with the fill clipped inside it, so like a button's it darkens whatever the
@@ -40,7 +40,7 @@ export const avatar = tv({
         // Over the initials, and see-through until it loads, so a slow or broken image never shows a broken icon or shifts anything
         image: [
             // Inside the edge, which keeps a pale photo's shape as it keeps a tint's
-            'absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-fast ease-standard motion-reduce:transition-none',
+            'absolute inset-0 size-full object-cover transition-opacity duration-fast ease-standard motion-reduce:transition-none',
         ],
         // Its centre sits on the face's edge at 45°, a corner's radius times 1 - 1/√2 in from each side, so it hugs a
         // circle and a square's rounded corner alike
@@ -53,11 +53,11 @@ export const avatar = tv({
     },
     variants: {
         size: {
-            '20': { base: '[--avatar-dot:6px] [--avatar-radius:var(--radius-sm)] [--avatar-size:1.25rem]', face: 'text-[length:0.625rem] leading-none' },
-            '24': { base: '[--avatar-dot:8px] [--avatar-radius:var(--radius-md)] [--avatar-size:1.5rem]', face: 'text-[length:0.625rem] leading-none' },
-            '32': { base: '[--avatar-badge:16px] [--avatar-badge-icon:10px] [--avatar-dot:10px] [--avatar-radius:var(--radius-lg)] [--avatar-size:2rem]', face: 'font-(family-name:--typeface-body) text-label leading-none' },
-            '48': { base: '[--avatar-badge:20px] [--avatar-badge-icon:12px] [--avatar-dot:12px] [--avatar-radius:var(--radius-xl)] [--avatar-size:3rem]', face: 'text-[length:1.125rem] leading-none' },
-            '64': { base: '[--avatar-badge:24px] [--avatar-badge-icon:16px] [--avatar-dot:16px] [--avatar-radius:1rem] [--avatar-size:4rem]', face: 'text-[length:1.5rem] leading-none' },
+            '20': { base: '[--avatar-size:1.25rem]', face: 'text-[length:0.625rem] leading-none' },
+            '24': { base: '[--avatar-size:1.5rem]', face: 'text-[length:0.625rem] leading-none' },
+            '32': { base: '[--avatar-badge:16px] [--avatar-badge-icon:10px] [--avatar-size:2rem]', face: 'font-(family-name:--typeface-body) text-label leading-none' },
+            '48': { base: '[--avatar-badge:20px] [--avatar-badge-icon:12px] [--avatar-size:3rem]', face: 'text-[length:1.125rem] leading-none' },
+            '64': { base: '[--avatar-badge:24px] [--avatar-badge-icon:16px] [--avatar-size:4rem]', face: 'text-[length:1.5rem] leading-none' },
         },
         shape: {
             circle: { base: '[--avatar-radius:calc(var(--avatar-size)/2)]' },
@@ -65,9 +65,9 @@ export const avatar = tv({
         },
         // The dot's gap, a circle cut from the face around where the dot sits
         status: {
-            online: { base: dotMask, dot: 'bg-(--tone-success,var(--color-tone-success))' },
-            away: { base: dotMask, dot: 'bg-(--tone-warning,var(--color-tone-warning))' },
-            busy: { base: dotMask, dot: 'bg-(--tone-danger,var(--color-tone-danger))' },
+            online: { base: dotMask },
+            away: { base: dotMask },
+            busy: { base: dotMask },
         },
         // A badge's colour, from the same tones as a status. Its icon is white on blue and red, and pine on the lighter
         // three, so it passes 3:1 on each in the light and the dark alike
@@ -90,9 +90,28 @@ export const avatar = tv({
             true: 'tabular-nums [--avatar-fill:color-mix(in_oklab,var(--bleed)_8%,var(--avatar-ring,var(--color-panel)))] [--avatar-text:var(--color-ink)]',
         },
         isLoaded: {
+            false: { image: 'opacity-0' },
             true: { image: 'opacity-100' },
         },
     },
+    compoundVariants: [
+        // A status's colour, which a badge's tone takes the place of, as the two sit in the same place
+        { status: 'online', badgeTone: undefined, class: { dot: 'bg-(--tone-success,var(--color-tone-success))' } },
+        { status: 'away', badgeTone: undefined, class: { dot: 'bg-(--tone-warning,var(--color-tone-warning))' } },
+        { status: 'busy', badgeTone: undefined, class: { dot: 'bg-(--tone-danger,var(--color-tone-danger))' } },
+        // A square's corners, by its size, where a circle's radius is half of it
+        { shape: 'square', size: '20', class: { base: '[--avatar-radius:var(--radius-sm)]' } },
+        { shape: 'square', size: '24', class: { base: '[--avatar-radius:var(--radius-md)]' } },
+        { shape: 'square', size: '32', class: { base: '[--avatar-radius:var(--radius-lg)]' } },
+        { shape: 'square', size: '48', class: { base: '[--avatar-radius:var(--radius-xl)]' } },
+        { shape: 'square', size: '64', class: { base: '[--avatar-radius:1rem]' } },
+        // A status's dot, by the avatar's size, where a badge with an icon is the badge's
+        { hasIcon: false, size: '20', class: { base: '[--avatar-dot:6px]' } },
+        { hasIcon: false, size: '24', class: { base: '[--avatar-dot:8px]' } },
+        { hasIcon: false, size: '32', class: { base: '[--avatar-dot:10px]' } },
+        { hasIcon: false, size: '48', class: { base: '[--avatar-dot:12px]' } },
+        { hasIcon: false, size: '64', class: { base: '[--avatar-dot:16px]' } },
+    ],
     defaultVariants: {
         size: '32',
         shape: 'circle',

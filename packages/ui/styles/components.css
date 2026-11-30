@@ -13,6 +13,13 @@
    as Shape, Type, Space, Colour, Shadow and Motion, in that order, and the line above each token says what it changes */
 @layer base {
 	:root {
+		/* Focus ring, which every control shares */
+
+		/* Space */
+
+		/* How far outside a control its ring for keyboard focus sits */
+		--focus-ring-offset: 2px;
+
 		/* TextEffect */
 
 		/* Colour */
@@ -399,12 +406,24 @@
 		/* The track's corners */
 		--color-slider-radius: var(--radius-lg);
 
+		/* ColorSwatchPicker */
+
+		/* Space */
+
+		/* The gap between its swatches */
+		--color-swatch-picker-gap: --spacing(2);
+
 		/* ColorSwatchPickerItem */
 
 		/* Shape */
 
 		/* A swatch's corners, which its ring follows */
 		--color-swatch-picker-item-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* A swatch's width and height, in a picker that isn't a grid of columns */
+		--color-swatch-picker-item-size: --spacing(8);
 
 		/* ColorThumb */
 
@@ -450,6 +469,15 @@
 		/* A block's corners */
 		--code-radius: var(--radius-xl);
 
+		/* GridList */
+
+		/* Space */
+
+		/* The gap between a stack's rows */
+		--grid-list-gap: --spacing(0.5);
+		/* A grid's columns, as many tiles of 128px or more as fit, sharing what's left */
+		--grid-list-columns: repeat(auto-fill, minmax(8rem, 1fr));
+
 		/* GridListItem */
 
 		/* Shape */
@@ -463,6 +491,10 @@
 		--grid-list-item-padding-x: --spacing(3);
 		/* The padding above and below a row's 20px line, so it's 32px tall */
 		--grid-list-item-padding-y: --spacing(1.5);
+		/* The padding inside a tile, in a grid or a row that wraps */
+		--grid-list-tile-padding: --spacing(2);
+		/* The width of a tile's edge */
+		--grid-list-tile-edge-width: 1px;
 
 		/* Colour */
 
@@ -873,6 +905,8 @@
 		--dialog-padding: --spacing(6);
 		/* The same for a dialog in a popover */
 		--dialog-popover-padding: --spacing(4);
+		/* The room its heading leaves for the close button in the corner */
+		--dialog-heading-padding-right: --spacing(10);
 
 		/* Colour */
 
@@ -887,6 +921,11 @@
 
 		/* The box's corners */
 		--modal-radius: var(--radius-xl);
+
+		/* Space */
+
+		/* The tallest the box gets, the window's height less the backdrop's padding */
+		--modal-max-height: 100%;
 
 		/* Colour */
 
@@ -1014,6 +1053,8 @@
 
 		/* The sidebar's width, on a wide screen */
 		--navigation-width: --spacing(60);
+		/* Its height there, the window's, as it stays put while the page scrolls */
+		--navigation-height: 100dvh;
 		/* The padding beside its links */
 		--navigation-padding-x: --spacing(3);
 		/* The padding above and below them */
@@ -1049,6 +1090,11 @@
 
 		/* Link */
 
+		/* Shape */
+
+		/* The corners its focus ring follows, and a fill a page gives it */
+		--link-radius: var(--radius-sm);
+
 		/* Space */
 
 		/* How far the underline sits below the text */
@@ -1057,6 +1103,8 @@
 		/* Colour */
 
 		@media not all {
+			/* Its words */
+			--link-text: var(--color-ink);
 			/* The underline, a faint ink so the words lead */
 			--link-underline: color-mix(in oklab, var(--color-ink) 32%, transparent);
 			/* The underline on hover, full ink */
@@ -1074,6 +1122,13 @@
 
 		/* The space between the pages */
 		--pagination-gap: --spacing(1);
+
+		/* Tabs */
+
+		/* Space */
+
+		/* The space between a row of tabs and its panel */
+		--tabs-gap: --spacing(5);
 
 		/* TabList */
 

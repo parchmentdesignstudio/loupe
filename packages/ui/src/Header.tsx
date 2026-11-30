@@ -2,7 +2,14 @@ import { Header as AriaHeader, type HeaderProps } from 'react-aria-components/He
 import { tv } from './tv.js';
 
 export const header = tv({
-	base: 'px-3 pt-2 pb-1 font-(family-name:--typeface-mono) text-label text-muted',
+	base: 'px-3 pb-1 font-(family-name:--typeface-mono) text-label text-muted',
+	variants: {
+		// In a navigation tree the section's own gap sits above it, so it has none of its own
+		isInTree: {
+			false: 'pt-2',
+			true: 'block',
+		},
+	},
 });
 
 /** A section’s heading, as the first thing in a ListBoxSection or MenuSection */

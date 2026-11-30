@@ -1,14 +1,5 @@
 import { type ReactNode } from 'react';
-export declare const sources: import("tailwind-variants").TVReturnType<{
-    isExpanded: {
-        false: {
-            base: string;
-        };
-        true: {
-            base: string;
-        };
-    };
-}, {
+export declare const sources: import("tailwind-variants").TVReturnType<{}, {
     base: string;
     item: string;
 }, undefined, undefined, undefined, undefined>;

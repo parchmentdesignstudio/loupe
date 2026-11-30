@@ -149,7 +149,7 @@ const appIcons = [
 ] as const;
 
 export const MixedSizes = () => (
-	<GridList aria-label="Icons" layout="grid" items={appIcons} selectionMode="single" disallowEmptySelection defaultSelectedKeys={['apple-touch']} className="flex w-full flex-wrap items-end">
+	<GridList aria-label="Icons" layout="wrap" items={appIcons} selectionMode="single" disallowEmptySelection defaultSelectedKeys={['apple-touch']} className="w-full">
 		{(icon) => (
 			<GridListItem textValue={`${icon.name}, ${icon.size}`}>
 				<span aria-hidden="true" className={`flex items-center justify-center bg-paper ${icon.preview}`}>

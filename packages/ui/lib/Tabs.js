@@ -9,7 +9,7 @@ const tabs = tv({
     base: 'flex',
     variants: {
         orientation: {
-            horizontal: 'flex-col gap-5',
+            horizontal: 'flex-col gap-(--tabs-gap)',
             vertical: 'items-start gap-8',
         },
     },
@@ -20,28 +20,38 @@ const tabList = tv({
     base: 'flex border-bleed/8',
     variants: {
         orientation: {
-            horizontal: '-mx-1 -mt-1 gap-(--tab-list-gap) overflow-x-auto bg-[linear-gradient(color-mix(in_oklab,var(--color-bleed)_8%,transparent))] bg-size-[calc(100%-0.5rem)_1px] bg-position-[0.25rem_100%] bg-no-repeat px-1 pt-1 pb-1 [scrollbar-width:none]',
+            horizontal: 'gap-(--tab-list-gap) overflow-x-auto [scrollbar-width:none]',
             vertical: 'shrink-0 flex-col border-s',
         },
+        // Flush has no line or room of its own, for a bar that draws them, as under a page's header
+        variant: {
+            inset: '',
+            flush: '',
+        },
     },
+    compoundVariants: [
+        {
+            orientation: 'horizontal',
+            variant: 'inset',
+            class: '-mx-1 -mt-1 bg-[linear-gradient(color-mix(in_oklab,var(--color-bleed)_8%,transparent))] bg-size-[calc(100%-0.5rem)_1px] bg-position-[0.25rem_100%] bg-no-repeat px-1 pt-1 pb-1',
+        },
+    ],
+    defaultVariants: { variant: 'inset' },
 });
+// Chosen or hovered, a tab's text is ink, and muted when it's disabled, by React Aria's data attributes, with the
+// browser's own :hover standing in until React Aria hydrates, for a tab that isn't disabled, as React Aria doesn't
+// hover those
 const tab = tv({
     extend: focusRing,
-    base: 'relative flex cursor-default items-center gap-2 rounded-sm py-1.5 font-(family-name:--typeface-body) text-control font-(--tab-font-weight) whitespace-nowrap text-(color:--tab-text,var(--color-muted)) transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+    base: [
+        'flex cursor-default items-center gap-2 rounded-sm py-1.5 font-(family-name:--typeface-body) text-control font-(--tab-font-weight) whitespace-nowrap text-(color:--tab-text,var(--color-muted)) transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none [:where(&)]:relative',
+        'data-selected:not-data-disabled:text-(color:--tab-selected-text,var(--color-ink)) data-hovered:text-(color:--tab-selected-text,var(--color-ink)) hover:not-data-disabled:text-(color:--tab-selected-text,var(--color-ink)) data-disabled:text-muted',
+    ],
     variants: {
         // 32px tall, as a button is
         orientation: {
             horizontal: '',
             vertical: 'ps-4',
-        },
-        isSelected: {
-            true: 'text-(color:--tab-selected-text,var(--color-ink))',
-        },
-        isHovered: {
-            true: 'text-(color:--tab-selected-text,var(--color-ink))',
-        },
-        isDisabled: {
-            true: 'text-muted',
         },
     },
 });
@@ -69,19 +79,20 @@ const tabPanel = tv({
 });
 /** Panels of content, one shown at a time, chosen from a TabList. orientation="vertical" puts the tabs in a column beside them */
 export function Tabs(props) {
-    return (_jsx(OrientationContext.Provider, { value: props.orientation ?? 'horizontal', children: _jsx(AriaTabs, { ...props, className: composeRenderProps(props.className, (className, state) => tabs({ ...state, className })) }) }));
+    return (_jsx(OrientationContext.Provider, { value: props.orientation ?? 'horizontal', children: _jsx(AriaTabs, { ...props, className: composeRenderProps(props.className, (className) => tabs({ orientation: props.orientation ?? 'horizontal', className })) }) }));
 }
 /** The tabs, with a bar under the chosen one that slides to the next. Give it an aria-label */
-export function TabList(props) {
-    return _jsx(AriaTabList, { ...props, className: composeRenderProps(props.className, (className, state) => tabList({ ...state, className })) });
+export function TabList({ variant, ...props }) {
+    const orientation = useContext(OrientationContext);
+    return _jsx(AriaTabList, { ...props, className: composeRenderProps(props.className, (className) => tabList({ orientation, variant, className })) });
 }
 /** One tab, with an id its TabPanel shares. With an href, it's a link to the page it shows */
 export function Tab(props) {
     const orientation = useContext(OrientationContext);
-    return (_jsx(AriaTab, { ...props, className: composeRenderProps(props.className, (className, state) => tab({ ...state, orientation, className })), children: composeRenderProps(props.children, (children) => (_jsxs(_Fragment, { children: [children, _jsx(SelectionIndicator, { className: indicator({ orientation }) })] }))) }));
+    return (_jsx(AriaTab, { ...props, className: composeRenderProps(props.className, (className) => tab({ orientation, className })), children: composeRenderProps(props.children, (children) => (_jsxs(_Fragment, { children: [children, _jsx(SelectionIndicator, { className: indicator({ orientation }) })] }))) }));
 }
 /** What a tab shows while it's chosen, with the same id as its Tab */
 export function TabPanel(props) {
     const orientation = useContext(OrientationContext);
-    return _jsx(AriaTabPanel, { ...props, className: composeRenderProps(props.className, (className, state) => tabPanel({ ...state, orientation, className })) });
+    return _jsx(AriaTabPanel, { ...props, className: composeRenderProps(props.className, (className) => tabPanel({ orientation, className })) });
 }

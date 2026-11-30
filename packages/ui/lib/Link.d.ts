@@ -1,15 +1,15 @@
-import { type LinkProps } from 'react-aria-components/Link';
+import { type LinkProps as AriaLinkProps } from 'react-aria-components/Link';
 export declare const link: import("tailwind-variants").TVReturnType<{
-    isHovered: {
+    variant: {
+        underline: string[];
+        plain: string;
+    };
+}, undefined, string[], {
+    isFocusVisible: {
+        false: string;
         true: string;
     };
-    isCurrent: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-}, undefined, "rounded-sm text-ink underline decoration-(color:--underline) underline-offset-(--link-underline-offset) [--underline:var(--link-underline,color-mix(in_oklab,var(--color-ink)_32%,transparent))] transition-[text-decoration-color] duration-fast ease-standard motion-reduce:transition-none", {
+}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "outline-offset-(--focus-ring-offset) outline-ink forced-colors:outline-[Highlight]", {
     isFocusVisible: {
         false: string;
         true: string;
@@ -19,7 +19,10 @@ export declare const link: import("tailwind-variants").TVReturnType<{
         false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
-export type { LinkProps };
+}, undefined, "focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
+export interface LinkProps extends AriaLinkProps {
+    /** Underlined, as in a sentence, or plain, where it's plainly a link without, such as a site's logo. Underlined unless set */
+    variant?: 'underline' | 'plain';
+}
 /** A link to another page, or a place on this one. aria-current="page" marks the page you’re on */
-export declare function Link(props: LinkProps): import("react").JSX.Element;
+export declare function Link({ variant, ...props }: LinkProps): import("react").JSX.Element;

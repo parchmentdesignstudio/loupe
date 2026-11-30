@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 export declare const card: import("tailwind-variants").TVReturnType<{
     hasFigure: {
+        false: {
+            header: string;
+        };
         true: {
             header: string;
         };

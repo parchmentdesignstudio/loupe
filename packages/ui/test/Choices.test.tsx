@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Checkbox, CheckboxGroup, Radio, RadioGroup, Switch, setOnOffLabels } from '../src/index.js';
+import { Checkbox, CheckboxGroup } from '../src/Checkbox.js';
+import { setOnOffLabels } from '../src/OnOffLabels.js';
+import { Radio, RadioGroup } from '../src/RadioGroup.js';
+import { Switch } from '../src/Switch.js';
 import { expectAccessible } from './accessible.js';
 
 const trackOf = (name: string) => screen.getByRole('switch', { name }).closest('label')?.querySelector('.w-7');
@@ -99,12 +102,17 @@ describe('Choices', () => {
 		);
 		for (const name of ['Brand identity', 'Autosave']) {
 			const label = screen.getByText(name).closest('label')!;
-			expect(label.className).toContain('text-muted');
+			// Disabled is the label's data attribute, which its classes and the track's answer to
+			expect(label.hasAttribute('data-disabled')).toBe(true);
+			expect(label.className.split(' ')).toContain('data-disabled:text-muted');
 			expect(label.className).not.toContain('opacity-40');
 		}
 		const track = screen.getByText('Autosave').closest('label')!.querySelector('.w-7')!;
-		expect(track.className).toContain('bg-bleed/12');
-		expect(track.className).not.toContain('inset-shadow-well');
+		const classes = track.className.split(' ');
+		expect(classes).toContain('group-data-disabled/choice:bg-bleed/12');
+		// The well is only there while it isn't disabled
+		expect(classes).toContain('group-not-data-disabled/choice:inset-shadow-well');
+		expect(classes).not.toContain('inset-shadow-well');
 		expect(track.className).not.toContain('bg-green-68');
 	});
 

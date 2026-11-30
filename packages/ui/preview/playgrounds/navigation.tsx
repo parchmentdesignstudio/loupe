@@ -50,7 +50,7 @@ export function NavigationPlayground() {
 		>
 			<RouterProvider navigate={(href) => setRoute(href)}>
 				<div className={`flex w-full overflow-hidden rounded-lg border border-bleed/8 max-md:flex-col ${heightClass[height]}`}>
-					<Navigation aria-label={label} className="md:h-full">
+					<Navigation aria-label={label} className="[--navigation-height:100%]">
 						{hasTitle && <p className="px-3 font-medium text-ink">Parchment</p>}
 						<NavigationTree key={`${sections}-${items}-${depth}`} aria-label={label} selectedRoute={route} defaultExpandedKeys={tree.flatMap((section) => parentIds(section.pages))}>
 							<TreeSections sections={tree} hasHeaders={sections !== '1'} />

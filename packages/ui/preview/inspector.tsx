@@ -86,7 +86,7 @@ const open = (place: Place) => void fetch('/__locate', { method: 'POST', body: `
 
 export function Source({ place, label, isStrong, children }: { place: Place; label?: string; isStrong?: boolean; children: ReactNode }) {
 	return (
-		<Link onPress={() => open(place)} aria-label={label} className={`font-mono no-underline hover:text-ink hover:underline ${isStrong ? 'text-ink' : 'text-muted'}`}>
+		<Link variant="plain" onPress={() => open(place)} aria-label={label} className={`font-mono hover:text-ink hover:underline ${isStrong ? '' : '[--link-text:var(--color-muted)]'}`}>
 			{children}
 		</Link>
 	);

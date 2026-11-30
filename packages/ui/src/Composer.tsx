@@ -10,14 +10,19 @@ import { tv } from './tv.js';
 
 const composer = tv({
 	slots: {
-		// Context, when there is any, takes a row of its own above the text
-		group: 'flex flex-wrap items-end gap-x-2 rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) py-1 pr-2.5 pl-(--field-padding-x) shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
+		// Context, when there is any, takes a row of its own above the text. It rings while focus is anywhere in it, by
+		// React Aria's data-focus-within or the browser's own :focus-within, which are the same, and goes flat when
+		// disabled
+		group: [
+			'flex flex-wrap items-end gap-x-2 rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) py-1 pr-2.5 pl-(--field-padding-x) shadow-raised [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
+			'outline-0 data-focus-within:outline-2 focus-within:outline-2 data-disabled:bg-bleed/12 data-disabled:shadow-none',
+		],
 		// One line to begin with, growing with what's written up to about six, then it scrolls
 		context: 'flex basis-full flex-wrap gap-1 pt-1.5',
 		input: 'max-h-40 min-w-0 flex-1 resize-none bg-transparent py-2 font-(family-name:--typeface-body) text-control leading-6 text-(color:--field-text,var(--color-ink)) outline-none field-sizing-content placeholder:text-(color:--field-placeholder,var(--color-muted))',
 		// Centres the send button on the line of text. It sits further in than the box's radius, so it takes the smallest
 		// corner rather than a concentric one, which would be square
-		send: 'mb-1.5 [--button-radius:var(--radius-sm)]',
+		send: '[--button-radius:var(--radius-sm)]',
 		// With a start or actions, the text takes the box's width and a toolbar under it holds them and the send button,
 		// as Claude's composer does: what to add at the start, how it's sent at the end, by the button that sends it
 		toolbar: 'flex basis-full items-center gap-1 pb-1.5',
@@ -28,14 +33,8 @@ const composer = tv({
 	},
 	variants: {
 		hasToolbar: {
+			false: { send: 'mb-1.5' },
 			true: { input: 'basis-full', send: 'mb-0' },
-		},
-		isFocusWithin: {
-			false: { group: 'outline-0' },
-			true: { group: 'outline-2' },
-		},
-		isDisabled: {
-			true: { group: 'bg-bleed/12 shadow-none', input: 'text-muted' },
 		},
 	},
 });
@@ -118,7 +117,7 @@ export function Composer({ 'aria-label': label, placeholder, submitLabel = 'Send
 	return (
 		<Form onSubmit={send} className={className}>
 			<AriaTextField aria-label={label} value={message} onChange={change} maxLength={maxLength} isDisabled={isDisabled}>
-				<Group className={(state) => slots.group(state)}>
+				<Group className={slots.group()}>
 					{context && <div className={slots.context()}>{context}</div>}
 					{/* A phone's return key says Send, as that's what it does */}
 					<TextArea ref={field} rows={1} placeholder={placeholder} enterKeyHint="send" onKeyDown={sendOnEnter} className={slots.input()} />

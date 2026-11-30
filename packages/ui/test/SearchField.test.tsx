@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { SearchField } from '../src/index.js';
+import { SearchField } from '../src/SearchField.js';
 import { expectAccessible } from './accessible.js';
 
 describe('SearchField', () => {
@@ -31,9 +31,12 @@ describe('SearchField', () => {
 		const user = userEvent.setup();
 		render(<SearchField label="Typeface" />);
 		const clear = screen.getByRole('button', { name: /clear/i, hidden: true });
-		expect(clear.className).toContain('hidden');
+		// It hides while the field is marked empty, so its classes are the same either way
+		const field = clear.closest('.group\\/field');
+		expect(clear.className.split(' ')).toContain('group-data-empty/field:hidden');
+		expect(field?.hasAttribute('data-empty')).toBe(true);
 		await user.type(screen.getByRole('searchbox'), 'N');
-		expect(clear.className).not.toContain('hidden');
+		expect(field?.hasAttribute('data-empty')).toBe(false);
 	});
 
 	it('sends what’s typed with Enter', async () => {

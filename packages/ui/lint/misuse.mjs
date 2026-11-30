@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Fails on code that uses Loupe wrongly, as the Loupe skill (skills/loupe) describes it: raw colours, sizes, corners,
 // spacing and shadows in place of tokens, palette steps in place of roles, hand-built controls in place of
-// components, and a Button with no variant. It's for code that builds with Loupe, not Loupe's own components, which
-// need raw values to make the tokens what they are
+// components, a Button with no variant, and a class picked by React Aria's state in JavaScript rather than styled by
+// its data attribute. It's for code that builds with Loupe, not Loupe's own components, which need raw values to make
+// the tokens what they are
 //
 //   node packages/ui/lint/misuse.mjs [files or folders…]
 //
@@ -39,6 +40,23 @@ const classRules = [
 // Elements Loupe has a component for, which a hand-built one loses the keyboard, focus and dark mode of
 const components = { button: 'Button', input: 'TextField, Checkbox, Switch or another field', select: 'Select', textarea: 'TextField with isMultiline', dialog: 'Modal', progress: 'ProgressBar', meter: 'Meter' };
 
+// Whether a className function reads one of React Aria's states from its render props, as isHovered or state.isPressed
+const isState = (name) => /^is[A-Z]/.test(name);
+function readsState(fn) {
+	const [param] = fn.params;
+	if (param?.type === 'ObjectPattern') return param.properties.some((property) => property.type === 'Property' && isState(property.key.name ?? property.key.value ?? ''));
+	if (param?.type !== 'Identifier') return false;
+	let reads = false;
+	const look = (node) => {
+		if (!node || typeof node !== 'object' || reads) return;
+		if (Array.isArray(node)) return node.forEach(look);
+		if (node.type === 'MemberExpression' && node.object.type === 'Identifier' && node.object.name === param.name && !node.computed && isState(node.property.name)) reads = true;
+		for (const key in node) if (key !== 'parent') look(node[key]);
+	};
+	look(fn.body);
+	return reads;
+}
+
 const lines = (text) => {
 	const starts = [0];
 	for (let i = 0; i < text.length; i++) if (text[i] === '\n') starts.push(i + 1);
@@ -74,6 +92,10 @@ function check(file, text) {
 				const spreads = node.attributes.some((a) => a.type === 'JSXSpreadAttribute');
 				if (components[name] && !(name === 'input' && /^(hidden|file)$/.test(attribute('type')?.value?.value ?? ''))) report(node.start, 'raw-element', `A hand-built <${name}>. Use ${components[name]} from @parchment/ui`);
 				if (name === 'Button' && !attribute('variant') && !spreads) report(node.start, 'button-variant', 'A Button with no variant is primary. Say which: primary once per view, otherwise secondary, outline or ghost');
+				// A className worked out from React Aria's state, as ({ isHovered }) => …, which a page rendered on a server
+				// has in the state the server saw. The state's data attribute styles it in every state
+				const className = attribute('className')?.value?.expression;
+				if (/^(?:Arrow)?Function(?:Expression)?$/.test(className?.type ?? '') && readsState(className)) report(className.start, 'state-class', 'A class picked by React Aria’s state. Style the state with its data attribute instead, such as data-hovered:bg-bleed/12, so the class is the same in every state');
 			}
 			for (const key in node) if (key !== 'parent') walk(node[key]);
 		};

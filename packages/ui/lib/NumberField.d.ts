@@ -14,6 +14,7 @@ export declare const numberField: import("tailwind-variants").TVReturnType<{
         medium: {
             input: string;
             start: string;
+            stepper: string;
         };
         small: {
             input: string;
@@ -21,24 +22,18 @@ export declare const numberField: import("tailwind-variants").TVReturnType<{
             stepper: string;
         };
     };
-    isFocusWithin: {
-        false: {
-            group: string;
-        };
+    hasSteppers: {
         true: {
             group: string;
         };
+        false: string;
     };
-    isInvalid: {
-        true: {
-            group: string;
-        };
-    };
-    isDisabled: {
-        true: {
-            group: string;
+    lead: {
+        padding: string;
+        icon: {
             input: string;
         };
+        none: string;
     };
 }, {
     group: string[];

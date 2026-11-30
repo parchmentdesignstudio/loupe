@@ -183,7 +183,7 @@ export function SettingsDrawer({ isOpen, onOpenChange }: { isOpen: boolean; onOp
 			<Drawer mode="push" position="end" isOpen={isOpen} onOpenChange={onOpenChange} aria-label="Preview settings">
 				{/* A bar as the chat's is, level with the page's, so the shell's toggles over its end sit on a bar rather than the panels */}
 				<div className="-mx-(--dialog-padding) -mt-(--dialog-padding) mb-(--dialog-padding) flex h-12 shrink-0 items-center border-b border-bleed/8 ps-(--dialog-padding) pe-[calc(var(--docs-toggles,-0.375rem)+1.125rem)]">
-					<DialogHeading className="min-w-0 flex-1 truncate pr-0 text-body font-medium">Settings</DialogHeading>
+					<DialogHeading size="body" className="min-w-0 flex-1 truncate [--dialog-heading-padding-right:0px] font-medium">Settings</DialogHeading>
 				</div>
 				<SettingsPanels />
 			</Drawer>

@@ -80,7 +80,7 @@ export function PopoverPlayground() {
 				{/* Kept open, it's non-modal and ignores clicks outside, so the controls stay usable */}
 				<Popover placement={placementOf(side, align)} showArrow={showArrow} isNonModal={keepOpen} shouldCloseOnInteractOutside={keepOpen ? () => false : undefined} className={widthClass[width]}>
 					<Dialog aria-label={heading === 'none' ? title || 'Popover' : undefined}>
-						{heading !== 'none' && <DialogHeading className="text-body">{heading === 'long' ? longWords : title}</DialogHeading>}
+						{heading !== 'none' && <DialogHeading size="body">{heading === 'long' ? longWords : title}</DialogHeading>}
 						{hasClose && <DialogClose />}
 						{bodyOf(body).map((text, index) => (
 							<p key={index} className={['text-label text-muted', heading === 'none' && index === 0 ? '' : 'mt-1'].join(' ')}>

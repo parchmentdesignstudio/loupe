@@ -4,7 +4,7 @@ import type { VariantProps } from 'tailwind-variants';
 export declare const button: import("tailwind-variants").TVReturnType<{
     variant: {
         primary: string[];
-        secondary: string;
+        secondary: string[];
         quiet: string[];
         danger: string[];
         outline: string;
@@ -18,16 +18,20 @@ export declare const button: import("tailwind-variants").TVReturnType<{
         medium: string;
         small: string;
     };
-    isHovered: {
-        true: string;
+    align: {
+        center: string;
+        start: string;
     };
-    isPressed: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
+    layout: {
+        button: string;
+        face: string;
     };
 }, undefined, string[], {
+    isFocusVisible: {
+        false: string;
+        true: string;
+    };
+}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "outline-offset-(--focus-ring-offset) outline-ink forced-colors:outline-[Highlight]", {
     isFocusVisible: {
         false: string;
         true: string;
@@ -37,8 +41,8 @@ export declare const button: import("tailwind-variants").TVReturnType<{
         false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
-export interface ButtonProps extends AriaButtonProps, Pick<VariantProps<typeof button>, 'variant' | 'shape' | 'size'> {
+}, undefined, "focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
+export interface ButtonProps extends AriaButtonProps, Pick<VariantProps<typeof button>, 'variant' | 'shape' | 'size' | 'align'> {
     /** An icon before the label, on the left in a left-to-right language */
     start?: ReactNode;
     /** An icon after the label, on the right in a left-to-right language */
@@ -53,4 +57,4 @@ export interface ButtonProps extends AriaButtonProps, Pick<VariantProps<typeof b
  */
 /** How a button looks, from primary for the main action to ghost for the least */
 export type ButtonVariant = NonNullable<ButtonProps['variant']>;
-export declare function Button({ variant, shape, size, start, end, ...props }: ButtonProps): import("react").JSX.Element;
+export declare function Button({ variant, shape, size, align, start, end, ...props }: ButtonProps): import("react").JSX.Element;

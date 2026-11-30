@@ -137,7 +137,7 @@ function Screen({ device }: { device: Device }) {
           <Button
             variant="secondary"
             aria-label={url ? 'Replace the screenshot' : 'Choose a screenshot'}
-            className={({ isHovered }) => cx('grid place-items-center overflow-hidden p-0 text-muted', 'h-16', isHovered ? 'bg-bleed/12' : 'bg-bleed/8')}
+            className={cx('grid place-items-center overflow-hidden p-0 text-muted', 'h-16', 'bg-bleed/8 data-hovered:bg-bleed/12')}
             style={{ aspectRatio: `${size.width} / ${size.height}`, maxWidth: 112 }}
           >
             {url ? <img src={url} alt="" className="size-full object-cover object-top" /> : <Icon name="photo" />}
@@ -256,10 +256,11 @@ function Fill() {
           const chosen = fills.find((each) => hexa(each.swatch) === color.toString('hexa'))
           if (chosen) actions.setArtboard({ fill: chosen.value })
         }}
-        className="col-span-7 grid grid-cols-7 gap-1.5"
+        columns={7}
+        className="col-span-7 [--color-swatch-picker-gap:--spacing(1.5)]"
       >
         {fills.map((each) => (
-          <ColorSwatchPickerItem key={each.name} color={each.swatch} aria-label={each.name} className="aspect-square size-auto w-full" />
+          <ColorSwatchPickerItem key={each.name} color={each.swatch} aria-label={each.name} />
         ))}
       </ColorSwatchPicker>
       <AnotherColour custom={custom} swatch={customSwatch} start={custom ?? preset?.value ?? '#fff'} />
@@ -277,12 +278,12 @@ function AnotherColour({ custom, swatch, start }: { custom: string | null; swatc
           variant="secondary"
           aria-label={label}
           className={cx(
-            'relative aspect-square size-auto w-full p-0 text-muted outline-offset-4',
+            'relative aspect-square size-auto w-full [--button-padding-x:0px] [--button-padding-y:0px] [--button-secondary-text:var(--color-muted)] [--focus-ring-offset:4px]',
             // Chosen, it’s ringed as a chosen swatch is: paper inside an ink line
             custom && 'after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-paper after:outline-2 after:outline-ink',
           )}
         >
-          {swatch ? <ColorSwatch color={swatch} className="size-full rounded-[inherit]" /> : <Icon name="plus" />}
+          {swatch ? <ColorSwatch color={swatch} size="fill" /> : <Icon name="plus" />}
         </Button>
       </WithTooltip>
       <Popover placement="bottom end">

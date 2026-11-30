@@ -9,7 +9,7 @@ export const code = tv({
         // is dark, so a sheen inside it and a light along its top lift it from the panel as they lift a secondary button.
         // They're a layer over the bar and the code, which would cover them on the block itself, and in the light they're clear
         base: [
-            'not-prose relative flex flex-col overflow-hidden rounded-(--code-radius) text-code-text shadow-[0_0_0_.5px_var(--edge)] [--bleed:var(--panel-bleed)]',
+            'not-prose flex flex-col overflow-hidden rounded-(--code-radius) text-code-text shadow-[0_0_0_.5px_var(--edge)] [--bleed:var(--panel-bleed)] [:where(&)]:relative',
             'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_.5px_0_var(--toplight),inset_0_0_0_.5px_var(--sheen)]',
         ],
         // The title, what's changed and Copy, on a line of their own above the code, as an editor's tab bar has them.

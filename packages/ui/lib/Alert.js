@@ -29,7 +29,7 @@ export const alert = tv({
         // with no box: the icon in the tone and muted text, for something worth knowing that needn't stop anyone
         variant: {
             alert: {
-                base: 'rounded-(--alert-radius) bg-[color-mix(in_oklab,var(--alert)_12%,transparent)] py-(--alert-padding) ps-(--alert-padding) pe-(--alert-padding) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--alert)_20%,transparent)]',
+                base: 'rounded-(--alert-radius) bg-[color-mix(in_oklab,var(--alert)_12%,transparent)] py-(--alert-padding) ps-(--alert-padding) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--alert)_20%,transparent)]',
             },
             notice: {
                 description: 'text-muted',
@@ -41,6 +41,7 @@ export const alert = tv({
     },
     compoundVariants: [
         // The button's own padding stands in for the box's, so its cross sits as far in as the icon
+        { variant: 'alert', hasDismiss: false, class: { base: 'pe-(--alert-padding)' } },
         { variant: 'alert', hasDismiss: true, class: { base: 'pe-2' } },
     ],
     defaultVariants: { tone: 'info', variant: 'alert' },

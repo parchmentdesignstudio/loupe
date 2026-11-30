@@ -54,9 +54,11 @@ function CopySwatch({ name }: { name: string }) {
 				onPress={() => void navigator.clipboard.writeText(`--color-${name}`).then(() => setCopied(true))}
 				className="block w-full cursor-default rounded-md outline-offset-2 outline-ink focus-visible:outline-2"
 			>
-				<ColorSwatch color={hex} className="aspect-square size-auto w-full rounded-md" />
+				<ColorSwatch color={hex} size="fill" className="aspect-square" />
 			</AriaButton>
-			<Tooltip className="font-mono">{isCopied ? 'Copied' : `${name} ${hex}`}</Tooltip>
+			<Tooltip>
+				<span className="font-mono">{isCopied ? 'Copied' : `${name} ${hex}`}</span>
+			</Tooltip>
 		</TooltipTrigger>
 	);
 }

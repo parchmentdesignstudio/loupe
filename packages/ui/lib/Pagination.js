@@ -32,5 +32,5 @@ export function Pagination({ page, count, onChange, siblings, 'aria-label': labe
 }
 /** The pages a gap stands for, behind an ellipsis, in a menu to jump to any of them, as breadcrumbs fold theirs */
 function Folded({ pages, onChange }) {
-    return (_jsxs(MenuTrigger, { children: [_jsx(Button, { variant: "ghost", size: "small", "aria-label": `Pages ${pages[0]} to ${pages.at(-1)}`, className: "min-w-7 text-muted", children: _jsx(Ellipsis, {}) }), _jsx(Menu, { placement: "top", onAction: (key) => onChange(Number(key)), children: pages.map((number) => (_jsx(MenuItem, { id: number, textValue: `Page ${number}`, children: number }, number))) })] }));
+    return (_jsxs(MenuTrigger, { children: [_jsx(Button, { variant: "ghost", size: "small", "aria-label": `Pages ${pages[0]} to ${pages.at(-1)}`, className: "min-w-7 [--button-ghost-text:var(--color-muted)]", children: _jsx(Ellipsis, {}) }), _jsx(Menu, { placement: "top", onAction: (key) => onChange(Number(key)), children: pages.map((number) => (_jsx(MenuItem, { id: number, textValue: `Page ${number}`, children: number }, number))) })] }));
 }

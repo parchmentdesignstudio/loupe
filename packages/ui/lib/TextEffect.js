@@ -42,7 +42,7 @@ const blurs = [
 ];
 const textEffect = tv({
     slots: {
-        root: 'relative inline-grid max-w-full min-w-0 align-bottom',
+        root: 'inline-grid max-w-full min-w-0 align-bottom [:where(&)]:relative',
         line: 'grid min-w-0 [grid-area:1/1]',
         // As wide as its text, to measure, and on one line, cut short where there isn't room
         layer: 'max-w-full justify-self-start truncate [grid-area:1/1]',

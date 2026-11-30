@@ -32,51 +32,19 @@ export declare const calendarDay: import("tailwind-variants").TVReturnType<{
         };
     };
     isEnd: {
-        true: {
-            mark: string;
+        false: {
+            mark: string[];
         };
-    };
-    isToday: {
         true: {
-            mark: string;
+            mark: string[];
         };
-    };
-    isHovered: {
-        true: string;
-    };
-    isPressed: {
-        true: string;
-    };
-    isUnavailable: {
-        true: {
-            mark: string;
-        };
-    };
-    isDisabled: {
-        true: {
-            mark: string;
-        };
-    };
-    isInvalid: {
-        true: string;
-    };
-    isOutside: {
-        true: string;
     };
     isChoosable: {
         true: string;
     };
-    isFocusVisible: {
-        false: {
-            mark: string;
-        };
-        true: {
-            mark: string;
-        };
-    };
 }, {
     cell: string;
-    mark: string;
+    mark: string[];
 }, undefined, undefined, undefined, undefined>;
 /** Some of each month to show at once, as `{ months: 2 }` */
 export type VisibleDuration = {

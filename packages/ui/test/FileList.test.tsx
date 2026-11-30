@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { FileList, FileListItem } from '../src/index.js';
+import { FileList, FileListItem } from '../src/FileList.js';
 import { expectAccessible } from './accessible.js';
 
 describe('FileList', () => {

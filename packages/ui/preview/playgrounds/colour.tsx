@@ -33,9 +33,9 @@ export function ColourControl({ label = 'Colour', value, onChange }: { label?: s
 	return (
 		<ControlRow label={label}>
 			<div className="flex flex-wrap items-center justify-end gap-3">
-				<ColorSwatchPicker aria-label={label} value={value} onChange={onChange} className="gap-1.5">
+				<ColorSwatchPicker aria-label={label} value={value} onChange={onChange} className="[--color-swatch-picker-gap:--spacing(1.5)] [--color-swatch-picker-item-size:--spacing(6)]">
 					{extremes.map((color) => (
-						<ColorSwatchPickerItem key={color} color={color} className="size-6" />
+						<ColorSwatchPickerItem key={color} color={color} />
 					))}
 				</ColorSwatchPicker>
 				<ColorField aria-label={`${label}, typed`} value={value} onChange={(color) => color && onChange(color)} className="w-56" />

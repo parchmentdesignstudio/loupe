@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { TextField } from '../src/index.js';
+import { TextField } from '../src/TextField.js';
 import { expectAccessible } from './accessible.js';
 
 describe('TextField', () => {
@@ -22,7 +22,9 @@ describe('TextField', () => {
 		expect(filled).toContain('py-(--field-small-padding-y)');
 		expect(filled).not.toContain('bg-(--field-fill,var(--color-raised))');
 		// Filled is already grey, so disabled goes lighter
-		expect(screen.getByRole('textbox', { name: 'Height' }).className).toContain('bg-bleed/4');
+		const height = screen.getByRole('textbox', { name: 'Height' });
+		expect(height.hasAttribute('data-disabled')).toBe(true);
+		expect(height.className.split(' ')).toContain('data-disabled:not-in-data-readonly:bg-bleed/4');
 	});
 
 	it('puts an icon before the value, and starts the text after it', () => {

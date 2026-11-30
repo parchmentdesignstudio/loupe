@@ -12,7 +12,7 @@ const palettes = {
 type Palette = keyof typeof palettes | 'random';
 const paletteNames: readonly Palette[] = [...(Object.keys(palettes) as Palette[]), 'random'];
 
-const sizes = { small: 'size-6', medium: undefined, large: 'size-12' } as const;
+const sizes = { small: '[--color-swatch-picker-item-size:--spacing(6)]', medium: undefined, large: '[--color-swatch-picker-item-size:--spacing(12)]' } as const;
 type Size = keyof typeof sizes;
 const widths = { narrow: 'max-w-40', medium: 'max-w-sm', wide: 'max-w-none' } as const;
 type Width = keyof typeof widths;

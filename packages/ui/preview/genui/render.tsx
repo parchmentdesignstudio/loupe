@@ -473,20 +473,23 @@ export function Generated({ ui, title, onAction, values: initial, panel, onValue
 			{/* The same view across the window, as wide as a page would have it, with its controls beside it where there's
 			    room. Its values are the ones here, so a control moved in one has moved in both */}
 			<Modal size="full" isDismissable isOpen={isFull} onOpenChange={setFull}>
-				<Dialog aria-labelledby={fullTitleId} className="flex h-full flex-col p-0">
-					<div className="flex items-center gap-1 border-b border-bleed/8 py-2 ps-(--dialog-padding) pe-3">
-						<span id={fullTitleId} className="min-w-0 flex-1 truncate py-(--button-small-padding-y) text-body font-medium">{title ?? 'View'}</span>
-						{/* Only the preview's frame, like a device's, so it never reaches the code that's copied */}
-						<Choice label="Width" options={Object.keys(devices) as Device[]} value={device} onChange={setDevice} />
-						{reset}
-						{copyButton}
-						<DialogClose className="" />
-					</div>
-					<div className="flex min-h-0 flex-1 flex-col overflow-auto lg:flex-row">
-						<div className={`flex min-w-0 flex-1 flex-col lg:overflow-auto ${device === 'fill' ? '' : 'bg-code-ground p-4'}`}>
-							<div className={`@container mx-auto flex w-full min-w-0 flex-col p-(--dialog-padding) ${devices[device]} ${device === 'fill' ? '' : 'min-h-full rounded-lg bg-(--modal-fill,var(--color-overlay)) shadow-panel'}`}>{isFull && drawn}</div>
+				<Dialog aria-labelledby={fullTitleId} className="flex h-full flex-col">
+					{/* Edge to edge, the dialog's padding taken back, as a drawer's toolbar is, so its own parts set their space */}
+					<div className="-m-(--dialog-padding) flex min-h-0 flex-1 flex-col">
+						<div className="flex items-center gap-1 border-b border-bleed/8 py-2 ps-(--dialog-padding) pe-3">
+							<span id={fullTitleId} className="min-w-0 flex-1 truncate py-(--button-small-padding-y) text-body font-medium">{title ?? 'View'}</span>
+							{/* Only the preview's frame, like a device's, so it never reaches the code that's copied */}
+							<Choice label="Width" options={Object.keys(devices) as Device[]} value={device} onChange={setDevice} />
+							{reset}
+							{copyButton}
+							<DialogClose className="" />
 						</div>
-						{controlsOf('flex shrink-0 flex-col border-t border-bleed/8 px-(--dialog-padding) pt-3 pb-1 lg:w-80 lg:overflow-auto lg:border-t-0 lg:border-s')}
+						<div className="flex min-h-0 flex-1 flex-col overflow-auto lg:flex-row">
+							<div className={`flex min-w-0 flex-1 flex-col lg:overflow-auto ${device === 'fill' ? '' : 'bg-code-ground p-4'}`}>
+								<div className={`@container mx-auto flex w-full min-w-0 flex-col p-(--dialog-padding) ${devices[device]} ${device === 'fill' ? '' : 'min-h-full rounded-lg bg-(--modal-fill,var(--color-overlay)) shadow-panel'}`}>{isFull && drawn}</div>
+							</div>
+							{controlsOf('flex shrink-0 flex-col border-t border-bleed/8 px-(--dialog-padding) pt-3 pb-1 lg:w-80 lg:overflow-auto lg:border-t-0 lg:border-s')}
+						</div>
 					</div>
 				</Dialog>
 			</Modal>

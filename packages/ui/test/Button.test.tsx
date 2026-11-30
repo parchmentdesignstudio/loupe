@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Button } from '../src/index.js';
+import { Button } from '../src/Button.js';
 import { expectAccessible } from './accessible.js';
 
 describe('Button', () => {
@@ -20,11 +20,12 @@ describe('Button', () => {
 		render(<Button>Schedule call</Button>);
 		const button = screen.getByRole('button');
 		await user.click(button);
-		expect(button.className).toContain('outline-0');
+		expect(button.hasAttribute('data-focus-visible')).toBe(false);
+		expect(button.className.split(' ')).toContain('outline-0');
 		await user.tab();
 		await user.tab({ shift: true });
 		expect(button.hasAttribute('data-focus-visible')).toBe(true);
-		expect(button.className).toContain('outline-2');
+		expect(button.className.split(' ')).toContain('data-focus-visible:outline-2');
 	});
 
 	it('takes no presses when disabled', async () => {
@@ -37,13 +38,15 @@ describe('Button', () => {
 		);
 		await user.click(screen.getByRole('button'));
 		expect(onPress).not.toHaveBeenCalled();
-		const { className } = screen.getByRole('button');
-		expect(className).toContain('text-muted');
-		expect(className).toContain('shadow-none');
-		expect(className).not.toContain('opacity-40');
+		const button = screen.getByRole('button');
+		expect(button.hasAttribute('data-disabled')).toBe(true);
+		const classes = button.className.split(' ');
+		expect(classes).toContain('data-disabled:text-muted');
+		expect(classes).toContain('data-disabled:shadow-none');
+		expect(button.className).not.toContain('opacity-40');
 	});
 
-	it('merges a className over its own classes, as a string or a function of its state', () => {
+	it('adds a className to its own classes, as a string or a function of its state', () => {
 		render(
 			<>
 				<Button className="px-6">Wide</Button>
@@ -56,6 +59,9 @@ describe('Button', () => {
 		expect(wide.className).toContain('px-6');
 		expect(wide.className).not.toContain('px-4');
 		expect(wider.className).toContain('px-8');
+		// Joined rather than merged, so its own padding stays: a site sets --button-padding-x to change it
+		expect(wide.className.split(' ')).toContain('px-[calc(var(--button-padding-x)+var(--tray))]');
+		expect(wider.className.split(' ')).toContain('px-[calc(var(--button-padding-x)+var(--tray))]');
 	});
 
 	it('puts an icon at the start or end, and pads that side less', () => {
@@ -108,17 +114,18 @@ describe('Button', () => {
 		expect(quiet).not.toContain('[--fill:var(--button-primary-fill,var(--color-primary))]');
 	});
 
-	it('keeps text-body and text-ink apart when merging', () => {
+	it('adds a className’s text size beside its own text colour', () => {
 		render(<Button className="text-body">Schedule call</Button>);
 		expect(screen.getByRole('button').className).toContain('text-body');
 		expect(screen.getByRole('button').className).toContain('text-(color:--button-primary-text,var(--color-on-primary))');
 	});
 
-	it('takes its weight from a font-* className', () => {
-		render(<Button className="font-semibold">Schedule call</Button>);
-		const { className } = screen.getByRole('button');
-		expect(className).toContain('font-semibold');
-		expect(className).not.toContain('--button-font-weight');
+	it('takes its weight from --button-font-weight, which a className sets', () => {
+		render(<Button className="[--button-font-weight:var(--weight-regular)]">Schedule call</Button>);
+		const classes = screen.getByRole('button').className.split(' ');
+		expect(classes).toContain('[--button-font-weight:var(--weight-regular)]');
+		expect(classes).toContain('font-(--button-font-weight)');
+		expect(classes.filter((one) => one.startsWith('font-') && !one.startsWith('font-(family-name:'))).toEqual(['font-(--button-font-weight)']);
 	});
 
 	it('has nothing for axe to flag', async () => {
