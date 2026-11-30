@@ -1,11 +1,22 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { withoutNotes } from '../src/Code.js';
-import { Code } from '../src/index.js';
+import { Code, withoutNotes } from '../src/Code.js';
 import { codeToHtml } from 'shiki';
-import { type CodeLanguage, codeTheme, highlight, transformerLineNumbers } from '../src/shiki.js';
+import { type CodeLanguage, type HighlightOptions, codeTheme, highlight, transformerLineNumbers } from '../src/shiki.js';
 import { expectAccessible } from './accessible.js';
+
+// Shiki gives up on a line once Date.now() is 500ms past its start, and leaves the rest of it as one token, which can
+// carry a comment on into the next line and hide the note there. The first line in a language builds that language's
+// patterns too, which a busy machine can take that long over, so the clock stands still while Shiki reads
+async function highlightInFull(code: string, options?: HighlightOptions) {
+	const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now());
+	try {
+		return await highlight(code, options);
+	} finally {
+		clock.mockRestore();
+	}
+}
 
 describe('Code', () => {
 	it('shows the code as text until it is highlighted, under its title', async () => {
@@ -25,7 +36,7 @@ describe('Code', () => {
 	});
 
 	it('shows a path’s folders apart from its file, and what a diff changes', async () => {
-		const html = await highlight('a // [!code --]\nb // [!code ++]\nc // [!code ++]', { language: 'js' });
+		const html = await highlightInFull('a // [!code --]\nb // [!code ++]\nc // [!code ++]', { language: 'js' });
 		const { container } = render(<Code code="a" html={html} title="src/lib/a.ts" isCopyable={false} />);
 		const caption = container.querySelector('figcaption');
 		expect(caption?.textContent).toContain('src / lib / a.ts');
@@ -35,7 +46,7 @@ describe('Code', () => {
 	});
 
 	it('counts a diff’s lines when the meta highlights them too', async () => {
-		const html = await highlight('a // [!code --]\nb // [!code ++]\nc // [!code ++]', { language: 'js', meta: '{1-3}', lineNumbers: true });
+		const html = await highlightInFull('a // [!code --]\nb // [!code ++]\nc // [!code ++]', { language: 'js', meta: '{1-3}', lineNumbers: true });
 		render(<Code code="a" html={html} title="a.ts" isCopyable={false} />);
 		expect(screen.getByText('1 line removed, 2 added')).toBeTruthy();
 	});
@@ -73,7 +84,7 @@ describe('withoutNotes', () => {
 		];
 		for (const [language, lines] of cases) {
 			const code = lines.join('\n');
-			const shown = new DOMParser().parseFromString(await highlight(code, { language }), 'text/html').querySelectorAll('.line');
+			const shown = new DOMParser().parseFromString(await highlightInFull(code, { language }), 'text/html').querySelectorAll('.line');
 			expect(withoutNotes(code).split('\n'), language).toEqual([...shown].map((line) => line.textContent));
 		}
 	});
@@ -81,28 +92,28 @@ describe('withoutNotes', () => {
 
 describe('highlight', () => {
 	it('colours code with the role tokens', async () => {
-		const html = await highlight('const a = "b";', { language: 'ts' });
+		const html = await highlightInFull('const a = "b";', { language: 'ts' });
 		expect(html).toContain('var(--color-code-keyword)');
 		expect(html).toContain('var(--color-code-string)');
 	});
 
 	it('highlights a line inline, as spans without a <pre>', async () => {
-		const html = await highlight("import { a } from 'b'", { isInline: true });
+		const html = await highlightInFull("import { a } from 'b'", { isInline: true });
 		expect(html).not.toContain('<pre');
 		expect(html).toContain('var(--color-code-keyword)');
 	});
 
 	it('reads Tailwind’s @theme and bare custom properties as CSS', async () => {
-		const theme = await highlight('@theme {\n\t--color-a: red;\n}', { language: 'css' });
+		const theme = await highlightInFull('@theme {\n\t--color-a: red;\n}', { language: 'css' });
 		expect(theme).toContain('@theme');
 		expect(theme).toContain('var(--color-code-type)');
-		const bare = await highlight('--size: 4px;', { language: 'css' });
+		const bare = await highlightInFull('--size: 4px;', { language: 'css' });
 		expect(bare).not.toContain(':root');
 		expect(bare).toContain('var(--color-code-constant)');
 	});
 
 	it('numbers the lines from where it’s told', async () => {
-		const html = await highlight('a\nb', { language: 'text', lineNumbers: 9 });
+		const html = await highlightInFull('a\nb', { language: 'text', lineNumbers: 9 });
 		const page = new DOMParser().parseFromString(html, 'text/html');
 		expect([...page.querySelectorAll('[data-line-number]')].map((each) => each.textContent)).toEqual(['9', '10']);
 		expect(page.querySelector('code')?.style.getPropertyValue('--line-number-digits')).toBe('2');
@@ -127,7 +138,7 @@ describe('highlight', () => {
 	});
 
 	it('marks lines from the meta and from notes in the code, and their numbers with them', async () => {
-		const html = await highlight('a\nb // [!code ++]\nc // [!code --]\nd', { language: 'js', lineNumbers: true, meta: '{1}' });
+		const html = await highlightInFull('a\nb // [!code ++]\nc // [!code --]\nd', { language: 'js', lineNumbers: true, meta: '{1}' });
 		const page = new DOMParser().parseFromString(html, 'text/html');
 		const marked = (selector: string) => [...page.querySelectorAll(`[data-line-number]${selector}`)].map((each) => each.textContent);
 		expect(marked('.highlighted')).toEqual(['1']);

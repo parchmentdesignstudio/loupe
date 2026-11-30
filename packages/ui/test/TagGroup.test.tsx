@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Tag, TagGroup } from '../src/index.js';
+import { Tag, TagGroup } from '../src/TagGroup.js';
 import { expectAccessible } from './accessible.js';
 
 const sizes = ['16', '32', '180'];

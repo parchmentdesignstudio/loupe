@@ -1,8 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Breadcrumb, Breadcrumbs } from '../src/index.js';
-import { crumbsToHide } from '../src/Breadcrumbs.js';
+import { Breadcrumb, Breadcrumbs, crumbsToHide } from '../src/Breadcrumbs.js';
 import { expectAccessible } from './accessible.js';
 
 const trail = [

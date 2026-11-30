@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Avatar, AvatarGroup, avatarTint, initials } from '../src/index.js';
+import { Avatar, AvatarGroup, avatarTint, initials } from '../src/Avatar.js';
 import { expectAccessible } from './accessible.js';
 
 describe('initials', () => {

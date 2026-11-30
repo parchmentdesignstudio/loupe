@@ -3,8 +3,14 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import { type Color, parseColor } from 'react-aria-components/ColorSwatch';
+import { Form } from 'react-aria-components/Form';
 import { describe, expect, it, vi } from 'vitest';
-import { ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker, ColorSwatchPickerItem, Form } from '../src/index.js';
+import { ColorArea } from '../src/ColorArea.js';
+import { ColorField } from '../src/ColorField.js';
+import { ColorPicker } from '../src/ColorPicker.js';
+import { ColorSlider } from '../src/ColorSlider.js';
+import { ColorSwatch } from '../src/ColorSwatch.js';
+import { ColorSwatchPicker, ColorSwatchPickerItem } from '../src/ColorSwatchPicker.js';
 import { expectAccessible } from './accessible.js';
 
 installPointerEvent();

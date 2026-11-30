@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Activity, MessageList } from '../src/index.js';
+import { Activity } from '../src/Activity.js';
+import { MessageList } from '../src/Message.js';
 import { expectAccessible } from './accessible.js';
 
 describe('Activity', () => {

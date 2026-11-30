@@ -2,9 +2,11 @@ import { CalendarDate, getDayOfWeek, isWeekend, parseDate } from '@international
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { I18nProvider } from 'react-aria-components';
+import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { describe, expect, it, vi } from 'vitest';
-import { Calendar, DateField, DatePicker, DateRangePicker, RangeCalendar, TimeField } from '../src/index.js';
+import { Calendar, RangeCalendar } from '../src/Calendar.js';
+import { DateField, TimeField } from '../src/DateField.js';
+import { DatePicker, DateRangePicker } from '../src/DatePicker.js';
 import { expectAccessible } from './accessible.js';
 
 // In the UK, so dates read day first whatever the machine's locale

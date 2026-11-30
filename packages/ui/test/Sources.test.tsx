@@ -1,8 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { Source, Sources } from '../src/index.js';
-import { sourcesThatFit } from '../src/Sources.js';
+import { Source, Sources, sourcesThatFit } from '../src/Sources.js';
 import { expectAccessible } from './accessible.js';
 
 const four = (

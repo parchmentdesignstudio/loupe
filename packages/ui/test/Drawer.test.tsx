@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Button, DialogHeading, Drawer, DrawerTrigger, TextField } from '../src/index.js';
+import { Button } from '../src/Button.js';
+import { DialogHeading } from '../src/Dialog.js';
+import { Drawer, DrawerTrigger } from '../src/Drawer.js';
+import { TextField } from '../src/TextField.js';
 import { expectAccessible } from './accessible.js';
 
 function Rename() {

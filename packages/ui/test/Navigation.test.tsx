@@ -2,7 +2,9 @@ import { render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, Link, Navigation } from '../src/index.js';
+import { Button } from '../src/Button.js';
+import { Link } from '../src/Link.js';
+import { Navigation } from '../src/Navigation.js';
 import { expectAccessible } from './accessible.js';
 
 function Components() {

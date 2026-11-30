@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { Disclosure, DisclosureGroup, DisclosureHeader, DisclosurePanel } from '../src/index.js';
+import { Disclosure, DisclosureGroup, DisclosureHeader, DisclosurePanel } from '../src/Disclosure.js';
 import { expectAccessible } from './accessible.js';
 
 const questions = (

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { ToggleButton, ToggleButtonGroup } from '../src/index.js';
+import { ToggleButton, ToggleButtonGroup } from '../src/ToggleButtonGroup.js';
 import { expectAccessible } from './accessible.js';
 
 const views = (

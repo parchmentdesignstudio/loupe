@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Button } from '../src/index.js';
+import { Button } from '../src/Button.js';
 import { expectAccessible } from './accessible.js';
 
 describe('Button', () => {
