@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { prerender } from 'react-dom/static';
 import { highlight } from '../src/shiki.js';
 import { type Drawn, getBuilt, setDrawn } from './built.js';
+import { noteFetched } from './lazily.js';
 import { Root, preloadPage, titleOf } from './main.js';
 import { addresses } from './routes.js';
 
@@ -31,15 +32,20 @@ const draw = async (address: string) => {
 };
 
 /**
- * A page as HTML, with its title and what its playground builds. It's drawn twice: once for the playground to say what
- * it builds, as it does when it's drawn, then again with that code, highlighted, in the Component section above it
+ * A page as HTML, with its title, what its playground builds and the modules it fetched, by their source. It's drawn
+ * twice: once for the playground to say what it builds, as it does when it's drawn, then again with that code,
+ * highlighted, in the Component section above it
  */
-export async function render(address: string): Promise<{ html: string; title: string; drawn?: Drawn }> {
+export async function render(address: string): Promise<{ html: string; title: string; drawn?: Drawn; fetched: string[] }> {
 	setDrawn(undefined);
+	const fetched = new Set<string>();
+	noteFetched(fetched);
 	await preloadPage(address);
 	await draw(address);
 	const code = getBuilt();
 	const drawn = code ? { code, html: await highlight(code, { language: 'tsx' }) } : undefined;
 	setDrawn(drawn);
-	return { html: await draw(address), title: titleOf(address), drawn };
+	const html = await draw(address);
+	noteFetched(undefined);
+	return { html, title: titleOf(address), drawn, fetched: [...fetched] };
 }
