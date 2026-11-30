@@ -51,8 +51,8 @@ export function Canvas({ art, site, selected, onSelect }: CanvasProps) {
   )
 }
 
-// A board is a tile without the tile’s own frame, as its art carries one, which shows it’s chosen
-const tile = 'max-w-full items-start [--grid-list-tile-edge-width:0px] [--grid-list-tile-padding:0px]'
+// A board is a tile without the tile’s own frame or chosen ring, as its art carries one, which shows it’s chosen
+const tile = 'max-w-full items-start [--grid-list-tile-edge-width:0px] [--grid-list-tile-padding:0px] [--grid-list-item-selected-edge:transparent]'
 const artFrame = `flex max-w-full items-end gap-3 rounded-lg border border-bleed/8 p-2.5 group-data-[hovered]/item:border-bleed/24 group-data-[selected]/item:outline-2 group-data-[selected]/item:-outline-offset-1 group-data-[selected]/item:outline-ink ${checker}`
 
 interface BoardProps {
