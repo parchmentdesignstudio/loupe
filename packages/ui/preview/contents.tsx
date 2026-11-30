@@ -54,7 +54,9 @@ export function Contents({ headings, scroller }: { headings: Heading[]; scroller
 							onPress={() => jump(heading.id)}
 							aria-current={heading.id === current ? 'location' : undefined}
 							// A small ghost button on hover. The padding is taken back by a negative margin, so the fill grows outwards and nothing moves
-							className="-mx-2 -my-1 flex cursor-default [--link-radius:var(--radius-md)] px-2 py-1 transition-[background-color,color] duration-150 ease-out hover:bg-bleed/4 hover:text-ink data-[pressed]:bg-bleed/8 aria-[current]:font-normal aria-[current]:text-ink motion-reduce:transition-none"
+							// A link marks its current page medium, at the same weight as aria-[current], so the section in view keeps its
+							// normal weight as important
+							className="-mx-2 -my-1 flex cursor-default [--link-radius:var(--radius-md)] px-2 py-1 transition-[background-color,color] duration-150 ease-out hover:bg-bleed/4 hover:text-ink data-[pressed]:bg-bleed/8 aria-[current]:font-normal! aria-[current]:text-ink motion-reduce:transition-none"
 						>
 							{heading.name}
 						</Link>
