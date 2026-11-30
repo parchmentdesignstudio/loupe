@@ -1,0 +1,10 @@
+/* Tailwind reads ColorField.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/ColorField.js";
+@source "../lib/Field.js";
+@source "../lib/NumberField.js";
+@source "../lib/Swatch.js";
+@source "../lib/TextField.js";
+@source "../lib/glyphs.js";
+@source "../lib/parseAnyColor.js";
+@source "../lib/tv.js";

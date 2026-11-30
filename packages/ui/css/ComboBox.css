@@ -1,0 +1,8 @@
+/* Tailwind reads ComboBox.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/ComboBox.js";
+@source "../lib/Field.js";
+@source "../lib/ListBox.js";
+@source "../lib/Popover.js";
+@source "../lib/glyphs.js";
+@source "../lib/tv.js";

@@ -79,6 +79,7 @@ export function assembleLoupe(outDir = OUT) {
       },
       './base.css': './ui/base.css',
       './tokens.css': './ui/tokens.css',
+      './css/*': './ui/css/*',
       './styles/*': './ui/styles/*',
       './icons': {
         types: './icons/lib/react/index.d.ts',
