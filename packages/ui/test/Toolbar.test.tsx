@@ -1,7 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { Button, Keyboard, Menu, MenuItem, MenuSeparator, MenuTrigger, Separator, ToggleButton, ToggleButtonGroup, Toolbar, Tooltip, TooltipTrigger } from '../src/index.js';
+import { Button } from '../src/Button.js';
+import { Keyboard } from '../src/Keyboard.js';
+import { Menu, MenuItem, MenuSeparator, MenuTrigger } from '../src/Menu.js';
+import { Separator } from '../src/Separator.js';
+import { ToggleButton, ToggleButtonGroup } from '../src/ToggleButtonGroup.js';
+import { Toolbar } from '../src/Toolbar.js';
+import { Tooltip, TooltipTrigger } from '../src/Tooltip.js';
 import { expectAccessible } from './accessible.js';
 
 const editing = (

@@ -2,7 +2,11 @@ import { User } from '@react-aria/test-utils';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, Dialog, DialogActions, DialogClose, DialogHeading, DialogTrigger, Menu, MenuItem, MenuSeparator, MenuTrigger, Modal, Popover, SubmenuTrigger, Tooltip, TooltipTrigger } from '../src/index.js';
+import { Button } from '../src/Button.js';
+import { Dialog, DialogActions, DialogClose, DialogHeading, DialogTrigger, Modal } from '../src/Dialog.js';
+import { Menu, MenuItem, MenuSeparator, MenuTrigger, SubmenuTrigger } from '../src/Menu.js';
+import { Popover } from '../src/Popover.js';
+import { Tooltip, TooltipTrigger } from '../src/Tooltip.js';
 import { expectAccessible } from './accessible.js';
 
 function RenameDialog() {

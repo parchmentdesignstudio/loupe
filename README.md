@@ -333,9 +333,12 @@ Size bars, headers and rows by padding around their content, not a fixed height,
 |---|---|
 | `pnpm ui` | The preview page, the palette and every component in its states, at localhost:5199 |
 | `pnpm test` | Vitest across the workspace, with an axe check for each component, then a check that the Elyx tokens match the brand and `styles/theme.css` |
+| `pnpm test:changed` | Only the tests your changes reach, staged or not: those of each file you’ve changed and of what imports it, such as every component that draws a `Button`. A change to any `package.json` or Vite config runs everything. It’s for while you work, so run `pnpm test` before you push |
 | `pnpm lint` | oxlint, with the accessibility rules on. The icons package and device aren’t linted yet |
 | `pnpm --filter @parchment/ui build` | Builds `lib`, which is committed so releases can install it |
 | `pnpm --filter @parchment/ui site` | Builds the preview and puts it up at loupe.parchment.studio, with Wrangler signed in to Parchment Studio’s Cloudflare |
+
+A test imports what it tests from the module that defines it, such as `../src/Chip.js`, not from `src/index.ts`, which reaches every module, so `pnpm test:changed` can tell which tests a change reaches. `test/index.test.tsx` checks that the index still exports everything.
 
 ## Elyx
 

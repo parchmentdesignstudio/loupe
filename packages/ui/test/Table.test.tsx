@@ -4,7 +4,9 @@ import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import type { SortDescriptor } from 'react-aria-components/Table';
 import { describe, expect, it, vi } from 'vitest';
-import { Cell, Column, EmptyState, MenuItem, Row, RowActions, Table, TableBody, TableHeader, type TableProps } from '../src/index.js';
+import { EmptyState } from '../src/EmptyState.js';
+import { MenuItem } from '../src/Menu.js';
+import { Cell, Column, Row, RowActions, Table, TableBody, TableHeader, type TableProps } from '../src/Table.js';
 import { expectAccessible } from './accessible.js';
 
 const invoices = [

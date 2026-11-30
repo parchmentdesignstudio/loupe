@@ -2,7 +2,8 @@ import { User } from '@react-aria/test-utils';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { Button, GridList, GridListHeader, GridListItem, GridListSection } from '../src/index.js';
+import { Button } from '../src/Button.js';
+import { GridList, GridListHeader, GridListItem, GridListSection } from '../src/GridList.js';
 import { expectAccessible } from './accessible.js';
 
 const projects = (

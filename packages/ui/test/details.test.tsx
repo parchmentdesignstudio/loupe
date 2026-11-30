@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { type Details, details } from '../preview/details.mjs';
 
+// details reads the library's source and styles from disk, which Vitest can't follow, so importing each as text lets
+// vitest --changed see that a change to one reaches these tests
+import.meta.glob(['../src/**/*.{ts,tsx}', '../styles/**/*.css'], { query: '?raw', eager: true });
+
 // Its typings name only the plugin, so the hooks the dev server calls are typed here. Any folder in the package does
 // for its root, as it looks up from there for the package and the workspace
 const plugin = details() as ReturnType<typeof details> & { configResolved(config: { root: string }): void; load(id: string): string };
