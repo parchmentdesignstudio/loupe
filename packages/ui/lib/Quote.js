@@ -9,11 +9,11 @@ export const quote = tv({
         base: 'quote',
         words: '',
         caption: '',
-        person: 'block',
+        person: '',
     },
     variants: {
         variant: {
-            quote: '',
+            quote: { person: 'block' },
             testimonial: {
                 base: 'text-start text-[length:1.25rem] leading-[1.3] text-pretty',
                 caption: 'flex items-center gap-3',

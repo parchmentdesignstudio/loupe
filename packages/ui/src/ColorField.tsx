@@ -49,7 +49,7 @@ function ChannelField({ label, description, errorMessage, placeholder, hasOpacit
 	return (
 		<AriaColorField {...props} onChange={(color) => onChange?.(color, oklchString(color))} className={composeClassName(props.className, boxField)}>
 			{label && <Label className={boxLabel}>{label}</Label>}
-			<Input placeholder={placeholder} className={(state) => textFieldInput({ ...state, variant, size })} />
+			<Input placeholder={placeholder} className={textFieldInput({ variant, size })} />
 			{description && <Description>{description}</Description>}
 			<FieldError>{errorMessage}</FieldError>
 		</AriaColorField>
@@ -187,7 +187,7 @@ function AnyColorField({ ref: givenRef, ...given }: ColorFieldProps) {
 	const behind = [
 		far,
 		'[--lead:var(--inset)] [--trail:var(--far)] rtl:[--lead:var(--far)] rtl:[--trail:var(--inset)] rtl:text-right',
-		'ps-0 indent-(--lead) pe-(--trail) [mask-image:linear-gradient(to_right,transparent,black_var(--lead))]',
+		'indent-(--lead) pe-(--trail) [mask-image:linear-gradient(to_right,transparent,black_var(--lead))]',
 	];
 
 	return (
@@ -209,11 +209,12 @@ function AnyColorField({ ref: givenRef, ...given }: ColorFieldProps) {
 			className={composeClassName(className, boxField)}
 		>
 			{({ isInvalid, isDisabled }) => {
-				const slots = numberField({ variant, size, isInvalid, isDisabled });
+				// A number field's box and text, with no steppers, and the swatch's inset in place of the field's padding
+				const slots = numberField({ variant, size, hasSteppers: false, lead: 'none' });
 				return (
 					<>
 						{label && <Label className={boxLabel}>{label}</Label>}
-						<Group isDisabled={isDisabled} isInvalid={isInvalid} className={(state) => slots.group({ ...state, className: ['pe-0 ps-(--inset)', inset] })}>
+						<Group isDisabled={isDisabled} isInvalid={isInvalid} className={slots.group({ className: ['ps-(--inset)', inset] })}>
 							<Swatch color={css ?? undefined} size="field" />
 							{/* The name is the TextField's, for React Aria to find a form's errors by. The hidden input below submits
 							    the colour with its opacity, so the text, without it, isn't submitted beside it */}

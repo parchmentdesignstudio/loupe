@@ -235,6 +235,61 @@ function classListsOf(config) {
 // isFocusVisible → focus-visible
 const stateOf = (variant) => variant.slice(2).replace(/[A-Z]/g, (letter, at) => (at ? '-' : '') + letter.toLowerCase());
 
+// React Aria's states, as the data attributes it sets, in the order the preview lists them, and the browser's own
+// pseudo-classes and ARIA attributes that stand for some of them
+const ariaStates = ['hovered', 'pressed', 'focused', 'focus-visible', 'focus-within', 'focus-visible-within', 'selected', 'indeterminate', 'current', 'current-ancestor', 'expanded', 'open', 'entering', 'exiting', 'pending', 'placeholder', 'empty', 'invalid', 'required', 'read-only', 'disabled', 'unavailable', 'dragging', 'drop-target', 'resizing', 'allows-removing', 'has-submenu', 'outside-month', 'outside-visible-range', 'selection-start', 'selection-end', 'today'];
+const nativeStates = { hover: 'hovered', active: 'pressed', focus: 'focused', 'focus-visible': 'focus-visible', 'focus-within': 'focus-within', disabled: 'disabled', checked: 'selected', indeterminate: 'indeterminate' };
+const attributeState = (name) => (name === 'readonly' ? 'read-only' : name === 'checked' ? 'selected' : name);
+
+// The states a class styles, from the variants it hangs on: React Aria's data attributes, as data-hovered: or
+// group-data-selected/item:, the pseudo-classes standing in for them, as hover:, and ARIA's, as aria-current:. A guard,
+// as not-data-disabled: is in hover:not-data-disabled:, counts only on a class that styles no state of its own, as
+// not-data-disabled:shadow-raised styles disabled by its absence
+function statesOfClass(token) {
+	const variants = [];
+	let depth = 0;
+	let from = 0;
+	for (let at = 0; at < token.length; at++) {
+		const char = token[at];
+		if (char === '[' || char === '(') depth++;
+		else if (char === ']' || char === ')') depth--;
+		else if (char === ':' && depth === 0) {
+			variants.push(token.slice(from, at));
+			from = at + 1;
+		}
+	}
+	const found = { is: new Set(), not: new Set() };
+	for (let variant of variants) {
+		let negated = false;
+		for (let stripped = true; stripped; ) {
+			stripped = false;
+			const prefix = /^(?:group|peer|in|has)-|^not-/.exec(variant)?.[0];
+			if (prefix) {
+				if (prefix === 'not-') negated = !negated;
+				variant = variant.slice(prefix.length);
+				stripped = true;
+			}
+		}
+		// A named group's name, as /item in group-data-selected/item
+		variant = variant.replace(/\/[\w-]+$/, '');
+		const add = (state, isNegated = negated) => state && ariaStates.includes(state) && found[isNegated ? 'not' : 'is'].add(state);
+		if (variant.startsWith('data-')) {
+			const name = variant.slice(5).replace(/^\[(.*)\]$/, '$1');
+			if (!name.includes('=')) add(attributeState(name));
+		} else if (variant.startsWith('aria-')) add(attributeState(variant.slice(5).replace(/^\[(.*)\]$/, '$1')));
+		else if (variant === 'enabled') add('disabled', !negated);
+		else if (nativeStates[variant]) add(nativeStates[variant]);
+		else if (variant.startsWith('[')) {
+			// An arbitrary variant, such as [[data-selected]+&] for what follows a chosen button
+			for (const [, not, name] of variant.matchAll(/(:not\()?\[data-([a-z-]+)\]/g)) add(attributeState(name), Boolean(not));
+			for (const [, pseudo] of variant.matchAll(/:(hover|focus-visible|focus-within|focus)\b/g)) add(nativeStates[pseudo], false);
+		}
+	}
+	return found.is.size ? found.is : found.not;
+}
+
+const statesOf = (strings) => new Set(strings.flatMap((string) => string.split(/\s+/).flatMap((token) => [...statesOfClass(token)])));
+
 // The theme, by kind, each name with its value
 const kinds = { color: 'colours', text: 'text', font: 'fonts', shadow: 'shadows', radius: 'corners', animate: 'animations' };
 function themeOf(path, brand) {
@@ -686,7 +741,10 @@ function read(root, ui, packages) {
 				}
 			});
 		visit(source, start, isStyles(self));
-		return { survey: { aria: [...aria], parts: [...parts], states: [...states], styles: [...styles], tokens: tokensOf(strings, theme) }, defaults, strings };
+		// A state is styled by a variant named for it, or by classes that hang on React Aria's data attribute for it
+		for (const state of statesOf(strings)) states.add(state);
+		const ranked = [...states].toSorted((a, b) => (ariaStates.indexOf(a) + 1 || Infinity) - (ariaStates.indexOf(b) + 1 || Infinity));
+		return { survey: { aria: [...aria], parts: [...parts], states: ranked, styles: [...styles], tokens: tokensOf(strings, theme) }, defaults, strings };
 	};
 
 	// The classes each component draws with, for the shared tokens they read

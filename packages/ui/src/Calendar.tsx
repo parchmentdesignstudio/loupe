@@ -29,18 +29,26 @@ export const calendar = tv({
 // always shows six weeks, so it's the same height whichever month it turns to. Pressing one of those days chooses it
 // and turns to its month, and a range that runs on into them keeps its band. With more than one month
 // they stay hidden, as each would show twice, and the band rounds off at the month's ends. Today has a dot under its number. For data-show-focus
-// on the calendar, the ring goes on the day focus would land on, the one React Aria gives tabindex 0
+// on the calendar, the ring goes on the day focus would land on, the one React Aria gives tabindex 0.
+// The day is a group, so its number answers to the states React Aria sets on it: hovered, pressed, focused from the
+// keyboard, today, unavailable, disabled, invalid and outside the month, with the browser's own :hover and
+// :focus-visible standing in until it hydrates, for a day React Aria would hover. Where the range runs and ends is
+// worked out from the range as it's chosen, so those stay variants
 export const calendarDay = tv({
 	slots: {
-		cell: 'size-8 cursor-default font-(family-name:--typeface-body) text-control tabular-nums outline-0 [td:first-child_&]:rounded-s-(--calendar-day-radius) [td:last-child_&]:rounded-e-(--calendar-day-radius)',
-		mark: 'relative flex size-full items-center justify-center rounded-(--calendar-day-radius) outline-offset-2 outline-ink transition-[background-color,color] duration-fast ease-standard forced-color-adjust-none motion-reduce:transition-none forced-colors:outline-[Highlight] [[data-show-focus]_[tabindex="0"]>&]:outline-2',
+		cell: 'group/day size-8 cursor-default font-(family-name:--typeface-body) text-control tabular-nums outline-0 [td:first-child_&]:rounded-s-(--calendar-day-radius) [td:last-child_&]:rounded-e-(--calendar-day-radius)',
+		mark: [
+			'relative flex size-full items-center justify-center rounded-(--calendar-day-radius) outline-offset-2 outline-ink transition-[background-color,color] duration-fast ease-standard forced-color-adjust-none motion-reduce:transition-none forced-colors:outline-[Highlight] [[data-show-focus]_[tabindex="0"]>&]:outline-2',
+			'outline-0 group-data-focus-visible/day:outline-2 group-focus-visible/day:group-not-data-focused/day:outline-2',
+			'group-data-today/day:after:absolute group-data-today/day:after:bottom-1 group-data-today/day:after:size-1 group-data-today/day:after:rounded-full group-data-unavailable/day:line-through',
+		],
 	},
 	variants: {
 		isHidden: {
 			true: { cell: 'invisible' },
 		},
 		isBand: {
-			true: { cell: 'bg-bleed/8 forced-colors:bg-[Highlight]/40' },
+			true: { cell: 'bg-bleed/8 forced-colors:bg-[Highlight]/40 data-invalid:bg-danger/12 forced-colors:data-invalid:bg-[Highlight]/40' },
 		},
 		roundsStart: {
 			true: { cell: 'rounded-s-(--calendar-day-radius)' },
@@ -48,52 +56,38 @@ export const calendarDay = tv({
 		roundsEnd: {
 			true: { cell: 'rounded-e-(--calendar-day-radius)' },
 		},
+		// A day between, filled by a hover and further by a press, though not an unavailable or disabled one, which doesn't
+		// answer to the pointer. An end of the range, or the day chosen, is filled in
+		// ink, lighter on hover, and red when it's invalid. A range's end among the days either side is filled too, so it's
+		// told from a band that runs on past the week, but more quietly, as it's in another month, and it keeps its
+		// colours there though React Aria has it disabled
 		isEnd: {
-			true: { mark: 'bg-(--calendar-selected-fill,var(--color-ink)) font-(--weight-medium) text-(color:--calendar-selected-text,var(--color-paper)) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]' },
-		},
-		isToday: {
-			true: { mark: 'after:absolute after:bottom-1 after:size-1 after:rounded-full after:bg-(--calendar-today,var(--color-accent))' },
-		},
-		isHovered: {
-			true: '',
-		},
-		isPressed: {
-			true: '',
-		},
-		isUnavailable: {
-			true: { mark: 'text-muted line-through' },
-		},
-		isDisabled: {
-			true: { mark: 'text-muted' },
-		},
-		isInvalid: {
-			true: '',
-		},
-		isOutside: {
-			true: '',
+			false: {
+				mark: [
+					'group-data-today/day:after:bg-(--calendar-today,var(--color-accent))',
+					'group-data-hovered/day:group-not-data-pressed/day:bg-bleed/8 group-hover/day:group-not-data-disabled/day:group-not-data-unavailable/day:group-not-data-pressed/day:bg-bleed/8',
+					'group-data-pressed/day:group-not-data-unavailable/day:group-not-data-disabled/day:bg-bleed/12',
+					'group-data-unavailable/day:text-muted group-data-disabled/day:text-muted',
+				],
+			},
+			true: {
+				mark: [
+					'bg-(--calendar-selected-fill,var(--color-ink)) font-(--weight-medium) text-(color:--calendar-selected-text,var(--color-paper)) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+					'group-data-today/day:after:bg-(--calendar-selected-text,var(--color-paper))',
+					'group-data-hovered/day:group-not-data-invalid/day:bg-(--calendar-selected-fill,var(--color-ink))/88 group-hover/day:group-not-data-disabled/day:group-not-data-unavailable/day:group-not-data-invalid/day:bg-(--calendar-selected-fill,var(--color-ink))/88',
+					'group-data-invalid/day:group-not-data-outside-month/day:bg-danger',
+					'group-data-unavailable/day:group-not-data-outside-month/day:text-muted group-data-disabled/day:group-not-data-outside-month/day:text-muted',
+					'group-data-outside-month/day:bg-(--calendar-selected-fill,var(--color-ink))/70 group-data-outside-month/day:font-(--weight-regular) group-data-outside-month/day:text-(color:--calendar-selected-text,var(--color-paper))',
+				],
+			},
 		},
 		// A day of the month either side that a press chooses. React Aria has it disabled, as it's outside the month it
 		// shows, so its hover and press are the pointer's own
 		isChoosable: {
 			true: '',
 		},
-		isFocusVisible: {
-			false: { mark: 'outline-0' },
-			true: { mark: 'outline-2' },
-		},
 	},
-	compoundVariants: [
-		{ isEnd: false, isHovered: true, class: { mark: 'bg-bleed/8' } },
-		{ isEnd: false, isPressed: true, class: { mark: 'bg-bleed/12' } },
-		{ isEnd: true, isHovered: true, class: { mark: 'bg-(--calendar-selected-fill,var(--color-ink))/88' } },
-		{ isEnd: true, isToday: true, class: { mark: 'after:bg-(--calendar-selected-text,var(--color-paper))' } },
-		{ isEnd: true, isInvalid: true, class: { mark: 'bg-danger' } },
-		{ isChoosable: true, isEnd: false, class: { mark: 'hover:bg-bleed/8 active:bg-bleed/12' } },
-		// A range's end among the days either side is filled too, so it's told from a band that runs on past the week, but
-		// more quietly, as it's in another month
-		{ isEnd: true, isOutside: true, class: { mark: 'bg-(--calendar-selected-fill,var(--color-ink))/70 font-(--weight-regular) text-(color:--calendar-selected-text,var(--color-paper))' } },
-		{ isBand: true, isInvalid: true, class: { cell: 'bg-danger/12' } },
-	],
+	compoundVariants: [{ isChoosable: true, isEnd: false, class: { mark: 'hover:bg-bleed/8 active:bg-bleed/12' } }],
 });
 
 const { root, months, month, header, heading, spacer, grid, weekday } = calendar();
@@ -119,7 +113,7 @@ function Month({ state, offset, count, isRange }: { state: CalendarState | Range
 		<div className={month()}>
 			<div className={header()}>
 				{offset === 0 ? (
-					<Button slot="previous" variant="ghost" size="small" className="text-muted">
+					<Button slot="previous" variant="ghost" size="small" className="[--button-ghost-text:var(--color-muted)]">
 						<ChevronLeft className="size-4 shrink-0 fill-none stroke-current stroke-[1.5] rtl:rotate-180" />
 					</Button>
 				) : (
@@ -127,7 +121,7 @@ function Month({ state, offset, count, isRange }: { state: CalendarState | Range
 				)}
 				<MonthHeading state={state} offset={offset} />
 				{offset === count - 1 ? (
-					<Button slot="next" variant="ghost" size="small" className="text-muted">
+					<Button slot="next" variant="ghost" size="small" className="[--button-ghost-text:var(--color-muted)]">
 						<ChevronRight className="size-4 shrink-0 fill-none stroke-current stroke-[1.5] rtl:rotate-180" />
 					</Button>
 				) : (
@@ -141,12 +135,6 @@ function Month({ state, offset, count, isRange }: { state: CalendarState | Range
 		</div>
 	);
 }
-
-// Unavailable and disabled days don't answer to the pointer
-const dayState = <S extends { isSelected: boolean; isSelectionStart: boolean; isSelectionEnd: boolean; isHovered: boolean; isPressed: boolean; isUnavailable: boolean; isDisabled: boolean; isOutsideMonth: boolean }>(state: S, isRange: boolean) => {
-	const isInert = state.isUnavailable || state.isDisabled;
-	return { ...state, isOutside: state.isOutsideMonth, isEnd: isRange ? state.isSelectionStart || state.isSelectionEnd : state.isSelected, isHovered: state.isHovered && !isInert, isPressed: state.isPressed && !isInert };
-};
 
 interface DayProps {
 	date: CalendarDate;
@@ -179,7 +167,6 @@ function Day({ date, isRange, range, showsOutside, calendar: calendarState }: Da
 			date={date}
 			className={(state) =>
 				calendarDay({
-					...dayState(state, isRange),
 					isHidden: state.isOutsideMonth && !showsOutside,
 					// A day of the month either side isn't selected, as it can't be chosen here, but the band still covers it
 					isBand: isRange && (state.isSelected || (state.isOutsideMonth && showsOutside && isWithin)),
@@ -190,9 +177,10 @@ function Day({ date, isRange, range, showsOutside, calendar: calendarState }: Da
 		>
 			{(state) => {
 				const isChoosable = state.isOutsideMonth && canChoose;
+				const isEnd = isRange ? state.isSelectionStart || state.isSelectionEnd : state.isSelected;
 				return (
 					// oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Keyboard reaches outside-month days through CalendarCell's arrow keys
-					<span className={calendarDay({ ...dayState(state, isRange), isChoosable }).mark()} onClick={isChoosable ? choose : undefined}>
+					<span className={calendarDay({ isEnd, isChoosable }).mark()} onClick={isChoosable ? choose : undefined}>
 						{state.formattedDate}
 					</span>
 				);

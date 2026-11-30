@@ -1,7 +1,9 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 export declare const quote: import("tailwind-variants").TVReturnType<{
     variant: {
-        quote: string;
+        quote: {
+            person: string;
+        };
         testimonial: {
             base: string;
             caption: string;

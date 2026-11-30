@@ -11,8 +11,15 @@ export interface FileListProps<T> extends Omit<GridListProps<T>, 'layout' | 'ren
 export declare function FileList<T extends object>({ items, children, ...props }: FileListProps<T>): import("react").JSX.Element | null;
 export declare const fileListItem: import("tailwind-variants").TVReturnType<{
     status: {
-        uploading: {};
-        done: {};
+        listed: {
+            meta: string;
+        };
+        uploading: {
+            meta: string;
+        };
+        done: {
+            meta: string;
+        };
         failed: {
             meta: string;
         };

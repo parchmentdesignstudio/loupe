@@ -19,7 +19,7 @@ export function FileList<T extends object>({ items, children, ...props }: FileLi
 	const isEmpty = items ? [...items].length === 0 : typeof children !== 'function' && Children.count(children) === 0;
 	if (isEmpty) return null;
 	return (
-		<GridList {...props} items={items} className={composeRenderProps(props.className, (className) => `gap-1 ${className ?? ''}`)}>
+		<GridList {...props} items={items} className={composeRenderProps(props.className, (className) => `[--grid-list-gap:--spacing(1)] ${className ?? ''}`)}>
 			{children}
 		</GridList>
 	);
@@ -27,25 +27,28 @@ export function FileList<T extends object>({ items, children, ...props }: FileLi
 
 export const fileListItem = tv({
 	slots: {
-		// Six pixels round the thumbnail, so its 6px corners sit concentric in the row's 12px
-		base: 'rounded-xl p-1.5 pe-2',
+		// Six pixels round the thumbnail, so its 6px corners sit concentric in the row's 12px, set by the item's tokens
+		base: '[--grid-list-item-radius:var(--radius-xl)] [--grid-list-item-padding-x:--spacing(1.5)] [--grid-list-item-padding-y:--spacing(1.5)] pe-2',
 		thumbnail: 'relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-bleed/8 text-muted after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-bleed/8',
 		image: 'size-full object-cover',
 		body: 'flex min-w-0 flex-1 flex-col',
 		name: 'flex min-w-0 font-(family-name:--typeface-body) text-control text-ink',
-		meta: 'flex min-w-0 items-center gap-2 font-(family-name:--typeface-body) text-label text-muted tabular-nums',
+		meta: 'flex min-w-0 items-center gap-2 font-(family-name:--typeface-body) text-label tabular-nums',
 		actions: 'flex shrink-0 items-center gap-0.5',
 		done: 'flex size-7 items-center justify-center text-ink',
 		// Why it failed wraps rather than truncates, as it's no use cut short
 		error: 'min-w-0 text-pretty',
 	},
 	variants: {
+		// Listed is a file with no upload to show
 		status: {
-			uploading: {},
-			done: {},
+			listed: { meta: 'text-muted' },
+			uploading: { meta: 'text-muted' },
+			done: { meta: 'text-muted' },
 			failed: { meta: 'text-danger' },
 		},
 	},
+	defaultVariants: { status: 'listed' },
 });
 
 // The extension and a few letters before it, which stay put while the start of a long name gives way to an ellipsis

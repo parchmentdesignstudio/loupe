@@ -13,7 +13,7 @@ export const message = tv({
 	base: 'motion-reduce:transition-none',
 	variants: {
 		from: {
-			user: 'max-w-[87.5%] origin-bottom-right self-end px-(--message-padding-x) pt-(--message-padding-top) pb-(--message-padding-bottom) font-(family-name:--typeface-body) text-body text-pretty whitespace-pre-line transition-[opacity,translate,scale] duration-base ease-spring rtl:origin-bottom-left arrive:translate-y-2 arrive:scale-[0.9625] arrive:opacity-0',
+			user: 'max-w-[87.5%] origin-bottom-right self-end ps-(--message-padding-x) pe-(--message-padding-x) pt-(--message-padding-top) pb-(--message-padding-bottom) font-(family-name:--typeface-body) text-body text-pretty whitespace-pre-line transition-[opacity,translate,scale] duration-base ease-spring rtl:origin-bottom-left arrive:translate-y-2 arrive:scale-[0.9625] arrive:opacity-0',
 			assistant: 'flex flex-col gap-3 font-(family-name:--typeface-body) text-body text-pretty text-ink transition-[opacity,translate] delay-75 duration-base ease-standard arrive:translate-y-1 arrive:opacity-0',
 		},
 		variant: {
@@ -41,8 +41,9 @@ export interface MessageProps {
 /** One message in a conversation, from a person or the reply to them */
 export function Message({ from, variant = 'tint', children, className }: MessageProps) {
 	const own = message({ from, variant, className });
-	// The button's face, with the bubble's own layout, size, motion and padding over its, and its text at the body's weight
-	const classes = from === 'user' && variant !== 'tint' ? button({ variant, className: `block [--button-font-weight:var(--weight-regular)] ${own}` }) : own;
+	// The button's face, laid out as the bubble, with its text at the body's weight. The bubble's padding is its start and
+	// end, which come after a button's sides in the stylesheet, as its top and bottom do
+	const classes = from === 'user' && variant !== 'tint' ? button({ variant, layout: 'face', className: `block [--button-font-weight:var(--weight-regular)] ${own}` }) : own;
 	const arriving = useArriving<HTMLDivElement>();
 	return (
 		<div {...arriving} className={classes}>

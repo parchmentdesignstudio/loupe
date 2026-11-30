@@ -15,10 +15,13 @@ describe('Link', () => {
 			</>,
 		);
 		const current = screen.getByRole('link', { name: 'Website' });
+		const other = screen.getByRole('link', { name: 'Brand identity' });
+		// The current page's look hangs on data-current, so both links have the same classes
 		expect(current.hasAttribute('data-current')).toBe(true);
-		expect(current.className).toContain('font-(--weight-medium)');
-		expect(current.className).toContain('no-underline');
-		expect(screen.getByRole('link', { name: 'Brand identity' }).className).not.toContain('no-underline');
+		expect(current.className.split(' ')).toContain('data-current:font-(--weight-medium)');
+		expect(current.className.split(' ')).toContain('data-current:no-underline');
+		expect(other.hasAttribute('data-current')).toBe(false);
+		expect(other.className.split(' ')).not.toContain('no-underline');
 	});
 
 	it('shows its focus ring for keyboard focus only', async () => {
@@ -26,11 +29,12 @@ describe('Link', () => {
 		render(<Link href="#website">Website</Link>);
 		const link = screen.getByRole('link');
 		await user.click(link);
-		expect(link.className).toContain('outline-0');
+		expect(link.hasAttribute('data-focus-visible')).toBe(false);
+		expect(link.className.split(' ')).toContain('outline-0');
 		await user.tab();
 		await user.tab({ shift: true });
 		expect(link.hasAttribute('data-focus-visible')).toBe(true);
-		expect(link.className).toContain('outline-2');
+		expect(link.className.split(' ')).toContain('data-focus-visible:outline-2');
 	});
 
 	it('takes no presses when disabled', async () => {
@@ -45,7 +49,8 @@ describe('Link', () => {
 		await user.click(link);
 		expect(onPress).not.toHaveBeenCalled();
 		expect(link.getAttribute('aria-disabled')).toBe('true');
-		expect(link.className).toContain('text-muted');
+		expect(link.hasAttribute('data-disabled')).toBe(true);
+		expect(link.className.split(' ')).toContain('data-disabled:text-muted');
 		expect(link.className).not.toContain('opacity-40');
 	});
 

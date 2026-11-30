@@ -7,9 +7,11 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
      * somewhere tidier, such as its top bar, and open the drawer with isOpen and onOpenChange
      */
     hasTrigger?: boolean;
+    /** Whether a line parts it from the page on wider screens. Set it false where what's beside it has an edge of its own, such as a card */
+    hasDivider?: boolean;
     /** Whether the drawer is open on phones, to open it from a button of the page's own */
     isOpen?: boolean;
     onOpenChange?: (isOpen: boolean) => void;
 }
 /** A page’s navigation: a column beside the page on wider screens, and a drawer behind a button on phones */
-export declare function Navigation({ className, children, hasTrigger, isOpen: givenOpen, onOpenChange, ...props }: NavigationProps): import("react").JSX.Element;
+export declare function Navigation({ className, children, hasTrigger, hasDivider, isOpen: givenOpen, onOpenChange, ...props }: NavigationProps): import("react").JSX.Element;

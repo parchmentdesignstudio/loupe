@@ -216,13 +216,13 @@ const PACE = 1600;
 
 function Sidebar({ current }: { current: Sequence }) {
 	return (
-		<Navigation aria-label="Conversations" className="bg-ground md:w-64 md:border-r-0">
+		<Navigation aria-label="Conversations" hasDivider={false} className="bg-ground [--navigation-width:--spacing(64)]">
 			<div className="-mt-2 flex items-center px-1">
-				<Link href="#/screens" aria-label="Back to loupe’s screens" className="flex size-8 items-center justify-center rounded-lg text-ink no-underline hover:bg-bleed/4">
+				<Link href="#/screens" aria-label="Back to loupe’s screens" variant="plain" className="flex size-8 items-center justify-center [--link-radius:var(--radius-lg)] hover:bg-bleed/4">
 					<Icon name="house" />
 				</Link>
 			</div>
-			<Button variant="secondary" start={<Icon name="note-text-badge-pencil" />} onPress={() => (location.hash = '#/screens/chat/overdue')} className="justify-start">
+			<Button variant="secondary" start={<Icon name="note-text-badge-pencil" />} onPress={() => (location.hash = '#/screens/chat/overdue')} align="start">
 				New chat
 			</Button>
 			{/* In a folder, as the tree marks the current page only inside one */}

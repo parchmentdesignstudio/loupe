@@ -21,7 +21,7 @@ export { ComboBox, type ComboBoxProps } from './ComboBox.js';
 export { Composer, type ComposerProps } from './Composer.js';
 export { DateField, TimeField, dateInput, dateSegment, type DateFieldProps, type TimeFieldProps } from './DateField.js';
 export { DatePicker, DateRangePicker, datePicker, type DatePickerProps, type DateRangePickerProps } from './DatePicker.js';
-export { Dialog, DialogActions, DialogClose, DialogHeading, DialogTrigger, Modal, type DialogActionsProps, type DialogCloseProps, type DialogProps, type ModalProps } from './Dialog.js';
+export { Dialog, DialogActions, DialogClose, DialogHeading, DialogTrigger, Modal, type DialogActionsProps, type DialogCloseProps, type DialogHeadingProps, type DialogProps, type ModalProps } from './Dialog.js';
 export { Disclosure, DisclosureGroup, DisclosureHeader, DisclosurePanel, type DisclosureGroupProps, type DisclosureHeaderProps, type DisclosurePanelProps, type DisclosureProps } from './Disclosure.js';
 export { DropZone, FileTrigger, dropZone, isFileDropItem, type DropZoneProps, type FileTriggerProps } from './DropZone.js';
 export { EmptyState, emptyState, type EmptyStateProps } from './EmptyState.js';

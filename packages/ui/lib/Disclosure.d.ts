@@ -21,11 +21,13 @@ export interface DisclosureHeaderProps {
     /** What turns as it opens: a chevron, or a triangle, as a navigation tree's folder has, for a line among others such
         as a step in a reply */
     indicator?: 'chevron' | 'triangle';
+    /** Quiet is smaller and muted, for a line among others, such as a step in a reply */
+    variant?: 'default' | 'quiet';
     /** Classes for the header's button, such as padding to line it up with what's beside it */
     className?: string;
 }
 /** A heading whose button opens and closes its disclosure, with a chevron or triangle that turns as it does */
-export declare function DisclosureHeader({ children, level, indicator, className }: DisclosureHeaderProps): import("react").JSX.Element;
+export declare function DisclosureHeader({ children, level, indicator, variant, className }: DisclosureHeaderProps): import("react").JSX.Element;
 export interface DisclosurePanelProps extends Omit<AriaDisclosurePanelProps, 'children'> {
     children: ReactNode;
 }

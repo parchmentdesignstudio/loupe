@@ -184,7 +184,7 @@ function Panel({ api }) {
           {!primary && <span className="px-1 font-medium">Compose</span>}
           {path.slice(-2).map((node, index) => (
             <span key={index} className="flex min-w-0 shrink items-center text-muted">
-              <Button variant="ghost" size="small" className="min-w-0 text-muted" onPress={() => api.select([node])}>
+              <Button variant="ghost" size="small" className="min-w-0 [--button-ghost-text:var(--color-muted)]" onPress={() => api.select([node])}>
                 {api.label(node)}
               </Button>
               ›

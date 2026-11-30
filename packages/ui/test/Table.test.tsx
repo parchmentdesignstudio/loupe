@@ -79,14 +79,17 @@ describe('Table', () => {
 		render(<Sorted onSortChange={onSortChange} />);
 		const [customer, amount] = screen.getAllByRole('columnheader');
 		expect(customer.getAttribute('aria-sort')).toBe('ascending');
-		expect(customer.querySelector('svg')?.getAttribute('class')).toContain('rotate-180');
+		// The arrow turns for an ascending sort, by the column's data-sort-direction
+		expect(customer.getAttribute('data-sort-direction')).toBe('ascending');
+		expect(customer.querySelector('svg')?.getAttribute('class')?.split(' ')).toContain('group-data-[sort-direction=ascending]/column:rotate-180');
 		await user.click(amount);
 		expect(onSortChange).toHaveBeenCalledWith({ column: 'amount', direction: 'ascending' });
 		expect(amount.getAttribute('aria-sort')).toBe('ascending');
 		expect(customer.getAttribute('aria-sort')).toBe('none');
 		await user.click(amount);
 		expect(onSortChange).toHaveBeenLastCalledWith({ column: 'amount', direction: 'descending' });
-		expect(amount.querySelector('svg')?.getAttribute('class')).not.toContain('rotate-180');
+		expect(amount.getAttribute('data-sort-direction')).toBe('descending');
+		expect(amount.querySelector('svg')?.getAttribute('class')?.split(' ')).not.toContain('rotate-180');
 	});
 
 	it('chooses rows with their checkboxes, or all at once from the header', async () => {

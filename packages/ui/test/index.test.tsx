@@ -15,18 +15,19 @@ const modules = import.meta.glob<Record<string, unknown>>(['../src/*.{ts,tsx}', 
 // What a module exports for the library itself, its other components, the preview or the tests, rather than for a site
 const own: Record<string, string[]> = {
 	Breadcrumbs: ['crumbsToHide'],
-	Checkbox: ['choice'],
+	Checkbox: ['choice', 'choiceRing'],
 	Code: ['code', 'withoutNotes'],
 	ColorSwatch: ['checkerboard'],
 	DateField: ['DateSegments'],
 	Drawer: ['resizePushDrawer'],
 	Field: ['boxField', 'boxLabel', 'readOnly'],
 	Keyboard: ['KeyboardVariantContext'],
-	ListBox: ['section', 'truncateText'],
+	ListBox: ['option', 'section', 'truncateText'],
 	NumberField: ['numberField'],
 	parseAnyColor: ['fromOklch'],
 	Sources: ['sourcesThatFit'],
 	Swatch: ['checkerboard', 'swatchStyle'],
+	tv: ['focusOutline'],
 };
 
 describe('@parchment/ui', () => {

@@ -4,7 +4,14 @@ import { Drawer, DrawerTrigger } from './Drawer.js';
 import { tv } from './tv.js';
 
 const navigation = tv({
-	base: 'flex flex-col gap-6 max-md:hidden md:sticky md:top-0 md:h-dvh md:w-(--navigation-width) md:shrink-0 md:overflow-y-auto md:border-r md:border-bleed/8 md:px-(--navigation-padding-x) md:py-(--navigation-padding-y)',
+	base: 'flex flex-col gap-6 max-md:hidden md:sticky md:top-0 md:h-(--navigation-height) md:w-(--navigation-width) md:shrink-0 md:overflow-y-auto md:border-bleed/8 md:px-(--navigation-padding-x) md:py-(--navigation-padding-y)',
+	variants: {
+		hasDivider: {
+			true: 'md:border-r',
+			false: '',
+		},
+	},
+	defaultVariants: { hasDivider: true },
 });
 
 export interface NavigationProps extends HTMLAttributes<HTMLElement> {
@@ -15,13 +22,15 @@ export interface NavigationProps extends HTMLAttributes<HTMLElement> {
 	 * somewhere tidier, such as its top bar, and open the drawer with isOpen and onOpenChange
 	 */
 	hasTrigger?: boolean;
+	/** Whether a line parts it from the page on wider screens. Set it false where what's beside it has an edge of its own, such as a card */
+	hasDivider?: boolean;
 	/** Whether the drawer is open on phones, to open it from a button of the page's own */
 	isOpen?: boolean;
 	onOpenChange?: (isOpen: boolean) => void;
 }
 
 /** A page’s navigation: a column beside the page on wider screens, and a drawer behind a button on phones */
-export function Navigation({ className, children, hasTrigger = true, isOpen: givenOpen, onOpenChange, ...props }: NavigationProps) {
+export function Navigation({ className, children, hasTrigger = true, hasDivider, isOpen: givenOpen, onOpenChange, ...props }: NavigationProps) {
 	const [ownOpen, setOwnOpen] = useState(false);
 	const isOpen = givenOpen ?? ownOpen;
 	const setOpen = (next: boolean) => {
@@ -58,7 +67,7 @@ export function Navigation({ className, children, hasTrigger = true, isOpen: giv
 
 	return (
 		<>
-			<nav {...props} className={navigation({ className })}>
+			<nav {...props} className={navigation({ hasDivider, className })}>
 				{children}
 			</nav>
 			{hasTrigger ? (

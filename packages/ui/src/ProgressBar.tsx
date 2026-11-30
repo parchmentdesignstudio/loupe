@@ -11,14 +11,14 @@ export const progressBar = tv({
 	slots: {
 		base: 'grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5',
 		label: 'min-w-0 truncate',
-		value: 'font-(family-name:--typeface-body) text-control whitespace-nowrap text-muted tabular-nums',
+		value: 'font-(family-name:--typeface-body) whitespace-nowrap text-muted tabular-nums',
 		track: 'relative h-(--progress-bar-height) overflow-hidden rounded-full bg-bleed/12 inset-shadow-well',
 		fill: 'h-full rounded-full bg-(--progress-bar-fill,var(--color-ink)) transition-[width] duration-fast ease-standard motion-reduce:transition-none',
 	},
 	variants: {
 		hasLabel: {
-			true: { track: 'col-span-full' },
-			false: { value: 'font-(family-name:--typeface-body) text-label' },
+			true: { track: 'col-span-full', value: 'text-control' },
+			false: { value: 'text-label' },
 		},
 		// The fill slides across and out, flipped for a right-to-left language. Without motion it stays put, full width
 		// and faint, and breathes rather than slides
@@ -80,13 +80,13 @@ export function Meter({ label, ...props }: MeterProps) {
 export const progressCircle = tv({
 	slots: {
 		base: 'inline-flex shrink-0',
-		svg: 'size-full -rotate-90 fill-none stroke-current stroke-2',
+		svg: 'size-full -rotate-90 fill-none stroke-current',
 		track: 'opacity-16',
 		fill: 'transition-[stroke-dashoffset] duration-fast ease-standard motion-reduce:transition-none',
 	},
 	variants: {
 		size: {
-			medium: { base: 'size-4' },
+			medium: { base: 'size-4', svg: 'stroke-2' },
 			large: { base: 'size-8', svg: 'stroke-[1.5]' },
 		},
 		// A quarter of the ring spins. Without motion it spins slower, as a still one would look stuck
