@@ -26,7 +26,7 @@
 	{
 		"id": "booking",
 		"name": "Booking from the date picker page",
-		"page": { "title": "Date picker", "path": "#/ui/date-picker" },
+		"page": { "title": "Date picker", "path": "/ui/date-picker" },
 		"ask": "Use this for a holiday cottage booking form",
 		"expect": "A DateRangePicker for the stay, not two DatePickers, a minimum date of today, guests as a NumberField, and one primary button"
 	},
@@ -69,7 +69,7 @@
 	{
 		"id": "component-question",
 		"name": "A question about a component",
-		"page": { "title": "Select", "path": "#/ui/select" },
+		"page": { "title": "Select", "path": "/ui/select" },
 		"ask": "When should I use this rather than a radio group?",
 		"expect": "Looks Select up rather than answering from memory, answers in words, and draws nothing or a small comparison"
 	},

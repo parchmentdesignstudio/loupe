@@ -26,7 +26,7 @@ const firstSentence = (text: string) => text.split(/\. /)[0];
 // A link to another reference opens its page here. Anything else, such as another skill, is for the agent, so it's plain text
 const html = (parse: (source: string) => string, source: string) =>
 	parse(source)
-		.replace(/<a href="(?:references\/)?([\w-]+)\.md(?:#[^"]*)?">(.*?)<\/a>/g, (_, id: string, text: string) => (id in pages ? `<a href="#/skills/${id}">${text}</a>` : text))
+		.replace(/<a href="(?:references\/)?([\w-]+)\.md(?:#[^"]*)?">(.*?)<\/a>/g, (_, id: string, text: string) => (id in pages ? `<a href="/skills/${id}">${text}</a>` : text))
 		.replace(/<a href="[^"#][^"]*\.md[^"]*">(.*?)<\/a>/g, '$1');
 
 // marked is only fetched on a skill's page, as nothing else in the preview is written in Markdown
@@ -126,7 +126,7 @@ export const skillIndex: Story[] = [
 			<ul className="flex w-full flex-col gap-4">
 				{skills.map(({ entry, path, folder }) => (
 					<li key={entry.id} className="flex flex-col gap-1">
-						<Link href={`#/${path}`} className="font-medium">
+						<Link href={`/${path}`} className="font-medium">
 							{entry.name}
 						</Link>
 						<p className="text-control text-muted">{entry.summary}</p>

@@ -94,7 +94,7 @@ const fileIcon = ({ name, type }: Attachment) => (type.startsWith('image/') ? 'f
 type Answer = { text?: string; ui?: Node; title?: string; values?: Values; controls?: unknown; panel?: Panel[] };
 
 // The page it's asked from, by its name in the tab's title and its route, so "this" means something to Claude
-const pageOf = () => ({ title: document.title.split(' · ')[0], path: location.hash.slice(1) || '/' });
+const pageOf = () => ({ title: document.title.split(' · ')[0], path: location.pathname });
 
 const failed = (text: string): Turn => ({ from: 'assistant', text, isError: true });
 

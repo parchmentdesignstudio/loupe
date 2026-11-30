@@ -90,7 +90,7 @@ export interface Story {
 }
 
 export interface Entry {
-	/** The page’s name in its address, as text-field in #/ui/text-field */
+	/** The page’s name in its address, as text-field in /ui/text-field */
 	id: string;
 	name: string;
 	description: ReactNode;
@@ -834,7 +834,7 @@ export const library: Group[] = Object.entries(regrouped).map(([name, names]) =>
 }));
 if (entries.size !== library.reduce((count, group) => count + group.components.length, 0)) throw new Error('A page is in no group');
 
-// Pieces made from the components, each with its own page under Blocks, as #/blocks/sign-up-form
+// Pieces made from the components, each with its own page under Blocks, as /blocks/sign-up-form
 export const blocks: Entry[] = [
 	{
 		id: 'media-card',
@@ -881,7 +881,7 @@ export const areas: Entry[] = [
 					<ul className="flex w-full flex-col gap-2">
 						{screens.map((screen) => (
 							<li key={screen.id} className="flex flex-col gap-1">
-								<Link href={`#/screens/${screen.id}`} className="font-medium">
+								<Link href={`/screens/${screen.id}`} className="font-medium">
 									{screen.name}
 								</Link>
 								<p className="text-control text-muted">{screen.description}</p>

@@ -7,7 +7,7 @@ export const OnALink = () => (
 	<p>
 		Say hello to{' '}
 		<PreviewTrigger>
-			<Link href="#/ui/avatar">Doris</Link>
+			<Link href="/ui/avatar">Doris</Link>
 			<Popover placement="bottom start" className="flex w-64 flex-col gap-3 p-4">
 				<div className="flex items-center gap-3">
 					<Avatar name="Doris" src={photo} size={48} />

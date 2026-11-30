@@ -232,7 +232,7 @@ export function Category({ name = 'Actions', fill = 'raised', id }: { name?: str
 							}
 							title={entry.name}
 							description={entry.summary ?? firstSentence(entry.description)}
-							href={`#/ui/${entry.id}`}
+							href={`/ui/${entry.id}`}
 						/>
 					);
 				})}

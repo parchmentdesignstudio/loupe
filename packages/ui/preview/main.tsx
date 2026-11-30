@@ -1,4 +1,5 @@
 import { Component, type ReactNode, StrictMode, Suspense, lazy, startTransition, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { RouterProvider } from 'react-aria-components';
 import { createRoot } from 'react-dom/client';
 import type { SolidIconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
@@ -21,6 +22,7 @@ import { Lockup, ParchmentLogo } from './logo.js';
 import { pages as searchPages } from './search.js';
 import { SettingsDrawer, SettingsPanels, remember, remembered } from './settings.js';
 import { forward, href, pageAt } from './routes.js';
+import { addressOf, followLinks, navigate, replace, useAddress } from './router.js';
 import { screenAt } from './screens/index.js';
 import { type Entry, areas, blocks, categoryId, library } from './stories.js';
 import { drawingSkill, loupeSkill, skillPages, uiSkills } from './skills.js';
@@ -40,20 +42,6 @@ const Category = lazily(() => import('./blocks/card.js'))('Category');
 // Whether a page lists its exports under its stories, read from their defaults, or its tokens, as colour and typography do
 const hasReference = (entry?: Entry) => entry?.exports?.some((name) => name in defaults) ?? false;
 const hasInspector = (entry?: Entry) => entry?.id === 'colour' || entry?.id === 'typography';
-
-const read = () => window.location.hash.replace(/^#\/?/, '');
-
-// The address, followed in a transition, so the page you're leaving stays until the next one's stories have arrived
-function useAddress() {
-	const [address, setAddress] = useState(read);
-	useEffect(() => {
-		const follow = () => startTransition(() => setAddress(read()));
-		follow();
-		window.addEventListener('hashchange', follow);
-		return () => window.removeEventListener('hashchange', follow);
-	}, []);
-	return address;
-}
 
 const { version } = JSON.parse(manifest) as { version: string };
 
@@ -98,7 +86,7 @@ const loupeSkillKey = groupKey('Loupe skill');
 function openFolders(current: string) {
 	const icons = groupKey('Icons');
 	if (current.split('/')[0] !== 'skills') return [icons];
-	const inLoupe = current === 'skills/loupe' || skillPages.some((entry) => href(entry) === `#/${current}`);
+	const inLoupe = current === 'skills/loupe' || skillPages.some((entry) => href(entry) === `/${current}`);
 	return inLoupe ? [icons, groupKey('Skills'), loupeSkillKey] : [icons, groupKey('Skills')];
 }
 
@@ -120,10 +108,10 @@ const treeItems = (
 					// The icons, then how they're drawn, which is the skill an agent draws them with, so it's under Skills too
 					<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
 						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
-						<NavigationTreeItem id="icons" href="#/icons" textValue="Library">
+						<NavigationTreeItem id="icons" href="/icons" textValue="Library">
 							<NavigationTreeItemContent>Library</NavigationTreeItemContent>
 						</NavigationTreeItem>
-						<NavigationTreeItem id="icons-drawing" href="#/icons/drawing" textValue="Drawing">
+						<NavigationTreeItem id="icons-drawing" href="/icons/drawing" textValue="Drawing">
 							<NavigationTreeItemContent>Drawing</NavigationTreeItemContent>
 						</NavigationTreeItem>
 					</NavigationTreeItem>
@@ -132,7 +120,7 @@ const treeItems = (
 					// whole skill is too long for one
 					<NavigationTreeItem key={page.id} id={groupKey(page.name)} textValue={page.name}>
 						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
-						<NavigationTreeItem id="skills" href="#/skills" textValue="Overview">
+						<NavigationTreeItem id="skills" href="/skills" textValue="Overview">
 							<NavigationTreeItemContent>Overview</NavigationTreeItemContent>
 						</NavigationTreeItem>
 						<NavigationTreeItem id={loupeSkillKey} textValue={loupeSkill.name}>
@@ -149,13 +137,13 @@ const treeItems = (
 						))}
 					</NavigationTreeItem>
 				) : (
-					<NavigationTreeItem key={page.id} id={page.id} href={`#/${page.id}`} textValue={page.name}>
+					<NavigationTreeItem key={page.id} id={page.id} href={`/${page.id}`} textValue={page.name}>
 						<NavigationTreeItemContent icon={navIcon(page.name)}>{page.name}</NavigationTreeItemContent>
 					</NavigationTreeItem>
 				),
 			)}
 		</NavigationTreeItem>
-		<NavigationTreeItem id="components" href="#/ui" textValue="Components">
+		<NavigationTreeItem id="components" href="/ui" textValue="Components">
 			<NavigationTreeItemContent>Components</NavigationTreeItemContent>
 			{componentGroups.map((group) => (
 				<NavigationTreeItem key={group.name} id={groupKey(group.name)} textValue={group.name}>
@@ -166,7 +154,7 @@ const treeItems = (
 				</NavigationTreeItem>
 			))}
 		</NavigationTreeItem>
-		<NavigationTreeItem id="blocks" href="#/blocks" textValue="Blocks">
+		<NavigationTreeItem id="blocks" href="/blocks" textValue="Blocks">
 			<NavigationTreeItemContent>Blocks</NavigationTreeItemContent>
 			{blocks.map((entry) => (
 				<Page key={entry.id} entry={entry} />
@@ -185,8 +173,8 @@ function Tree({ current }: { current: string }) {
 			hasIcons
 			hasFolderTriangles={false}
 			aria-label="Loupe"
-			selectedRoute={`#/${current}`}
-			defaultExpandedKeys={['loupe', 'components', 'blocks', ...library.filter((group) => group.components.some((entry) => href(entry) === `#/${current}`)).map((group) => groupKey(group.name)), ...openFolders(current)]}
+			selectedRoute={`/${current}`}
+			defaultExpandedKeys={['loupe', 'components', 'blocks', ...library.filter((group) => group.components.some((entry) => href(entry) === `/${current}`)).map((group) => groupKey(group.name)), ...openFolders(current)]}
 		>
 			{treeItems}
 		</NavigationTree>
@@ -200,7 +188,7 @@ const isAlpha = version.startsWith('0.');
 function Brand() {
 	return (
 		<>
-			<Link href="#/" className="flex items-center no-underline">
+			<Link href="/" className="flex items-center no-underline">
 				<Lockup word="loupe" height={16} />
 			</Link>
 			<DocsBadge>
@@ -398,24 +386,32 @@ function Overview({ entries }: { entries: Entry[] }) {
 
 // A screen fills the window on its own, without loupe's sidebar and bar around it
 function Root() {
-	const address = useAddress();
+	const address = useAddress(addressOf());
 	// What's shown beside each component updates in place as its code changes, so draw it again when it does
 	const [, redraw] = useReducer((count: number) => count + 1, 0);
 	useEffect(() => {
 		window.addEventListener('loupe:details', redraw);
 		return () => window.removeEventListener('loupe:details', redraw);
 	}, []);
+	useEffect(followLinks, []);
 	const screen = screenAt(address);
 	useEffect(() => {
 		if (screen) document.title = `${screen.name} · loupe`;
 	}, [screen]);
-	if (address === 'evals')
-		return (
-			<Suspense fallback={null}>
-				<Evals />
-			</Suspense>
-		);
-	return screen ? <screen.render /> : <Preview asked={address} />;
+	// React Aria's links, as in the navigation and the breadcrumbs, move within the page rather than loading another
+	return (
+		<RouterProvider navigate={navigate}>
+			{address === 'evals' ? (
+				<Suspense fallback={null}>
+					<Evals />
+				</Suspense>
+			) : screen ? (
+				<screen.render />
+			) : (
+				<Preview asked={address} />
+			)}
+		</RouterProvider>
+	);
 }
 
 // The address comes from Root, which already follows it. Following it here as well drew every page twice, once for each
@@ -441,9 +437,9 @@ function Preview({ asked }: { asked: string }) {
 					? [...entry.stories.map((story, index) => ({ id: `${entry.id}-${index}`, name: story.name })), ...(hasReference(entry) ? [{ id: 'api', name: 'API reference' }] : []), ...(hasInspector(entry) ? [{ id: 'code', name: 'Code' }] : [])]
 					: [];
 
-	// An old address, such as #/button, is swapped for where it lives now, so going back skips it
+	// An old address, such as /button, is swapped for where it lives now, so going back skips it
 	useEffect(() => {
-		if (address !== asked) window.location.replace(`#/${address}`);
+		if (address !== asked) replace(`/${address}`);
 	}, [address, asked]);
 
 	useEffect(() => {
@@ -481,7 +477,7 @@ function Preview({ asked }: { asked: string }) {
 				brand={<Brand />}
 				nav={<Tree current={address} />}
 				navLabel="Components"
-				trail={[{ name: 'loupe', href: '#/' }, ...(page?.trail ?? [])]}
+				trail={[{ name: 'loupe', href: '/' }, ...(page?.trail ?? [])]}
 				barStart={headings.length > 0 && <ContentsMenu headings={headings} />}
 				actions={<DocsSearchButton onPress={search} icon={searchIcon} tooltip="Search ⌘K" />}
 				toggles={<Toggles isOpen={isOpen} onToggle={toggle} isChatting={isChatting} onChat={() => openChat(!isChatting)} />}
@@ -529,7 +525,7 @@ function Preview({ asked }: { asked: string }) {
 					</Suspense>
 				</DocsPage>
 			</DocsShell>
-			<DocsSearch pages={searchPages} commands={commands} isOpen={isSearching} onOpenChange={setSearching} />
+			<DocsSearch pages={searchPages} commands={commands} isOpen={isSearching} onOpenChange={setSearching} onNavigate={navigate} />
 		</>
 	);
 }
@@ -555,7 +551,7 @@ function preloadPage(address: string) {
 
 const root = createRoot(document.getElementById('root')!);
 // A page that can't be fetched is drawn all the same, as its stories show what went wrong
-void preloadPage(read())
+void preloadPage(addressOf())
 	.catch(() => {})
 	.then(() =>
 		root.render(

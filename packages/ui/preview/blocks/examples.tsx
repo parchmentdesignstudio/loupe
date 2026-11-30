@@ -303,8 +303,8 @@ export const examples: Record<string, () => ReactNode> = {
 	),
 	Sources: () => (
 		<Sources className="w-56">
-			<Source href="#/ui/sources">Form builder</Source>
-			<Source href="#/ui/sources">CV</Source>
+			<Source href="/ui/sources">Form builder</Source>
+			<Source href="/ui/sources">CV</Source>
 		</Sources>
 	),
 	Suggestions: () => (

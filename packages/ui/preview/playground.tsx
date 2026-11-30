@@ -37,7 +37,8 @@ const groundNames = Object.keys(grounds) as Ground[];
  * private window, and then it starts as `initial`
  */
 export function useRemembered<T>(name: string, initial: T, takes?: readonly T[] | ((stored: T) => boolean)) {
-	const [key] = useState(() => `loupe:${location.hash}:${name}`);
+	// Filed under the page's address as it was when pages were # links, as #/ui/button, so what was set then is kept
+	const [key] = useState(() => `loupe:#${location.pathname}:${name}`);
 	const [value, setValue] = useState(() => {
 		try {
 			const stored: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');

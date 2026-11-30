@@ -1,7 +1,8 @@
-// The preview, served as static files at loupe.parchment.studio. Its pages are # links, so every path is index.html
+// The preview, served as static files at loupe.parchment.studio. Each page is a path, as /ui/button, and the preview
+// finds its page from the address, so every path that isn't a file is index.html
 {
 	"name": "loupe",
 	"compatibility_date": "2026-11-01",
-	"assets": { "directory": "./preview/dist" },
+	"assets": { "directory": "./preview/dist", "not_found_handling": "single-page-application" },
 	"routes": [{ "pattern": "loupe.parchment.studio", "custom_domain": true }]
 }
