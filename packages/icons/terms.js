@@ -125,6 +125,7 @@ export default {
 	font: ['type', 'typeface', 'text', 'typography', 'serif'],
 	frame: ['artboard', 'crop', 'canvas'],
 	globe: ['web', 'world', 'internet', 'website', 'language'],
+	'globe-alt': ['web', 'world', 'internet', 'website', 'language', 'meridians'],
 	h: ['heading', 'header', 'title', 'letter', 'format'],
 	heart: ['like', 'love', 'favourite', 'favorite'],
 	house: ['home', 'start'],
