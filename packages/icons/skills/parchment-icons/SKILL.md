@@ -43,6 +43,16 @@ These are the patterns in the drawn icons: a 1.5px base, optically adjusted.
 
 Also see the **Building blocks** artboard. Hands, prompts, bars and other inner shapes start there: 1.5px bars with 0.5 corners, and angles with a 0.5 outer corner and a sharp inner one, rather than fully rounded ends.
 
+### Draw it straight, then turn it
+
+Draw an object upright first, with its parts on the grid, and turn the whole thing to its angle afterwards. A tilted object drawn in place can't be measured or tweaked, and its joins pick up nicks.
+
+- In Sketch, keep the upright parts in one group and set the angle as the group's rotation. Don't bake the angle into the path. To tweak it, set the rotation to 0, edit, and turn it back.
+- Keep parts live where they can be: polygons with a radius on each point, ovals for holes. `rocket` is a hull with a window, four fins and a flame in a group turned 45°.
+- Where a part joins another, leave the hidden corners square and overlap the parts by 0.25. A rounded corner under a join shows as a nick.
+- Use the cursor blocks for cursors: `cursor-base` and `cursor-small-base` point straight up on the Building blocks artboard. `cursorarrow` and `cursorarrow-rays` turn them -22.25°.
+- After turning, check the bounds. Turned parts may pass the live area by up to 0.25 (rule 9).
+
 ### Corners scale with their angle
 
 The radii in rule 6 and rule 7 are for right angles. A fixed radius reads differently at other angles: nearly sharp on a wide corner, blunt on a narrow tip. Keep the rounding the same width to the eye by scaling the radius to the corner:
@@ -62,6 +72,7 @@ The radii in rule 6 and rule 7 are for right angles. A fixed radius reads differ
 - Decorative cuts stay sharp where they meet an edge (the briefcase seam, the globe's lines).
 - Judge the result at 1×. The table is a starting point, not a substitute for looking.
 - Leave shipped icons as they are unless asked. `moon` keeps 0.5 on its narrow tips.
+- Stars are straight eight-point polygons with a radius on every point, so they stay live: `moon-stars` uses inner points at 0.42 of the tip radius, tips at 0.375 and inner corners at 1.
 
 ### Roundness goes by size
 
@@ -95,6 +106,26 @@ The build recolours by lightness, so mark tones like this:
 | Area fill | White fill, full opacity | `currentColor` at `.2` |
 
 Look at a sibling: `square-on-square` for secondary, `display` for a screen.
+
+## Levels
+
+A prototype on six icons, not yet rolled out to the set. An icon can be drawn in levels, so it renders as monochrome (the default, as drawn), hierarchical (one colour, each level fainter) or palette (a colour for each level). Name the layer or group in Sketch, or give it that `id` in a line icon's source:
+
+| Name | What it is | Built as |
+|---|---|---|
+| No level name | Primary | `currentColor`, as now |
+| `level-secondary`, `level-tertiary` | A lower level: a container behind a glyph, the object a badge sits on, a second object | `data-level`, with `--icon-secondary` or `--icon-tertiary` for colour and `--icon-secondary-opacity` or `--icon-tertiary-opacity` for opacity |
+| `level-knockout` | A glyph that's a hole in monochrome, drawn again as its own shape in that hole | `data-level="knockout"`, painted by `--icon-knockout` and clear without it |
+
+- **Monochrome must not change.** Unset, the variables fall back to `currentColor` and the opacity the layer was drawn with. A level drawn at 60% (`square-on-square`) keeps its 60%. Check the built icon against the old one with a pixel diff.
+- **Levels must not overlap.** A faint level shows what's under it. Cut a gap in the lower level where a higher one sits, as a badge's base is cut around the badge. A knockout fills its own hole exactly, with no gap.
+- **A container with a glyph** (`arrow-up-circle`): name the shape with the hole `level-secondary`, then copy the glyph out of it as a group named `level-knockout`. Its fill in Sketch doesn't matter. White shows how palette will look.
+- **A badge**: name the base `level-secondary` and leave the badge unnamed, so the badge is primary.
+- **Parts and levels** combine by nesting, either way round. In `sailboat`, the sail is `level-secondary` inside `part-boat`, and `part-wave` sits inside a `level-tertiary` group.
+- **Don't run the Icon plugin's Clean up** on an icon with a `level-` group. It keeps `part-` groups whole but ungroups `level-` ones.
+- **Rendering:** `rendering` (`monochrome`, `hierarchical` or `palette`) and `palette` (the primary, secondary and tertiary colours) on the React and Astro components and `toSvg()` set the variables on the icon's own style, so no stylesheet is needed. The preview's Levels section shows every levelled icon in all three, in light and dark.
+- **Hierarchical opacities:** 0.6 for secondary and 0.2 for tertiary, set once in `lib/rendering.js` (`hierarchicalOpacity`). Changing them needs no Sketch work. To override for one icon, set `--icon-secondary-opacity` or `--icon-tertiary-opacity` in its `style` prop. A variable set on a page or a parent doesn't reach an icon with `rendering="hierarchical"`, as the component's inline value wins.
+- **Tertiary is very faint.** At 0.2 it's about 1.5:1 against the page in light and 1.8:1 in dark, so use it for detail an icon can lose, never for the part that carries the meaning.
 
 ## Naming
 

@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { optimize } from 'svgo'
+import { hierarchicalOpacity } from '../lib/rendering.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE = path.join(ROOT, 'source')
@@ -148,6 +149,81 @@ const markParts = {
   }),
 }
 
+// A layer or group named level-secondary or level-tertiary in Sketch, or given
+// that id in a line icon's source, is a level: it stays apart from the rest,
+// takes its colour from --icon-secondary or --icon-tertiary and its opacity
+// from --icon-secondary-opacity or --icon-tertiary-opacity. Unset, those fall
+// back to currentColor and the opacity the layer was drawn with, so the icon
+// looks as it always did. Everything unnamed is the primary level.
+// level-knockout is a glyph drawn in the hole it leaves in a level beneath it,
+// such as the arrow in a circle. It paints with --icon-knockout and is clear
+// without it, so the hole stays a hole. A part and a level combine by nesting
+// one inside the other.
+const LEVEL = /^level-(secondary|tertiary|knockout)$/
+
+const markLevels = {
+  name: 'markLevels',
+  fn: () => ({
+    element: {
+      enter(node) {
+        const m = LEVEL.exec(String(node.attributes.id || '').toLowerCase())
+        if (!m) return
+        node.attributes['data-level'] = m[1]
+        delete node.attributes.id
+        if (m[1] !== 'knockout') return
+        // Whatever it's filled with in Sketch, it's a shape like any other until paintLevels
+        const visit = (n) => {
+          if (n.attributes.fill && n.attributes.fill !== 'none') n.attributes.fill = 'currentColor'
+          for (const child of n.children || []) if (child.type === 'element') visit(child)
+        }
+        visit(node)
+      },
+    },
+  }),
+}
+
+// Runs after the rest, as a style holds SVGO back from applying a transform
+const paintLevels = {
+  name: 'paintLevels',
+  fn: () => ({
+    root: {
+      exit(root) {
+        const add = (node, rule) => { node.attributes.style = [node.attributes.style, rule].filter(Boolean).join(';') }
+        const paintIn = (node, paint) => {
+          for (const attr of ['fill', 'stroke']) {
+            if (node.attributes[attr] !== 'currentColor') continue
+            delete node.attributes[attr]
+            add(node, `${attr}:${paint}`)
+          }
+          for (const child of node.children || []) if (child.type === 'element') paintIn(child, paint)
+        }
+        const visit = (node, inherited) => {
+          for (const child of node.children || []) {
+            if (child.type !== 'element') continue
+            const level = child.attributes['data-level']
+            if (level) {
+              const paint = level === 'knockout' ? 'var(--icon-knockout, none)' : `var(--icon-${level}, currentColor)`
+              // Opacity goes first, as the mask utilities drop a style that starts with a fill variable
+              if (level !== 'knockout') {
+                add(child, `opacity:var(--icon-${level}-opacity, ${String(Number(child.attributes.opacity ?? 1)).replace(/^0\./, '.')})`)
+                delete child.attributes.opacity
+              }
+              // Paint set on a group above the level doesn't reach a variable, so the level takes its own
+              for (const attr of ['fill', 'stroke']) {
+                if (child.attributes[attr] === undefined && inherited[attr] === 'currentColor') child.attributes[attr] = 'currentColor'
+              }
+              paintIn(child, paint)
+              continue
+            }
+            visit(child, { fill: child.attributes.fill ?? inherited.fill, stroke: child.attributes.stroke ?? inherited.stroke })
+          }
+        }
+        visit(root, {})
+      },
+    },
+  }),
+}
+
 // Layers sharing a part name move as one, so they're gathered into a single
 // <g data-part> where the first of them was.
 const gatherParts = {
@@ -263,6 +339,7 @@ function clean(raw, id) {
     multipass: true,
     plugins: [
       markParts,
+      markLevels,
       classesToAttributes,
       recolour(id.startsWith('solid-')),
       {
@@ -278,7 +355,7 @@ function clean(raw, id) {
     ],
   }).data
   // After the rest, as SVGO would collapse a part's wrapper again
-  return optimize(svg, { plugins: [holdClips] }).data
+  return optimize(svg, { plugins: [holdClips, paintLevels] }).data
 }
 
 // Each part an icon names, and any that keeps a transform of its own, which a
@@ -289,6 +366,11 @@ function partsOf(svg) {
     parts: [...new Set(tags.map((m) => m[1]))],
     transformed: tags.filter((m) => /\stransform="/.test(m[0])).map((m) => m[1]),
   }
+}
+
+// The levels an icon names besides the primary one
+function levelsOf(svg) {
+  return [...new Set([...svg.matchAll(/\bdata-level="([^"]+)"/g)].map((m) => m[1]))]
 }
 
 function walk(dir) {
@@ -324,7 +406,8 @@ function build() {
     if (!body.trim()) { empty.push(key); continue }
     const found = partsOf(body)
     if (found.transformed.length) transformed.push(`${key} (${found.transformed.join(', ')})`)
-    icons[key] = { variant, size: Number(size), name, viewBox, body, ...(found.parts.length ? { parts: found.parts } : {}) }
+    const levels = levelsOf(body)
+    icons[key] = { variant, size: Number(size), name, viewBox, body, ...(found.parts.length ? { parts: found.parts } : {}), ...(levels.length ? { levels } : {}) }
   }
 
   for (const dir of ['svg', 'sprite', 'css']) fs.rmSync(path.join(ROOT, dir), { recursive: true, force: true })
@@ -346,7 +429,7 @@ function build() {
     )
   }
 
-  const data = Object.fromEntries(Object.entries(icons).map(([key, i]) => [key, { viewBox: i.viewBox, body: i.body, ...(i.parts ? { parts: i.parts } : {}) }]))
+  const data = Object.fromEntries(Object.entries(icons).map(([key, i]) => [key, { viewBox: i.viewBox, body: i.body, ...(i.parts ? { parts: i.parts } : {}), ...(i.levels ? { levels: i.levels } : {}) }]))
   write(path.join(ROOT, 'data.js'), `export default ${JSON.stringify(data, null, 2)}\n`)
 
   const parts = Object.fromEntries(Object.entries(icons).filter(([, i]) => i.parts).map(([key, i]) => [key, i.parts]))
@@ -364,7 +447,7 @@ function build() {
       `export type IconName = ${union(names)}`,
       `export type LineIconName = ${union([...new Set([...byVariant.line[16], ...byVariant.line[24]])].sort())}`,
       `export type SolidIconName = ${union([...new Set([...byVariant.solid[16], ...byVariant.solid[24]])].sort())}`,
-      `declare const data: Record<string, { viewBox: string; body: string; parts?: string[] }>`,
+      `declare const data: Record<string, { viewBox: string; body: string; parts?: string[]; levels?: string[] }>`,
       `export default data`,
       '',
     ].join('\n'),
@@ -476,9 +559,33 @@ function build() {
   const cells = Object.entries(icons)
     .map(([key, i]) => `<figure title="${key}"><svg width="${i.size * 2}" height="${i.size * 2}" viewBox="${i.viewBox}" fill="none">${i.body}</svg><figcaption>${i.name}</figcaption></figure>`)
     .join('\n')
+  // Icons with levels, in each rendering, on a light and a dark panel. The variables match renderingVariables in lib/index.js
+  const renderings = {
+    Monochrome: () => '',
+    Hierarchical: () => `--icon-secondary-opacity:${hierarchicalOpacity.secondary};--icon-tertiary-opacity:${hierarchicalOpacity.tertiary};--icon-knockout:currentColor`,
+    Palette: ([primary, secondary, tertiary]) => `color:${primary};--icon-secondary:${secondary};--icon-tertiary:${tertiary};--icon-secondary-opacity:1;--icon-tertiary-opacity:1;--icon-knockout:currentColor`,
+  }
+  const panels = { light: ['#c2410c', '#0f766e', '#a8a29e'], dark: ['#fdba74', '#5eead4', '#78716c'] }
+  const levelled = Object.entries(icons).filter(([, i]) => i.levels)
+  const levelRows = Object.entries(panels)
+    .map(([panel, palette]) => {
+      const head = `<tr><th></th>${Object.keys(renderings).map((r) => `<th>${r}</th>`).join('')}</tr>`
+      const rows = levelled
+        .map(([key, i]) => {
+          const cellsFor = Object.values(renderings)
+            .map((style) => `<td>${[2, 1].map((scale) => `<svg width="${i.size * scale}" height="${i.size * scale}" viewBox="${i.viewBox}" fill="none" style="${style(palette)}">${i.body}</svg>`).join('')}</td>`)
+            .join('')
+          return `<tr><th>${key}</th>${cellsFor}</tr>`
+        })
+        .join('\n')
+      return `<table class="${panel}">${head}\n${rows}</table>`
+    })
+    .join('\n')
+  const levelSection = levelled.length ? `<h2>Levels</h2><section class="levels">\n${levelRows}\n</section>\n<h2>Every icon</h2>` : ''
+
   write(
     path.join(ROOT, 'preview.html'),
-    `<!doctype html><meta charset="utf-8"><title>Icons</title><style>body{font:11px system-ui;margin:24px;color:#092e24;background:#fbfaf5}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}figure{margin:0;display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:6px;background:#f1efe6}figcaption{text-align:center;overflow-wrap:anywhere}@media (prefers-color-scheme:dark){body{color:#f1efe6;background:#14201c;--icon-fill:#092e24}figure{background:#1d2c27}}</style><main>\n${cells}\n</main>\n`,
+    `<!doctype html><meta charset="utf-8"><title>Icons</title><style>body{font:11px system-ui;margin:24px;color:#092e24;background:#fbfaf5}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}figure{margin:0;display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:6px;background:#f1efe6}figcaption{text-align:center;overflow-wrap:anywhere}@media (prefers-color-scheme:dark){body{color:#f1efe6;background:#14201c;--icon-fill:#092e24}figure{background:#1d2c27}}h2{font-size:13px;margin:24px 0 8px}.levels{display:flex;flex-wrap:wrap;gap:8px}.levels table{border-collapse:collapse;border-radius:6px;padding:8px}.levels .light{color:#092e24;background:#f1efe6;--icon-fill:#f1efe6}.levels .dark{color:#f1efe6;background:#1d2c27;--icon-fill:#1d2c27}.levels th{font-weight:400;text-align:left;padding:8px 12px}.levels td{padding:8px 12px}.levels td svg{vertical-align:middle;margin-right:8px}</style>${levelSection}<main>\n${cells}\n</main>\n`,
   )
 
   const count = Object.keys(icons).length
