@@ -1,6 +1,7 @@
 // The preview, served as static files at loupe.parchment.studio. vite build draws each page as HTML, as ui/button.html
 // for /ui/button, which is served at that path. An address that isn't a page gets 404.html, which the preview draws in
 // the browser, or sends on to where the page lives now
+// The tools are built in beside it, each in a folder of its own, as /favicon and /device: preview/tool.mjs
 {
 	"name": "loupe",
 	// Each version has a link of its own, which is how a pull request gets its preview: .github/workflows/preview.yml

@@ -38,7 +38,9 @@
     "dev": "vite --port 5199 --strictPort",
     "eval": "node preview/genui/evals/run.mjs",
     "elyx:css": "node elyx/build-css.ts",
-    "site": "vite build && wrangler deploy"
+    "site:build": "vite build && pnpm site:tool favicon && pnpm site:tool device",
+    "site:tool": "node preview/tool.mjs",
+    "site": "pnpm site:build && wrangler deploy"
   },
   "peerDependencies": {
     "@shikijs/transformers": ">=4",
