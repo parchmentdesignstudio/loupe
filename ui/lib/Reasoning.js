@@ -13,7 +13,7 @@ import { tv } from './tv.js';
 export const reasoning = tv({
     slots: {
         base: 'transition-[opacity,translate] duration-base ease-standard motion-reduce:transition-none arrive:translate-y-1 arrive:opacity-0',
-        header: 'gap-(--reasoning-triangle-gap) text-label text-muted',
+        header: 'gap-(--reasoning-triangle-gap)',
         // The triangle sits closer to the words than the mark does, so the mark makes up the rest of its own space. The
         // loops fade in as they take the pen's place
         pen: 'me-[calc(var(--reasoning-mark-gap)-var(--reasoning-triangle-gap))]',
@@ -30,5 +30,5 @@ export const reasoning = tv({
 export function Reasoning({ isThinking = false, label = 'Thought it through', thinkingLabel = 'Thinking', defaultExpanded, children, className }) {
     const { base, header, pen, mark, content } = reasoning();
     const arriving = useArriving();
-    return (_jsxs(Disclosure, { ...arriving, size: "small", defaultExpanded: defaultExpanded, className: base({ className }), children: [_jsxs(DisclosureHeader, { indicator: "triangle", className: header(), children: [isThinking ? _jsx(Scribble, { className: pen() }) : _jsx(ScribbleGlyph, { className: mark() }), isThinking ? _jsx(TextEffect, { variant: "ray", loop: true, children: thinkingLabel }) : label] }), _jsx(DisclosurePanel, { children: _jsx("div", { className: content(), children: children }) })] }));
+    return (_jsxs(Disclosure, { ...arriving, size: "small", defaultExpanded: defaultExpanded, className: base({ className }), children: [_jsxs(DisclosureHeader, { indicator: "triangle", variant: "quiet", className: header(), children: [isThinking ? _jsx(Scribble, { className: pen() }) : _jsx(ScribbleGlyph, { className: mark() }), isThinking ? _jsx(TextEffect, { variant: "ray", loop: true, children: thinkingLabel }) : label] }), _jsx(DisclosurePanel, { children: _jsx("div", { className: content(), children: children }) })] }));
 }

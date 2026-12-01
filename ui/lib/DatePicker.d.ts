@@ -6,7 +6,7 @@ export declare const datePicker: import("tailwind-variants").TVReturnType<{}, {
     group: string;
     input: string;
     dash: string;
-    button: string;
+    button: string[];
 }, undefined, undefined, undefined, undefined>;
 export interface DatePickerProps<T extends DateValue> extends AriaDatePickerProps<T>, FieldTextProps {
 }

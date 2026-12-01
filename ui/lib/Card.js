@@ -3,7 +3,7 @@ import { tv } from './tv.js';
 export const card = tv({
     slots: {
         base: 'flex min-w-0 flex-col gap-(--card-gap) rounded-(--card-radius) p-(--card-padding) text-ink',
-        header: 'flex min-w-0 flex-col gap-0.5',
+        header: 'flex min-w-0 flex-col',
         // The title and its figure read as one, a label and its value, so they sit closer than anything else in the card
         lead: 'flex min-w-0 flex-col gap-(--card-figure-title-gap)',
         title: 'font-(family-name:--typeface-body) text-control font-(--card-title-font-weight) text-pretty',
@@ -15,7 +15,7 @@ export const card = tv({
     },
     variants: {
         // With a figure, what describes it stands apart, as it's about the figure rather than part of it
-        hasFigure: { true: { header: 'gap-(--card-figure-gap)' } },
+        hasFigure: { false: { header: 'gap-0.5' }, true: { header: 'gap-(--card-figure-gap)' } },
         fill: {
             // White, off the page, with the panel's shadow for its edge
             raised: { base: 'bg-raised shadow-panel [--bleed:var(--raised-bleed)]' },

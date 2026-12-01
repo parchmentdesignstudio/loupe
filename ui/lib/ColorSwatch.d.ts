@@ -12,6 +12,7 @@ export declare const colorSwatch: import("tailwind-variants").TVReturnType<{
         field: string;
         medium: string;
         large: string;
+        fill: string;
     };
 }, undefined, string[], undefined, undefined, undefined>;
 /** A colour on its own, named for screen readers, such as dark cyan. Swatch shows any CSS colour or token instead */

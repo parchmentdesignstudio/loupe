@@ -13,6 +13,13 @@
    as Shape, Type, Space, Colour, Shadow and Motion, in that order, and the line above each token says what it changes */
 @layer base {
 	:root {
+		/* Focus ring, which every control shares */
+
+		/* Space */
+
+		/* How far outside a control its ring for keyboard focus sits */
+		--focus-ring-offset: 2px;
+
 		/* TextEffect */
 
 		/* Colour */
@@ -179,6 +186,56 @@
 
 		/* How small a chip presses to */
 		--chip-press-scale: 0.97;
+
+		/* File badge */
+
+		/* Type */
+
+		/* The letters' weight */
+		--file-badge-font-weight: var(--weight-bold);
+
+		/* Shape */
+
+		/* A badge's corners */
+		--file-badge-radius: var(--radius-sm);
+
+		/* Space */
+
+		/* A badge's padding beside its letters */
+		--file-badge-padding-x: --spacing(1);
+
+		/* Colour */
+
+		@media not all {
+			/* Plain text and anything unknown, sand: the hue its fill is a tint of */
+			--file-badge-text-fill: var(--color-file-text);
+			/* Its letters */
+			--file-badge-text-mark: var(--color-file-text-mark);
+			/* Data and scripts, yellow: the hue its fill is a tint of */
+			--file-badge-data-fill: var(--color-file-data);
+			/* Its letters */
+			--file-badge-data-mark: var(--color-file-data-mark);
+			/* Sheets, teal: the hue its fill is a tint of */
+			--file-badge-sheet-fill: var(--color-file-sheet);
+			/* Its letters */
+			--file-badge-sheet-mark: var(--color-file-sheet-mark);
+			/* A PDF, red: the hue its fill is a tint of */
+			--file-badge-pdf-fill: var(--color-file-pdf);
+			/* Its letters */
+			--file-badge-pdf-mark: var(--color-file-pdf-mark);
+			/* Code and documents, sky: the hue its fill is a tint of */
+			--file-badge-code-fill: var(--color-file-code);
+			/* Its letters */
+			--file-badge-code-mark: var(--color-file-code-mark);
+			/* Design files and styles, violet: the hue its fill is a tint of */
+			--file-badge-design-fill: var(--color-file-design);
+			/* Its letters */
+			--file-badge-design-mark: var(--color-file-design-mark);
+			/* Pictures, sound and video, pink: the hue its fill is a tint of */
+			--file-badge-media-fill: var(--color-file-media);
+			/* Its letters */
+			--file-badge-media-mark: var(--color-file-media-mark);
+		}
 
 		/* Keyboard */
 
@@ -399,12 +456,24 @@
 		/* The track's corners */
 		--color-slider-radius: var(--radius-lg);
 
+		/* ColorSwatchPicker */
+
+		/* Space */
+
+		/* The gap between its swatches */
+		--color-swatch-picker-gap: --spacing(2);
+
 		/* ColorSwatchPickerItem */
 
 		/* Shape */
 
 		/* A swatch's corners, which its ring follows */
 		--color-swatch-picker-item-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* A swatch's width and height, in a picker that isn't a grid of columns */
+		--color-swatch-picker-item-size: --spacing(8);
 
 		/* ColorThumb */
 
@@ -450,6 +519,15 @@
 		/* A block's corners */
 		--code-radius: var(--radius-xl);
 
+		/* GridList */
+
+		/* Space */
+
+		/* The gap between a stack's rows */
+		--grid-list-gap: --spacing(0.5);
+		/* A grid's columns, as many tiles of 128px or more as fit, sharing what's left */
+		--grid-list-columns: repeat(auto-fill, minmax(8rem, 1fr));
+
 		/* GridListItem */
 
 		/* Shape */
@@ -463,6 +541,10 @@
 		--grid-list-item-padding-x: --spacing(3);
 		/* The padding above and below a row's 20px line, so it's 32px tall */
 		--grid-list-item-padding-y: --spacing(1.5);
+		/* The padding inside a tile, in a grid or a row that wraps */
+		--grid-list-tile-padding: --spacing(2);
+		/* The width of a tile's edge */
+		--grid-list-tile-edge-width: 1px;
 
 		/* Colour */
 
@@ -884,6 +966,8 @@
 		--dialog-padding: --spacing(6);
 		/* The same for a dialog in a popover */
 		--dialog-popover-padding: --spacing(4);
+		/* The room its heading leaves for the close button in the corner */
+		--dialog-heading-padding-right: --spacing(10);
 
 		/* Colour */
 
@@ -898,6 +982,11 @@
 
 		/* The box's corners */
 		--modal-radius: var(--radius-xl);
+
+		/* Space */
+
+		/* The tallest the box gets, the window's height less the backdrop's padding */
+		--modal-max-height: 100%;
 
 		/* Colour */
 
@@ -1025,6 +1114,8 @@
 
 		/* The sidebar's width, on a wide screen */
 		--navigation-width: --spacing(60);
+		/* Its height there, the window's, as it stays put while the page scrolls */
+		--navigation-height: 100dvh;
 		/* The padding beside its links */
 		--navigation-padding-x: --spacing(3);
 		/* The padding above and below them */
@@ -1060,6 +1151,11 @@
 
 		/* Link */
 
+		/* Shape */
+
+		/* The corners its focus ring follows, and a fill a page gives it */
+		--link-radius: var(--radius-sm);
+
 		/* Space */
 
 		/* How far the underline sits below the text */
@@ -1068,6 +1164,8 @@
 		/* Colour */
 
 		@media not all {
+			/* Its words */
+			--link-text: var(--color-ink);
 			/* The underline, a faint ink so the words lead */
 			--link-underline: color-mix(in oklab, var(--color-ink) 32%, transparent);
 			/* The underline on hover, full ink */
@@ -1085,6 +1183,13 @@
 
 		/* The space between the pages */
 		--pagination-gap: --spacing(1);
+
+		/* Tabs */
+
+		/* Space */
+
+		/* The space between a row of tabs and its panel */
+		--tabs-gap: --spacing(5);
 
 		/* TabList */
 

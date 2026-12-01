@@ -6,7 +6,7 @@ export declare const suggestions: import("tailwind-variants").TVReturnType<{
         quiet: string;
         'follow-up': string;
     };
-}, undefined, "flex flex-col *:[animation-fill-mode:backwards] *:motion-safe:animate-fade-in *:nth-2:[animation-delay:40ms] *:nth-3:[animation-delay:80ms] *:nth-4:[animation-delay:120ms] *:nth-5:[animation-delay:160ms]", undefined, undefined, undefined>;
+}, undefined, "flex flex-col *:motion-safe:arrive:opacity-0 *:nth-2:[transition-delay:0ms,0ms,40ms] *:nth-3:[transition-delay:0ms,0ms,80ms] *:nth-4:[transition-delay:0ms,0ms,120ms] *:nth-5:[transition-delay:0ms,0ms,160ms]", undefined, undefined, undefined>;
 type Variant = 'starter' | 'quiet' | 'follow-up';
 export interface SuggestionsProps {
     /** Names the group for a screen reader, such as Suggested questions */

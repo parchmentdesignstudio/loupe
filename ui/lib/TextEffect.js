@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 // The ray: a band of light that splits into colours as it crosses text, as light through a prism, wiping what the text
@@ -14,6 +14,8 @@ const SLANT = (105 * Math.PI) / 180;
 const TRAIL = 56;
 // The pause before it crosses again, when it loops
 const REST = 400;
+// Nothing to follow, as all it tells is whether it's drawn in the browser (useSyncExternalStore)
+const nothing = () => () => { };
 // The colours, written out so each token's read can be found
 const light = [
     'linear-gradient(105deg, currentColor calc(var(--ray) - 40px)',
@@ -40,7 +42,7 @@ const blurs = [
 ];
 const textEffect = tv({
     slots: {
-        root: 'relative inline-grid max-w-full min-w-0 align-bottom',
+        root: 'inline-grid max-w-full min-w-0 align-bottom [:where(&)]:relative',
         line: 'grid min-w-0 [grid-area:1/1]',
         // As wide as its text, to measure, and on one line, cut short where there isn't room
         layer: 'max-w-full justify-self-start truncate [grid-area:1/1]',
@@ -62,9 +64,11 @@ export function TextEffect({ children, loop = false, pace = PACE, className }) {
         if (!reducesMotion())
             setOld(old ?? shown);
     }
-    // Looping, it crosses the text it already shows
+    // Looping, it crosses the text it already shows, once it's in the browser, where it can tell whether motion's reduced.
+    // Drawn on a server, and as that drawing comes to life, it's plain text, so the two agree
     const [rest, setRest] = useState(0);
-    if (loop && old === null && rest === 0 && !reducesMotion()) {
+    const isLive = useSyncExternalStore(nothing, () => true, () => false);
+    if (loop && isLive && old === null && rest === 0 && !reducesMotion()) {
         setRest(1);
         setOld(children);
     }

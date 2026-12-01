@@ -17,6 +17,8 @@ export const swatch = tv({
             field: 'size-4 rounded-(--swatch-field-radius) bg-size-[100%_100%,4px_4px]',
             medium: 'size-5 rounded-(--swatch-medium-radius) bg-size-[100%_100%,6px_6px]',
             large: 'size-8 rounded-(--swatch-radius) bg-size-[100%_100%,8px_8px]',
+            // The size and corners of what it's in, as a picker's item, with a large one's checks
+            fill: 'size-full rounded-[inherit] bg-size-[100%_100%,8px_8px]',
         },
     },
     defaultVariants: { size: 'large' },

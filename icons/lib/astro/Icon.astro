@@ -1,18 +1,23 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
-import type { IconName, IconSize, IconVariant } from '../index.js'
-import { resolveIcon, iconAttributes } from '../index.js'
+import type { IconName, IconRendering, IconSize, IconVariant } from '../index.js'
+import { resolveIcon, iconAttributes, renderingVariables } from '../index.js'
 
 interface Props extends Omit<HTMLAttributes<'svg'>, 'name'> {
   name: IconName
   variant?: IconVariant
   size?: IconSize
   label?: string
+  rendering?: IconRendering
+  palette?: string[]
 }
 
-const { name, variant = 'solid', size = 16, label, ...rest } = Astro.props
+const { name, variant = 'solid', size = 16, label, rendering, palette, style, ...rest } = Astro.props
 const icon = resolveIcon(name, { variant, size })
 if (!icon) throw new Error(`No ${variant} icon called ${name} drawn at ${size}px`)
+const variables = renderingVariables(rendering, palette)
+const inline = Object.entries(variables).map(([k, v]) => `${k}:${v}`).join(';')
+const merged = !inline ? style : typeof style === 'string' ? `${inline};${style}` : { ...variables, ...style }
 ---
 
-<svg {...iconAttributes({ size, label })} viewBox={icon.viewBox} {...rest} set:html={icon.body} />
+<svg {...iconAttributes({ size, label })} viewBox={icon.viewBox} {...rest} style={merged} set:html={icon.body} />

@@ -1,29 +1,13 @@
 import { type DateFieldProps as AriaDateFieldProps, type DateInputProps, type DateValue } from 'react-aria-components/DateField';
 import { type TimeFieldProps as AriaTimeFieldProps, type TimeValue } from 'react-aria-components/TimeField';
 import { type FieldTextProps } from './Field.js';
-export declare const dateInput: import("tailwind-variants").TVReturnType<{
-    isFocusWithin: {
+export declare const dateInput: import("tailwind-variants").TVReturnType<{}, undefined, string[], undefined, undefined, undefined>;
+export declare const dateSegment: import("tailwind-variants").TVReturnType<{
+    isLiteral: {
         false: string;
         true: string;
     };
-    isInvalid: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
 }, undefined, string[], undefined, undefined, undefined>;
-export declare const dateSegment: import("tailwind-variants").TVReturnType<{
-    isLiteral: {
-        true: string;
-    };
-    isPlaceholder: {
-        true: string;
-    };
-    isFocused: {
-        true: string;
-    };
-}, undefined, "rounded-sm px-0.5 whitespace-pre tabular-nums caret-transparent outline-0 forced-color-adjust-none", undefined, undefined, undefined>;
 /** A date input's segments, for a field or picker to put in its box */
 export declare function DateSegments(props: Omit<DateInputProps, 'children'>): import("react").JSX.Element;
 export interface DateFieldProps<T extends DateValue> extends AriaDateFieldProps<T>, FieldTextProps {

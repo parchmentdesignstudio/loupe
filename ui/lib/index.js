@@ -26,6 +26,7 @@ export { Disclosure, DisclosureGroup, DisclosureHeader, DisclosurePanel } from '
 export { DropZone, FileTrigger, dropZone, isFileDropItem } from './DropZone.js';
 export { EmptyState, emptyState } from './EmptyState.js';
 export { Description, FieldError, Label, field } from './Field.js';
+export { FileBadge, fileBadge, fileExtension, fileKind } from './FileBadge.js';
 export { FileList, FileListItem, fileListItem } from './FileList.js';
 export { GridList, GridListHeader, GridListItem, GridListSection, gridList, gridListItem } from './GridList.js';
 export { Header, header } from './Header.js';

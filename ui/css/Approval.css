@@ -1,0 +1,13 @@
+/* Tailwind reads Approval.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/Approval.js";
+@source "../lib/Activity.js";
+@source "../lib/Button.js";
+@source "../lib/Field.js";
+@source "../lib/ProgressBar.js";
+@source "../lib/Scribble.js";
+@source "../lib/TextEffect.js";
+@source "../lib/arriving.js";
+@source "../lib/glyphs.js";
+@source "../lib/media.js";
+@source "../lib/tv.js";

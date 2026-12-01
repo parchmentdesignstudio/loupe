@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ListBullet = /*#__PURE__*/ createIcon("ListBullet", "list-bullet", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M2 4a1 1 0 1 1 2 0 1 1 0 0 1-2 0m4 .75a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h7.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zM2 8a1 1 0 1 1 2 0 1 1 0 0 1-2 0m4 .75a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h7.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zM2 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0m4 .75a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h7.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5z\"/>"}})
+export default ListBullet

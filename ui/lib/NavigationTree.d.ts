@@ -14,20 +14,12 @@ export declare function NavigationTree<T extends object>({ hasTitles, hasIcons, 
 export declare function NavigationTreeSection<T extends object>(props: NavigationTreeSectionProps<T>): import("react").JSX.Element;
 export declare function NavigationTreeHeader({ children, ...props }: NavigationTreeHeaderProps): import("react").JSX.Element;
 export declare function NavigationTreeItem<T extends object>(props: NavigationTreeItemProps<T>): import("react").JSX.Element;
-export declare const navigationTreeLink: import("tailwind-variants").TVReturnType<{
-    isHovered: {
+export declare const navigationTreeLink: import("tailwind-variants").TVReturnType<{}, undefined, string[], {
+    isFocusVisible: {
+        false: string;
         true: string;
     };
-    isPressed: {
-        true: string;
-    };
-    isCurrent: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
-}, undefined, "flex cursor-default items-center gap-2 rounded-(--navigation-tree-item-radius) px-(--navigation-tree-item-padding-x) py-(--navigation-tree-item-padding-y) font-(family-name:--typeface-body) text-control font-(--navigation-tree-item-font-weight) text-(color:--navigation-tree-item-text,var(--color-ink)) in-data-[show-focus]:outline-2", {
+}, undefined, import("tailwind-variants").TVReturnType<{}, undefined, "outline-offset-(--focus-ring-offset) outline-ink forced-colors:outline-[Highlight]", {
     isFocusVisible: {
         false: string;
         true: string;
@@ -37,7 +29,7 @@ export declare const navigationTreeLink: import("tailwind-variants").TVReturnTyp
         false: string;
         true: string;
     };
-}, undefined, "outline-offset-2 outline-ink forced-colors:outline-[Highlight] data-[show-focus]:outline-2", undefined, undefined, undefined>>;
+}, undefined, "focus-visible:not-data-focused:outline-2 data-focus-visible:outline-2 data-[show-focus]:outline-2", undefined, undefined, undefined>>>;
 /**
  * An item’s text, with the link React Aria gives each item laid over its row, so the text can sit beside the triangle that
  * opens it. The triangle is a button of its own, over the link rather than in it, so a screen reader can open and close it.

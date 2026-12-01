@@ -5,6 +5,7 @@ export declare const progressBar: import("tailwind-variants").TVReturnType<{
     hasLabel: {
         true: {
             track: string;
+            value: string;
         };
         false: {
             value: string;
@@ -42,6 +43,7 @@ export declare const progressCircle: import("tailwind-variants").TVReturnType<{
     size: {
         medium: {
             base: string;
+            svg: string;
         };
         large: {
             base: string;

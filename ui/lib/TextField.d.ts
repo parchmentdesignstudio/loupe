@@ -10,16 +10,6 @@ export declare const textFieldInput: import("tailwind-variants").TVReturnType<{
         medium: string;
         small: string;
     };
-    isFocused: {
-        false: string;
-        true: string;
-    };
-    isInvalid: {
-        true: string;
-    };
-    isDisabled: {
-        true: string;
-    };
 }, undefined, string[], undefined, undefined, undefined>;
 export interface TextFieldProps extends AriaTextFieldProps, FieldTextProps {
     placeholder?: string;

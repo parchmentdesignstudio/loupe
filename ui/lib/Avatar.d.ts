@@ -31,15 +31,12 @@ export declare const avatar: import("tailwind-variants").TVReturnType<{
     status: {
         online: {
             base: string[];
-            dot: string;
         };
         away: {
             base: string[];
-            dot: string;
         };
         busy: {
             base: string[];
-            dot: string;
         };
     };
     badgeTone: {
@@ -74,6 +71,9 @@ export declare const avatar: import("tailwind-variants").TVReturnType<{
         true: string;
     };
     isLoaded: {
+        false: {
+            image: string;
+        };
         true: {
             image: string;
         };

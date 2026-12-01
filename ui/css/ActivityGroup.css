@@ -1,0 +1,7 @@
+/* Tailwind reads ActivityGroup.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/ActivityGroup.js";
+@source "../lib/Disclosure.js";
+@source "../lib/arriving.js";
+@source "../lib/glyphs.js";
+@source "../lib/tv.js";
