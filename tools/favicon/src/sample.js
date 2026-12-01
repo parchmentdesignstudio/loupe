@@ -1,28 +1,33 @@
-// Example artwork so the tool opens showing what it does. A detailed mark
-// for large sizes, a simplified one drawn for 16px and two iOS layers.
+// Example artwork so the tool opens showing what it does: Parchment’s mark, the page with its corner curled, drawn at 24
+// for large sizes and redrawn for 16px, as packages/ui/preview/logo.tsx has it, and as two iOS layers
 
 const GREEN = '#0f3d30'
-const PAPER = '#f1efe6'
+
+const CURL_16 = 'M13,6 L13,7 L7,7 L7,13 L6.06579,13 L6,15 L6.86091,15 C7.59026,15 8.28973,14.71027 8.80546,14.19454 L13.19454,9.80546 C13.71027,9.28973 14,8.59026 14,7.86091 L14,6 L13,6 Z'
+const PAGE_16 = 'M5.2,1 L10.8,1 C11.92011,1 12.48016,1 12.90798,1.21799 C13.28431,1.40973 13.59027,1.71569 13.78201,2.09202 C14,2.51984 14,3.07989 14,4.2 L14,5.8 C14,6.92011 14,7.48016 13.78201,7.90798 C13.50391,8.4538 12.991,8.84206 12.39018,8.96157 C12.19698,9 11.96466,9 11.5,9 C11.03558,9 10.80337,9 10.60842,9.02567 C9.26222,9.2029 8.2029,10.26222 8.02567,11.60842 C8,11.80337 8,12.03558 8,12.5 C8,12.96466 8,13.19698 7.96157,13.39018 C7.83126,14.04531 7.38249,14.59214 6.76537,14.84776 C6.39782,15 5.93188,15 5,15 C4.06812,15 3.60218,15 3.23463,14.84776 C2.79468,14.66552 2.43418,14.33228 2.21799,13.90798 C2,13.48016 2,12.92011 2,11.8 L2,4.2 C2,3.07989 2,2.51984 2.21799,2.09202 C2.40973,1.71569 2.71569,1.40973 3.09202,1.21799 C3.51984,1 4.07989,1 5.2,1 Z'
+const CURL_24 = 'M19,9 L19,11 L11,11 L11,20 L9,20 L9,22 L10.3431458,22 C11.4040117,22 12.4214274,21.5785726 13.1715729,20.8284271 L19.8284271,14.1715729 C20.5785726,13.4214274 21,12.4040117 21,11.3431458 L21,9 L19,9 Z'
+const PAGE_24 = 'M7.8,2 L16.2,2 C17.8801575,2 18.7202363,2 19.3619715,2.32698043 C19.9264578,2.61460055 20.3853994,3.07354222 20.6730196,3.6380285 C21,4.27976372 21,5.11984248 21,6.8 L21,8.2 C21,9.88015752 21,10.7202363 20.6730196,11.3619715 C20.2870249,12.1195286 19.5977126,12.6777227 18.7764571,12.8977775 C18.3949575,13 17.9299717,13 17,13 C16.0706896,13 15.6060344,13 15.2196387,13.0768589 C13.6328762,13.3924856 12.3924856,14.6328762 12.0768589,16.2196387 C12,16.6060344 12,17.0706896 12,18 C12,18.9299717 12,19.3949575 11.8977775,19.7764571 C11.6563849,20.6773464 11.0097243,21.4147216 10.1480503,21.7716386 C9.5967371,22 8.89782473,22 7.5,22 C6.10217527,22 5.4032629,22 4.8519497,21.7716386 C4.1920139,21.4982842 3.65127009,20.9984258 3.32698043,20.3619715 C3,19.7202363 3,18.8801575 3,17.2 L3,6.8 C3,5.11984248 3,4.27976372 3.32698043,3.6380285 C3.61460055,3.07354222 4.07354222,2.61460055 4.6380285,2.32698043 C5.27976372,2 6.11984248,2 7.8,2 Z'
 
 export const SAMPLES = {
   artwork: [
     {
-      name: 'example-mark.svg',
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${GREEN}"/><circle cx="28" cy="28" r="9.5" fill="${PAPER}" opacity=".14"/><circle cx="28" cy="28" r="12" fill="none" stroke="${PAPER}" stroke-width="5"/><path d="M21 26a7.5 7.5 0 0 1 5-5" fill="none" stroke="${PAPER}" stroke-width="2.5" stroke-linecap="round" opacity=".75"/><path d="M37.5 37.5 47 47" stroke="${PAPER}" stroke-width="6" stroke-linecap="round"/></svg>`,
+      name: 'parchment-mark.svg',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 24 24"><path d="${CURL_24}" fill="${GREEN}" opacity=".24"/><path d="${PAGE_24}" fill="${GREEN}"/></svg>`,
     },
     {
-      name: 'example-mark-16.svg',
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="${GREEN}"/><circle cx="7" cy="7" r="3.25" fill="none" stroke="${PAPER}" stroke-width="1.5"/><path d="m9.6 9.6 2.4 2.4" stroke="${PAPER}" stroke-width="2" stroke-linecap="round"/></svg>`,
+      name: 'parchment-mark-16.svg',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="${CURL_16}" fill="${GREEN}" opacity=".24"/><path d="${PAGE_16}" fill="${GREEN}"/></svg>`,
     },
   ],
+  // Front first. Each sits on the same 1024 canvas, the mark inset so the icon’s corners keep clear of it
   layers: [
     {
-      name: 'example-lens.svg',
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64"><circle cx="29" cy="29" r="9" fill="none" stroke="${PAPER}" stroke-width="4"/><path d="M35.5 35.5 42 42" stroke="${PAPER}" stroke-width="4.5" stroke-linecap="round"/></svg>`,
+      name: 'parchment-page.svg',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-6 -6 36 36"><path d="${PAGE_24}" fill="${GREEN}"/></svg>`,
     },
     {
-      name: 'example-disc.svg',
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="${GREEN}"/></svg>`,
+      name: 'parchment-curl.svg',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-6 -6 36 36"><path d="${CURL_24}" fill="${GREEN}" opacity=".4"/></svg>`,
     },
   ],
 }

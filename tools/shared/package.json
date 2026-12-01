@@ -1,0 +1,17 @@
+{
+  "name": "@parchment/tools-shared",
+  "private": true,
+  "description": "What Loupe’s tools share: Parchment’s mark that heads them and the appearance menu",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "@parchment/icons": "workspace:*",
+    "@parchment/ui": "workspace:*",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0"
+  }
+}

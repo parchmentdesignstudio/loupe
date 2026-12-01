@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@parchment/ui/tokens.css";
+@source "../../shared/src";
 
 /* mcknny’s accents, for what the canvas marks: selection in avocado, gaps in thulian and guides in tango. Its
    surfaces are the library’s, light and dark */

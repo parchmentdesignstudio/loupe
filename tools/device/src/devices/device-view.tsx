@@ -10,6 +10,8 @@ export interface DeviceViewProps {
   width: number
   /** The screenshot’s address */
   screen: string | null
+  /** Where the screenshot’s top sits against the screen’s, in points */
+  offset?: number
   statusBar: Tone | 'none'
   /** Asks for a screenshot when the screen’s empty */
   hint?: boolean
@@ -18,7 +20,7 @@ export interface DeviceViewProps {
 // A device at its own size, in layers: the frame, the screen, the status bar
 // and home indicator, then the island, camera or notch. A scale sizes them
 // together, as mcknny’s Phone and Desktop do, so they stay in step and crisp
-export const DeviceView = memo(function DeviceView({ model, orientation, theme, width, screen, statusBar: tone, hint = false }: DeviceViewProps) {
+export const DeviceView = memo(function DeviceView({ model, orientation, theme, width, screen, offset = 0, statusBar: tone, hint = false }: DeviceViewProps) {
   const art = frameArt(model, orientation, theme)
   const { layout } = art
   const { screen: box } = layout
@@ -35,7 +37,7 @@ export const DeviceView = memo(function DeviceView({ model, orientation, theme, 
           style={{ left: box.x, top: box.y, width: box.width, height: box.height, borderRadius: radiusCss(box.radius) }}
         >
           {screen ? (
-            <img src={screen} alt="" draggable={false} className="size-full object-cover object-top" />
+            <img src={screen} alt="" draggable={false} className="size-full object-cover" style={{ objectPosition: `50% ${offset}px` }} />
           ) : (
             hint && (
               // loupe-lint-ignore: on the screen’s black, which is the same in light and dark

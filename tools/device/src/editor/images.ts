@@ -47,6 +47,43 @@ function notify() {
   for (const listener of listeners) listener()
 }
 
+// Each screenshot’s size in pixels, once it’s been read, for how far it scrolls
+const sizes = new Map<string, { width: number; height: number }>()
+const measuring = new Set<string>()
+
+/** The sizes known, by screenshot */
+export function knownSizes(): Map<string, { width: number; height: number }> {
+  return sizes
+}
+
+/** Reads a screenshot’s size, once */
+export async function measure(id: string): Promise<{ width: number; height: number } | null> {
+  const known = sizes.get(id)
+  if (known || measuring.has(id)) return known ?? null
+  measuring.add(id)
+  try {
+    await load(id)
+    const url = imageUrl(id)
+    if (!url) return null
+    const image = await decode(url)
+    sizes.set(id, { width: image.naturalWidth, height: image.naturalHeight })
+    notify()
+    return sizes.get(id)!
+  } catch {
+    return null
+  } finally {
+    measuring.delete(id)
+  }
+}
+
+export function useImageSize(id: string | null): { width: number; height: number } | null {
+  const size = useSyncExternalStore(subscribe, () => (id ? (sizes.get(id) ?? null) : null))
+  useEffect(() => {
+    if (id && !size) void measure(id)
+  }, [id, size])
+  return size
+}
+
 export function imageUrl(id: string | null): string | null {
   if (!id) return null
   return samples[id] ?? urls.get(id) ?? null
@@ -117,6 +154,7 @@ export async function addImage(file: Blob): Promise<Added> {
   // It shows either way, but only comes back after a reload once it’s saved
   await run('readwrite', (store) => store.put(stored, id)).catch(() => {})
   urls.set(id, url)
+  sizes.set(id, { width: image.naturalWidth, height: image.naturalHeight })
   notify()
   return { id, width: image.naturalWidth, height: image.naturalHeight, statusBar: topTone(image) }
 }

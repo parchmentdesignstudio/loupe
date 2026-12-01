@@ -1,5 +1,5 @@
 import * as actions from './actions'
-import { get, redo, set, undo } from './store'
+import { get, redo, undo } from './store'
 
 /** A field being typed in, or a list or menu that’s open, keeps its keys from the canvas */
 function keepsKeys(target: EventTarget | null) {
@@ -16,17 +16,12 @@ function keyDown(event: KeyboardEvent) {
   const { settings } = get()
   const command = event.metaKey || event.ctrlKey
 
-  if (event.code === 'Space' && !command) {
-    event.preventDefault()
-    if (!get().spaceHeld) set({ spaceHeld: true })
-    return
-  }
-
   if (command) {
     const handled = () => event.preventDefault()
     if (event.code === 'KeyZ') return handled(), event.shiftKey ? redo() : undo()
     if (event.code === 'KeyY') return handled(), redo()
     if (event.code === 'KeyA') return handled(), actions.selectAll()
+    if (event.code === 'KeyD' && event.shiftKey) return handled(), void actions.duplicateImage()
     if (event.code === 'KeyD') return handled(), actions.duplicate()
     if (event.code === 'Equal') return handled(), actions.zoomStep(1)
     if (event.code === 'Minus') return handled(), actions.zoomStep(-1)
@@ -60,8 +55,8 @@ function keyDown(event: KeyboardEvent) {
     return
   }
 
-  if (event.code === 'KeyV') return set({ tool: 'select' })
-  if (event.code === 'KeyH') return set({ tool: 'hand' })
+  if (event.code === 'PageUp') return event.preventDefault(), actions.stepPage(-1)
+  if (event.code === 'PageDown') return event.preventDefault(), actions.stepPage(1)
   if (event.code === 'Equal') return actions.zoomStep(1)
   if (event.code === 'Minus') return actions.zoomStep(-1)
   if (event.key === 'Escape') return actions.select([])
@@ -88,18 +83,10 @@ function beforeControls(event: KeyboardEvent) {
   pointerLast = false
   const target = event.target
   if (!focusByPointer || !(target instanceof HTMLElement) || target === document.body || keepsKeys(target)) return
-  if (event.code !== 'Space' && !(event.code in arrows)) return
+  if (!(event.code in arrows)) return
   event.stopPropagation()
   target.blur()
   keyDown(event)
-}
-
-function keyUp(event: KeyboardEvent) {
-  if (event.code === 'Space') set({ spaceHeld: false })
-}
-
-function release() {
-  set({ spaceHeld: false })
 }
 
 function copy(event: ClipboardEvent) {
@@ -130,8 +117,6 @@ export function installShortcuts() {
   window.addEventListener('focusin', focusIn, true)
   window.addEventListener('keydown', beforeControls, true)
   window.addEventListener('keydown', keyDown)
-  window.addEventListener('keyup', keyUp)
-  window.addEventListener('blur', release)
   document.addEventListener('copy', copy)
   document.addEventListener('cut', cut)
   document.addEventListener('paste', paste)
@@ -140,8 +125,6 @@ export function installShortcuts() {
     window.removeEventListener('focusin', focusIn, true)
     window.removeEventListener('keydown', beforeControls, true)
     window.removeEventListener('keydown', keyDown)
-    window.removeEventListener('keyup', keyUp)
-    window.removeEventListener('blur', release)
     document.removeEventListener('copy', copy)
     document.removeEventListener('cut', cut)
     document.removeEventListener('paste', paste)

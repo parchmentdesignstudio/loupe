@@ -166,6 +166,23 @@ export colors = tokens {
   tone-success-mark: green-46,
   tone-warning-mark: yellow-40,
   tone-danger-mark: red-50,
+  // The kinds of file a FileBadge is coloured by: sand for text, yellow for data and scripts, teal for sheets, red for a
+  // PDF, sky for code and documents, violet for design and styles and pink for pictures, sound and video. Each has a
+  // hue, which the badge's fill is a tint of, and a mark for its letters, darker in the light and lighter in the dark
+  file-text: sand-66,
+  file-data: yellow-76,
+  file-sheet: teal-69,
+  file-pdf: red-67,
+  file-code: sky-69,
+  file-design: violet-54,
+  file-media: pink-70,
+  file-text-mark: sand-46,
+  file-data-mark: yellow-40,
+  file-sheet-mark: teal-48,
+  file-pdf-mark: red-50,
+  file-code-mark: sky-37,
+  file-design-mark: violet-54,
+  file-media-mark: pink-56,
   // A danger button's fill, red in both themes, and the white on it
   danger-fill: red-50,
   on-danger-fill: white,

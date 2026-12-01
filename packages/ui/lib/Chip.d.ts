@@ -3,6 +3,7 @@ import { type GroupProps } from 'react-aria-components/Group';
 export declare const chip: import("tailwind-variants").TVReturnType<{
     variant: {
         raised: string;
+        outline: string;
         dashed: string;
     };
     size: {
@@ -29,8 +30,8 @@ export declare const chip: import("tailwind-variants").TVReturnType<{
 export interface ChipProps extends AriaButtonProps {
     /** Small is 20px tall and medium 24px, for a value in a table or a line of text. Large, 32px, is a reply to tap */
     size?: 'small' | 'medium' | 'large';
-    /** Raised unless set. Dashed is only an edge, for a chip that's off, to press to put back */
-    variant?: 'raised' | 'dashed';
+    /** Raised unless set. Outline has only a hairline edge with no shadow; dashed is for a chip that’s off, to press to put back */
+    variant?: 'raised' | 'outline' | 'dashed';
 }
 export type ChipGroupProps = GroupProps;
 /** A suggestion to tap, such as a reply in the chat. Several sit in a ChipGroup */

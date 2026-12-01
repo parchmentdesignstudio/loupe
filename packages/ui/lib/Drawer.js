@@ -3,6 +3,7 @@ import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } f
 import { flushSync } from 'react-dom';
 import { Dialog, OverlayTriggerStateContext } from 'react-aria-components/Dialog';
 import { Sheet, SheetBackdrop, SheetContent, SheetOverlay } from 'react-aria-components/Sheet';
+import { Modal, ModalOverlay } from 'react-aria-components/Modal';
 import { Overlay } from 'react-aria';
 import { reducesMotion, useMediaQuery } from './media.js';
 import { composeClassName, tv } from './tv.js';
@@ -115,7 +116,36 @@ export function Drawer({ mode = 'overlay', pushFrom = 'md', reflow, ...props }) 
         return _jsx(PushDrawer, { ...props, reflow: reflow });
     return _jsx(OverlayDrawer, { ...props, position: mode === 'push' ? (props.position === 'start' || props.position === 'left' ? 'start' : 'end') : props.position });
 }
-function OverlayDrawer({ children, 'aria-label': label, style, ...props }) {
+// With a mouse or trackpad, a drawer slides on a transition rather than a scroll, as the browser times a smooth scroll
+// itself, and Chrome takes the best part of a second. 300ms in on a fast start, 200ms out, and a transition so a
+// drawer closed as it opens turns back from where it is. Touch keeps the Sheet, which swipes away with the finger
+const slide = tv({
+    slots: {
+        overlay: 'group/drawer fixed inset-0 z-50 flex bg-(--drawer-backdrop,var(--color-scrim)) p-2 transition-opacity duration-300 ease-[cubic-bezier(.32,.72,0,1)] data-entering:opacity-0 data-exiting:opacity-0 data-exiting:duration-200 data-exiting:ease-[cubic-bezier(.4,0,1,1)] motion-reduce:transition-none',
+        panel: 'flex flex-col overflow-clip rounded-(--drawer-radius) bg-(--drawer-surface) [--drawer-surface:var(--drawer-fill,var(--color-overlay))] [--bleed:var(--overlay-bleed)] [--sheet-scroll-padding-y:0px] text-ink shadow-overlay [--shadow-overlay-color:var(--drawer-shadow)] outline-0 transition-[translate] duration-300 ease-[cubic-bezier(.32,.72,0,1)] will-change-transform group-data-exiting/drawer:duration-200 group-data-exiting/drawer:ease-[cubic-bezier(.4,0,1,1)] motion-reduce:transition-none forced-colors:bg-[Canvas]',
+        content: 'relative box-border flex min-h-0 flex-1 flex-col overflow-auto p-(--dialog-padding) outline-0 [&>:has(+[data-dialog-actions])]:mb-(--dialog-padding) *:data-dialog-actions:mt-auto',
+    },
+    variants: {
+        position: {
+            bottom: { overlay: 'items-end justify-center', panel: 'max-h-[calc(100%_-_2rem)] w-full max-w-2xl group-data-entering/drawer:translate-y-[calc(100%_+_1rem)] group-data-exiting/drawer:translate-y-[calc(100%_+_1rem)]' },
+            top: { overlay: 'items-start justify-center', panel: 'max-h-[calc(100%_-_2rem)] w-full max-w-2xl group-data-entering/drawer:-translate-y-[calc(100%_+_1rem)] group-data-exiting/drawer:-translate-y-[calc(100%_+_1rem)]' },
+            center: { overlay: 'items-center justify-center', panel: 'max-h-[calc(100%_-_2rem)] w-full max-w-2xl group-data-entering/drawer:translate-y-4 group-data-exiting/drawer:translate-y-4' },
+            left: { overlay: 'justify-start', panel: 'h-full w-72 group-data-entering/drawer:-translate-x-[calc(100%_+_1rem)] group-data-exiting/drawer:-translate-x-[calc(100%_+_1rem)]' },
+            right: { overlay: 'justify-end', panel: 'h-full w-72 group-data-entering/drawer:translate-x-[calc(100%_+_1rem)] group-data-exiting/drawer:translate-x-[calc(100%_+_1rem)]' },
+        },
+    },
+});
+function SlideDrawer({ children, 'aria-label': label, position = 'bottom', className, style, snapPoints: _snapPoints, swipeDirection: _swipe, preventDismissal, ...props }) {
+    const rtl = typeof document !== 'undefined' && document.dir === 'rtl';
+    const side = position === 'start' ? (rtl ? 'right' : 'left') : position === 'end' ? (rtl ? 'left' : 'right') : position;
+    const slots = slide({ position: side });
+    return (_jsx(ModalOverlay, { ...props, style: undefined, isDismissable: !preventDismissal, isKeyboardDismissDisabled: preventDismissal, className: composeClassName(typeof className === 'string' ? className : undefined, slots.overlay()), children: _jsx(Modal, { style: typeof style === 'function' ? undefined : style, className: slots.panel(), children: _jsx(Dialog, { "aria-label": label, className: slots.content(), children: children }) }) }));
+}
+function OverlayDrawer(props) {
+    const hasPointer = useMediaQuery('(pointer: fine)', true);
+    return hasPointer ? _jsx(SlideDrawer, { ...props }) : _jsx(SheetDrawer, { ...props });
+}
+function SheetDrawer({ children, 'aria-label': label, style, ...props }) {
     const slots = drawer();
     return (_jsxs(SheetOverlay, { ...props, style: undefined, className: composeClassName(props.className, 'group/drawer z-50'), children: [_jsx(SheetBackdrop, { className: slots.backdrop(), swipeAnimation: "drawer-backdrop", swipeAnimationRange: props.snapPoints ? { start: props.snapPoints.length - 1 } : undefined }), _jsx(Sheet, { overscrollPadding: true, stackAnimation: "drawer-scale-back", style: style, className: ({ position }) => drawer({ position }).panel(), children: _jsx(SheetContent, { "aria-label": label, className: slots.content(), children: children }) })] }));
 }

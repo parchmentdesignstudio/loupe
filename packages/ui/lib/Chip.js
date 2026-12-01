@@ -14,10 +14,12 @@ export const chip = tv({
         'data-disabled:bg-bleed/12 data-disabled:text-muted data-disabled:shadow-none',
     ],
     variants: {
-        // Raised, a chip to tap, or dashed, only an edge in its place, as for one that's off and pressed to put back. The
-        // dash is drawn inside the edge, so the ring for keyboard focus is every chip's
+        // Raised, a chip to tap; outline, a hairline edge with no shadow for a chip sitting inside an already-raised box
+        // such as Composer; or dashed, only a dashed edge in its place, as for one that's off and pressed to put back.
+        // The border is drawn inside the edge, so all three stay the same size and the ring for keyboard focus is every chip's
         variant: {
             raised: 'bg-(--chip-fill,var(--color-raised)) text-(color:--chip-text,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--chip-shadow)]',
+            outline: 'bg-transparent text-(color:--chip-text,var(--color-ink)) before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-bleed/16',
             dashed: 'bg-transparent text-muted before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-dashed before:border-bleed/24',
         },
         // Small and medium share the label's 16px line, so a swatch or 12px icon sits level with the text

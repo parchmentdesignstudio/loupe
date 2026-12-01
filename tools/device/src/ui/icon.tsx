@@ -10,7 +10,6 @@ import {
   AlignStartVertical,
   AlignVerticalDistributeCenter,
   BringToFront,
-  Hand,
   Image,
   Plus,
   SendToBack,
@@ -21,7 +20,6 @@ import {
 // Lucide stands in for icons Loupe doesn’t have yet, under the names Loupe
 // would give them, so each switches over once it’s drawn there
 const fallbacks = {
-  'hand-raised': Hand,
   plus: Plus,
   trash: Trash2,
   photo: Image,

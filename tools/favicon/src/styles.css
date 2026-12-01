@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@parchment/ui/tokens.css";
+@source "../../shared/src";
 
 @theme {
   --breakpoint-wide: 68.75rem;

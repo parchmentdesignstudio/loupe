@@ -1,21 +1,21 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, type CSSProperties, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
 import { DeviceView } from '../devices/device-view'
+import { layoutOf } from '../devices/frames'
 import type { Theme } from '../devices/models'
 import * as actions from './actions'
-import { flow, id, rectOf, slotAt, type Device, type Doc } from './document'
+import { clampOffset, flow, id, rectOf, scrollRange, slotAt, type Device, type Doc } from './document'
 import { between, intersects, round, translate, union, type Axis, type Point, type Rect } from './geometry'
-import { useImageUrl } from './images'
+import { knownSizes, measure, useImageUrl } from './images'
 import { Overlay } from './overlay'
 import { Rulers } from './rulers'
 import { snapRect, snapResize, snapValue } from './snapping'
-import { beginGesture, cancelGesture, endGesture, get, previewGesture, set, updateSettings, useStore, type Viewport } from './store'
-import { FloatingToolbar } from './toolbar'
+import { beginGesture, cancelGesture, endGesture, gestureUnderWay, get, previewGesture, set, updateSettings, useStore } from './store'
+import { ViewBar } from './toolbar'
 import { RULER, toWorld, zoomAt } from './viewport'
 
 export type Handle = 'nw' | 'ne' | 'sw' | 'se'
 
 type Gesture =
-  | { kind: 'pan'; pointer: number; from: Point; viewport: Viewport }
   | { kind: 'press'; pointer: number; from: Point; world: Point; id: string; wasSelected: boolean; shift: boolean }
   | { kind: 'move'; pointer: number; world: Point; rects: Map<string, Rect>; bounds: Rect; copies: Map<string, Device> | null; previous: string[] }
   | { kind: 'resize'; pointer: number; handle: Handle; rects: Map<string, Rect>; bounds: Rect }
@@ -75,6 +75,7 @@ const Placed = memo(function Placed({ device, theme, lifted }: { device: Device;
         theme={theme}
         width={device.width}
         screen={screen}
+        offset={device.offset}
         statusBar={device.statusBar}
         hint
       />
@@ -87,12 +88,12 @@ export function Canvas() {
   const gesture = useRef<Gesture | null>(null)
   const doc = useStore((state) => state.doc)
   const viewport = useStore((state) => state.viewport)
-  const tool = useStore((state) => state.tool)
-  const spaceHeld = useStore((state) => state.spaceHeld)
   const rulers = useStore((state) => state.settings.rulers)
   const selection = useStore((state) => state.selection)
   const busy = useStore((state) => state.busy)
-  const [panning, setPanning] = useState(false)
+  const page = useStore((state) => state.page)
+  const view = useStore((state) => state.view)
+  const inspector = useStore((state) => state.settings.inspector)
   // Dragged along the row, it passes over the rest rather than under
   const lifting = busy && doc.artboard.layout === 'row'
 
@@ -107,56 +108,87 @@ export function Canvas() {
     const current = gesture.current
     if (!current) return
     gesture.current = null
-    if (current.kind === 'pan') setPanning(false)
-    else if (current.kind === 'marquee') set({ selection: current.base })
+    if (current.kind === 'marquee') set({ selection: current.base })
     else if (current.kind !== 'press') cancelGesture()
     if (current.kind === 'move') set({ selection: current.previous })
     if (element.current?.hasPointerCapture(current.pointer)) element.current.releasePointerCapture(current.pointer)
     reset()
   }
 
-  // Keeps the view’s size, and fits the artboard into it the first time
+  // Keeps the view’s size
   useLayoutEffect(() => {
     const node = element.current
     if (!node) return
-    let fitted = false
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
       set({ view: { width, height } })
-      if (!fitted && width > 0 && height > 0) {
-        fitted = true
-        actions.fitArtboard()
-      }
     })
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
 
-  // Pinching, or the wheel with ctrl or ⌘, zooms; scrolling pans. Not
-  // passive, so the page itself doesn’t zoom
+  // Fitting, the artboard keeps fitting the view, a page’s artboard included. Zoomed by hand, it stays in view
+  const { width: boardWidth, height: boardHeight } = doc.artboard
+  useLayoutEffect(() => {
+    if (view.width === 0 || view.height === 0) return
+    if (get().fit) actions.fitArtboard()
+    else actions.setViewport(get().viewport)
+  }, [view.width, view.height, boardWidth, boardHeight, rulers, page])
+
+  // Pinching, or the wheel with ctrl or ⌘, zooms. Over a selected device, the
+  // wheel scrolls its screenshot, as one step to undo; elsewhere it scrolls
+  // what’s past the view. Not passive, so the page itself doesn’t zoom
   useEffect(() => {
     const node = element.current
     if (!node) return
     let pinching = false
     let pinchFrom = 1
+    let scrolling: { id: string; from: number; total: number; timer: ReturnType<typeof setTimeout> } | null = null
     const position = (event: { clientX: number; clientY: number }) => {
       const bounds = node.getBoundingClientRect()
       return { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
     }
+    const scrollScreen = (device: Device, dy: number) => {
+      const size = device.screen ? knownSizes().get(device.screen) : undefined
+      if (!size) return void (device.screen && measure(device.screen))
+      if (scrolling?.id !== device.id) {
+        if (scrolling) {
+          clearTimeout(scrolling.timer)
+          endGesture()
+        }
+        if (gestureUnderWay()) return
+        beginGesture()
+        scrolling = { id: device.id, from: device.offset, total: 0, timer: 0 as unknown as ReturnType<typeof setTimeout> }
+      }
+      const current = scrolling
+      clearTimeout(current.timer)
+      current.total += dy
+      const offset = clampOffset(current.from - current.total, scrollRange(device, size))
+      current.total = current.from - offset
+      previewGesture((doc) => ({ ...doc, devices: doc.devices.map((each) => (each.id === current.id ? { ...each, offset } : each)) }))
+      current.timer = setTimeout(() => {
+        endGesture()
+        scrolling = null
+      }, 300)
+    }
     const wheel = (event: WheelEvent) => {
       event.preventDefault()
-      const { viewport } = get()
+      const { viewport, selection, doc, fit } = get()
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? node.clientHeight : 1
       if (event.ctrlKey || event.metaKey) {
         if (pinching) return
         const delta = Math.max(-25, Math.min(25, event.deltaY * unit))
-        set({ viewport: zoomAt(viewport, viewport.zoom * Math.exp(-delta * 0.01), position(event)) })
+        actions.setViewport(zoomAt(viewport, viewport.zoom * Math.exp(-delta * 0.01), position(event)))
         return
       }
       let dx = event.deltaX * unit
       let dy = event.deltaY * unit
+      const over = (event.target as Element).closest<HTMLElement>('[data-device-id]')?.dataset.deviceId
+      const device = over && selection.includes(over) ? doc.devices.find((each) => each.id === over && each.screen) : undefined
+      // The screenshot follows the fingers, through the zoom and the device’s own scale
+      if (device && !event.shiftKey) return scrollScreen(device, dy / viewport.zoom / (device.width / layoutOf(device.model, device.orientation).width))
       if (event.shiftKey && dx === 0) [dx, dy] = [dy, 0]
-      set({ viewport: { ...viewport, x: viewport.x - dx, y: viewport.y - dy } })
+      actions.setViewport({ ...viewport, x: viewport.x - dx, y: viewport.y - dy }, fit)
     }
     // Safari pinches with gesture events instead
     const gestureStart = (event: Event) => {
@@ -167,7 +199,7 @@ export function Canvas() {
     const gestureChange = (event: Event) => {
       event.preventDefault()
       const { scale, clientX, clientY } = event as Event & { scale: number; clientX: number; clientY: number }
-      set({ viewport: zoomAt(get().viewport, pinchFrom * scale, position({ clientX, clientY })) })
+      actions.setViewport(zoomAt(get().viewport, pinchFrom * scale, position({ clientX, clientY })))
     }
     const gestureEnd = () => {
       pinching = false
@@ -177,6 +209,10 @@ export function Canvas() {
     node.addEventListener('gesturechange', gestureChange)
     node.addEventListener('gestureend', gestureEnd)
     return () => {
+      if (scrolling) {
+        clearTimeout(scrolling.timer)
+        endGesture()
+      }
       node.removeEventListener('wheel', wheel)
       node.removeEventListener('gesturestart', gestureStart)
       node.removeEventListener('gesturechange', gestureChange)
@@ -196,7 +232,7 @@ export function Canvas() {
   })
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (gesture.current) return
+    if (gesture.current || gestureUnderWay()) return
     const node = element.current!
     const target = event.target as Element
     const state = get()
@@ -205,13 +241,6 @@ export function Canvas() {
     const pointer = event.pointerId
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
 
-    if (event.button === 1 || state.spaceHeld || state.tool === 'hand') {
-      event.preventDefault()
-      node.setPointerCapture(pointer)
-      gesture.current = { kind: 'pan', pointer, from: screen, viewport: state.viewport }
-      setPanning(true)
-      return
-    }
     if (event.button !== 0) return
 
     // From a ruler, a new guide: the top one’s run across, the left one’s down
@@ -281,12 +310,6 @@ export function Canvas() {
     const free = event.metaKey || event.ctrlKey
 
     switch (current.kind) {
-      case 'pan': {
-        const { viewport, from } = current
-        set({ viewport: { ...viewport, x: viewport.x + screen.x - from.x, y: viewport.y + screen.y - from.y } })
-        return
-      }
-
       case 'press': {
         if (Math.hypot(screen.x - current.from.x, screen.y - current.from.y) < 3) return
         // Becomes a move, of copies with alt
@@ -391,9 +414,6 @@ export function Canvas() {
     const state = get()
 
     switch (current.kind) {
-      case 'pan':
-        setPanning(false)
-        break
       case 'press':
         // A click on one of several picks it alone, or with shift, lets it go
         if (current.wasSelected) actions.select(current.shift ? state.selection.filter((each) => each !== current.id) : [current.id])
@@ -455,13 +475,10 @@ export function Canvas() {
     } else void actions.addScreens(files, world)
   }
 
-  const cursor = panning ? 'grabbing' : spaceHeld || tool === 'hand' ? 'grab' : 'default'
-
   return (
     <div
       ref={element}
       className="relative min-h-0 min-w-0 flex-1 touch-none overflow-hidden select-none"
-      style={{ cursor }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -480,7 +497,11 @@ export function Canvas() {
       </div>
       <Overlay />
       {rulers && <Rulers />}
-      <FloatingToolbar />
+      {!inspector && (
+        <div className="pointer-events-none absolute top-2 right-2" onPointerDown={(event) => event.stopPropagation()}>
+          <ViewBar />
+        </div>
+      )}
     </div>
   )
 }

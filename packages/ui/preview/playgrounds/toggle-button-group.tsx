@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Key } from 'react-aria-components';
 import type { IconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
-import { ToggleButton, ToggleButtonGroup } from '../../src/index.js';
+import { Button, Separator, ToggleButton, ToggleButtonGroup, Toolbar, Tooltip, TooltipTrigger } from '../../src/index.js';
 import { Choice, ControlGroup, Playground, SwitchControl, longWords, pick, solidIcons, useRemembered } from '../playground.js';
 
 const words = ['Day', 'Week', 'Month', 'Quarter', 'Year', 'Decade', 'Century', 'All time'];
@@ -11,7 +11,7 @@ const counts = ['2', '3', '5', '8'] as const;
 const contents = ['text', 'icon', 'both'] as const;
 const lengths = ['short', 'long', 'mixed'] as const;
 const gaps = ['0', '1', '2', '4'] as const;
-const variants = ['auto', 'well', 'raised'] as const;
+const variants = ['auto', 'well', 'raised', 'ghost'] as const;
 const modes = ['single', 'multiple'] as const;
 const sizes = ['medium', 'small'] as const;
 const orientations = ['horizontal', 'vertical'] as const;
@@ -72,7 +72,7 @@ export function ToggleButtonGroupPlayground() {
 						<Choice label="Width" options={widths} value={width} onChange={setWidth} />
 						<Choice label="Orientation" options={orientations} value={orientation} onChange={setOrientation} />
 						<Choice label="Gap" options={gaps} value={gap} onChange={setGap} />
-						<SwitchControl label="Dividers" value={hasDividers} onChange={setDividers} />
+						{variant !== 'ghost' && <SwitchControl label="Dividers" value={hasDividers} onChange={setDividers} />}
 					</ControlGroup>
 					<ControlGroup label="Behaviour">
 						<Choice label="Selection" options={modes} value={selectionMode} onChange={changeMode} />
@@ -93,7 +93,7 @@ export function ToggleButtonGroupPlayground() {
 				size={size}
 				orientation={orientation}
 				gap={Number(gap) as 0 | 1 | 2 | 4}
-				hasDividers={hasDividers}
+				hasDividers={variant === 'ghost' ? undefined : hasDividers}
 				variant={variant === 'auto' ? undefined : variant}
 				width={width}
 				selectedKeys={selected}
@@ -109,5 +109,44 @@ export function ToggleButtonGroupPlayground() {
 				))}
 			</ToggleButtonGroup>
 		</Playground>
+	);
+}
+
+const toolButton = (icon: IconName, label: string) => (
+	<TooltipTrigger delay={300}>
+		<Button variant="ghost" shape="full" aria-label={label}>
+			<Icon name={icon} />
+		</Button>
+		<Tooltip placement="end">{label}</Tooltip>
+	</TooltipTrigger>
+);
+
+const toolToggle = (id: string, icon: IconName, label: string) => (
+	<TooltipTrigger delay={300}>
+		<ToggleButton id={id} aria-label={label}>
+			<Icon name={icon} />
+		</ToggleButton>
+		<Tooltip placement="end">{label}</Tooltip>
+	</TooltipTrigger>
+);
+
+// The device tool's column of tools: a ghost group of toggles among ghost buttons, so the column reads as one set
+export function ToolColumn() {
+	const [on, setOn] = useState<Set<Key>>(new Set(['snap', 'grid']));
+	return (
+		<Toolbar aria-label="Tools" orientation="vertical">
+			{toolButton('plus', 'Add device')}
+			{toolButton('square-on-square', 'Duplicate image')}
+			<Separator />
+			<ToggleButtonGroup aria-label="Snapping and guides" variant="ghost" orientation="vertical" selectionMode="multiple" selectedKeys={on} onSelectionChange={setOn}>
+				{toolToggle('snap', 'magnet', 'Snapping')}
+				{toolToggle('grid', 'square-grid-3x3', 'Grid')}
+				{toolToggle('columns', 'rectangle-split-3x1', 'Columns')}
+				{toolToggle('rulers', 'ruler', 'Rulers')}
+			</ToggleButtonGroup>
+			<Separator />
+			{toolButton('arrow-uturn-left', 'Undo')}
+			{toolButton('arrow-uturn-right', 'Redo')}
+		</Toolbar>
 	);
 }

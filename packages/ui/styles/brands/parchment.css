@@ -167,6 +167,23 @@
 		--color-tone-success-mark: light-dark(var(--color-green-46), var(--color-green-89));
 		--color-tone-warning-mark: light-dark(var(--color-yellow-40), var(--color-yellow-91));
 		--color-tone-danger-mark: light-dark(var(--color-red-50), var(--color-red-81));
+		/* The kinds of file a FileBadge is coloured by: sand for text, yellow for data and scripts, teal for sheets, red for a
+		   PDF, sky for code and documents, violet for design and styles and pink for pictures, sound and video. Each has a
+		   hue, which the badge's fill is a tint of, and a mark for its letters, darker in the light and lighter in the dark */
+		--color-file-text: var(--color-sand-66);
+		--color-file-data: var(--color-yellow-76);
+		--color-file-sheet: var(--color-teal-69);
+		--color-file-pdf: var(--color-red-67);
+		--color-file-code: var(--color-sky-69);
+		--color-file-design: var(--color-violet-54);
+		--color-file-media: var(--color-pink-70);
+		--color-file-text-mark: light-dark(var(--color-sand-46), var(--color-sand-84));
+		--color-file-data-mark: light-dark(var(--color-yellow-40), var(--color-yellow-91));
+		--color-file-sheet-mark: light-dark(var(--color-teal-48), var(--color-teal-88));
+		--color-file-pdf-mark: light-dark(var(--color-red-50), var(--color-red-81));
+		--color-file-code-mark: light-dark(var(--color-sky-37), var(--color-sky-85));
+		--color-file-design-mark: light-dark(var(--color-violet-54), var(--color-violet-82));
+		--color-file-media-mark: light-dark(var(--color-pink-56), var(--color-pink-87));
 		/* A danger button's fill, red in both themes, and the white on it */
 		--color-danger-fill: var(--color-red-50);
 		--color-on-danger-fill: var(--color-white);

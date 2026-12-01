@@ -16,6 +16,8 @@ export interface Device {
   width: number
   /** The screenshot, by its id in the image store */
   screen: string | null
+  /** Where the screenshot’s top sits against the screen’s, in the screen’s points: 0 or less, as it scrolls up */
+  offset: number
   statusBar: StatusBar
 }
 
@@ -48,6 +50,87 @@ export interface Doc {
   guides: Guide[]
 }
 
+/** A page is one artboard, and one image when it’s exported, named for the page */
+export interface Page {
+  id: string
+  name: string
+  doc: Doc
+}
+
+export interface Project {
+  id: string
+  name: string
+  pages: Page[]
+}
+
+export interface Library {
+  version: 2
+  projects: Project[]
+}
+
+const two = (value: number) => String(value).padStart(2, '0')
+
+/** The next number along, after the highest a name ending in one has, as project-03 after project-02 */
+function nextNumber(names: string[], prefix: string): number {
+  const numbers = names.map((name) => (name.startsWith(prefix) ? Number(name.slice(prefix.length)) : NaN)).filter(Number.isInteger)
+  return Math.max(0, ...numbers) + 1
+}
+
+export function nextProjectName(library: Library): string {
+  return `project-${two(nextNumber(library.projects.map((project) => project.name), 'project-'))}`
+}
+
+export function nextPageName(project: Project): string {
+  return `${project.name}-${two(nextNumber(project.pages.map((page) => page.name), `${project.name}-`))}`
+}
+
+export function createPage(project: Project, doc: Doc): Page {
+  return { id: id(), name: nextPageName(project), doc }
+}
+
+/** A page with the one before’s artboard and theme, without its devices or guides */
+export function blankDoc(like: Doc | null): Doc {
+  if (!like) return defaultDoc()
+  return { version: 1, artboard: like.artboard, theme: like.theme, devices: [], guides: [] }
+}
+
+export function createProject(library: Library, doc: Doc): Project {
+  const project: Project = { id: id(), name: nextProjectName(library), pages: [] }
+  return { ...project, pages: [createPage(project, doc)] }
+}
+
+export function defaultLibrary(doc: Doc = defaultDoc()): Library {
+  const empty: Library = { version: 2, projects: [] }
+  return { ...empty, projects: [createProject(empty, doc)] }
+}
+
+export function pages(library: Library): Page[] {
+  return library.projects.flatMap((project) => project.pages)
+}
+
+export function findPage(library: Library, pageId: string): { project: Project; page: Page } | null {
+  for (const project of library.projects) {
+    const page = project.pages.find((each) => each.id === pageId)
+    if (page) return { project, page }
+  }
+  return null
+}
+
+export function withPageDoc(library: Library, pageId: string, doc: Doc): Library {
+  return {
+    ...library,
+    projects: library.projects.map((project) =>
+      project.pages.some((page) => page.id === pageId) ? { ...project, pages: project.pages.map((page) => (page.id === pageId ? { ...page, doc } : page)) } : project,
+    ),
+  }
+}
+
+/** Renamed, a project takes its pages that were named for it along, so project-01-02 becomes acme-02 */
+export function renameProject(project: Project, name: string): Project {
+  const before = `${project.name}-`
+  return { ...project, name, pages: project.pages.map((page) => (page.name.startsWith(before) ? { ...page, name: `${name}-${page.name.slice(before.length)}` } : page)) }
+}
+
 export interface Settings {
   snap: boolean
   /** Snap to the artboard and other devices, their edges, centres and spacing */
@@ -59,6 +142,9 @@ export interface Settings {
   guides: boolean
   rulers: boolean
   inspector: boolean
+  pages: boolean
+  /** What a screen further down keeps of the one before, in the screen’s points */
+  overlap: number
 }
 
 /** mcknny’s composed images, which its Mockup lays devices out on */
@@ -87,6 +173,7 @@ export function createDevice(model: string, values: Partial<Device> = {}): Devic
     y: 0,
     width: 380,
     screen: null,
+    offset: 0,
     statusBar: 'dark',
     ...values,
   }
@@ -124,6 +211,44 @@ export function flow(doc: Doc): Doc {
     return { ...device, x, y }
   })
   return moved ? { ...doc, devices } : doc
+}
+
+export interface Size {
+  width: number
+  height: number
+}
+
+/** How far a screenshot scrolls: its height as it covers the screen, less the screen’s */
+export function scrollRange(device: Pick<Device, 'model' | 'orientation'>, image: Size): number {
+  const { screen } = layoutOf(device.model, device.orientation)
+  const cover = Math.max(screen.width / image.width, screen.height / image.height)
+  return Math.max(0, round(image.height * cover - screen.height))
+}
+
+export function clampOffset(offset: number, range: number): number {
+  return round(Math.min(0, Math.max(-range, offset)))
+}
+
+export function screenHeight(device: Pick<Device, 'model' | 'orientation'>): number {
+  return layoutOf(device.model, device.orientation).screen.height
+}
+
+/** A copy of a page, with its own ids, so the two select and change apart */
+export function copyDoc(doc: Doc): Doc {
+  return { ...doc, devices: doc.devices.map((device) => ({ ...device, id: id() })), guides: doc.guides.map((guide) => ({ ...guide, id: id() })) }
+}
+
+/**
+ * A copy of the page, with each screenshot that can go further scrolled on
+ * by a screen, less the overlap, as far as its bottom
+ */
+export function duplicateImage(doc: Doc, sizes: Map<string, Size>, overlap: number): Doc {
+  const devices = doc.devices.map((device) => {
+    const size = device.screen ? sizes.get(device.screen) : undefined
+    if (!size) return device
+    return { ...device, offset: clampOffset(device.offset - Math.max(1, screenHeight(device) - overlap), scrollRange(device, size)) }
+  })
+  return copyDoc({ ...doc, devices })
 }
 
 /** From left to right, by their middles */
@@ -172,6 +297,8 @@ export const defaultSettings: Settings = {
   guides: true,
   rulers: true,
   inspector: true,
+  pages: true,
+  overlap: 0,
 }
 
 /** The edges of the layout columns across the artboard */

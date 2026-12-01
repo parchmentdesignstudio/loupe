@@ -16,9 +16,11 @@ interface SourcesProps {
   setArt: Dispatch<SetStateAction<Art>>
   setSite: Dispatch<SetStateAction<Site>>
   onAdd: (files: File[] | FileList | null, target: Target) => void
+  /** What the sidebar shows: the artwork, Open Graph image and iOS layers, or the site’s details */
+  tab: 'artwork' | 'site'
 }
 
-export function Sources({ art, site, setArt, setSite, onAdd }: SourcesProps) {
+export function Sources({ art, site, setArt, setSite, onAdd, tab }: SourcesProps) {
   const fillLabel = useId()
 
   const resize = (id: string, size: number) => setArt((current) => ({ ...current, sources: current.sources.map((source) => (source.id === id ? { ...source, size } : source)) }))
@@ -34,6 +36,20 @@ export function Sources({ art, site, setArt, setSite, onAdd }: SourcesProps) {
 
   const og = art.og.source
   const layers = art.ios.layers
+
+  if (tab === 'site') {
+    return (
+      <section aria-label="Site" className={section}>
+        <TextField variant="filled" size="small" label="Name" value={site.name} onChange={(name) => setSite((current) => ({ ...current, name }))} />
+        <TextField variant="filled" size="small" label="Short name" value={site.short} onChange={(short) => setSite((current) => ({ ...current, short }))} />
+        <TextField variant="filled" size="small" label="URL" type="url" value={site.url} onChange={(url) => setSite((current) => ({ ...current, url }))} />
+        <div className="grid grid-cols-2 gap-2.5">
+          <ColorPicker label="Background" defaultValue={art.background} onChange={(color) => setArt((current) => ({ ...current, background: hex(color) }))} />
+          <ColorPicker label="Theme" defaultValue={site.theme} onChange={(color) => setSite((current) => ({ ...current, theme: hex(color) }))} />
+        </div>
+      </section>
+    )
+  }
 
   return (
     <>
@@ -169,17 +185,6 @@ export function Sources({ art, site, setArt, setSite, onAdd }: SourcesProps) {
           </ToggleButtonGroup>
         </div>
       </DropZone>
-
-      <section className={section}>
-        <h2 className={heading}>Site</h2>
-        <TextField variant="filled" size="small" label="Name" value={site.name} onChange={(name) => setSite((current) => ({ ...current, name }))} />
-        <TextField variant="filled" size="small" label="Short name" value={site.short} onChange={(short) => setSite((current) => ({ ...current, short }))} />
-        <TextField variant="filled" size="small" label="URL" type="url" value={site.url} onChange={(url) => setSite((current) => ({ ...current, url }))} />
-        <div className="grid grid-cols-2 gap-2.5">
-          <ColorPicker label="Background" defaultValue={art.background} onChange={(color) => setArt((current) => ({ ...current, background: hex(color) }))} />
-          <ColorPicker label="Theme" defaultValue={site.theme} onChange={(color) => setSite((current) => ({ ...current, theme: hex(color) }))} />
-        </div>
-      </section>
     </>
   )
 }

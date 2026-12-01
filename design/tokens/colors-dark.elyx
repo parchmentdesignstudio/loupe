@@ -66,6 +66,23 @@ export dark-colors = tokens : base.colors {
   tone-success-mark: base.colors.green-89,
   tone-warning-mark: base.colors.yellow-91,
   tone-danger-mark: base.colors.red-81,
+  // The kinds of file a FileBadge is coloured by: sand for text, yellow for data and scripts, teal for sheets, red for a
+  // PDF, sky for code and documents, violet for design and styles and pink for pictures, sound and video. Each has a
+  // hue, which the badge's fill is a tint of, and a mark for its letters, darker in the light and lighter in the dark
+  file-text: base.colors.sand-66,
+  file-data: base.colors.yellow-76,
+  file-sheet: base.colors.teal-69,
+  file-pdf: base.colors.red-67,
+  file-code: base.colors.sky-69,
+  file-design: base.colors.violet-54,
+  file-media: base.colors.pink-70,
+  file-text-mark: base.colors.sand-84,
+  file-data-mark: base.colors.yellow-91,
+  file-sheet-mark: base.colors.teal-88,
+  file-pdf-mark: base.colors.red-81,
+  file-code-mark: base.colors.sky-85,
+  file-design-mark: base.colors.violet-82,
+  file-media-mark: base.colors.pink-87,
   // A danger button's fill, red in both themes, and the white on it
   danger-fill: base.colors.red-50,
   on-danger-fill: base.colors.white,
