@@ -5,10 +5,10 @@ import { ArrowUpRight } from './glyphs.js';
 import { focusRing, tv } from './tv.js';
 
 // Where a reply's words came from, as a row of small links under them, so a reader can check them. A row of its own,
-// as chips set among the words are taller than a line and push the lines apart. It shows as many as fit on one line
-// and a chip saying how many more, which shows them all when pressed, so a long list never outweighs the answer. Each
-// chip's hit area reaches 44px, as Chip's does, without taking up the room. A brand can set --source-border-style,
-// to dotted say
+// as chips set among the words are taller than a line and push the lines apart. It shows up to two by default (or fewer
+// if only one fits on a line) and a chip saying how many more, which shows them all when pressed, so a long list never
+// outweighs the answer. Each chip's hit area reaches 44px, as Chip's does, without taking up the room. A brand can set
+// --source-border-style, to dotted say
 // Folded it's one line, where a source too long for it is cut short rather than pushing the rest onto another. Shown
 // in full, it's marked data-expanded, as React Aria marks what it opens, so its classes are the same either way
 export const sources = tv({
@@ -46,7 +46,7 @@ const moreOf = (count: number) => (count === 1 ? 'Show 1 more source' : `Show ${
 export interface SourcesProps {
 	/** Names the list for a screen reader, Sources unless set */
 	'aria-label'?: string;
-	/** The most to show before a chip for the rest. However many it's set to, it shows only what fits on one line */
+	/** The most to show before a chip for the rest, 2 unless set. However many it's set to, it shows only what fits on one line */
 	maxVisible?: number;
 	/** What a screen reader hears for the chip for the rest, from how many it shows */
 	moreLabel?: (count: number) => string;
@@ -58,7 +58,7 @@ export interface SourcesProps {
 }
 
 /** The pages and sites a reply drew on, as a row of small links under it */
-export function Sources({ 'aria-label': label = 'Sources', maxVisible = Number.POSITIVE_INFINITY, moreLabel = moreOf, newTabLabel = '(opens in a new tab)', children, className }: SourcesProps) {
+export function Sources({ 'aria-label': label = 'Sources', maxVisible = 2, moreLabel = moreOf, newTabLabel = '(opens in a new tab)', children, className }: SourcesProps) {
 	const all = Children.toArray(children);
 	const [isExpanded, setExpanded] = useState(false);
 	const { base, item } = sources();

@@ -15,7 +15,7 @@ const radii = (radius: Radius) => (typeof radius === 'number' ? radius : [...rad
 
 /**
  * The artboard as a PNG, drawn as the canvas shows it: each device’s frame,
- * its screenshot covering the screen from the top, its status bar and home
+ * its screenshot covering the screen from its offset, its status bar and home
  * indicator, then its island or notch, cut off at the artboard’s edge
  */
 export async function renderPng(doc: Doc, scale: number): Promise<Blob> {
@@ -49,7 +49,7 @@ export async function renderPng(doc: Doc, scale: number): Promise<Blob> {
       context.beginPath()
       context.roundRect(screen.x, screen.y, screen.width, screen.height, radii(screen.radius))
       context.clip()
-      context.drawImage(image, screen.x + (screen.width - drawn.width) / 2, screen.y, drawn.width, drawn.height)
+      context.drawImage(image, screen.x + (screen.width - drawn.width) / 2, screen.y + device.offset, drawn.width, drawn.height)
       context.restore()
     }
 

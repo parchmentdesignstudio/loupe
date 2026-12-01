@@ -43,6 +43,7 @@ const modules = {
 	drawer: lazily(() => import('./playgrounds/drawer.js')),
 	dropZone: lazily(() => import('./playgrounds/drop-zone.js')),
 	emptyState: lazily(() => import('./playgrounds/empty-state.js')),
+	fileBadge: lazily(() => import('./playgrounds/file-badge.js')),
 	fileTrigger: lazily(() => import('./playgrounds/file-trigger.js')),
 	gridList: lazily(() => import('./playgrounds/grid-list.js')),
 	keyboard: lazily(() => import('./playgrounds/keyboard.js')),
@@ -298,6 +299,17 @@ const groups: Group[] = [
 				],
 			},
 			{
+				id: 'file-badge',
+				name: 'File badge',
+				description: 'A file’s extension as a small coloured badge, such as PDF or CSV, to start a chip for a file with. It works for any extension, and the colour backs up the letters, which say it all',
+				summary: 'A file’s extension as a small coloured badge',
+				exports: ['FileBadge'],
+				stories: [
+					{ name: 'Every kind', render: modules.fileBadge('EveryFileKind') },
+					{ name: 'In a conversation', render: modules.fileBadge('FilesInConversation') },
+				],
+			},
+			{
 				id: 'message',
 				name: 'Message',
 				description: 'One message in a conversation. A person’s sits in a tinted bubble at the end of the row, and a reply is plain text across it. In a MessageList, a screen reader reads each out as it arrives',
@@ -398,6 +410,7 @@ const groups: Group[] = [
 				exports: ['ToggleButtonGroup', 'ToggleButton'],
 				stories: [
 					{ name: 'Build one', render: modules.toggleButtonGroup('ToggleButtonGroupPlayground') },
+					{ name: 'Ghost, in a column of tools', render: modules.toggleButtonGroup('ToolColumn') },
 				],
 			},
 		],
@@ -819,7 +832,7 @@ const regrouped: Record<string, string[]> = {
 	Data: ['Avatar', 'Card', 'Code', 'Grid list', 'List', 'Swatch', 'Table', 'Tag group'],
 	Feedback: ['Alert', 'Empty state', 'Progress bar', 'Scribble', 'Status', 'Toast'],
 	Writing: ['Aside', 'Quote'],
-	Conversation: ['Activity', 'Activity group', 'Approval', 'Composer', 'Message', 'Reasoning', 'Sources', 'Suggestions'],
+	Conversation: ['Activity', 'Activity group', 'Approval', 'Composer', 'File badge', 'Message', 'Reasoning', 'Sources', 'Suggestions'],
 	Overlays: ['Dialog', 'Menu', 'Popover', 'Preview trigger', 'Drawer', 'Tooltip'],
 	Navigation: ['Breadcrumbs', 'Disclosure', 'Link', 'Navigation', 'Navigation tree', 'Pagination', 'Tabs'],
 };

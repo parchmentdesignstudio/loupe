@@ -187,6 +187,56 @@
 		/* How small a chip presses to */
 		--chip-press-scale: 0.97;
 
+		/* File badge */
+
+		/* Type */
+
+		/* The letters' weight */
+		--file-badge-font-weight: var(--weight-bold);
+
+		/* Shape */
+
+		/* A badge's corners */
+		--file-badge-radius: var(--radius-sm);
+
+		/* Space */
+
+		/* A badge's padding beside its letters */
+		--file-badge-padding-x: --spacing(1);
+
+		/* Colour */
+
+		@media not all {
+			/* Plain text and anything unknown, sand: the hue its fill is a tint of */
+			--file-badge-text-fill: var(--color-file-text);
+			/* Its letters */
+			--file-badge-text-mark: var(--color-file-text-mark);
+			/* Data and scripts, yellow: the hue its fill is a tint of */
+			--file-badge-data-fill: var(--color-file-data);
+			/* Its letters */
+			--file-badge-data-mark: var(--color-file-data-mark);
+			/* Sheets, teal: the hue its fill is a tint of */
+			--file-badge-sheet-fill: var(--color-file-sheet);
+			/* Its letters */
+			--file-badge-sheet-mark: var(--color-file-sheet-mark);
+			/* A PDF, red: the hue its fill is a tint of */
+			--file-badge-pdf-fill: var(--color-file-pdf);
+			/* Its letters */
+			--file-badge-pdf-mark: var(--color-file-pdf-mark);
+			/* Code and documents, sky: the hue its fill is a tint of */
+			--file-badge-code-fill: var(--color-file-code);
+			/* Its letters */
+			--file-badge-code-mark: var(--color-file-code-mark);
+			/* Design files and styles, violet: the hue its fill is a tint of */
+			--file-badge-design-fill: var(--color-file-design);
+			/* Its letters */
+			--file-badge-design-mark: var(--color-file-design-mark);
+			/* Pictures, sound and video, pink: the hue its fill is a tint of */
+			--file-badge-media-fill: var(--color-file-media);
+			/* Its letters */
+			--file-badge-media-mark: var(--color-file-media-mark);
+		}
+
 		/* Keyboard */
 
 		/* Shape */

@@ -1,39 +1,15 @@
-import { type Appearance, Button, Keyboard, Menu, MenuItem, MenuTrigger, Separator, ToggleButton, ToggleButtonGroup, Toolbar as Bar, type TooltipProps, useAppearance } from '@parchment/ui'
+import { Button, Header, Keyboard, Menu, MenuItem, MenuSection, MenuSeparator, MenuTrigger, Separator, ToggleButton, ToggleButtonGroup, Toolbar as Bar, type TooltipProps } from '@parchment/ui'
 import { useState } from 'react'
-import type { Theme } from '../devices/models'
+import { AppearanceMenu, ToolTitle } from '@parchment/tools-shared'
 import { cx, WithTooltip } from '../ui/controls'
 import { Icon } from '../ui/icon'
 import * as actions from './actions'
-import { redo, set, undo, useStore, type Tool } from './store'
+import { redo, undo, useStore } from './store'
 
 type Placement = TooltipProps['placement']
 
-function Tools({ placement }: { placement: Placement }) {
-  const tool = useStore((state) => state.tool)
-  return (
-    <ToggleButtonGroup
-      aria-label="Tool"
-      selectedKeys={[tool]}
-      onSelectionChange={(keys) => {
-        const [next] = keys
-        if (next) set({ tool: next as Tool })
-      }}
-    >
-      <WithTooltip tooltip="Select" shortcut="V" placement={placement}>
-        <ToggleButton id="select" aria-label="Select">
-          <Icon name="cursorarrow" />
-        </ToggleButton>
-      </WithTooltip>
-      <WithTooltip tooltip="Pan" shortcut="H, or hold space" placement={placement}>
-        <ToggleButton id="hand" aria-label="Pan">
-          <Icon name="hand-raised" />
-        </ToggleButton>
-      </WithTooltip>
-    </ToggleButtonGroup>
-  )
-}
-
-function UndoRedo({ placement }: { placement: Placement }) {
+function UndoRedo() {
+  const placement: Placement = 'end'
   const canUndo = useStore((state) => state.past.length > 0)
   const canRedo = useStore((state) => state.future.length > 0)
   return (
@@ -60,6 +36,8 @@ function Placing() {
   return (
     <ToggleButtonGroup
       aria-label="Snapping and guides"
+      variant="ghost"
+      orientation="vertical"
       selectionMode="multiple"
       selectedKeys={on}
       onSelectionChange={(keys) => {
@@ -69,22 +47,22 @@ function Placing() {
         if (keys.has('rulers') !== settings.rulers) actions.toggle('rulers')
       }}
     >
-      <WithTooltip tooltip="Snapping" shortcut="hold ⌘ to place freely" placement="bottom">
+      <WithTooltip tooltip="Snapping" shortcut="hold ⌘ to place freely" placement="end">
         <ToggleButton id="snap" aria-label="Snapping">
           <Icon name="magnet" />
         </ToggleButton>
       </WithTooltip>
-      <WithTooltip tooltip="Grid" shortcut="⌘’" placement="bottom">
+      <WithTooltip tooltip="Grid" shortcut="⌘’" placement="end">
         <ToggleButton id="grid" aria-label="Grid">
           <Icon name="square-grid-3x3" />
         </ToggleButton>
       </WithTooltip>
-      <WithTooltip tooltip="Columns" shortcut="⇧G" placement="bottom">
+      <WithTooltip tooltip="Columns" shortcut="⇧G" placement="end">
         <ToggleButton id="columns" aria-label="Columns">
           <Icon name="rectangle-split-3x1" />
         </ToggleButton>
       </WithTooltip>
-      <WithTooltip tooltip="Rulers" shortcut="⇧R" placement="bottom">
+      <WithTooltip tooltip="Rulers" shortcut="⇧R" placement="end">
         <ToggleButton id="rulers" aria-label="Rulers">
           <Icon name="ruler" />
         </ToggleButton>
@@ -93,174 +71,169 @@ function Placing() {
   )
 }
 
+/** The zoom as one menu, as Paper’s, with its steps inside */
 function Zoom() {
   const zoom = useStore((state) => state.viewport.zoom)
+  const fit = useStore((state) => state.fit)
   const percent = Math.round(zoom * 100)
   return (
-    <div className="flex items-center">
-      <WithTooltip tooltip="Zoom out" shortcut="⌘−" placement="bottom">
-        <Button variant="ghost" shape="full" aria-label="Zoom out" onPress={() => actions.zoomStep(-1)}>
-          <Icon name="minus" />
-        </Button>
-      </WithTooltip>
-      <MenuTrigger>
-        <Button variant="ghost" aria-label={`Zoom, ${percent}%`}>
-          <span className="w-10 text-center tabular-nums">{percent}%</span>
-        </Button>
-        <Menu placement="bottom">
-          <MenuItem textValue="Zoom to fit" onAction={actions.fitArtboard}>
-            Zoom to fit
-            <Keyboard>⇧1</Keyboard>
-          </MenuItem>
-          <MenuItem textValue="Zoom to selection" onAction={actions.zoomToSelection}>
-            Zoom to selection
-            <Keyboard>⇧2</Keyboard>
-          </MenuItem>
-          <MenuItem onAction={() => actions.zoomTo(0.5)}>50%</MenuItem>
-          <MenuItem textValue="100%" onAction={() => actions.zoomTo(1)}>
-            100%
-            <Keyboard>⇧0</Keyboard>
-          </MenuItem>
-          <MenuItem onAction={() => actions.zoomTo(2)}>200%</MenuItem>
-        </Menu>
-      </MenuTrigger>
-      <WithTooltip tooltip="Zoom in" shortcut="⌘+" placement="bottom">
-        <Button variant="ghost" shape="full" aria-label="Zoom in" onPress={() => actions.zoomStep(1)}>
-          <Icon name="plus" />
-        </Button>
-      </WithTooltip>
-    </div>
+    <MenuTrigger>
+      <Button variant="ghost" aria-label={fit ? `Zoom, fitting the view at ${percent}%` : `Zoom, ${percent}%`} end={<Icon name="chevron-down" />}>
+        <span className="tabular-nums">{fit ? `Fit ${percent}%` : `${percent}%`}</span>
+      </Button>
+      <Menu placement="bottom start">
+        <MenuItem textValue="Zoom in" onAction={() => actions.zoomStep(1)}>
+          Zoom in
+          <Keyboard>⌘+</Keyboard>
+        </MenuItem>
+        <MenuItem textValue="Zoom out" onAction={() => actions.zoomStep(-1)}>
+          Zoom out
+          <Keyboard>⌘−</Keyboard>
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem textValue="Fit" onAction={actions.fitArtboard}>
+          Fit
+          <Keyboard>⇧1</Keyboard>
+        </MenuItem>
+        <MenuItem textValue="Zoom to selection" onAction={actions.zoomToSelection}>
+          Zoom to selection
+          <Keyboard>⇧2</Keyboard>
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem onAction={() => actions.zoomTo(0.5)}>50%</MenuItem>
+        <MenuItem textValue="100%" onAction={() => actions.zoomTo(1)}>
+          100%
+          <Keyboard>⇧0</Keyboard>
+        </MenuItem>
+        <MenuItem onAction={() => actions.zoomTo(2)}>200%</MenuItem>
+      </Menu>
+    </MenuTrigger>
   )
 }
 
 function Export() {
   const artboard = useStore((state) => state.doc.artboard)
+  const project = useStore((state) => state.library.projects.find((each) => each.pages.some((page) => page.id === state.page))!)
   const [working, setWorking] = useState(false)
-  const run = async (scale: number) => {
+  const run = async (work: () => Promise<unknown>) => {
     setWorking(true)
     try {
-      await actions.exportImage(scale)
+      await work()
     } finally {
       setWorking(false)
     }
   }
   return (
     <MenuTrigger>
-      <Button start={<Icon name="square-and-arrow-up" />}>
+      <Button variant="primary" start={<Icon name="square-and-arrow-up" />}>
         {working ? 'Exporting…' : 'Export'}
       </Button>
       <Menu placement="bottom end">
-        {[1, 2, 3].map((scale) => (
-          <MenuItem key={scale} textValue={`PNG at ${scale}x`} onAction={() => void run(scale)}>
-            PNG at {scale}x
-            <span className="text-muted tabular-nums">
-              {artboard.width * scale} × {artboard.height * scale}
-            </span>
-            {scale === 2 && <Keyboard>⇧⌘E</Keyboard>}
-          </MenuItem>
-        ))}
+        <MenuSection>
+          <Header>This page</Header>
+          {[1, 2, 3].map((scale) => (
+            <MenuItem key={scale} textValue={`PNG at ${scale}x`} onAction={() => void run(() => actions.exportImage(scale))}>
+              PNG at {scale}x
+              <span className="text-muted tabular-nums">
+                {artboard.width * scale} × {artboard.height * scale}
+              </span>
+              {scale === 2 && <Keyboard>⇧⌘E</Keyboard>}
+            </MenuItem>
+          ))}
+        </MenuSection>
+        <MenuSection>
+          <Header>{`${project.name}, ${project.pages.length === 1 ? '1 page' : `${project.pages.length} pages`}`}</Header>
+          {[1, 2, 3].map((scale) => (
+            <MenuItem key={scale} textValue={`Every page at ${scale}x`} onAction={() => void run(() => actions.exportProject(project.id, scale))}>
+              Every page at {scale}x…
+            </MenuItem>
+          ))}
+        </MenuSection>
       </Menu>
     </MenuTrigger>
   )
 }
 
-/** The tool’s own light or dark, or the system’s. The theme toggle beside it sets the devices’ */
-function AppearanceMenu() {
-  const [appearance, setAppearance] = useAppearance()
+/** The pages’ head, as Paper’s: Parchment’s mark and the tool’s name, and the button that hides them */
+export function Title() {
   return (
-    <MenuTrigger>
-      <WithTooltip tooltip="Appearance" placement="bottom">
-        <Button variant="ghost" shape="full" aria-label="Appearance">
-          <Icon name={appearance === 'dark' ? 'moon' : appearance === 'light' ? 'sun-max' : 'sun-horizon'} />
+    <div className="flex h-12 shrink-0 items-center gap-1 pr-1 pl-4">
+      <div className="flex-1">
+        <ToolTitle name="Device" />
+      </div>
+      <SidebarToggle />
+    </div>
+  )
+}
+
+function SidebarToggle() {
+  const pages = useStore((state) => state.settings.pages)
+  return (
+    <WithTooltip tooltip={pages ? 'Hide pages' : 'Show pages'} placement={pages ? 'bottom' : 'end'}>
+      <ToggleButton aria-label="Pages" isSelected={pages} onChange={() => actions.toggle('pages')}>
+        <Icon name="sidebar-left" />
+      </ToggleButton>
+    </WithTooltip>
+  )
+}
+
+/** A copy of the page, each screenshot a screen further down where it can go */
+function DuplicateImage() {
+  return (
+    <WithTooltip tooltip="Duplicate image, each screenshot a screen further down" shortcut="⇧⌘D" placement="end">
+      <Button variant="ghost" shape="full" aria-label="Duplicate image" onPress={() => void actions.duplicateImage()}>
+        <Icon name="square-on-square" />
+      </Button>
+    </WithTooltip>
+  )
+}
+
+/** The tools, in a column beside the pages, as Paper has them: making, placing, then undo */
+export function Tools() {
+  const pages = useStore((state) => state.settings.pages)
+  const { name, screen } = actions.defaultModel
+  return (
+    <Bar aria-label="Tools" orientation="vertical" className="w-12 shrink-0 py-2">
+      {!pages && (
+        <>
+          <SidebarToggle />
+          <Separator />
+        </>
+      )}
+      <WithTooltip tooltip={`Add device, ${name} ${screen.width} × ${screen.height}`} placement="end">
+        <Button variant="ghost" shape="full" aria-label="Add device" onPress={() => actions.addDefaultDevice()}>
+          <Icon name="plus" />
         </Button>
       </WithTooltip>
-      <Menu
-        placement="bottom end"
-        selectionMode="single"
-        selectedKeys={[appearance]}
-        onSelectionChange={(keys) => {
-          const [next] = keys as Set<Appearance>
-          if (next) setAppearance(next)
-        }}
-      >
-        <MenuItem id="light">Light</MenuItem>
-        <MenuItem id="auto">Auto</MenuItem>
-        <MenuItem id="dark">Dark</MenuItem>
-      </Menu>
-    </MenuTrigger>
+      <DuplicateImage />
+      <Separator />
+      <Placing />
+      <Separator />
+      <UndoRedo />
+    </Bar>
   )
 }
 
-export function Toolbar() {
+/** The view and what leaves it, atop the inspector, or floating at the canvas’s corner while it’s hidden */
+export function ViewBar() {
   const inspector = useStore((state) => state.settings.inspector)
-  const theme = useStore((state) => state.doc.theme)
-
   return (
-    <header className="flex h-12 shrink-0 items-center gap-1 px-2">
-      <h1 className="px-2 font-medium">Device</h1>
-      <Separator orientation="vertical" />
-      <Bar aria-label="Editing" className="flex-1">
-        <Tools placement="bottom" />
-        <Separator />
-        <UndoRedo placement="bottom" />
-        <Separator />
-        <Placing />
-        <div className="flex-1" />
-        <ToggleButtonGroup
-          aria-label="Theme"
-          selectedKeys={[theme]}
-          onSelectionChange={(keys) => {
-            const [next] = keys
-            if (next) actions.setTheme(next as Theme)
-          }}
-        >
-          <ToggleButton id="light">
-            <Icon name="sun-max" />
-            Light
-          </ToggleButton>
-          <ToggleButton id="dark">
-            <Icon name="moon" />
-            Dark
-          </ToggleButton>
-        </ToggleButtonGroup>
-        <Separator />
-        <Zoom />
-        <Separator />
-        <Export />
-        <AppearanceMenu />
-        <WithTooltip tooltip="Inspector" placement="bottom">
-          <ToggleButton aria-label="Inspector" isSelected={inspector} onChange={() => actions.toggle('inspector')}>
-            <Icon name="sidebar-right" />
-          </ToggleButton>
-        </WithTooltip>
-      </Bar>
-    </header>
-  )
-}
-
-/** Some of the top’s quick actions again, floating over the bottom of the canvas, with a device to add in one click */
-export function FloatingToolbar() {
-  const rulers = useStore((state) => state.settings.rulers)
-  const { name, screen } = actions.defaultModel
-
-  return (
-    <div className={cx('pointer-events-none absolute right-0 bottom-4 flex justify-center', rulers ? 'left-5' : 'left-0')}>
-      {/* Inside the canvas, so scrolling over it pans, but a click here mustn’t start a drag there */}
-      <Bar
-        aria-label="Quick actions"
-        onPointerDown={(event) => event.stopPropagation()}
-        className="pointer-events-auto cursor-default rounded-xl bg-overlay p-1 shadow-floating [--bleed:var(--overlay-bleed)]"
-      >
-        <Tools placement="top" />
-        <Separator />
-        <WithTooltip tooltip={`${name}, ${screen.width} × ${screen.height}`} placement="top">
-          <Button variant="ghost" start={<Icon name="plus" />} onPress={() => actions.addDefaultDevice()}>
-            Add device
-          </Button>
-        </WithTooltip>
-        <Separator />
-        <UndoRedo placement="top" />
-      </Bar>
-    </div>
+    <Bar
+      aria-label="View"
+      className={cx(
+        'shrink-0 flex-nowrap',
+        inspector ? 'h-12 border-b border-bleed/8 px-2' : 'pointer-events-auto rounded-xl bg-overlay p-1 shadow-floating [--bleed:var(--overlay-bleed)]',
+      )}
+    >
+      <Zoom />
+      <div className="flex-1" />
+      <AppearanceMenu />
+      <Export />
+      <WithTooltip tooltip={inspector ? 'Hide inspector' : 'Show inspector'} placement="bottom">
+        <ToggleButton aria-label="Inspector" isSelected={inspector} onChange={() => actions.toggle('inspector')}>
+          <Icon name="sidebar-right" />
+        </ToggleButton>
+      </WithTooltip>
+    </Bar>
   )
 }

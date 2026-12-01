@@ -1,8 +1,9 @@
 import data from '../data.js'
 import terms from '../terms.js'
 import { iconAttributes } from './attributes.js'
+import { hierarchicalOpacity, renderingVariables } from './rendering.js'
 
-export { iconAttributes }
+export { iconAttributes, hierarchicalOpacity, renderingVariables }
 export const variants = ['line', 'solid']
 export const sizes = [16, 24]
 
@@ -17,10 +18,11 @@ function escape(value) {
 }
 
 // A complete <svg> string, for templates, emails or anything without a component.
-export function toSvg(name, { variant = 'solid', size = 16, label, class: className } = {}) {
+export function toSvg(name, { variant = 'solid', size = 16, label, class: className, rendering, palette } = {}) {
   const icon = resolveIcon(name, { variant, size })
   if (!icon) throw new Error(`No ${variant} icon called ${name} drawn at ${size}px`)
-  const attrs = { ...iconAttributes({ size, label }), viewBox: icon.viewBox, ...(className ? { class: className } : {}) }
+  const style = Object.entries(renderingVariables(rendering, palette)).map(([k, v]) => `${k}:${v}`).join(';')
+  const attrs = { ...iconAttributes({ size, label }), viewBox: icon.viewBox, ...(className ? { class: className } : {}), ...(style ? { style } : {}) }
   const open = Object.entries(attrs).map(([k, v]) => `${k}="${escape(v)}"`).join(' ')
   return `<svg ${open}>${icon.body}</svg>`
 }

@@ -10,9 +10,10 @@ import { tv } from './tv.js';
 // rows, for a list under a greeting, where each one's icon does the noticing. Follow-ups come after a reply, so they're
 // ghost rows, quieter than the reply above them. Each starts with an arrow turning in from above, in the accent, which
 // hangs it off that reply, so it reads as where to go from there and not as more of the reply. Either way they fade in
-// one after another, 40ms apart, and as an animation rather than a transition, so the delay never holds back a hover
+// one after another, 40ms apart, through @starting-style (arrive:) with a per-property transition-delay on opacity alone
+// so hover fills and shadows never lag and a settled conversation marked data-arriving shows them in place
 export const suggestions = tv({
-	base: 'flex flex-col *:[animation-fill-mode:backwards] *:motion-safe:animate-fade-in *:nth-2:[animation-delay:40ms] *:nth-3:[animation-delay:80ms] *:nth-4:[animation-delay:120ms] *:nth-5:[animation-delay:160ms]',
+	base: 'flex flex-col *:motion-safe:arrive:opacity-0 *:nth-2:[transition-delay:0ms,0ms,40ms] *:nth-3:[transition-delay:0ms,0ms,80ms] *:nth-4:[transition-delay:0ms,0ms,120ms] *:nth-5:[transition-delay:0ms,0ms,160ms]',
 	variants: {
 		variant: {
 			starter: 'gap-(--suggestions-gap)',

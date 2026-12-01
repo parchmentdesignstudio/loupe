@@ -81,8 +81,8 @@ export interface ComponentToken {
 	chain?: string[];
 	/** The first of them by its Tailwind name, such as rounded-lg or primary */
 	utility?: string;
-	/** Each of them with what it's set to, and its two sides where that's a light-dark() */
-	steps?: { kind: 'role' | 'palette' | 'theme' | 'function'; name: string; value: string; utility?: string; light?: string; dark?: string }[];
+	/** Each of them with what it's set to, where, and its two sides where that's a light-dark() */
+	steps?: { kind: 'role' | 'palette' | 'brand' | 'theme' | 'function'; name: string; value: string; utility?: string; place?: Place; light?: string; dark?: string }[];
 	/** The heading it sits under, such as Shape */
 	group: string;
 	/** What it changes */

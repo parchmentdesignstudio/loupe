@@ -4,8 +4,9 @@ import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { SelectionIndicator, ToggleButton as AriaToggleButton, ToggleButtonGroup as AriaToggleButtonGroup, ToggleGroupStateContext } from 'react-aria-components/ToggleButtonGroup';
 import { focusRing, tv } from './tv.js';
 // The track pads its buttons by --inset, and each button's corners are the track's less that inset, so they stay concentric.
-// A well is darker than the fill that marks a choice in it: in the light, a tint under a white button, and in the dark,
-// raised's fill under surface's lighter one, each with the dark edge that carries depth there. Raised, the group is one
+// A well is darker than what it sits on and the fill that marks a choice in it: in the light, a tint under a white
+// button, and in the dark, see-through black under surface's lighter one, so it's a step down on the ground, a panel or
+// an overlay alike, each with the dark edge that carries depth there. Raised, the group is one
 // control in the fill buttons and fields have, and its buttons are flat inside it. Buttons are 2px apart by default, so
 // two chosen side by side don't share an edge, and a hairline divides each from the next, as macOS's segmented controls
 // do, unless it's turned off
@@ -25,8 +26,10 @@ export const toggleButtonGroup = tv({
         // Flat when disabled, as a button is. The well and the raise are only there when it's not, as their -none utilities
         // come earlier in the CSS and would lose
         variant: {
-            well: 'bg-[light-dark(color-mix(in_oklab,var(--bleed)_8%,transparent),var(--color-raised))] [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))] not-data-disabled:inset-shadow-well',
+            well: 'bg-[light-dark(color-mix(in_oklab,var(--bleed)_8%,transparent),color-mix(in_oklab,black_24%,transparent))] [--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))] not-data-disabled:inset-shadow-well',
             raised: 'bg-raised [--edge:var(--chosen-edge)] not-data-disabled:shadow-raised data-disabled:bg-bleed/8',
+            // No track, so it sits among ghost buttons, as in a toolbar, and only what's chosen shows
+            ghost: '',
         },
     },
     defaultVariants: { width: 'hug' },
@@ -69,7 +72,7 @@ export const toggleButton = tv({
             true: ['px-2.5 py-1', divider, ringAbove],
         },
         // In a well, a single choice has a fill that slides between the buttons, and several each fill as a raised button,
-        // as a toggle on its own does. In a raised group a chosen one is tinted pink, with pink text: the brand board's pink
+        // as a toggle on its own does. In a raised or ghost group a chosen one is tinted pink, with pink text: the brand board's pink
         // in the dark, and a darker one in the light so it reads on white. Disabled, either keeps a grey fill so it still
         // shows as chosen. In a raised group, the hovered one sinks in the dark, to the panel's fill below the group's,
         // rather than lift
@@ -78,6 +81,11 @@ export const toggleButton = tv({
             raised: [
                 'data-selected:bg-(--chosen-tint) data-selected:not-data-disabled:text-(color:--toggle-button-group-raised-chosen-text,var(--color-on-chosen-tint)) data-selected:data-disabled:bg-bleed/12',
                 'data-hovered:not-data-selected:bg-[light-dark(color-mix(in_oklab,var(--bleed)_4%,transparent),var(--color-panel))] hover:enabled:not-data-selected:bg-[light-dark(color-mix(in_oklab,var(--bleed)_4%,transparent),var(--color-panel))]',
+            ],
+            // Tinted when chosen, as in a raised group, and filled on hover, as a ghost button is
+            ghost: [
+                'data-selected:bg-(--chosen-tint) data-selected:not-data-disabled:text-(color:--toggle-button-group-raised-chosen-text,var(--color-on-chosen-tint)) data-selected:data-disabled:bg-bleed/12',
+                'data-hovered:not-data-selected:bg-bleed/4 hover:enabled:not-data-selected:bg-bleed/4',
             ],
         },
         hasIndicator: {
@@ -123,7 +131,7 @@ function Fill() {
 }
 const gaps = { 0: '[--gap:0px]', 1: '[--gap:1px]', 2: '[--gap:2px]', 4: '[--gap:4px]' };
 /** A segmented control: a few toggle buttons side by side. With one choice, the default, one always stays chosen, and in a well a fill slides to it */
-export function ToggleButtonGroup({ size = 'medium', selectionMode = 'single', disallowEmptySelection = selectionMode === 'single', gap = 2, hasDividers = true, variant = selectionMode === 'multiple' ? 'raised' : 'well', width = 'hug', ...props }) {
+export function ToggleButtonGroup({ size = 'medium', selectionMode = 'single', disallowEmptySelection = selectionMode === 'single', gap = 2, variant = selectionMode === 'multiple' ? 'raised' : 'well', hasDividers = variant !== 'ghost', width = 'hug', ...props }) {
     return (_jsx(VariantContext, { value: variant, children: _jsx(AriaToggleButtonGroup, { "data-size": size, "data-divided": hasDividers || undefined, "data-width": width, selectionMode: selectionMode, disallowEmptySelection: disallowEmptySelection, ...props, className: composeRenderProps(props.className, (className) => toggleButtonGroup({ orientation: props.orientation ?? 'horizontal', variant, width, className: [gaps[gap], className] })) }) }));
 }
 /** One button in a ToggleButtonGroup, where it needs an id, or a toggle on its own */

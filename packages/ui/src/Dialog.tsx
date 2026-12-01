@@ -66,8 +66,8 @@ export function DialogClose({ 'aria-label': label = 'Close', className = 'absolu
 // The backdrop and the panel come and go by the data-entering and data-exiting React Aria sets on each
 const modal = tv({
 	slots: {
-		overlay: 'fixed inset-0 z-50 flex min-h-full justify-center bg-(--modal-backdrop,color-mix(in_oklab,var(--color-ground)_88%,transparent)) p-4 data-entering:animate-fade-in data-exiting:animate-fade-out',
-		panel: 'max-h-(--modal-max-height) w-full overflow-hidden rounded-(--modal-radius) bg-(--modal-fill,var(--color-overlay)) [--bleed:var(--overlay-bleed)] text-ink shadow-overlay [--shadow-overlay-color:var(--modal-shadow)] data-entering:animate-enter motion-reduce:data-entering:animate-fade-in data-exiting:animate-exit motion-reduce:data-exiting:animate-fade-out',
+		overlay: 'fixed inset-0 z-50 flex min-h-full justify-center bg-(--modal-backdrop,color-mix(in_oklab,var(--color-ground)_88%,transparent)) p-4 data-entering:animate-modal-backdrop-in data-exiting:animate-modal-backdrop-out motion-reduce:data-entering:animate-none motion-reduce:data-exiting:animate-none',
+		panel: 'max-h-(--modal-max-height) w-full overflow-hidden rounded-(--modal-radius) bg-(--modal-fill,var(--color-overlay)) [--bleed:var(--overlay-bleed)] text-ink shadow-overlay [--shadow-overlay-color:var(--modal-shadow)] data-entering:animate-modal-in motion-reduce:data-entering:animate-none data-exiting:animate-modal-out motion-reduce:data-exiting:animate-none',
 	},
 	variants: {
 		size: {

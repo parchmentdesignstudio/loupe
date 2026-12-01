@@ -1,0 +1,6 @@
+<svg viewBox="0 0 16 16">
+  <g class="arrow-up-right">
+    <path d="m4 12 8-8" class="fill-none stroke-current stroke-2 sl-r"/>
+    <path d="M6 4h6v6" class="fill-none stroke-current stroke-2 sl-r"/>
+  </g>
+</svg>

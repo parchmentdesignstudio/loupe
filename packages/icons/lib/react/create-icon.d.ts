@@ -1,10 +1,12 @@
 import type { ForwardRefExoticComponent, RefAttributes, SVGProps } from 'react'
-import type { IconSize, IconVariant } from '../index.js'
+import type { IconRendering, IconSize, IconVariant } from '../index.js'
 
 export interface NamedIconProps extends Omit<SVGProps<SVGSVGElement>, 'name' | 'ref'> {
   variant?: IconVariant
   size?: IconSize
   label?: string
+  rendering?: IconRendering
+  palette?: string[]
 }
 
 export type IconComponent = ForwardRefExoticComponent<NamedIconProps & RefAttributes<SVGSVGElement>>

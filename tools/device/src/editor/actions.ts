@@ -1,27 +1,39 @@
 import { layoutOf } from '../devices/frames'
 import { modelById, models, screenSize, upright, type Orientation, type Theme } from '../devices/models'
 import {
+  blankDoc,
   byPosition,
+  clampOffset,
   columnEdges,
+  copyDoc,
   createDevice,
+  createPage,
+  createProject,
+  findPage,
   heightOf,
   id,
+  duplicateImage as scrolledCopy,
   rectOf,
+  renameProject as renamed,
   sampleFor,
+  screenHeight,
+  scrollRange,
   slotAt,
   startingWidth,
   type Artboard,
   type Device,
   type Doc,
   type Layout,
+  type Library,
+  type Page,
   type Settings,
 } from './document'
 import { renderPng } from './export'
 import { end, middle, round, size, start, union, type Axis, type Point, type Rect } from './geometry'
-import { addImage } from './images'
+import { addImage, knownSizes, measure } from './images'
 import type { SnapContext } from './snapping'
-import { change, get, set, updateSettings } from './store'
-import { fit, step, toWorld, visibleArea, zoomAt } from './viewport'
+import { change, changeLibrary, get, openPage, set, updateSettings, type Viewport } from './store'
+import { contain, fit, step, toWorld, visibleArea, zoomAt } from './viewport'
 
 // Selection
 
@@ -108,7 +120,7 @@ export function addDevice(model: string, at?: Point, values: Partial<Device> = {
     device = createDevice(model, { ...values, orientation, width, x, y })
     change((current) => ({ ...current, devices: [...current.devices, device] }))
   }
-  set({ selection: [device.id], tool: 'select' })
+  set({ selection: [device.id] })
   return get().doc.devices.find((each) => each.id === device.id) ?? device
 }
 
@@ -279,7 +291,7 @@ export function closestModel(width: number, height: number): { model: string; or
 
 export async function placeScreen(deviceId: string, file: File) {
   const added = await addImage(file)
-  updateDevices([deviceId], (device) => ({ screen: added.id, statusBar: device.statusBar === 'none' ? 'none' : added.statusBar }))
+  updateDevices([deviceId], (device) => ({ screen: added.id, offset: 0, statusBar: device.statusBar === 'none' ? 'none' : added.statusBar }))
 }
 
 /** A device for each image, of the model whose screen it fits: next along in the row, or stepped on down and right */
@@ -365,34 +377,202 @@ function area() {
   return visibleArea(view, settings.rulers)
 }
 
+/** Moves the view, keeping the artboard in it. Zoomed by hand, it stops fitting */
+export function setViewport(viewport: Viewport, fitting = false) {
+  set({ viewport: contain(viewport, get().doc.artboard, area()), fit: fitting })
+}
+
 export function fitArtboard() {
   const { artboard } = get().doc
-  set({ viewport: fit({ x: 0, y: 0, width: artboard.width, height: artboard.height }, area()) })
+  setViewport(fit({ x: 0, y: 0, width: artboard.width, height: artboard.height }, area()), true)
 }
 
 export function zoomToSelection() {
   const bounds = union(selectedDevices().map(rectOf))
   if (!bounds) return fitArtboard()
-  set({ viewport: fit(bounds, area()) })
+  setViewport(fit(bounds, area()))
 }
 
 export function zoomTo(zoom: number) {
   const { x, y, width, height } = area()
-  set({ viewport: zoomAt(get().viewport, zoom, { x: x + width / 2, y: y + height / 2 }) })
+  setViewport(zoomAt(get().viewport, zoom, { x: x + width / 2, y: y + height / 2 }))
 }
 
 export function zoomStep(direction: 1 | -1) {
   zoomTo(step(get().viewport.zoom, direction))
 }
 
+// Crops
+
+/** Sets where screenshots sit, as far as each can scroll */
+export function setOffset(ids: string[], offset: (device: Device) => number) {
+  const sizes = knownSizes()
+  updateDevices(ids, (device) => {
+    const size = device.screen ? sizes.get(device.screen) : undefined
+    return size ? { offset: clampOffset(offset(device), scrollRange(device, size)) } : {}
+  })
+}
+
+/** Scrolls screenshots on, or back, by a screen less the overlap */
+export function scrollScreens(ids: string[], direction: 1 | -1) {
+  const { overlap } = get().settings
+  setOffset(ids, (device) => device.offset - direction * Math.max(1, screenHeight(device) - overlap))
+}
+
+/**
+ * A copy of the page open, after it, with each screenshot that can go
+ * further a screen further down. With none, it’s a plain copy
+ */
+export async function duplicateImage() {
+  const { doc, page, library, settings } = get()
+  await Promise.all(doc.devices.flatMap((device) => (device.screen ? [measure(device.screen)] : [])))
+  if (get().page !== page || get().library !== library) return
+  const { project } = findPage(library, page)!
+  const next = createPage(project, scrolledCopy(doc, knownSizes(), settings.overlap))
+  changeLibrary((current) => insertPage(current, project.id, project.pages.findIndex((each) => each.id === page) + 1, next), next.id)
+}
+
+// Projects and pages
+
+function insertPage(library: Library, projectId: string, index: number, page: Page) {
+  return {
+    ...library,
+    projects: library.projects.map((project) => (project.id === projectId ? { ...project, pages: project.pages.toSpliced(index, 0, page) } : project)),
+  }
+}
+
+function openDoc() {
+  return get().doc
+}
+
+export function addProject() {
+  const { library } = get()
+  const project = createProject(library, blankDoc(openDoc()))
+  changeLibrary((current) => ({ ...current, projects: [...current.projects, project] }), project.pages[0].id)
+}
+
+/** A blank page at the end of a project, with the artboard of the page open */
+export function addPage(projectId: string) {
+  const project = get().library.projects.find((each) => each.id === projectId)
+  if (!project) return
+  const page = createPage(project, blankDoc(openDoc()))
+  changeLibrary((library) => insertPage(library, projectId, project.pages.length, page), page.id)
+}
+
+export function duplicatePage(pageId: string) {
+  const found = findPage(get().library, pageId)
+  if (!found) return
+  const { project, page } = found
+  const copy = createPage(project, copyDoc(page.doc))
+  changeLibrary((library) => insertPage(library, project.id, project.pages.indexOf(page) + 1, copy), copy.id)
+}
+
+export function duplicateProject(projectId: string) {
+  const { library } = get()
+  const project = library.projects.find((each) => each.id === projectId)
+  if (!project) return
+  const copy = renamed({ ...project, id: id(), pages: project.pages.map((page) => ({ ...page, id: id(), doc: copyDoc(page.doc) })) }, createProject(library, blankDoc(null)).name)
+  changeLibrary((current) => ({ ...current, projects: current.projects.toSpliced(current.projects.indexOf(project) + 1, 0, copy) }), copy.pages[0].id)
+}
+
+/** Removes a page, or its project with its last page, keeping one page at least */
+export function deletePage(pageId: string) {
+  const { library, page: open } = get()
+  const found = findPage(library, pageId)
+  if (!found) return
+  const all = library.projects.flatMap((project) => project.pages)
+  if (all.length === 1) return
+  const index = all.indexOf(found.page)
+  const neighbour = all[index + 1] ?? all[index - 1]
+  changeLibrary(
+    (current) => ({
+      ...current,
+      projects: current.projects
+        .map((project) => ({ ...project, pages: project.pages.filter((page) => page.id !== pageId) }))
+        .filter((project) => project.pages.length > 0),
+    }),
+    open === pageId ? neighbour.id : open,
+  )
+}
+
+export function deleteProject(projectId: string) {
+  const { library, page: open } = get()
+  if (library.projects.length === 1) return
+  const index = library.projects.findIndex((project) => project.id === projectId)
+  const neighbour = library.projects[index + 1] ?? library.projects[index - 1]
+  const inside = library.projects[index].pages.some((page) => page.id === open)
+  changeLibrary((current) => ({ ...current, projects: current.projects.filter((project) => project.id !== projectId) }), inside ? neighbour.pages[0].id : open)
+}
+
+export function renamePage(pageId: string, name: string) {
+  const trimmed = name.trim()
+  const found = findPage(get().library, pageId)
+  if (!trimmed || !found || found.page.name === trimmed) return
+  changeLibrary((library) => ({
+    ...library,
+    projects: library.projects.map((project) => ({ ...project, pages: project.pages.map((page) => (page.id === pageId ? { ...page, name: trimmed } : page)) })),
+  }))
+}
+
+export function renameProject(projectId: string, name: string) {
+  const trimmed = name.trim()
+  if (!trimmed) return
+  changeLibrary((library) => {
+    const project = library.projects.find((each) => each.id === projectId)
+    if (!project || project.name === trimmed) return library
+    return { ...library, projects: library.projects.map((each) => (each.id === projectId ? renamed(each, trimmed) : each)) }
+  })
+}
+
+/** Moves a page to a place in a project, its own or another */
+export function movePage(pageId: string, projectId: string, index: number) {
+  const { library } = get()
+  const found = findPage(library, pageId)
+  if (!found) return
+  const from = found.project.pages.indexOf(found.page)
+  const to = found.project.id === projectId && index > from ? index - 1 : index
+  if (found.project.id === projectId && to === from) return
+  changeLibrary((current) => {
+    const without = {
+      ...current,
+      projects: current.projects.map((project) => ({ ...project, pages: project.pages.filter((page) => page.id !== pageId) })),
+    }
+    const placed = insertPage(without, projectId, to, found.page)
+    return { ...placed, projects: placed.projects.filter((project) => project.pages.length > 0) }
+  })
+}
+
+export function moveProject(projectId: string, index: number) {
+  const { library } = get()
+  const from = library.projects.findIndex((project) => project.id === projectId)
+  const to = index > from ? index - 1 : index
+  if (from < 0 || to === from) return
+  changeLibrary((current) => {
+    const project = current.projects[from]
+    return { ...current, projects: current.projects.toSpliced(from, 1).toSpliced(to, 0, project) }
+  })
+}
+
+/** The page before or after the one open, across projects */
+export function stepPage(direction: 1 | -1) {
+  const { library, page } = get()
+  const all = library.projects.flatMap((project) => project.pages)
+  const next = all[all.findIndex((each) => each.id === page) + direction]
+  if (next) openPage(next.id)
+}
+
 // Settings
 
-export function toggle(key: 'snap' | 'objects' | 'guides' | 'rulers' | 'inspector') {
+export function toggle(key: 'snap' | 'objects' | 'guides' | 'rulers' | 'inspector' | 'pages') {
   updateSettings((settings) => ({ ...settings, [key]: !settings[key] }))
 }
 
 export function setGrid(patch: Partial<Settings['grid']>) {
   updateSettings((settings) => ({ ...settings, grid: { ...settings.grid, ...patch } }))
+}
+
+export function setOverlap(overlap: number) {
+  updateSettings((settings) => ({ ...settings, overlap: Math.max(0, overlap) }))
 }
 
 export function setColumns(patch: Partial<Settings['columns']>) {
@@ -401,10 +581,48 @@ export function setColumns(patch: Partial<Settings['columns']>) {
 
 // Export
 
-export async function exportImage(scale: number) {
-  const blob = await renderPng(get().doc, scale)
+function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob)
-  const link = Object.assign(document.createElement('a'), { href: url, download: scale === 1 ? 'mockup.png' : `mockup@${scale}x.png` })
-  link.click()
+  Object.assign(document.createElement('a'), { href: url, download: name }).click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+const fileName = (page: Page, scale: number) => `${page.name}${scale === 1 ? '' : `@${scale}x`}.png`
+
+export async function exportImage(scale: number) {
+  const { library, page } = get()
+  const found = findPage(library, page)!
+  download(await renderPng(found.page.doc, scale), fileName(found.page, scale))
+}
+
+type DirectoryPicker = (options?: { mode?: 'readwrite' }) => Promise<FileSystemDirectoryHandle>
+
+/**
+ * Every page of a project, into a folder chosen where the browser can, or
+ * else downloaded one by one. False if the folder wasn’t chosen
+ */
+export async function exportProject(projectId: string, scale: number): Promise<boolean> {
+  const project = get().library.projects.find((each) => each.id === projectId)
+  if (!project) return false
+  const picker = (window as Window & { showDirectoryPicker?: DirectoryPicker }).showDirectoryPicker
+  if (picker) {
+    let folder: FileSystemDirectoryHandle
+    try {
+      folder = await picker({ mode: 'readwrite' })
+    } catch {
+      return false
+    }
+    for (const page of project.pages) {
+      const file = await folder.getFileHandle(fileName(page, scale), { create: true })
+      const writable = await file.createWritable()
+      await writable.write(await renderPng(page.doc, scale))
+      await writable.close()
+    }
+    return true
+  }
+  for (const page of project.pages) {
+    download(await renderPng(page.doc, scale), fileName(page, scale))
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+  return true
 }

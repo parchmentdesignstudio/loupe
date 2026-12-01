@@ -24,13 +24,13 @@ import {
 } from '@parchment/ui'
 import { useState } from 'react'
 import { layoutOf } from '../devices/frames'
-import { kinds, modelById, models, screenSize, type Orientation } from '../devices/models'
+import { kinds, modelById, models, screenSize, type Orientation, type Theme } from '../devices/models'
 import { BoundsField, cx, Note, Section, WithTooltip } from '../ui/controls'
 import { Icon, type Name } from '../ui/icon'
 import * as actions from './actions'
-import { artboardSizes, fills, rectOf, type Device, type Layout, type StatusBar } from './document'
+import { artboardSizes, fills, rectOf, screenHeight, scrollRange, type Device, type Layout, type StatusBar } from './document'
 import { round, union } from './geometry'
-import { useImageUrl } from './images'
+import { useImageSize, useImageUrl } from './images'
 import { useStore } from './store'
 
 // Without grouping, so 1776 doesn’t show as 1,776
@@ -47,6 +47,30 @@ export function Inspector() {
   const selection = useStore((state) => state.selection)
   const selected = devices.filter((device) => selection.includes(device.id))
   return selected.length > 0 ? <Devices devices={selected} /> : <Artboard />
+}
+
+/** Light or dark frames, for every device on the page together */
+function Frames() {
+  const theme = useStore((state) => state.doc.theme)
+  return (
+    <ToggleButtonGroup
+      aria-label="Frames"
+      selectedKeys={[theme]}
+      onSelectionChange={(keys) => {
+        const [next] = keys as Set<Theme>
+        if (next) actions.setTheme(next)
+      }}
+    >
+      <ToggleButton id="light">
+        <Icon name="sun-max" />
+        Light
+      </ToggleButton>
+      <ToggleButton id="dark">
+        <Icon name="moon" />
+        Dark
+      </ToggleButton>
+    </ToggleButtonGroup>
+  )
 }
 
 function Devices({ devices }: { devices: Device[] }) {
@@ -97,6 +121,7 @@ function Devices({ devices }: { devices: Device[] }) {
             <ToggleButton id="landscape">Landscape</ToggleButton>
           </ToggleButtonGroup>
         )}
+        <Frames />
       </Section>
 
       <Section title={row ? 'Size' : 'Position and size'}>
@@ -158,6 +183,7 @@ function Screen({ device }: { device: Device }) {
         {model.mcknny ? 'mcknny’s screenshot script makes them this size. ' : ''}
         Or drop one onto the device.
       </Note>
+      {device.screen && <Crop device={device} />}
       {phone && (
         <ToggleButtonGroup
           aria-label="Status bar"
@@ -173,6 +199,41 @@ function Screen({ device }: { device: Device }) {
         </ToggleButtonGroup>
       )}
     </Section>
+  )
+}
+
+/** How far down the screenshot the screen shows, as an offset that goes negative, a screen at a time or any amount */
+function Crop({ device }: { device: Device }) {
+  const size = useImageSize(device.screen)
+  const overlap = useStore((state) => state.settings.overlap)
+  const range = size ? scrollRange(device, size) : 0
+  const height = screenHeight(device)
+  const shown = -device.offset + height
+
+  return (
+    <>
+      <div className="grid grid-cols-2 items-center gap-2">
+        <BoundsField label="Offset" title="Where the screenshot’s top sits, in points" value={device.offset} onChange={(offset) => actions.setOffset([device.id], () => offset)} />
+        <div className="flex justify-end">
+          <WithTooltip tooltip="Up a screen">
+            <Button variant="ghost" shape="full" aria-label="Up a screen" isDisabled={device.offset >= 0} onPress={() => actions.scrollScreens([device.id], -1)}>
+              <Icon name="arrow-up" />
+            </Button>
+          </WithTooltip>
+          <WithTooltip tooltip="Down a screen">
+            <Button variant="ghost" shape="full" aria-label="Down a screen" isDisabled={!size || -device.offset >= range} onPress={() => actions.scrollScreens([device.id], 1)}>
+              <Icon name="arrow-down" />
+            </Button>
+          </WithTooltip>
+        </div>
+        <NumberField variant="filled" size="small" label="Overlap" value={overlap} minValue={0} formatOptions={whole} onChange={numeric(actions.setOverlap)} />
+      </div>
+      <Note>
+        {size && range > 0
+          ? `Shows ${round(-device.offset)}–${round(shown)} of ${round(range + height)}. Scroll over the device to move it, or step a screen at a time, keeping the overlap.`
+          : 'The screenshot fits the screen, so there’s nothing to scroll.'}
+      </Note>
+    </>
   )
 }
 
@@ -280,6 +341,7 @@ function AnotherColour({ custom, swatch, start }: { custom: string | null; swatc
           className={cx(
             'relative aspect-square size-auto w-full [--button-padding-x:0px] [--button-padding-y:0px] [--button-secondary-text:var(--color-muted)] [--focus-ring-offset:4px]',
             // Chosen, it’s ringed as a chosen swatch is: paper inside an ink line
+            // loupe-lint-ignore: the ring follows the button’s own corner
             custom && 'after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-paper after:outline-2 after:outline-ink',
           )}
         >
@@ -346,6 +408,10 @@ function Artboard() {
           <NumberField variant="filled" size="small" label="Height" value={artboard.height} minValue={16} formatOptions={whole} onChange={numeric((height) => actions.setArtboard({ height }))} />
         </div>
         <Fill />
+      </Section>
+
+      <Section title="Frames">
+        <Frames />
       </Section>
 
       <Section title="Layout">

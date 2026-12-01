@@ -8,7 +8,7 @@ export declare function sourcesThatFit(widths: number[], more: number, gap: numb
 export interface SourcesProps {
     /** Names the list for a screen reader, Sources unless set */
     'aria-label'?: string;
-    /** The most to show before a chip for the rest. However many it's set to, it shows only what fits on one line */
+    /** The most to show before a chip for the rest, 2 unless set. However many it's set to, it shows only what fits on one line */
     maxVisible?: number;
     /** What a screen reader hears for the chip for the rest, from how many it shows */
     moreLabel?: (count: number) => string;

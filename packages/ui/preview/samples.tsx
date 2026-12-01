@@ -36,6 +36,7 @@ import {
 	EmptyState,
 	List,
 	ListItem,
+	FileBadge,
 	FileList,
 	FileListItem,
 	GridList,
@@ -272,6 +273,7 @@ export const samples: Partial<Record<string, Sample>> = {
 			Blocks you make will show here
 		</EmptyState>
 	),
+	FileBadge: (props) => <FileBadge name="report.pdf" {...props} />,
 	FileListItem: (props) => (
 		<FileList aria-label="Uploads" className="w-64">
 			<FileListItem id="brief" name="brief.pdf" size={482_000} progress={45} errorMessage="The connection dropped" {...props} />

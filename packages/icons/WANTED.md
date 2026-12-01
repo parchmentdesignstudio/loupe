@@ -63,7 +63,7 @@ The site's categories had four gaps, which are drawn now:
 
 | Category | Solid |
 |---|---|
-| JavaScript | `js-square`, with the letters set in Elza Round |
+| JavaScript | `js-square`, with the letters set in Elza Semibold, corners eased |
 | Animation | `point-bottomleft-forward-to-point-topright-scurvepath`, an easing curve |
 | Prototyping | `cursorarrow-rays` |
 | Code | `chevron-left-forwardslash-chevron-right`, which leaves `terminal` for Terminal |
@@ -107,13 +107,40 @@ mcknny used to map these from Lucide. Nothing uses them today, so they're first 
 | `MoonStar` | `moon-stars` | Night, beside `moon` |
 | `PencilRuler` | `pencil-and-ruler` | Design tools, drafting |
 
+## For Write
+
+Write, iamsteve.me’s app for notes (`write/` in the site’s repo), takes its editing bar and header from Apple’s Notes. These are the icons it needed that the solid set didn’t have. All seven are drawn now, as first drafts on the Text artboard, still to be reviewed. The letters are set in Elza with their corners eased by about 0.3, and only `bold` is heavy (Elza Bold), so it reads as bold beside the rest, as in SF Symbols. `textformat` is Elza Narrow Medium, with its A at the full 12 and a smaller a tucked behind it. `italic` is built on the pixel grid, with 1.5 slab serifs and a 1.75 stem leaning 1.5:
+
+| Icon | For | Stands in now |
+|---|---|---|
+| `list-bullet` | The list button in the formatting bar | The solid set has it now. Until it's swapped in, drawn by hand in Write’s `list-icon.ts` |
+| `square-and-pencil` | New note, as in Notes’ bottom corner | The solid set has it now. Until it's swapped in, a text button |
+| `keyboard-chevron-compact-down` | Hiding the keyboard on a phone | The solid set has it now. Until it's swapped in, `chevron-down` |
+| `bold` | Bold in the formatting bar | The solid set has it now. Until it's swapped in, a bold “B” set in text |
+| `italic` | Italic in the formatting bar | The solid set has it now. Until it's swapped in, an italic “I” set in text |
+| `textformat` | The “Aa” button that opens text styles, as Notes has | The solid set has it now. Nothing yet in Write, where a heading button cycles through levels, showing “H” |
+| `quote-opening` | Block quote in the formatting bar | The solid set has it now. Until it's swapped in, a curly quote set in text |
+
+Three more were drawn with them, for a heading button and a single-letter text styles button: `h` and `character` (the A) in eased Elza Medium, and `number`, a # from the set's 1.5 bars, 10.5 across so it can stand the full 12 tall. `character-cursor-ibeam` has a smaller Elza Medium A (9.5 tall) so the cursor stands above and below it. `js-square` is set in Elza Semibold to match, from Elza Round.
+
+It also uses `chevron-left`, `ellipsis`, `square-and-arrow-up`, `link`, `plus`, `chevron-down`, `chevron-left-forwardslash-chevron-right` and `checklist`, which the solid set has.
+
+## Chat bubbles
+
+`bubble-left` has a fuller tail on a squircle body, and `message` and `ellipsis-message` have the same tail on their round bodies. `bubble-right` is its mirror. `bubble-message` and `bubble-ellipsis-message` are the squircle versions of `message` and `ellipsis-message`, so there's a choice of body. `bubble-message` is the same drawing as `bubble-left`, kept as a second name on purpose. The line set's `bubble-left` still has the old tail. Still to draw: 24px and line versions.
+
+## File types
+
+Eight file icons at solid 16, for FileList, menus and the composer's context: `doc-text`, `doc-code`, `doc-table`, `doc-image`, `doc-pdf`, `doc-audio`, `doc-video` and `doc-archive`. Seven start from `note-text` with its curl moved to the top right, and `doc-archive` is a plain page with the zipper cut down the middle. They sit on the File icons artboard, with the two zippers that weren't chosen. Still to draw: 24px and line versions.
+
 ## Weather
 
 A first set of 16 sits on the Weather artboard: `cloud-sun`, `cloud-moon`, `cloud-rain`, `cloud-heavyrain`, `cloud-bolt`, `cloud-snow`, `cloud-hail`, `cloud-fog`, `wind`, `tornado`, `snowflake`, `drop`, `umbrella`, `thermometer-medium`, `sunrise` and `sunset`. `cloud-snow` and `cloud-hail` are close at 16px, so one of them needs a different idea.
 
 ## Options kept in Sketch
 
-Drawings that weren't chosen stay on their own artboards, for later: Bee options, Car options (nine car concepts, none shipped yet), Globe options (the outline globe from before the cut-out one) and Shield options (the plain shield from before the kite shield, plus a peaked kite and one with the cross cut out).
+Drawings that weren't chosen stay on their own artboards, for later: Bee options, Car options (nine car concepts, none shipped yet), Globe options (the outline globe from before the cut-out one) and Shield options (the plain shield from before the kite shield, plus a peaked kite and one with the cross cut out) and Envelope options (the closed envelope as shipped and taller, each with its divide as drawn and as a 0.75 line, and the open envelope with a 0.75 and a 1.25 divide).
+
 ## Missing for Compose
 
 Compose’s panel (`packages/compose/src/panel.jsx`) has no names beside its controls, so the icon at the start of each field and select is its name. These are the ones it wants and what stands in for each until it’s drawn. Names are SF Symbols’ where it has one, and worth checking against it before drawing. All at 16px, solid.
@@ -147,14 +174,14 @@ Still open, for Steve to come back to. Options for each are drafted:
 
 | Icon | What to look at |
 |---|---|
-| `rocket` | Now the turned Starship with a window and flame. Steve wants to iterate on the shape further another time |
+| `rocket` | Redrawn upright and turned 45° as a group, with the fins flush on a square base and a crisper flame. Steve may still iterate on the shape |
 | `shadow` | Subtle lines or dithering, and maybe a transparent fill. Kept as it is for now |
 | `touchid` | One or two more ridges, less geometric, closer to a real fingertip. Kept as it is for now |
 
 Done from the same review:
 
 - `paintpalette` has its four holes on an arc.
-- `js-square` is set at weight 600.
+- `js-square` is set at weight 600 (in Elza since 1 Dec, from Elza Round).
 - `shapes` is three larger shapes.
 - Roundness goes by size (0.5 on narrow bars, 1 on full shapes), which took `diamond` from 1.75 to 1 and `chart-bar` from 1 to 0.5.
 - `person-2` is drawn from `person` twice at 0.9, so both ears match. The back one is raised and at 60%, and the pair fills the box.

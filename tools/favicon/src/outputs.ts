@@ -37,7 +37,9 @@ export function warningFor(output: Output, art: Art): string {
   return source.size < needed ? `Scaled up from ${source.size}px` : ''
 }
 
-export function displayWidth(output: Output): number {
+/** How wide a board draws its output: fitted for comparing, or at its own size in points */
+export function displayWidth(output: Output, actual = false): number {
+  if (actual) return output.w
   if (output.kind === 'og') return 480
   if (output.w <= 64) return output.w
   return output.kind === 'ios' ? 200 : Math.min(output.w, 180)

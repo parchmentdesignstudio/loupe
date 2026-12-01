@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { IconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
-import { Button, Chip, Composer, DialogClose, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover, DialogHeading, Drawer, DrawerTrigger, Message, MessageList, Scribble, Suggestion, Suggestions, TextEffect } from '../../src/index.js';
+import { Button, Chip, Composer, DialogClose, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover, DialogHeading, Drawer, DrawerTrigger, Message, MessageList, Scribble, Suggestion, Suggestions, TextEffect, Tooltip, TooltipTrigger } from '../../src/index.js';
 import { codeOf } from '../code.js';
 import type { Node, Panel, Values } from '../genui/catalogue.js';
 import { Generated } from '../genui/render.js';
@@ -227,7 +227,7 @@ export interface Conversation {
 const PAGE = 'page';
 const viewKey = (at: number) => `view-${at}`;
 
-type Effort = (typeof efforts)[number];
+export type Effort = (typeof efforts)[number];
 
 /**
  * A conversation, held where it's made rather than in the drawer, which lets go of what it holds once it has slid shut.
@@ -567,26 +567,33 @@ function ContextChips({ conversation }: { conversation: Conversation }) {
 		<>
 			{/* The page is always there to ask about, so it stays in the row. Off, it's only an outline, dashed, to press
 			    to put back */}
-			<Chip size="small" variant={hasPage ? 'raised' : 'dashed'} aria-label={`Send ${page.name} with the question`} aria-pressed={hasPage}
-				onPress={() => conversation.setAttached(hasPage ? conversation.attached.filter((key) => key !== PAGE) : [...conversation.attached, PAGE])}>
-				<Icon name={page.icon} />
-				{page.name}
-			</Chip>
-			{shown.map((option) => (
-				<Chip key={option.key} size="small" aria-label={`Remove ${option.name}`} onPress={() => conversation.setAttached(conversation.attached.filter((key) => key !== option.key))}>
-					<Icon name={option.icon} />
-					{option.name}
-					<Icon name="xmark" className="text-muted" />
+			<TooltipTrigger>
+				<Chip size="small" variant={hasPage ? 'outline' : 'dashed'} aria-label={`Send ${page.name} with the question`} aria-pressed={hasPage}
+					onPress={() => conversation.setAttached(hasPage ? conversation.attached.filter((key) => key !== PAGE) : [...conversation.attached, PAGE])}>
+					<Icon name={page.icon} />
+					{page.name}
 				</Chip>
+				<Tooltip placement="top">{hasPage ? 'Remove' : 'Include'}</Tooltip>
+			</TooltipTrigger>
+			{shown.map((option) => (
+				<TooltipTrigger key={option.key}>
+					<Chip size="small" variant="outline" aria-label={`Remove ${option.name}`} onPress={() => conversation.setAttached(conversation.attached.filter((key) => key !== option.key))}>
+						<Icon name={option.icon} />
+						{option.name}
+					</Chip>
+					<Tooltip placement="top">Remove</Tooltip>
+				</TooltipTrigger>
 			))}
 			{/* One that can't be sent says why, in place, and stays until it's taken off, rather than going quietly */}
 			{conversation.files.map((file) => (
-				<Chip key={file.id} size="small" aria-label={`Remove ${file.name}${file.problem ? `, ${file.problem.toLowerCase()}` : ''}`} onPress={() => conversation.removeFile(file.id)}>
-					<Icon name={file.problem ? 'exclamationmark-circle' : fileIcon(file)} className={file.problem ? 'text-danger' : undefined} />
-					<span className="max-w-40 truncate">{file.name}</span>
-					{file.problem && <span className="text-danger">{file.problem}</span>}
-					<Icon name="xmark" className="text-muted" />
-				</Chip>
+				<TooltipTrigger key={file.id}>
+					<Chip size="small" variant="outline" aria-label={`Remove ${file.name}${file.problem ? `, ${file.problem.toLowerCase()}` : ''}`} onPress={() => conversation.removeFile(file.id)}>
+						<Icon name={file.problem ? 'exclamationmark-circle' : fileIcon(file)} className={file.problem ? 'text-danger' : undefined} />
+						<span className="max-w-40 truncate">{file.name}</span>
+						{file.problem && <span className="text-danger">{file.problem}</span>}
+					</Chip>
+					<Tooltip placement="top">Remove</Tooltip>
+				</TooltipTrigger>
 			))}
 		</>
 	);
@@ -611,7 +618,7 @@ function Rating({ label, value }: { label: string; value: number }) {
 // Who answers and how hard it thinks, in one menu, named on its button as Opus 5.5 Medium, or just Opus 5.5 when it's
 // left to the model. Each model has a card beside the menu, shown while it's pointed at or reached by keyboard, saying
 // what it's for and how it rates, as Notion's picker does
-function ModelPicker({ conversation: { model, setModel, effort, setEffort } }: { conversation: Conversation }) {
+export function ModelMenu({ model, onModelChange, effort, onEffortChange }: { model: string; onModelChange: (next: string) => void; effort: Effort; onEffortChange: (next: Effort) => void }) {
 	const name = models.find((each) => each.id === model)?.name ?? model;
 	// The model described, and its item, which the card lines up with
 	const [described, setDescribed] = useState<{ id: string; item: Element }>();
@@ -621,10 +628,15 @@ function ModelPicker({ conversation: { model, setModel, effort, setEffort } }: {
 			{/* The model in ink and its effort muted, as Claude's own composer has them */}
 			<Button variant="ghost" size="small">
 				{name}
-				{effort !== 'default' && <span className="text-muted">{titled(effort)}</span>}
+				{effort !== 'default' && (
+					<>
+						{' '}
+						<span className="text-muted">{titled(effort)}</span>
+					</>
+				)}
 			</Button>
 			<Menu placement="top end">
-				<MenuSection selectionMode="single" selectedKeys={[model]} onSelectionChange={(keys) => keys !== 'all' && keys.size && setModel(String([...keys][0]))}>
+				<MenuSection selectionMode="single" selectedKeys={[model]} onSelectionChange={(keys) => keys !== 'all' && keys.size && onModelChange(String([...keys][0]))}>
 					<Header>Model</Header>
 					{models.map((each) => (
 						<MenuItem
@@ -638,7 +650,7 @@ function ModelPicker({ conversation: { model, setModel, effort, setEffort } }: {
 						</MenuItem>
 					))}
 				</MenuSection>
-				<MenuSection selectionMode="single" selectedKeys={[effort]} onSelectionChange={(keys) => keys !== 'all' && keys.size && setEffort([...keys][0] as Effort)}>
+				<MenuSection selectionMode="single" selectedKeys={[effort]} onSelectionChange={(keys) => keys !== 'all' && keys.size && onEffortChange([...keys][0] as Effort)}>
 					<Header>Effort</Header>
 					{efforts.map((each) => (
 						<MenuItem key={each} id={each} onHoverStart={() => setDescribed(undefined)} onFocus={() => setDescribed(undefined)}>
@@ -661,6 +673,10 @@ function ModelPicker({ conversation: { model, setModel, effort, setEffort } }: {
 			)}
 		</MenuTrigger>
 	);
+}
+
+function ModelPicker({ conversation: { model, setModel, effort, setEffort } }: { conversation: Conversation }) {
+	return <ModelMenu model={model} onModelChange={setModel} effort={effort} onEffortChange={setEffort} />;
 }
 
 const sides = ['end', 'start'] as const;

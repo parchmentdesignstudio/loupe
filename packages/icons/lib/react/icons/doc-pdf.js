@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const DocPdf = /*#__PURE__*/ createIcon("DocPdf", "doc-pdf", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"M4 15a1 1 0 0 1-1-1v-1.25h7c.69 0 1.25-.559 1.25-1.25V9c0-.69-.559-1.25-1.25-1.25H3V2a1 1 0 0 1 1-1h2.75a.5.5 0 0 1 .5.5v3.75a1.5 1.5 0 0 0 1.5 1.5H12a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1z\"/><path d=\"M8.75 5.999h3.896a.25.25 0 0 0 .177-.426L8.426 1.177A.25.25 0 0 0 8 1.354V5.25c0 .414.335.75.75.75M2 12a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2.5a.5.5 0 0 1-.5.5z\"/></g>"}})
+export default DocPdf

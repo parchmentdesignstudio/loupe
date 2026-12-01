@@ -26,6 +26,7 @@ export { Disclosure, DisclosureGroup, DisclosureHeader, DisclosurePanel, type Di
 export { DropZone, FileTrigger, dropZone, isFileDropItem, type DropZoneProps, type FileTriggerProps } from './DropZone.js';
 export { EmptyState, emptyState, type EmptyStateProps } from './EmptyState.js';
 export { Description, FieldError, Label, field, type FieldTextProps, type FieldVariant, type Size } from './Field.js';
+export { FileBadge, fileBadge, fileExtension, fileKind, type FileBadgeProps, type FileKind } from './FileBadge.js';
 export { FileList, FileListItem, fileListItem, type FileListItemProps, type FileListProps } from './FileList.js';
 export { GridList, GridListHeader, GridListItem, GridListSection, gridList, gridListItem, type GridListHeaderProps, type GridListItemProps, type GridListProps, type GridListSectionProps } from './GridList.js';
 export { Header, header } from './Header.js';

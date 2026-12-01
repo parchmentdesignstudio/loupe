@@ -47,3 +47,16 @@ export function visibleArea(view: { width: number; height: number }, rulers: boo
   const inset = rulers ? RULER : 0
   return { x: inset, y: inset, width: Math.max(0, view.width - inset), height: Math.max(0, view.height - inset) }
 }
+
+/**
+ * Keeps the artboard in view: centred along an axis where it fits, and
+ * otherwise scrolling no further than its edges, with a margin
+ */
+export function contain(viewport: Viewport, artboard: { width: number; height: number }, area: Rect, margin = 32): Viewport {
+  const along = (position: number, length: number, start: number, room: number) => {
+    const size = length * viewport.zoom
+    if (size + margin * 2 <= room) return start + (room - size) / 2
+    return Math.min(start + margin, Math.max(start + room - margin - size, position))
+  }
+  return { ...viewport, x: along(viewport.x, artboard.width, area.x, area.width), y: along(viewport.y, artboard.height, area.y, area.height) }
+}

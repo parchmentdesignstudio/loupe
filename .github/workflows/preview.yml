@@ -32,7 +32,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @parchment/ui exec vite build
+      - run: pnpm --filter @parchment/ui site:build
       - name: Upload a version of the Worker, without deploying it
         id: upload
         working-directory: packages/ui
