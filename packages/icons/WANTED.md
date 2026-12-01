@@ -139,7 +139,7 @@ A first set of 16 sits on the Weather artboard: `cloud-sun`, `cloud-moon`, `clou
 
 ## Options kept in Sketch
 
-Drawings that weren't chosen stay on their own artboards, for later: Bee options, Car options (nine car concepts, none shipped yet), Globe options (the outline globe from before the cut-out one) and Shield options (the plain shield from before the kite shield, plus a peaked kite and one with the cross cut out) and Envelope options (the closed envelope as shipped and taller, each with its divide as drawn and as a 0.75 line, and the open envelope with a 0.75 and a 1.25 divide).
+Drawings that weren't chosen stay on their own artboards, for later: Bee options, Car options (nine car concepts, none shipped yet), Globe options (the outline globe, the cut-out globe shipped in 0.17.0, and draft A with an unbroken rim; drafts B and C became `globe` and `globe-alt`) and Shield options (the plain shield from before the kite shield, plus a peaked kite and one with the cross cut out) and Envelope options (the closed envelope as shipped and taller, each with its divide as drawn and as a 0.75 line, and the open envelope with a 0.75 and a 1.25 divide).
 
 ## Missing for Compose
 
