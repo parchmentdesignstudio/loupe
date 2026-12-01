@@ -26,6 +26,13 @@ export const ChevronDown = ({ className = glyph }: { className?: string }) => (
 	</svg>
 );
 
+// From the icons package, as solid/16/house
+export const House = ({ className = 'size-4 shrink-0 fill-current' }: { className?: string }) => (
+	<svg aria-hidden="true" viewBox="0 0 16 16" className={className}>
+		<path fillRule="evenodd" d="M13 1.25a1 1 0 0 1 1 1v3.142l-4-3.43V1.5a.25.25 0 0 1 .193-.243l.057-.007zm2 6.002v1.5h-1.5v5a1 1 0 0 1-1 1H11a1 1 0 0 1-1-1v-4H6v4a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1v-5H1V7.25l6.35-5.442a1 1 0 0 1 1.3 0z" />
+	</svg>
+);
+
 // From the icons package, as solid/16/arrowtriangle-down
 export const TriangleDown = ({ className = 'size-4 shrink-0 fill-current' }: { className?: string }) => (
 	<svg aria-hidden="true" viewBox="0 0 16 16" className={className}>

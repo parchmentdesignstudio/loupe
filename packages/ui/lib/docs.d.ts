@@ -11,7 +11,15 @@ export interface DocsShellProps {
     nav: ReactNode;
     /** Names the pages for a screen reader */
     navLabel: string;
-    /** Where the page sits, from the system's home down. On phones the first is left out, as the bar above shows it */
+    /**
+     * The docs' home, such as all the components. It starts the trail on every width as a house, named for a screen
+     * reader, so there's always a way back to it, and at home it's the house with its name
+     */
+    home?: DocsCrumb;
+    /**
+     * Where the page sits. With a home, the steps below it, all shown on every width. Without one, from the system's
+     * home down, and on phones the first is left out, as the bar above shows it
+     */
     trail: DocsCrumb[];
     /** Before the breadcrumbs, such as a menu of the page's sections */
     barStart?: ReactNode;
@@ -36,7 +44,7 @@ export interface DocsShellProps {
     scrollerRef?: Ref<HTMLElement>;
     children: ReactNode;
 }
-export declare function DocsShell({ brand, nav, navLabel, trail, barStart, actions, phoneActions, drawerEnd, aside, toggles, isAsideOpen, current, scrollerRef, children }: DocsShellProps): import("react").JSX.Element;
+export declare function DocsShell({ brand, nav, navLabel, home, trail, barStart, actions, phoneActions, drawerEnd, aside, toggles, isAsideOpen, current, scrollerRef, children }: DocsShellProps): import("react").JSX.Element;
 export interface DocsPageProps {
     /** The page's name and what it is */
     header: ReactNode;
