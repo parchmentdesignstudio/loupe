@@ -52,6 +52,23 @@ describe('Sources', () => {
 		expect(screen.queryByRole('button')).toBeNull();
 	});
 
+	it('defaults to two visible sources and a chip for the rest', async () => {
+		render(
+			<Sources>
+				<Source href="/work/form-builder">Form builder</Source>
+				<Source href="/work/add-ons">Add-ons</Source>
+				<Source href="/cv">CV</Source>
+				<Source href="https://www.awwwards.com/">Awwwards</Source>
+				<Source href="/about">About</Source>
+			</Sources>,
+		);
+		expect(screen.getAllByRole('link')).toHaveLength(2);
+		const more = screen.getByRole('button', { name: 'Show 3 more sources' });
+		expect(more.textContent).toBe('+3');
+		await userEvent.click(more);
+		expect(screen.getAllByRole('link')).toHaveLength(5);
+	});
+
 	it('moves focus to the first it showed, from the keyboard', async () => {
 		render(
 			<Sources maxVisible={1}>

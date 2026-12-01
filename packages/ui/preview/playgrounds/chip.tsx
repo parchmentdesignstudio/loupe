@@ -8,6 +8,7 @@ const replies = ['A new website', 'Rework my site', 'Not sure yet', 'Book a call
 const lengths = ['short', 'mixed', 'long'] as const;
 const places = ['none', 'start', 'end'] as const;
 const sizes = ['small', 'medium', 'large'] as const;
+const variants = ['raised', 'outline', 'dashed'] as const;
 const widths = { narrow: 'max-w-56', medium: 'max-w-md', wide: 'max-w-none' } as const;
 type Width = keyof typeof widths;
 const disabling = ['none', 'one', 'all'] as const;
@@ -26,6 +27,7 @@ export function ChipPlayground() {
 	const [icon, setIcon] = useRemembered<IconName>('icon', 'paperplane', (name) => solidIcons().includes(name));
 	const [width, setWidth] = useRemembered('width', 'medium', Object.keys(widths) as Width[]);
 	const [size, setSize] = useRemembered('size', 'large', sizes);
+	const [variant, setVariant] = useRemembered('variant', 'raised', variants);
 	const [disabled, setDisabled] = useRemembered('disabled', 'none', disabling);
 	const [isFocused, setFocused] = useRemembered('isFocused', false);
 	const [pressed, setPressed] = useState<string>();
@@ -38,12 +40,13 @@ export function ChipPlayground() {
 		setIcon(pick(names));
 		setWidth(pick(Object.keys(widths) as Width[]));
 		setSize(pick(sizes));
+		setVariant(pick(variants));
 		setDisabled(Math.random() < 0.2 ? pick(['one', 'all'] as const) : 'none');
 	};
 	const chips = Array.from({ length: count }, (_, index) => {
 		const label = labelFor(index, length, first);
 		return (
-			<Chip key={index} size={size} data-show-focus={(isFocused && index === 0) || undefined} onPress={() => setPressed(label)} isDisabled={disabled === 'all' || (disabled === 'one' && index === 1)}>
+			<Chip key={index} size={size} variant={variant} data-show-focus={(isFocused && index === 0) || undefined} onPress={() => setPressed(label)} isDisabled={disabled === 'all' || (disabled === 'one' && index === 1)}>
 				{place === 'start' && <Icon name={icon} />}
 				{label}
 				{place === 'end' && <Icon name={icon} />}
@@ -71,6 +74,7 @@ export function ChipPlayground() {
 						{place !== 'none' && <IconPicker label="Icon name" value={icon} onChange={setIcon} />}
 					</ControlGroup>
 					<ControlGroup label="Appearance">
+						<Choice label="Variant" options={variants} value={variant} onChange={setVariant} />
 						<Choice label="Size" options={sizes} value={size} onChange={setSize} />
 					</ControlGroup>
 					<ControlGroup label="State">

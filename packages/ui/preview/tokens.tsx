@@ -2,7 +2,8 @@ import { type CSSProperties, Fragment, type ReactNode, useEffect, useLayoutEffec
 import { Button, Chip, Popover, PreviewTrigger, Swatch, Tooltip, TooltipTrigger } from '../src/index.js';
 import { Icon } from '@parchment/icons/react';
 import { useHighlight } from '../src/shiki.js';
-import type { ComponentToken, Detail } from './details.mjs';
+import type { ComponentToken, Detail, Place } from './details.mjs';
+import { Source } from './inspector.js';
 
 type Sample = (props: Record<string, unknown>) => ReactNode;
 type Kind = 'radius' | 'padding-x' | 'padding-y' | 'fill' | 'text' | 'type' | 'scale' | 'whole';
@@ -23,8 +24,8 @@ function resolved(name: string) {
 	return `${parseFloat(getComputedStyle(probe).width)}px`;
 }
 
-type Step = { kind: 'component' | 'role' | 'palette' | 'theme' | 'function'; name: string; value: string; light?: string; dark?: string };
-const stepLabels = { component: 'Component', role: 'Role', palette: 'Palette', theme: 'Theme', function: 'Tailwind' };
+type Step = { kind: 'component' | 'role' | 'palette' | 'brand' | 'theme' | 'function'; name: string; value: string; place?: Place; light?: string; dark?: string };
+const stepLabels = { component: 'Component', role: 'Role', palette: 'Palette', brand: 'Brand', theme: 'Theme', function: 'Tailwind' };
 
 // What a token's value shows as. A palette colour goes by its name, as pine-26. A value too long to read in place, such
 // as a shadow's light-dark() mix, goes by the token it comes from, as shadow-raised-color, with a swatch if it's a colour
@@ -82,12 +83,23 @@ function useLines(css: string) {
 	);
 }
 
-// One step in the breakdown's grid: its label, then its lines numbered on from the step before
+// Shortens a stylesheet path to what tells the sheets apart, as brands/parchment.css, theme.css or components.css
+const sheetName = (file: string) => file.replace(/^.*\/styles\//, '').replace(/^.*\//, '');
+
+// One step in the breakdown's grid: its label and where it lives, then its lines numbered on from the step before
 function BreakdownStep({ step, from }: { step: Step; from: number }) {
 	const lines = useLines(lineOf(step));
+	const file = step.place ? sheetName(step.place.file) : undefined;
 	return (
 		<>
-			<span className="col-start-2 pt-2.5 font-sans text-muted first:pt-0">{stepLabels[step.kind]}</span>
+			<span className="col-start-2 flex items-baseline justify-between gap-4 pt-2.5 font-sans text-muted first:pt-0">
+				<span>{stepLabels[step.kind]}</span>
+				{step.place && file && (
+					<Source place={step.place} label={`Open ${file} at line ${step.place.line}`}>
+						{file}:{step.place.line}
+					</Source>
+				)}
+			</span>
 			{lines.map((line, index) => (
 				<Fragment key={index}>
 					<span aria-hidden className="text-right text-muted/50 tabular-nums select-none">
@@ -153,7 +165,7 @@ export function CopyChip({ name, property, colour }: { name: string; property: s
 
 function TokenValue({ token }: { token: ComponentToken }) {
 	const { shown, colour } = shownOf(token);
-	const steps = [{ kind: 'component', name: token.name, value: token.value }, ...(token.steps ?? [])] as Step[];
+	const steps = [{ kind: 'component', name: token.name, value: token.value, place: token.place }, ...(token.steps ?? [])] as Step[];
 	const last = steps.at(-1)!;
 	const themed = Boolean(last.light && last.dark);
 	const derivation = token.steps?.length ? derivationOf(token.steps as Step[]) : undefined;

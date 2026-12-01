@@ -25,6 +25,20 @@ describe('Chip', () => {
 		expect(screen.getByRole('button', { name: 'Small' }).className.split(' ')).toContain('py-(--chip-small-padding-y)');
 	});
 
+	it('supports raised, outline and dashed variants', () => {
+		render(
+			<>
+				<Chip variant="raised">Raised</Chip>
+				<Chip variant="outline">Outline</Chip>
+				<Chip variant="dashed">Dashed</Chip>
+			</>,
+		);
+		expect(screen.getByRole('button', { name: 'Raised' }).className).toContain('shadow-raised');
+		expect(screen.getByRole('button', { name: 'Outline' }).className).not.toContain('shadow-raised');
+		expect(screen.getByRole('button', { name: 'Outline' }).className).toContain('before:border-bleed/16');
+		expect(screen.getByRole('button', { name: 'Dashed' }).className).toContain('before:border-dashed');
+	});
+
 	it('groups under a name', () => {
 		render(
 			<ChipGroup aria-label="Or start with">

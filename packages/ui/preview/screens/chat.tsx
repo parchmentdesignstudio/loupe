@@ -1,15 +1,22 @@
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type Key, type ReactNode, useEffect, useRef, useState } from 'react';
 import type { IconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
+import { useArriving } from '../../src/arriving.js';
 import {
 	Activity,
 	ActivityGroup,
 	Approval,
 	Button,
+	Chip,
 	Code,
 	Composer,
+	Header,
 	Link,
 	ListBoxItem,
+	Menu,
+	MenuItem,
+	MenuSection,
+	MenuTrigger,
 	Message,
 	MessageList,
 	Navigation,
@@ -22,8 +29,13 @@ import {
 	Sources,
 	Suggestion,
 	Suggestions,
+	Tooltip,
+	TooltipTrigger,
 } from '../../src/index.js';
+import { type Effort, ModelMenu } from '../blocks/chat.js';
+import { models } from '../genui/models.mjs';
 import { ParchmentLogo } from '../logo.js';
+import { addressOf, navigate, useAddress } from '../router.js';
 
 // An assistant in a bookkeeping app, to see every part a chat uses in place, together. Each conversation in the
 // sidebar is a sequence written out step by step, from the question to how it ended: an answer, an approval, one
@@ -72,7 +84,7 @@ const sequences: Sequence[] = [
 		render: (at) =>
 			at >= 1 && (
 				<>
-					<Message from="user">Which invoices are overdue?</Message>
+					<Message from="user" variant="secondary">Which invoices are overdue?</Message>
 					{at >= 2 && (
 						<Message from="assistant">
 							<Reasoning isThinking={at === 2}>
@@ -90,17 +102,17 @@ const sequences: Sequence[] = [
 									<p>Five invoices are overdue, £14,380 in all. Halden & Co’s is the latest, at 46 days, and the largest, at £6,200.</p>
 									<p>Northwind Studio and Orla are each about three weeks late. The last two are under a week, so a reminder may be enough.</p>
 									<Sources>
-										<Source href="#/screens/chat/overdue">Collections guide</Source>
-										<Source href="#/screens/chat/overdue">Invoices</Source>
+										<Source href="/screens/chat/overdue">Collections guide</Source>
+										<Source href="/screens/chat/overdue">Invoices</Source>
 										<Source href="https://www.gov.uk/late-commercial-payments-interest-debt-recovery">Late payment rules</Source>
-										<Source href="#/screens/chat/overdue">Halden & Co</Source>
-										<Source href="#/screens/chat/overdue">Northwind Studio</Source>
+										<Source href="/screens/chat/overdue">Halden & Co</Source>
+										<Source href="/screens/chat/overdue">Northwind Studio</Source>
 									</Sources>
 								</>
 							)}
 						</Message>
 					)}
-					{at >= 5 && <Message from="user">Which of them has been late before?</Message>}
+					{at >= 5 && <Message from="user" variant="secondary">Which of them has been late before?</Message>}
 					{at >= 6 && (
 						<Message from="assistant">
 							<Activity>Read 2 years of payments</Activity>
@@ -118,7 +130,7 @@ const sequences: Sequence[] = [
 		followUps: ['Pin it to the sidebar', 'Share it with Sam'],
 		render: (at, next) => (
 			<>
-				<Message from="user">Save the overdue invoices as a view</Message>
+				<Message from="user" variant="secondary">Save the overdue invoices as a view</Message>
 				{at >= 1 && (
 					<Message from="assistant">
 						<Activity state={at === 1 ? 'working' : 'done'}>{at === 1 ? 'Drawing the view' : 'Drew the view'}</Activity>
@@ -148,7 +160,7 @@ const sequences: Sequence[] = [
 		followUps: ['Draft them instead', 'Send one to Halden & Co only'],
 		render: (at, next) => (
 			<>
-				<Message from="user">Email reminders to all five</Message>
+				<Message from="user" variant="secondary">Email reminders to all five</Message>
 				{at >= 1 && (
 					<Message from="assistant">
 						<Approval details={<Code title="5 emails" code={reminders} isCopyable={false} />} outcome={at >= 2 ? 'denied' : undefined} outcomeLabel="You chose not to send them" onApprove={next} onDeny={next}>
@@ -168,7 +180,7 @@ const sequences: Sequence[] = [
 		followUps: ['Add a contact for Halden & Co', 'Draft the email anyway'],
 		render: (at) => (
 			<>
-				<Message from="user">Chase Halden & Co for their invoice</Message>
+				<Message from="user" variant="secondary">Chase Halden & Co for their invoice</Message>
 				{at >= 1 && (
 					<Message from="assistant">
 						<ActivityGroup state={at === 1 ? 'working' : 'failed'} label="Couldn’t find a contact for Halden & Co" defaultExpanded>
@@ -189,7 +201,7 @@ const sequences: Sequence[] = [
 		followUps: ['Just the totals, please', 'Compare it with the quarter before'],
 		render: (at) => (
 			<>
-				<Message from="user">How did we do last quarter?</Message>
+				<Message from="user" variant="secondary">How did we do last quarter?</Message>
 				{at >= 1 && (
 					<Message from="assistant">
 						<ActivityGroup state={at === 1 ? 'working' : 'stopped'} label="Read the quarter’s invoices, then stopped drawing the chart">
@@ -203,32 +215,31 @@ const sequences: Sequence[] = [
 	},
 ];
 
-// Which conversation, from the address, such as screens/chat/save-view
-const followHash = (onChange: () => void) => {
-	window.addEventListener('hashchange', onChange);
-	return () => window.removeEventListener('hashchange', onChange);
-};
-const useSequence = () => {
-	const id = useSyncExternalStore(followHash, () => location.hash.split('/')[3] ?? '');
-	return sequences.find((sequence) => sequence.id === id) ?? sequences[0];
+// Which conversation, from the address, such as /screens/chat/save-view (or /screens/chat/new for a fresh chat)
+const useChatRoute = () => {
+	const address = useAddress(typeof location === 'undefined' ? 'screens/chat' : addressOf());
+	const segment = address.split('/')[2] ?? '';
+	const isNew = segment === 'new';
+	const sequence = sequences.find((each) => each.id === segment) ?? sequences[0];
+	return { segment, isNew, sequence };
 };
 
 // Long enough to read a step before the next arrives
 const PACE = 1600;
 
-function Sidebar({ current }: { current: Sequence }) {
+function Sidebar({ selectedRoute, onNewChat }: { selectedRoute: string; onNewChat: () => void }) {
 	return (
 		<Navigation aria-label="Conversations" hasDivider={false} className="bg-ground [--navigation-width:--spacing(64)]">
 			<div className="-mt-2 flex items-center px-1">
-				<Link href="#/screens" aria-label="Back to loupe’s screens" variant="plain" className="flex size-8 items-center justify-center [--link-radius:var(--radius-lg)] hover:bg-bleed/4">
+				<Link href="/screens" aria-label="Back to loupe’s screens" variant="plain" className="flex size-8 items-center justify-center [--link-radius:var(--radius-lg)] hover:bg-bleed/4">
 					<Icon name="house" />
 				</Link>
 			</div>
-			<Button variant="secondary" start={<Icon name="plus" />} onPress={() => (location.hash = '#/screens/chat/overdue')} align="start">
+			<Button variant="secondary" start={<Icon name="plus" />} onPress={onNewChat} align="start">
 				New chat
 			</Button>
 			{/* In a folder, as the tree marks the current page only inside one */}
-			<NavigationTree aria-label="Conversations" selectedRoute={`#/screens/chat/${current.id}`} defaultExpandedKeys={['chats']}>
+			<NavigationTree aria-label="Conversations" selectedRoute={selectedRoute} defaultExpandedKeys={['chats']}>
 				<NavigationTreeItem id="chats" textValue="Chats">
 					<NavigationTreeItemContent>
 						<span className="flex items-center gap-2.5">
@@ -237,7 +248,7 @@ function Sidebar({ current }: { current: Sequence }) {
 						</span>
 					</NavigationTreeItemContent>
 					{sequences.map((sequence) => (
-						<NavigationTreeItem key={sequence.id} id={sequence.id} href={`#/screens/chat/${sequence.id}`} textValue={sequence.name}>
+						<NavigationTreeItem key={sequence.id} id={sequence.id} href={`/screens/chat/${sequence.id}`} textValue={sequence.name}>
 							<NavigationTreeItemContent>{sequence.name}</NavigationTreeItemContent>
 						</NavigationTreeItem>
 					))}
@@ -273,95 +284,269 @@ function Stepper({ sequence, at, onStep, isPlaying, onPlay }: { sequence: Sequen
 	);
 }
 
-export function ChatScreen() {
-	const sequence = useSequence();
-	const [state, setState] = useState({ id: sequence.id, at: sequence.steps.length - 1, isPlaying: false });
-	// A new conversation opens at its last step, settled, as one picked from a sidebar would
-	if (state.id !== sequence.id) setState({ id: sequence.id, at: sequence.steps.length - 1, isPlaying: false });
-	const { at, isPlaying } = state;
+const contextItems: { id: string; name: string; icon: IconName }[] = [
+	{ id: 'page', name: 'Overdue invoices', icon: 'tablecells' },
+	{ id: 'guide', name: 'Collections guide', icon: 'book-closed' },
+	{ id: 'halden', name: 'Halden & Co', icon: 'briefcase' },
+];
+
+// File-type badge colours from Loupe's roles, so each turns cleanly for dark mode
+const fileBadges: Record<string, string> = {
+	json: 'bg-primary text-on-primary',
+	csv: 'bg-quiet text-on-quiet',
+	pdf: 'bg-danger/16 text-danger',
+};
+
+function FileBadge({ name }: { name: string }) {
+	const dot = name.lastIndexOf('.');
+	const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+	const stem = dot > 0 ? name.slice(0, dot) : name;
+	return (
+		<>
+			{ext && (
+				<span className={`inline-flex items-center rounded-sm px-1 font-mono text-label uppercase leading-4 ${fileBadges[ext] ?? 'bg-bleed/8 text-muted'}`}>
+					{ext}
+				</span>
+			)}
+			<span className="max-w-40 truncate">{stem}</span>
+		</>
+	);
+}
+
+function ChatComposer({ onSubmit }: { onSubmit: () => void }) {
+	const [model, setModel] = useState(models[0].id);
+	const [effort, setEffort] = useState<Effort>('medium');
+	const [attached, setAttached] = useState<string[]>(['page']);
+	const [files, setFiles] = useState<string[]>(['q4-invoices.csv']);
+	const fileInput = useRef<HTMLInputElement>(null);
+	const [page, ...extras] = contextItems;
+	const hasPage = attached.includes(page.id);
+	const shownExtras = extras.filter((item) => attached.includes(item.id));
+
+	const select = (keys: 'all' | Set<Key>, among: string[]) => {
+		if (keys === 'all') return;
+		const others = attached.filter((id) => !among.includes(id));
+		setAttached([...others, ...among.filter((id) => keys.has(id))]);
+	};
+
+	return (
+		<>
+			<input
+				ref={fileInput}
+				type="file"
+				multiple
+				hidden
+				onChange={(event) => {
+					const picked = [...(event.currentTarget.files ?? [])].map((file) => file.name);
+					if (picked.length) setFiles((list) => [...list, ...picked.filter((name) => !list.includes(name))]);
+					event.currentTarget.value = '';
+				}}
+			/>
+			<Composer
+				aria-label="Your question"
+				placeholder="Ask about your invoices"
+				submitIcon={<Icon name="arrow-up" />}
+				description="Enter sends, Shift-Enter starts a new line"
+				context={
+					<>
+						<TooltipTrigger>
+							<Chip
+								size="medium"
+								variant={hasPage ? 'outline' : 'dashed'}
+								aria-label={`Send ${page.name} with the question`}
+								aria-pressed={hasPage}
+								onPress={() => setAttached(hasPage ? attached.filter((id) => id !== page.id) : [...attached, page.id])}
+							>
+								<Icon name={page.icon} className="text-muted" />
+								{page.name}
+							</Chip>
+							<Tooltip placement="top">{hasPage ? 'Remove' : 'Include'}</Tooltip>
+						</TooltipTrigger>
+						{shownExtras.map((item) => (
+							<TooltipTrigger key={item.id}>
+								<Chip size="medium" variant="outline" aria-label={`Remove ${item.name}`} onPress={() => setAttached(attached.filter((id) => id !== item.id))}>
+									<Icon name={item.icon} className="text-muted" />
+									{item.name}
+								</Chip>
+								<Tooltip placement="top">Remove</Tooltip>
+							</TooltipTrigger>
+						))}
+						{files.map((name) => (
+							<TooltipTrigger key={name}>
+								<Chip size="medium" variant="outline" aria-label={`Remove ${name}`} onPress={() => setFiles(files.filter((each) => each !== name))}>
+									<FileBadge name={name} />
+								</Chip>
+								<Tooltip placement="top">Remove</Tooltip>
+							</TooltipTrigger>
+						))}
+					</>
+				}
+				start={
+					<MenuTrigger>
+						<Button variant="ghost" size="small" aria-label="Add context">
+							<Icon name="plus" />
+						</Button>
+						<Menu placement="top start">
+							<MenuSection>
+								<MenuItem id="files" onAction={() => fileInput.current?.click()}>
+									<Icon name="paperclip" />
+									Add files…
+								</MenuItem>
+							</MenuSection>
+							<MenuSection selectionMode="multiple" selectedKeys={attached.filter((id) => id === page.id)} onSelectionChange={(keys) => select(keys, [page.id])}>
+								<Header>Page</Header>
+								<MenuItem id={page.id}>{page.name}</MenuItem>
+							</MenuSection>
+							<MenuSection
+								selectionMode="multiple"
+								selectedKeys={attached.filter((id) => id !== page.id)}
+								onSelectionChange={(keys) =>
+									select(
+										keys,
+										extras.map((item) => item.id),
+									)
+								}
+							>
+								<Header>References</Header>
+								{extras.map((item) => (
+									<MenuItem key={item.id} id={item.id}>
+										{item.name}
+									</MenuItem>
+								))}
+							</MenuSection>
+						</Menu>
+					</MenuTrigger>
+				}
+				actions={<ModelMenu model={model} onModelChange={setModel} effort={effort} onEffortChange={setEffort} />}
+				onSubmit={onSubmit}
+			/>
+		</>
+	);
+}
+
+// A single conversation's panel, keyed by thread so switching chats in the sidebar mounts it fresh at its settled last
+// step under data-arriving — zero stale frames, zero follow-up fade-in flicker, and instant scroll positioning
+function Conversation({ isNew, sequence }: { isNew: boolean; sequence: Sequence }) {
 	const last = sequence.steps.length - 1;
-	const step = (next: number) => setState((now) => ({ ...now, at: Math.min(Math.max(next, 0), last), isPlaying: false }));
-	const play = () => setState((now) => (now.isPlaying ? { ...now, isPlaying: false } : { ...now, at: now.at === last ? 0 : now.at, isPlaying: true }));
+	const [at, setAt] = useState(isNew ? 0 : last);
+	const [isPlaying, setPlaying] = useState(false);
+	const arriving = useArriving<HTMLDivElement>();
+	const scroller = useRef<HTMLDivElement>(null);
+	const initialAt = useRef(at);
+
+	const step = (next: number) => {
+		const target = Math.min(Math.max(next, 0), last);
+		if (isNew && target > 0) navigate(`/screens/chat/${sequence.id}`);
+		setAt(target);
+		setPlaying(false);
+	};
+	const play = () => {
+		if (isNew) {
+			navigate(`/screens/chat/${sequence.id}`);
+			setAt(0);
+			setPlaying(true);
+			return;
+		}
+		if (isPlaying) setPlaying(false);
+		else {
+			if (at === last) setAt(0);
+			setPlaying(true);
+		}
+	};
 
 	useEffect(() => {
 		if (!isPlaying) return;
-		const timer = setTimeout(() => setState((now) => (now.at >= last ? { ...now, isPlaying: false } : { ...now, at: now.at + 1 })), PACE);
+		const timer = setTimeout(() => {
+			if (at >= last) setPlaying(false);
+			else setAt((now) => now + 1);
+		}, PACE);
 		return () => clearTimeout(timer);
-		// at isn't read, but each step it reaches sets the timer for the next
-		// oxlint-disable-next-line react/exhaustive-effect-dependencies
 	}, [isPlaying, at, last]);
 
-	// The newest part stays in view as the conversation grows
-	const scroller = useRef<HTMLDivElement>(null);
+	// Snap to the foot when a thread first opens; smooth-scroll only as new steps arrive within the same thread
 	useEffect(() => {
 		const element = scroller.current;
-		if (element) element.scrollTo({ top: element.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-		// Neither is read, but each step and each conversation changes what's at the foot
-		// oxlint-disable-next-line react/exhaustive-effect-dependencies
-	}, [at, sequence.id]);
+		if (!element) return;
+		const isInitial = at === initialAt.current;
+		initialAt.current = -1;
+		element.scrollTo({ top: element.scrollHeight, behavior: isInitial || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	}, [at]);
 
-	// Only the first conversation starts from nothing, with what to ask first
-	const isEmpty = sequence.id === 'overdue' && at === 0;
-	const isAnswered = at === last && sequence.followUps;
+	const isEmpty = isNew || (sequence.id === 'overdue' && at === 0);
+	const isAnswered = !isNew && at === last && sequence.followUps;
 	const next = () => step(at + 1);
 
 	return (
-		<div className="font-sans text-body text-ink md:flex md:h-dvh">
-			<Sidebar current={sequence} />
-			<div className="flex min-w-0 flex-1 flex-col bg-panel max-md:min-h-dvh md:relative md:z-1 md:my-2 md:mr-2 md:overflow-clip md:rounded-xl md:shadow-panel [--bleed:var(--panel-bleed)]">
-				<header className="flex min-h-12 shrink-0 flex-wrap items-center gap-2 border-b border-bleed/8 px-4 py-2">
-					<h1 className="flex min-w-0 items-center gap-2 text-control font-medium">
-						<Icon name={sequence.icon} className="text-muted" />
-						<span className="truncate">{isEmpty ? 'New chat' : sequence.name}</span>
-					</h1>
-					<Stepper sequence={sequence} at={at} onStep={step} isPlaying={isPlaying} onPlay={play} />
-				</header>
-				<div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain">
-					{/* No padding at its foot: the composer's own, above its field, is the space under the last of it, the same as
-					    under the composer */}
-					<div className="mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 pt-8 md:px-6">
-						{/* At the foot, by the composer, where the conversation will start. The margin takes back the gap to the empty
-						    list after it, so it ends where a conversation's last message does */}
-						{isEmpty && (
-							<div className="mt-auto -mb-6 flex flex-col gap-4">
-								{/* The 24px mark drawn at 32px, with its margin scaled to match, so its page still lines up with the text */}
-								<span className="flex [&>svg]:-ml-1 [&>svg]:size-8">
-									<ParchmentLogo size={24} />
-								</span>
-								<div className="flex flex-col gap-1">
-									<p className="text-title">What would you like to know?</p>
-									<p className="text-body text-muted">Ask about your invoices, clients and payments, or ask for a view of them.</p>
-								</div>
-								<Suggestions aria-label="Suggested questions" variant="starter">
-									{starters.map(({ question, icon, colour }) => (
-										<Suggestion key={question} icon={<Icon name={icon} style={{ color: colour }} />} onPress={next}>
-											{question}
-										</Suggestion>
-									))}
-								</Suggestions>
+		<div className="flex min-w-0 flex-1 flex-col bg-panel max-md:min-h-dvh md:relative md:z-1 md:my-2 md:mr-2 md:overflow-clip md:rounded-xl md:shadow-panel [--bleed:var(--panel-bleed)]">
+			<header className="flex min-h-12 shrink-0 flex-wrap items-center gap-2 border-b border-bleed/8 px-4 py-2">
+				<h1 className="flex min-w-0 items-center gap-2 text-control font-medium">
+					<Icon name={sequence.icon} className="text-muted" />
+					<span className="truncate">{isEmpty ? 'New chat' : sequence.name}</span>
+				</h1>
+				<Stepper sequence={sequence} at={at} onStep={step} isPlaying={isPlaying} onPlay={play} />
+			</header>
+			<div ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain [scrollbar-gutter:stable]">
+				{/* No padding at its foot: the composer's own, above its field, is the space under the last of it, the same as
+				    under the composer */}
+				<div {...arriving} className="mx-auto flex w-full max-w-160 flex-1 flex-col gap-6 px-4 pt-8 md:px-6">
+					{/* At the foot, by the composer, where the conversation will start. The margin takes back the gap to the empty
+					    list after it, so it ends where a conversation's last message does */}
+					{isEmpty && (
+						<div className="mt-auto -mb-6 flex flex-col gap-4">
+							{/* The 24px mark drawn at 32px, with its margin scaled to match, so its page still lines up with the text */}
+							<span className="flex [&>svg]:-ml-1 [&>svg]:size-8">
+								<ParchmentLogo size={24} />
+							</span>
+							<div className="flex flex-col gap-1">
+								<p className="text-title">What would you like to know?</p>
+								<p className="text-body text-muted">Ask about your invoices, clients and payments, or ask for a view of them.</p>
 							</div>
-						)}
-						{/* There from the start, even empty, so the first message arrives. Keyed by the conversation, so one picked
-						    from the sidebar opens with its history in place */}
-						<MessageList key={sequence.id} aria-label="Conversation">
-							{sequence.render(at, next)}
-						</MessageList>
-						{isAnswered && (
-							<Suggestions key={`${sequence.id}-${at}`} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
-								{/* Each plays the conversation again, as there's no more of it written */}
-								{sequence.followUps!.map((question) => (
-									<Suggestion key={question} onPress={() => setState((now) => ({ ...now, at: 0, isPlaying: true }))}>
+							<Suggestions aria-label="Suggested questions" variant="starter">
+								{starters.map(({ question, icon, colour }) => (
+									<Suggestion key={question} icon={<Icon name={icon} style={{ color: colour }} />} onPress={next}>
 										{question}
 									</Suggestion>
 								))}
 							</Suggestions>
-						)}
-					</div>
-					<div className="sticky bottom-0 mx-auto w-full max-w-160 px-4 pt-4 pb-4 before:absolute before:inset-0 before:-z-1 before:mask-[linear-gradient(transparent,black_60%)] before:backdrop-blur-sm md:px-6 md:pt-6 md:pb-6">
-						<Composer aria-label="Your question" placeholder="Ask about your invoices" submitIcon={<Icon name="arrow-up" />} description="Enter sends, Shift-Enter starts a new line" onSubmit={() => step(at === last ? 0 : at + 1)} />
-					</div>
+						</div>
+					)}
+					{/* There from the start, even empty, so the first message arrives */}
+					<MessageList aria-label="Conversation">
+						{sequence.render(at, next)}
+					</MessageList>
+					{isAnswered && (
+						<Suggestions key={`${sequence.id}-${at}`} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
+							{/* Each plays the conversation again, as there's no more of it written */}
+							{sequence.followUps!.map((question) => (
+								<Suggestion
+									key={question}
+									onPress={() => {
+										setAt(0);
+										setPlaying(true);
+									}}
+								>
+									{question}
+								</Suggestion>
+							))}
+						</Suggestions>
+					)}
+				</div>
+				<div className="sticky bottom-0 mx-auto w-full max-w-160 px-4 pt-4 pb-4 before:absolute before:inset-0 before:-z-1 before:mask-[linear-gradient(transparent,black_60%)] before:backdrop-blur-sm md:px-6 md:pt-6 md:pb-6">
+					<ChatComposer onSubmit={() => step(at === last ? 0 : at + 1)} />
 				</div>
 			</div>
+		</div>
+	);
+}
+
+export function ChatScreen() {
+	const { isNew, sequence } = useChatRoute();
+	const threadKey = isNew ? 'new' : sequence.id;
+	const selectedRoute = isNew ? '/screens/chat/new' : `/screens/chat/${sequence.id}`;
+	return (
+		<div className="font-sans text-body text-ink md:flex md:h-dvh">
+			<Sidebar selectedRoute={selectedRoute} onNewChat={() => navigate('/screens/chat/new')} />
+			<Conversation key={threadKey} isNew={isNew} sequence={sequence} />
 		</div>
 	);
 }

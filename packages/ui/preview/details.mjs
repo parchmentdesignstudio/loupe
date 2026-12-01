@@ -387,11 +387,12 @@ function chainOf(value, declarations) {
 	// Tailwind's spacing function, as --spacing(2) is two of its 4px steps: the function, then the step it multiplies
 	const spacing = /^--spacing\(([\d.]+)\)$/.exec(value)?.[1];
 	if (spacing) {
+		const spacingDecl = declarations.get('spacing');
 		return {
 			utility: `spacing ${spacing}`,
 			steps: [
 				{ kind: 'function', name: value, value: `calc(var(--spacing) * ${spacing})` },
-				{ kind: 'theme', name: '--spacing', value: declarations.get('spacing')?.value ?? '', utility: 'spacing' },
+				{ kind: 'theme', name: '--spacing', value: spacingDecl?.value ?? '', utility: 'spacing', ...(spacingDecl?.place ? { place: spacingDecl.place } : {}) },
 			],
 		};
 	}
@@ -401,13 +402,15 @@ function chainOf(value, declarations) {
 		next = declarations.get(match[1])?.value ?? '';
 	}
 	if (!chain.length) return {};
-	// Each token with what it's set to, so a light-dark() at the end can show both sides. The last is the palette or
-	// the theme's own value, and any between are roles, as --color-primary is
+	// Each token with what it's set to and where, so a light-dark() at the end can show both sides and each step links
+	// straight to its file and line. The last is the palette, the brand's own value or the theme's, and any between are roles
 	const steps = chain.map((token, index) => {
-		const set = declarations.get(token)?.value ?? '';
+		const decl = declarations.get(token);
+		const set = decl?.value ?? '';
+		const place = decl?.place;
 		const [light, dark] = sidesOf(set);
-		const kind = index < chain.length - 1 ? 'role' : token.startsWith('color-') ? 'palette' : 'theme';
-		return { kind, name: `--${token}`, value: set, utility: themeUtility(token), ...(dark ? { light, dark } : {}) };
+		const kind = index < chain.length - 1 ? 'role' : token.startsWith('color-') ? 'palette' : place?.file.includes('/styles/brands/') ? 'brand' : 'theme';
+		return { kind, name: `--${token}`, value: set, utility: themeUtility(token), ...(place ? { place } : {}), ...(dark ? { light, dark } : {}) };
 	});
 	return { chain: chain.map((token) => `--${token}`), utility: themeUtility(chain[0]), steps };
 }
