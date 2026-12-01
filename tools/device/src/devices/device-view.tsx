@@ -38,6 +38,7 @@ export const DeviceView = memo(function DeviceView({ model, orientation, theme, 
             <img src={screen} alt="" draggable={false} className="size-full object-cover object-top" />
           ) : (
             hint && (
+              // loupe-lint-ignore: on the screen’s black, which is the same in light and dark
               <p className="text-center text-white/40" style={{ fontSize: box.width * 0.045 }}>
                 Drop a screenshot
               </p>

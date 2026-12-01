@@ -280,6 +280,7 @@ function AnotherColour({ custom, swatch, start }: { custom: string | null; swatc
           className={cx(
             'relative aspect-square size-auto w-full [--button-padding-x:0px] [--button-padding-y:0px] [--button-secondary-text:var(--color-muted)] [--focus-ring-offset:4px]',
             // Chosen, it’s ringed as a chosen swatch is: paper inside an ink line
+            // loupe-lint-ignore: the ring follows the button’s own corner
             custom && 'after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-paper after:outline-2 after:outline-ink',
           )}
         >

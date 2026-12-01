@@ -6,7 +6,7 @@ import { describeSource, displayWidth, groups, warningFor } from './outputs'
 import type { Art, Output, Site } from './types'
 import { checker } from './ui'
 
-const heading = 'text-base font-medium'
+const heading = 'text-body font-medium'
 
 interface CanvasProps {
   art: Art
@@ -93,6 +93,7 @@ const frame = tv({
   },
   variants: {
     mask: {
+      // loupe-lint-ignore: the corner iOS cuts an icon to, as a share of its width
       ios: { canvas: 'rounded-[22.37%]' },
       maskable: { base: 'overflow-hidden' },
     },
@@ -108,6 +109,7 @@ function Frame({ output, width, mask, isZoomed }: { output: Output; width: numbe
     <span className={slots.base()}>
       <canvas ref={useFrame(output.id)} width={output.w} height={output.h} style={{ width }} className={slots.canvas()} />
       {mask === 'maskable' && (
+        // loupe-lint-ignore: Android’s safe zone, a tenth in, with all outside it dimmed
         <span className="pointer-events-none absolute inset-[10%] rounded-full shadow-[0_0_0_999px_color-mix(in_oklab,var(--color-paper)_55%,transparent)] outline outline-ink outline-dashed" />
       )}
     </span>

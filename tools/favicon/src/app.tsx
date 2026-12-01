@@ -94,7 +94,7 @@ export function App() {
           <nav>
             <Link href="reference.html">Reference</Link>
           </nav>
-          <Button isPending={isExporting} onPress={startExport}>
+          <Button variant="primary" isPending={isExporting} onPress={startExport}>
             Export zip
           </Button>
           <AppearanceMenu />

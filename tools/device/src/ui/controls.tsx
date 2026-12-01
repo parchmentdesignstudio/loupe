@@ -39,6 +39,7 @@ export function BoundsField({ label, title, value, onChange, min }: { label: str
       <span aria-hidden="true" className="shrink-0 text-muted">
         {label}
       </span>
+      {/* loupe-lint-ignore: NumberField steps to a multiple of its step, and this takes any number */}
       <input
         type="text"
         inputMode="decimal"

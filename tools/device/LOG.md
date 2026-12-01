@@ -171,3 +171,15 @@ Asked for, in `packages/ui`: a className added to a component’s own classes ra
 
 - The fill’s swatches are a picker of seven `columns`, its gap `--color-swatch-picker-gap`, rather than a grid set over the picker’s own row. They look the same
 - Another colour’s square sets the button’s padding, text and ring by `--button-padding-x`, `--button-padding-y`, `--button-secondary-text` and `--focus-ring-offset`, and its colour is a `fill` swatch, rather than classes over the button’s and the swatch’s own. It looks the same
+
+### 15. The library’s usage lint run over the tool
+
+1 December 2026 · Open
+
+Asked for: the tool checked against the library as it is now, and what its usage lint finds fixed.
+
+- The overlay’s labels on thulian and tango are `text-on-thulian` and `text-on-tango`, set beside the marks in `styles.css`, as the palette’s steps have no utilities again and `text-pine-26` did nothing. The same colour, in light and dark
+- The size label’s white, and a handle’s fill, are `on-avocado`, set the same way. They look the same
+- The overlay’s labels are `text-label`, 12px, rather than 11px
+- Export says it’s `primary`. It looks the same
+- Left as they are, each with a line saying why: the drop hint’s white on the screen’s black, the ring that follows Another colour’s corner, and the position and size field, which is hand-built

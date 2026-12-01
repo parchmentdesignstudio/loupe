@@ -146,7 +146,7 @@ function Export() {
   }
   return (
     <MenuTrigger>
-      <Button start={<Icon name="square-and-arrow-up" />}>
+      <Button variant="primary" start={<Icon name="square-and-arrow-up" />}>
         {working ? 'Exporting…' : 'Export'}
       </Button>
       <Menu placement="bottom end">

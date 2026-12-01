@@ -11,6 +11,10 @@
   --color-contessa: oklch(61% 0.099431 29.7);
   --color-tango: oklch(69.7% 0.169741 62.6);
   --color-thulian: oklch(69.6% 0.137 350.8);
+  /* What’s written on them, and a handle’s fill, the same in light and dark as they are */
+  --color-on-avocado: var(--color-white);
+  --color-on-thulian: var(--color-pine-26);
+  --color-on-tango: var(--color-pine-26);
 
   --ease-smooth: cubic-bezier(.45, 0, .25, 1);
 }

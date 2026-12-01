@@ -154,18 +154,18 @@ export function Overlay() {
             y={Math.round(y - HANDLE / 2) + 0.5}
             width={HANDLE}
             height={HANDLE}
-            className={cx('pointer-events-auto fill-white stroke-avocado', handle === 'nw' || handle === 'se' ? 'cursor-nwse-resize' : 'cursor-nesw-resize')}
+            className={cx('pointer-events-auto fill-on-avocado stroke-avocado', handle === 'nw' || handle === 'se' ? 'cursor-nwse-resize' : 'cursor-nesw-resize')}
           />
         ))}
       </svg>
 
-      <div className="pointer-events-none absolute inset-0 overflow-hidden text-[11px] font-medium tabular-nums">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden text-label font-medium tabular-nums">
         <span className="absolute whitespace-nowrap text-muted" style={{ left: board.x, top: board.y - 22 }}>
           Artboard <span className="opacity-70">{doc.artboard.width} × {doc.artboard.height}</span>
         </span>
 
         {outline && (
-          <Label className="bg-avocado-dark text-white" style={{ left: outline.x + outline.width / 2, top: outline.y + outline.height + 8, translate: '-50% 0' }}>
+          <Label className="bg-avocado-dark text-on-avocado" style={{ left: outline.x + outline.width / 2, top: outline.y + outline.height + 8, translate: '-50% 0' }}>
             {format(bounds!.width)} × {format(bounds!.height)}
           </Label>
         )}
@@ -178,7 +178,7 @@ export function Overlay() {
             ? { left: middle, top: at + 6, translate: '-50% 0' }
             : { left: at + 6, top: middle, translate: '0 -50%' }
           return (
-            <Label key={index} className="bg-thulian text-pine-26" style={style}>
+            <Label key={index} className="bg-thulian text-on-thulian" style={style}>
               {format(gap.to - gap.from)}
             </Label>
           )
@@ -186,7 +186,7 @@ export function Overlay() {
 
         {guide && (
           <Label
-            className="bg-tango text-pine-26"
+            className="bg-tango text-on-tango"
             style={guide.axis === 'x' ? { left: sx(guide.value) + 6, top: 26 } : { left: 26, top: sy(guide.value) + 6 }}
           >
             {format(guide.value)}

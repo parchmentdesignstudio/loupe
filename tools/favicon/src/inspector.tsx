@@ -32,7 +32,7 @@ export function Inspector({ output, art, setArt, onSave }: InspectorProps) {
 
   return (
     <>
-      <h2 className="text-base font-medium">
+      <h2 className="text-body font-medium">
         {output.label}
         {output.note && ` · ${output.note}`}
       </h2>

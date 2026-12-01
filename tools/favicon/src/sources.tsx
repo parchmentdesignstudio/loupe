@@ -7,7 +7,7 @@ import type { Art, Layer, Override, Site, Source, Target } from './types'
 import { checker, fieldLabel, filesFrom } from './ui'
 
 const section = 'flex flex-col gap-2.5 border-b border-bleed/8 py-4.5 pr-[max(--spacing(4),env(safe-area-inset-right,0px))] pl-[max(--spacing(4),env(safe-area-inset-left,0px))]'
-const heading = 'text-base font-medium'
+const heading = 'text-body font-medium'
 const hint = 'text-label text-muted'
 
 interface SourcesProps {
