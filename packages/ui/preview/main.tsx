@@ -490,7 +490,8 @@ function Preview({ asked }: { asked: string }) {
 				brand={<Brand />}
 				nav={<Tree current={address} />}
 				navLabel="Components"
-				trail={[{ name: 'loupe', href: '/' }, ...(page?.trail ?? [])]}
+				home={{ name: 'loupe', href: '/' }}
+				trail={page?.trail ?? []}
 				barStart={headings.length > 0 && <ContentsMenu headings={headings} />}
 				actions={<DocsSearchButton onPress={search} icon={searchIcon} tooltip="Search ⌘K" />}
 				toggles={<Toggles isOpen={isOpen} onToggle={toggle} isChatting={isChatting} onChat={() => openChat(!isChatting)} />}

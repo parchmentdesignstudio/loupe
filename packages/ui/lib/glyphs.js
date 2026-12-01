@@ -6,6 +6,8 @@ export const Check = ({ className = glyph }) => (_jsx("svg", { "aria-hidden": "t
 export const Dash = ({ className = glyph }) => (_jsx("svg", { "aria-hidden": "true", viewBox: "0 0 16 16", className: className, children: _jsx("path", { d: "M4 8h8", strokeLinecap: "round" }) }));
 export const Plus = ({ className = glyph }) => (_jsx("svg", { "aria-hidden": "true", viewBox: "0 0 16 16", className: className, children: _jsx("path", { d: "M8 4v8M4 8h8", strokeLinecap: "round" }) }));
 export const ChevronDown = ({ className = glyph }) => (_jsx("svg", { "aria-hidden": "true", viewBox: "0 0 16 16", className: className, children: _jsx("path", { d: "m4 6 4 4 4-4", strokeLinecap: "round", strokeLinejoin: "round" }) }));
+// From the icons package, as solid/16/house
+export const House = ({ className = 'size-4 shrink-0 fill-current' }) => (_jsx("svg", { "aria-hidden": "true", viewBox: "0 0 16 16", className: className, children: _jsx("path", { fillRule: "evenodd", d: "M13 1.25a1 1 0 0 1 1 1v3.142l-4-3.43V1.5a.25.25 0 0 1 .193-.243l.057-.007zm2 6.002v1.5h-1.5v5a1 1 0 0 1-1 1H11a1 1 0 0 1-1-1v-4H6v4a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1v-5H1V7.25l6.35-5.442a1 1 0 0 1 1.3 0z" }) }));
 // From the icons package, as solid/16/arrowtriangle-down
 export const TriangleDown = ({ className = 'size-4 shrink-0 fill-current' }) => (_jsx("svg", { "aria-hidden": "true", viewBox: "0 0 16 16", className: className, children: _jsx("path", { d: "M11.066 6H4.934a.5.5 0 0 0-.416.777l3.065 4.599a.5.5 0 0 0 .832 0l3.067-4.599A.5.5 0 0 0 11.066 6" }) }));
 // From the icons package, as solid/16/arrow-turn-down-right

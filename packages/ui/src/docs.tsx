@@ -4,7 +4,7 @@ import { Breadcrumb, Breadcrumbs } from './Breadcrumbs.js';
 import { Button } from './Button.js';
 import { Dialog, Modal } from './Dialog.js';
 import { Drawer, DrawerTrigger } from './Drawer.js';
-import { Ellipsis, MagnifyingGlass } from './glyphs.js';
+import { Ellipsis, House, MagnifyingGlass } from './glyphs.js';
 import { ListBox, ListBoxItem } from './ListBox.js';
 import { Navigation } from './Navigation.js';
 import { SearchField } from './SearchField.js';
@@ -27,7 +27,15 @@ export interface DocsShellProps {
 	nav: ReactNode;
 	/** Names the pages for a screen reader */
 	navLabel: string;
-	/** Where the page sits, from the system's home down. On phones the first is left out, as the bar above shows it */
+	/**
+	 * The docs' home, such as all the components. It starts the trail on every width as a house, named for a screen
+	 * reader, so there's always a way back to it, and at home it's the house with its name
+	 */
+	home?: DocsCrumb;
+	/**
+	 * Where the page sits. With a home, the steps below it, all shown on every width. Without one, from the system's
+	 * home down, and on phones the first is left out, as the bar above shows it
+	 */
 	trail: DocsCrumb[];
 	/** Before the breadcrumbs, such as a menu of the page's sections */
 	barStart?: ReactNode;
@@ -53,7 +61,7 @@ export interface DocsShellProps {
 	children: ReactNode;
 }
 
-export function DocsShell({ brand, nav, navLabel, trail, barStart, actions, phoneActions, drawerEnd, aside, toggles, isAsideOpen = false, current, scrollerRef, children }: DocsShellProps) {
+export function DocsShell({ brand, nav, navLabel, home, trail, barStart, actions, phoneActions, drawerEnd, aside, toggles, isAsideOpen = false, current, scrollerRef, children }: DocsShellProps) {
 	const [isOpen, setOpen] = useState(false);
 	const [togglesWidth, setTogglesWidth] = useState(0);
 	const togglesRef = useRef<HTMLDivElement>(null);
@@ -116,8 +124,17 @@ export function DocsShell({ brand, nav, navLabel, trail, barStart, actions, phon
 							<div className="flex min-w-0 flex-1 items-center gap-2">
 								{barStart}
 								<Breadcrumbs>
+									{home && (
+										<Breadcrumb key="home" href={home.href} textValue={home.name}>
+											{/* Its name is only read out, until it's the page you're on, where a house alone would say too little */}
+											<span className="flex items-center gap-1.5">
+												<House />
+												<span className={trail.length > 0 ? 'sr-only' : undefined}>{home.name}</span>
+											</span>
+										</Breadcrumb>
+									)}
 									{trail.map((crumb, index) => (
-										<Breadcrumb key={`${index}${crumb.name}`} href={crumb.href} className="first:max-md:hidden">
+										<Breadcrumb key={`${index}${crumb.name}`} href={crumb.href} className={home ? undefined : 'first:max-md:hidden'}>
 											{crumb.name}
 										</Breadcrumb>
 									))}
