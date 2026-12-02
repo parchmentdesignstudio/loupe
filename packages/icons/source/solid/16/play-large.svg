@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>solid/16/play-large</title>
+    <g id="solid/16/play-large" stroke="none" fill="none" fill-rule="evenodd" stroke-width="1">
+        <g id="fill" transform="translate(4, 2.7995)" fill="color(display-p3 0.035 0.180 0.141)">
+            <path d="M0,0.7495 C0,0.4815 0.143,0.2335 0.375,0.1005 C0.607,-0.0335 0.893,-0.0335 1.125,0.1005 L8.834,4.5505 C9.066,4.6845 9.209,4.9325 9.209,5.2005 C9.209,5.4685 9.066,5.7165 8.834,5.8505 L1.125,10.3005 C0.893,10.4345 0.607,10.4345 0.375,10.3005 C0.143,10.1675 0,9.9195 0,9.6515 L0,0.7495 Z"></path>
+        </g>
+    </g>
+</svg>

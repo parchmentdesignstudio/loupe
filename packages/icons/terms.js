@@ -166,6 +166,8 @@ export default {
 	person: ['user', 'account', 'profile', 'people'],
 	phone: ['call', 'telephone', 'contact', 'ring'],
 	play: ['start', 'video', 'run'],
+	'play-circle': ['start', 'video', 'run', 'media', 'watch'],
+	'play-large': ['start', 'video', 'run', 'motion', 'animation', 'media'],
 	plus: ['add', 'new', 'create', 'more'],
 	'point-bottomleft-forward-to-point-topright-scurvepath': ['animation', 'easing', 'curve', 'bezier', 'motion', 'transition'],
 	'progress-indicator': ['loading', 'spinner', 'busy', 'wait'],
