@@ -1,6 +1,6 @@
 {
   "name": "loupe",
-  "version": "0.17.3",
+  "version": "0.17.4",
   "private": true,
   "description": "Parchment’s shared design library, used by mcknny, iamsteve and parchment",
   "type": "module",
