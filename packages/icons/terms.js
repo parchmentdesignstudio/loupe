@@ -62,6 +62,7 @@ export default {
 	bus: ['transport', 'travel'],
 	calendar: ['date', 'schedule', 'event'],
 	'calendar-blank': ['date', 'schedule'],
+	'calendar-large-days': ['date', 'schedule', 'event', 'week'],
 	car: ['drive', 'transport', 'travel'],
 	character: ['letter', 'A', 'text', 'font', 'type'],
 	'character-cursor-ibeam': ['text', 'type', 'input', 'caret'],
