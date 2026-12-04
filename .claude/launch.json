@@ -1,0 +1,48 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ui",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "ui"
+      ],
+      "port": 5199
+    },
+    {
+      "name": "mcknny",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/steve/Sites/mcknny",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "4329"
+      ],
+      "port": 4329
+    },
+    {
+      "name": "device",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "device"
+      ],
+      "port": 5190
+    },
+    {
+      "name": "favicon",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@parchment/favicon",
+        "dev",
+        "--port",
+        "5191",
+        "--strictPort"
+      ],
+      "port": 5191
+    }
+  ]
+}

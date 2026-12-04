@@ -4,7 +4,8 @@
 
    This file only gathers the others, and each has one job:
    - brands/parchment.css: Parchment's palette and the value of every colour role, the layers' bleed and the shadows'
-     colours, with its typefaces, weights and motion. Another brand is a copy of it, imported in its place.
+     colours, with its typefaces, weights and motion. A site changes any of them in a brand.css of its own, imported
+     after this, or sets them all and imports base.css in place of this.
    - theme.css: what every brand shares, and only values. The roles' names, type, shadows, corners, spacing and
      motion. A new value the system needs goes here, or in the brand if it's a colour.
    - code.css: code coloured as another of Parchment's sites colours it, with data-code-theme.
