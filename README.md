@@ -33,68 +33,14 @@ import { Logo } from '@parchment/loupe/logos'
 import compose from '@parchment/loupe/compose/astro'
 ```
 
-The UI’s components need React 19 and Tailwind 4. Import Loupe in the site’s CSS after Tailwind, which brings Parchment’s look, the theme and the components, and points Tailwind at their classes:
+The UI’s components need React 19 and Tailwind 4. Import a brand, its theme and components in the site’s CSS, and point Tailwind at its classes:
 
 ```css
-@import "tailwindcss";
-@import "@parchment/loupe/tokens.css";
-```
-
-`styles/prose.css` and `styles/code.css` are in it too, for Loupe’s prose and code styles. For zero-JS HTML/Markdown icons, import `@parchment/loupe/icons/css` and use `<span class="icon-arrow-up size-4" aria-hidden="true"></span>`.
-
-### Your own brand
-
-If you want to change anything about how Loupe looks, add a `brand.css` to the site and import it after Loupe. It sets the values below on `:root`, and Loupe’s components follow:
-
-```css
-@import "tailwindcss";
-@import "@parchment/loupe/tokens.css";
-@import "./brand.css";
-```
-
-```css
-/* brand.css */
-@layer base {
-  :root {
-    --color-primary: oklch(0.78 0.186 80.6);
-    --color-on-primary: oklch(0.268 0.059 173.5);
-    --typeface-body: elza, system-ui, sans-serif;
-  }
-}
-```
-
-Set only what you want to change, and Parchment’s values stay for the rest. Keep it in `@layer base`, as Loupe’s are, so it wins on order alone. A colour takes both modes, as in `light-dark(var(--color-fern-800), var(--color-dandelion-300))`, or one value for both. Set each to a literal or one of your own palette colours, never another of these values, so the place to change a colour is the place it’s set.
-
-When a site sets all of them, it doesn’t need Parchment’s underneath. Import `base.css`, which is Loupe without Parchment’s brand (`styles/theme.css`, `styles/components.css` and `@source "./lib"`), then the brand, and add `styles/prose.css` or `styles/code.css` if the site wants them:
-
-```css
-@import "tailwindcss";
 @import "@parchment/loupe/base.css";
-@import "./brand.css";
+@import "./brands/my-brand.css";
 ```
 
-With `base.css`, a value the brand leaves out has nothing behind it, and what reads it draws nothing, so a full brand sets every value below. `packages/ui/styles/brands/parchment.css` sets them all, with a comment on each, so it’s the one to copy and change. The brand stays in the site’s repo, never in Loupe, so a Loupe release can’t change it. After upgrading Loupe, check the list again, as a release can add a value.
-
-| Values | What they’re for |
-| --- | --- |
-| `--color-ink`, `--color-muted`, `--color-danger`, `--color-paper` | Text: words, quieter words, an error, and marks on ink such as a button’s text or a tick |
-| `--color-accent`, `--color-highlight` | What a page leads with, such as the current page, and a light fill behind ink to mark something out |
-| `--color-primary`, `--color-on-primary`, `--color-quiet`, `--color-on-quiet`, `--color-danger-fill`, `--color-on-danger-fill` | Buttons’ fills and the text on each |
-| `--color-ground`, `--color-panel`, `--color-raised`, `--color-surface`, `--color-overlay`, `--color-inverse` | The layers, from the page up: the page, an area on it, a control’s fill, a control on hover, popovers and dialogs, and ink as a surface for toasts and tooltips |
-| `--color-knob`, `--color-chosen`, `--color-chosen-tint`, `--color-on-chosen-tint`, `--color-scrim` | A switch’s handle, what’s chosen in a segmented control, each one chosen where several can be, and what’s behind a drawer |
-| `--color-tone-neutral`, `-info`, `-success`, `-warning`, `-danger`, each with `--color-on-tone-…` and `--color-tone-…-mark` | A status, alert or avatar dot: its fill, the text on it, and its colour as an icon or line |
-| `--color-file-text`, `-data`, `-sheet`, `-pdf`, `-code`, `-design`, `-media`, each with `--color-file-…-mark` | A FileBadge’s colour by kind of file, and its letters |
-| `--color-tint-1` to `--color-tint-7`, `--color-ray-1` to `--color-ray-5` | An avatar’s tint behind its initials, and the ray TextEffect draws across text |
-| `--color-code-text`, `-comment`, `-keyword`, `-string`, `-quote`, `-constant`, `-number`, `-function`, `-type`, `-builtin`, `-tag`, `-attribute` | Code, by what each part is |
-| `--color-code-mark`, `-add` and `-remove`, each with `-edge` | Lines marked out in code and diffs, and their bars |
-| `--bleed`, `--ground-bleed`, `--panel-bleed`, `--raised-bleed`, `--overlay-bleed`, `--inverse-bleed` | What tints and lines mix from on each layer, such as `bg-bleed/8` for a line |
-| `--edge`, `--dark-edge`, `--field-edge`, `--field-fine-edge`, `--sheen`, `--toplight`, `--glow`, `--shade`, `--shell-toplight`, `--shell-glow` | Edges, and the light and shade on controls |
-| `--shadow-raised-color`, `-floating-color`, `-deep-color`, `-overlay-color`, `-handle-color`, `-well-color` | The shadows’ colours |
-| `--typeface-body`, `--typeface-mono`, `--typeface-quote` | The typefaces: everything, code and figures, and quotes |
-| `--weight-regular`, `--weight-medium`, `--weight-bold` | Running text, controls and labels, and titles |
-| `--duration-fast`, `-base`, `-slow`, `--ease-standard`, `-move`, `-exit`, `-spring` | Motion |
-
-A component’s own tokens, listed in `styles/components.css`, go in the same file, such as `--link-text`, `--link-underline` and `--link-hover-underline` for links, which follow ink until a brand sets them.
+Or import Parchment’s own look directly with `@import "@parchment/loupe/tokens.css"`. `base.css` gathers `styles/theme.css`, `styles/components.css` and `@source "./lib"`, so a site with a brand of its own only imports its brand CSS alongside it. `styles/prose.css` and `styles/code.css` are there too, for a site that wants Loupe’s prose and code styles. For zero-JS HTML/Markdown icons, import `@parchment/loupe/icons/css` and use `<span class="icon-arrow-up size-4" aria-hidden="true"></span>`.
 
 `@source "./lib"` has Tailwind read every component, so the site’s CSS has all their classes, whether it uses them or not: 177KB minified with Parchment’s tokens, or 28KB gzipped. To take only the components it uses, a site imports the same sheet from `css`, which leaves `lib`, `prose.css` and `code.css` out, then the sheet in `css` for each component (`Prose.css`, `Quote.css` and `Code.css` bring those styles back in):
 
@@ -268,7 +214,7 @@ A site imports `tokens.css`, which only gathers five files in `styles`, each wit
 
 | File | What goes in it |
 |---|---|
-| `brands/parchment.css` | Parchment's look: the palette, the value of every role, the layers' bleed, the shadows' colours, the weights and the motion. A site's own `brand.css` sets the same values, after it or with `base.css` in its place |
+| `brands/parchment.css` | Parchment's look: the palette, the value of every role, the layers' bleed, the shadows' colours, the weights and the motion. Another brand is a copy of it, imported in its place |
 | `theme.css` | What every brand shares, and only values: the roles' and motion's names, type, shadows, corners, spacing and the overlays' keyframes. Also the `arrive:` variant, for where something starts as it arrives, which skips what arrives inside something that's arriving too |
 | `code.css` | Code coloured as another of Parchment’s sites colours it, with `data-code-theme` |
 | `prose.css` | Styles for HTML no component renders, through the `prose` and `quote` classes. The only file with rules for elements |
