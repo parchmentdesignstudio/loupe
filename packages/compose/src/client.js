@@ -1,7 +1,7 @@
 // Compose: rearrange a page's layout in the browser, then hand the changes to whoever writes the source.
 // Everything it does is a change to the live page, kept in `record`, which `summarise` turns into the handover
 import { describe, summarise } from './changes.js'
-import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parseTemplate, placement, placeTracks, withCount } from './grid.js'
+import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parseTemplate, placement, placeTracks, withCount, fromLine } from './grid.js'
 import { gapSteps, gapValue } from './spacing.js'
 import sheet from 'virtual:compose-panel-styles'
 import { createPanel } from './panel.jsx'
@@ -64,7 +64,7 @@ function linesIn(item, grid) {
 
 function geometry(element) {
   const style = getComputedStyle(element)
-  if (!style.display.endsWith('grid')) return null
+  if (!/grid(-lanes)?$/.test(style.display)) return null
   const rect = element.getBoundingClientRect()
   const left = rect.left + px(style.borderLeftWidth) + px(style.paddingLeft)
   const top = rect.top + px(style.borderTopWidth) + px(style.paddingTop)
@@ -90,6 +90,8 @@ function geometry(element) {
     height,
     columns: axis('columns', style.gridTemplateColumns, style.columnGap, left, width, style.justifyContent),
     rows: axis('rows', style.gridTemplateRows, style.rowGap, top, height, style.alignContent),
+    // Masonry stacks its items down each column, so they've no rows to be placed on
+    lanes: style.display.endsWith('grid-lanes'),
   }
 }
 
@@ -226,6 +228,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const value = composed(element, property) || original.get(property)
     element.style.removeProperty(property)
     if (value) element.style.setProperty(property, value)
+    // Where the browser can't lay out masonry yet, it's shown as the grid it falls back to
+    if (value && !element.style.getPropertyValue(property) && value.endsWith('grid-lanes')) element.style.setProperty(property, value.replace('-lanes', ''))
     else if (!element.getAttribute('style')) element.removeAttribute('style')
   }
 
@@ -312,7 +316,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
 
   function place(item, grid, lines) {
     if (lines.columns) write(item, 'grid-column', placement(grid.columns.names, lines.columns.start, lines.columns.end))
-    if (lines.rows) write(item, 'grid-row', placement(grid.rows.names, lines.rows.start, lines.rows.end))
+    if (lines.rows && !grid.lanes) write(item, 'grid-row', placement(grid.rows.names, lines.rows.start, lines.rows.end))
   }
 
   // Gives every item the place it has now. An item the browser placed moves when another is put in its way, so
@@ -496,10 +500,25 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       apply()
       if (outer) {
         const span = (axis) => ({ start: Math.min(...lines.map((line) => line[axis].start)), end: Math.max(...lines.map((line) => line[axis].end)) })
-        place(wrapper, outer, { columns: span('columns'), rows: elements.some((element) => composed(element, 'grid-row')) ? span('rows') : null })
+        const columns = span('columns')
+        const rows = elements.some((element) => composed(element, 'grid-row')) ? span('rows') : null
+        place(wrapper, outer, { columns, rows })
         for (const element of elements) {
           write(element, 'grid-column', '')
           write(element, 'grid-row', '')
+        }
+        // Across more than one column the group is a subgrid, so what's in it keeps the columns it had, and the rows
+        // where it was placed on them. Its rows keep the grid's gap, so nothing moves
+        if (columns.end - columns.start > 1) {
+          const ownRows = rows && rows.end - rows.start > 1
+          write(wrapper, 'display', 'grid')
+          write(wrapper, COLUMNS, 'subgrid')
+          if (ownRows) write(wrapper, ROWS, 'subgrid')
+          else if (px(getComputedStyle(parent).rowGap)) write(wrapper, 'row-gap', getComputedStyle(parent).rowGap)
+          const inner = geometry(wrapper)
+          elements.forEach((element, index) => {
+            place(element, inner, { columns: fromLine(lines[index].columns, columns.start), rows: ownRows ? fromLine(lines[index].rows, rows.start) : null })
+          })
         }
       }
       push({
@@ -655,7 +674,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       assign(element, 'display', mode)
       if (mode === 'grid') {
         if (authored(element, COLUMNS) && authored(element, COLUMNS) !== 'none') return
-        write(element, COLUMNS, `repeat(12, ${FRACTION})`)
+        // Inside a grid it takes the columns it lies across, so the two line up. In one column, it gets its own
+        write(element, COLUMNS, spansColumns(element) ? 'subgrid' : `repeat(12, ${FRACTION})`)
         // Each element starts across the whole grid, so nothing moves until it's dragged
         for (const child of children) {
           const style = getComputedStyle(child)
@@ -667,6 +687,31 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       for (const child of children) for (const property of ['grid-column', 'grid-row']) write(child, property, '')
       if (mode !== 'flex') for (const property of ['flex-direction', 'flex-wrap', 'align-items', 'justify-content', 'gap']) write(element, property, '')
     })
+  }
+
+  function spansColumns(element) {
+    const outer = element !== document.body && geometry(element.parentElement)
+    if (!outer) return false
+    const lines = linesIn(element, outer).columns
+    return lines.end - lines.start > 1
+  }
+
+  // Off, a subgrid falls back to the tracks a stylesheet gives it, or keeps the ones it had as its own, so what's
+  // placed on them stays put
+  function setSubgrid(element, property, on) {
+    change([element], () => {
+      if (on) return write(element, property, 'subgrid')
+      const { tracks, names } = geometry(element)[property === COLUMNS ? 'columns' : 'rows']
+      write(element, property, '')
+      const own = authored(element, property)
+      if (own && own !== 'none' && !own.startsWith('subgrid')) return
+      write(element, property, tracks.length ? formatTemplate({ sizes: tracks.map(() => (property === ROWS ? 'auto' : FRACTION)), names }) : 'none')
+    })
+  }
+
+  function setLanes(element, on) {
+    change([element], () => (on ? write(element, 'display', 'grid-lanes') : assign(element, 'display', 'grid')))
+    if (on && !CSS.supports('display', 'grid-lanes')) say('This browser shows masonry as a grid')
   }
 
   function setCount(element, property, count) {
@@ -1235,10 +1280,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       return gapSteps(composed(element, 'gap')) ?? (composed(element, 'gap') || (gap === 'normal' ? '' : gap))
     },
     setGap: (element, value) => setValue(element, 'gap', gapValue(value, Boolean(getComputedStyle(document.documentElement).getPropertyValue('--spacing')))),
-    // A subgrid from a stylesheet is turned off by saying none, and one Compose set by taking it away again
-    setSubgrid(element, property, on) {
-      change([element], () => write(element, property, on ? 'subgrid' : composed(element, property) === 'subgrid' ? '' : 'none'))
-    },
+    setSubgrid,
+    setLanes,
     placeOf(element, outer) {
       const { columns, rows } = linesIn(element, outer)
       return `Column ${columns.start} / ${columns.end}, row ${rows.start} / ${rows.end}`

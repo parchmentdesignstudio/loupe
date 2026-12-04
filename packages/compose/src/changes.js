@@ -53,7 +53,8 @@ const written = (values) =>
     .map(([property, value]) => {
       const classes = spacingClasses(property, value)
       const fills = property === 'font-size' && /cqi$|vw$/.test(value)
-      return `${property}: ${value}${classes ? ` (${classes})` : ''}${fills ? ' (sized so the text fills its width, which text-fit: grow does by itself in browsers that have it)' : ''}`
+      const lanes = property === 'display' && value.endsWith('grid-lanes')
+      return `${property}: ${value}${classes ? ` (${classes})` : ''}${fills ? ' (sized so the text fills its width, which text-fit: grow does by itself in browsers that have it)' : ''}${lanes ? ' (after display: grid, which browsers without masonry keep)' : ''}`
     })
     .join('; ')
 

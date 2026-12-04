@@ -81,8 +81,9 @@ const Toggles = ({ children }) => <div className="flex flex-col gap-2 px-1 pt-1"
 
 function Layout({ api, element }) {
   const style = getComputedStyle(element)
-  const mode = style.display.endsWith('grid') ? 'grid' : style.display.endsWith('flex') ? 'flex' : 'block'
-  const isItem = element !== document.body && getComputedStyle(element.parentElement).display.endsWith('grid')
+  const lanes = api.written(element, 'display').endsWith('grid-lanes')
+  const mode = lanes || /grid(-lanes)?$/.test(style.display) ? 'grid' : style.display.endsWith('flex') ? 'flex' : 'block'
+  const isItem = element !== document.body && /grid(-lanes)?$/.test(getComputedStyle(element.parentElement).display)
   const grid = mode === 'grid' && api.geometry(element)
   const fills = element !== document.body && api.holdsText(element)
   // Which way a flex container's items run, as align and justify swap with it
@@ -113,7 +114,7 @@ function Layout({ api, element }) {
             </Pair>
           )}
           <Pair>
-            {!subgrid(ROWS) && <Text label="Row sizes" icon="line-3-horizontal" placeholder="Rows, auto" value={sizes(ROWS)} onCommit={(value) => api.setValue(element, ROWS, value)} />}
+            {!subgrid(ROWS) && !lanes && <Text label="Row sizes" icon="line-3-horizontal" placeholder="Rows, auto" value={sizes(ROWS)} onCommit={(value) => api.setValue(element, ROWS, value)} />}
             {gap}
           </Pair>
         </>
@@ -134,11 +135,16 @@ function Layout({ api, element }) {
           <Choice label="Down its rows" icon="arrow-up-and-down" options={SELF} value={SELF.includes(style.alignSelf) ? style.alignSelf : 'stretch'} onChange={(value) => api.assign(element, 'align-self', value)} />
         </Pair>
       )}
-      {(fills || mode === 'flex' || (mode === 'grid' && isItem)) && (
+      {(fills || mode === 'flex' || mode === 'grid') && (
         <Toggles>
           {mode === 'flex' && (
             <Switch isSelected={style.flexWrap === 'wrap'} onChange={(on) => api.assign(element, 'flex-wrap', on ? 'wrap' : 'nowrap')}>
               Wrap
+            </Switch>
+          )}
+          {mode === 'grid' && (
+            <Switch isSelected={lanes} onChange={(on) => api.setLanes(element, on)}>
+              Masonry
             </Switch>
           )}
           {mode === 'grid' && isItem && (
@@ -146,9 +152,11 @@ function Layout({ api, element }) {
               <Switch isSelected={subgrid(COLUMNS)} onChange={(on) => api.setSubgrid(element, COLUMNS, on)}>
                 Columns from its grid
               </Switch>
-              <Switch isSelected={subgrid(ROWS)} onChange={(on) => api.setSubgrid(element, ROWS, on)}>
-                Rows from its grid
-              </Switch>
+              {!lanes && (
+                <Switch isSelected={subgrid(ROWS)} onChange={(on) => api.setSubgrid(element, ROWS, on)}>
+                  Rows from its grid
+                </Switch>
+              )}
             </>
           )}
           {fills && (
