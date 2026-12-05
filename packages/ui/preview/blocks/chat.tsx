@@ -6,7 +6,17 @@ import { codeOf } from '../code.js';
 import type { Node, Panel, Values } from '../genui/catalogue.js';
 import { Generated } from '../genui/render.js';
 import { efforts, models } from '../genui/models.mjs';
-import { ParchmentLogo } from '../logo.js';
+import {
+	ChatCustomiser,
+	ChatLogoButton,
+	type ChatTheme,
+	type CustomisationEntry,
+	chatBubbleClass,
+	chatThemeStyle,
+	describeChatTheme,
+	sameChatTheme,
+	useChatTheme,
+} from '../chat-theme.js';
 import { bodyOf } from '../playgrounds/overlay.js';
 import { Choice, ControlGroup, Playground, TextControl, pick, useRemembered } from '../playground.js';
 
@@ -32,6 +42,10 @@ interface Turn {
 	/** Files sent with a question. Their contents aren't kept over a reload, only their names */
 	files?: Attachment[];
 	isError?: boolean;
+	/** Local UI-only turn (such as chat customisation), kept in history without being sent to Claude */
+	isLocal?: boolean;
+	/** Inline appearance customiser, resolving into an Activity line in the thread */
+	customisation?: CustomisationEntry;
 }
 
 // Olive is too dark to show on a dark row, so in the dark it's mixed halfway to the light olive
@@ -103,7 +117,7 @@ const failed = (text: string): Turn => ({ from: 'assistant', text, isError: true
 // The conversation so far, as the endpoint takes it, and its reply: words, and a view when one says it better. The
 // endpoint sends each step it takes as a line of JSON as it starts, and the answer last, so onStep hears each in turn
 async function askClaude(turns: Turn[], onStep: (step: string) => void, { model, effort, hasPage }: Pick<Conversation, 'model' | 'effort'> & { hasPage: boolean }): Promise<Turn> {
-	const messages = turns.filter((turn) => !turn.isError).map(({ from, text, ui, values, controls, note, files }) => ({ role: from, text: note ? `${text}\n\n${note}` : text, ui, values, controls, files }));
+	const messages = turns.filter((turn) => !turn.isError && !turn.isLocal).map(({ from, text, ui, values, controls, note, files }) => ({ role: from, text: note ? `${text}\n\n${note}` : text, ui, values, controls, files }));
 	try {
 		const response = await fetch('/__loupe/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, page: hasPage ? pageOf() : undefined, model, effort }) });
 		if (!response.ok || !response.body) {
@@ -221,6 +235,14 @@ export interface Conversation {
 	files: Attachment[];
 	addFiles: (files: File[]) => void;
 	removeFile: (id: string) => void;
+	/** Starts an inline chat appearance customiser in the conversation history */
+	openCustomiser: (before: ChatTheme) => void;
+	/** Settles an open chat customiser into a resolved Activity line */
+	resolveCustomiser: (id: string, outcomeLabel: string) => void;
+	/** Marks an open chat customiser as folding away without leaving a history entry */
+	dismissCustomiser: (id: string) => void;
+	/** Removes a dismissed chat customiser once its fold-shut transition finishes */
+	removeCustomiser: (id: string) => void;
 }
 
 // The page, when it's attached, and each earlier view by where its turn is, as the menu and the chips both key them
@@ -239,8 +261,10 @@ export function useConversation(source: Source = 'samples', isRemembered = true)
 	const [draft, setDraft] = useState(restored.draft);
 	useEffect(() => {
 		// A file's contents can be megabytes, more than the browser keeps, so only its name is remembered
-		const kept = turns.map((turn) => (turn.files ? { ...turn, files: turn.files.map((file) => ({ ...file, data: undefined })) } : turn));
-		if (isRemembered) keep(keyOf(source, 'turns'), kept, turns.length === 0);
+		const kept = turns
+			.filter((turn) => !turn.customisation?.isDismissing)
+			.map((turn) => (turn.files ? { ...turn, files: turn.files.map((file) => ({ ...file, data: undefined })) } : turn));
+		if (isRemembered) keep(keyOf(source, 'turns'), kept, kept.length === 0);
 	}, [isRemembered, source, turns]);
 	useEffect(() => {
 		if (isRemembered) keep(keyOf(source, 'draft'), draft, draft === '');
@@ -342,7 +366,18 @@ export function useConversation(source: Source = 'samples', isRemembered = true)
 		setFiles([]);
 	};
 	const tweak = (turn: Turn, values: Values) => setTurns((list) => list.map((item) => (item === turn ? { ...item, tweaked: values } : item)));
-	return { source, turns, isThinking, step, ask, restart, tweak, draft, setDraft, model, setModel, effort, setEffort, attached, setAttached, files, addFiles, removeFile };
+	const openCustomiser = (before: ChatTheme) =>
+		setTurns((list) => [...list, { from: 'assistant', text: '', isLocal: true, customisation: { id: crypto.randomUUID(), before } }]);
+	const resolveCustomiser = (id: string, outcomeLabel: string) =>
+		setTurns((list) =>
+			list.map((item) => (item.customisation?.id === id ? { ...item, customisation: { ...item.customisation, outcome: 'approved', outcomeLabel } } : item)),
+		);
+	const dismissCustomiser = (id: string) =>
+		setTurns((list) =>
+			list.map((item) => (item.customisation?.id === id ? { ...item, customisation: { ...item.customisation, isDismissing: true } } : item)),
+		);
+	const removeCustomiser = (id: string) => setTurns((list) => list.filter((item) => item.customisation?.id !== id));
+	return { source, turns, isThinking, step, ask, restart, tweak, draft, setDraft, model, setModel, effort, setEffort, attached, setAttached, files, addFiles, removeFile, openCustomiser, resolveCustomiser, dismissCustomiser, removeCustomiser };
 }
 
 export interface ChatProps {
@@ -362,10 +397,33 @@ export interface ChatProps {
 export function Chat({ title = 'Ask the kitchen', source = 'samples', conversation, isExpanded = false, onExpandedChange, isClosable = true }: ChatProps) {
 	// Unused when one's kept outside, so it mustn't remember over that one
 	const own = useConversation(source, !conversation);
-	const { turns, isThinking, step, ask, restart, tweak, draft, setDraft } = conversation ?? own;
 	const current = conversation ?? own;
+	const { turns, isThinking, step, ask, restart, tweak, draft, setDraft } = current;
 	const isClaude = current.source === 'claude';
 	const log = useRef<HTMLDivElement>(null);
+	const [theme, setTheme] = useChatTheme();
+	const hasOpenCustomiser = turns.some((turn) => turn.customisation && !turn.customisation.outcome && !turn.customisation.isDismissing);
+	const resolvedCount = turns.filter((turn) => turn.customisation?.outcome).length;
+
+	const openCustomiser = () => {
+		if (hasOpenCustomiser) {
+			const element = log.current;
+			if (element) element.scrollTo({ top: element.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+			return;
+		}
+		current.openCustomiser(theme);
+	};
+	const approveCustomiser = (entry: CustomisationEntry) => {
+		if (sameChatTheme(theme, entry.before)) {
+			current.dismissCustomiser(entry.id);
+			return;
+		}
+		current.resolveCustomiser(entry.id, describeChatTheme(theme));
+	};
+	const denyCustomiser = (entry: CustomisationEntry) => {
+		setTheme(entry.before);
+		current.dismissCustomiser(entry.id);
+	};
 
 	// The newest message stays in view as the conversation grows, and in view again as the drawer opens on it
 	useEffect(() => {
@@ -373,27 +431,30 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 		if (element && (turns.length > 0 || isThinking)) element.scrollTo({ top: element.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 	}, [turns.length, isThinking]);
 
-	// Replies come as a run of paragraphs, so each run is one message
+	// Replies come as a run of paragraphs, so each run is one message (keeping customisation turns in their own message)
 	const grouped = turns.reduce<Turn[][]>((runs, turn) => {
 		const last = runs.at(-1);
-		if (last && last[0].from === turn.from && turn.from === 'assistant') last.push(turn);
+		if (last && last[0].from === turn.from && turn.from === 'assistant' && !last[0].customisation && !turn.customisation) last.push(turn);
 		else runs.push([turn]);
 		return runs;
 	}, []);
-	const isEmpty = turns.length === 0;
+	const hasMessages = turns.length > 0;
+	const hasConversation = turns.some((turn) => !turn.isLocal);
+	const bubbleClass = chatBubbleClass(theme);
 
 	return (
 		<>
 			{/* The drawer's padding given back, so the conversation scrolls its full height, under the bar and the field */}
-			<div ref={log} className="-m-(--dialog-padding) flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain">
+			<div ref={log} style={chatThemeStyle(theme)} className="-m-(--dialog-padding) flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain">
 				{/* A toolbar, pinned over the conversation in the drawer's colour, see-through, so what scrolls under it shows
 				    blurred. Inside the scroller, so the scrollbar runs over it rather than under. 48px, level with a shell's bar
 				    beside it, and in a shell its end leaves room for the toggles over it, 14px in, with 4px before them */}
 				{/* loupe-lint-ignore: frosted drawer surface over scrolling messages */}
-				<div className="sticky top-0 z-1 flex h-12 shrink-0 items-center gap-1 border-b border-bleed/8 bg-[color-mix(in_oklab,var(--drawer-surface,var(--color-panel))_80%,transparent)] ps-(--dialog-padding) pe-[calc(var(--docs-toggles,-0.375rem)+1.125rem)] backdrop-blur-md">
+				<div className="sticky top-0 z-1 flex h-12 shrink-0 items-center gap-1.5 border-b border-bleed/8 bg-[color-mix(in_oklab,var(--drawer-surface,var(--color-panel))_80%,transparent)] ps-(--dialog-padding) pe-[calc(var(--docs-toggles,-0.375rem)+1.125rem)] backdrop-blur-md">
+					{hasConversation && <ChatLogoButton theme={theme} isOpen={hasOpenCustomiser} onPress={openCustomiser} size="small" />}
 					<DialogHeading size="body" className="min-w-0 flex-1 truncate [--dialog-heading-padding-right:0px] font-medium">{title}</DialogHeading>
 					{/* Only once there's a conversation to start over from */}
-					{!isEmpty && (
+					{hasMessages && (
 						<Button variant="ghost" shape="full" size="small" aria-label="New conversation" onPress={restart}>
 							<Icon name="note-text-badge-pencil" />
 						</Button>
@@ -406,30 +467,29 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 					{isClosable && <DialogClose className="" />}
 				</div>
 				<div className="flex flex-1 flex-col gap-6 px-(--dialog-padding) pt-4 pb-6">
-					{isEmpty && (
+					{!hasConversation && (
 						<div className="mt-auto flex flex-col gap-4">
-							{/* Who's answering: Loupe's mark for now. The 24px mark drawn at 32px, with its margin scaled to match, so
-							    its page still lines up with the text */}
-							<span className="flex [&>svg]:-ml-1 [&>svg]:size-8">
-								<ParchmentLogo size={24} />
-							</span>
+							{/* Who's answering: clicking the mark opens the inline chat customiser */}
+							<ChatLogoButton theme={theme} isOpen={hasOpenCustomiser} onPress={openCustomiser} />
 							<div className="flex flex-col gap-1">
 								<p className="text-title">How can I help today?</p>
 								<p className="text-body text-muted">{isClaude ? 'Ask for a view, such as a table, a form or a few figures, and Claude draws it with Loupe.' : 'Ask about what to cook, what’s in season, or how to use up what you have.'}</p>
 							</div>
-							<Suggestions aria-label="Suggested questions" variant="quiet">
-								{(isClaude ? claudeStarters : starters).map(({ question, icon, colour }) => (
-									<Suggestion key={question} icon={<Icon name={icon} style={{ color: colour }} />} onPress={() => ask(question)}>
-										{question}
-									</Suggestion>
-								))}
-							</Suggestions>
+							{!hasMessages && (
+								<Suggestions aria-label="Suggested questions" variant="quiet">
+									{(isClaude ? claudeStarters : starters).map(({ question, icon, colour }) => (
+										<Suggestion key={question} icon={<Icon name={icon} style={{ color: colour }} />} onPress={() => ask(question)}>
+											{question}
+										</Suggestion>
+									))}
+								</Suggestions>
+							)}
 						</div>
 					)}
 					{/* There from the start, even empty, so the first message arrives rather than showing in place */}
 					<MessageList aria-label="Conversation">
 							{grouped.map((run, index) => (
-								<Message key={index} from={run[0].from}>
+								<Message key={run[0].customisation?.id ?? index} from={run[0].from} className={run[0].from === 'user' ? bubbleClass : undefined}>
 									{run[0].from === 'user'
 										? (
 												<>
@@ -447,7 +507,20 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 												</>
 											)
 										: run.map((turn, at) => (
-												<div key={at} className="flex flex-col gap-3">
+												<div key={turn.customisation?.id ?? at} className="flex flex-col gap-3">
+													{turn.customisation && (
+														<ChatCustomiser
+															theme={theme}
+															onChange={setTheme}
+															outcome={turn.customisation.outcome}
+															outcomeLabel={turn.customisation.outcomeLabel}
+															isDismissing={turn.customisation.isDismissing}
+															showBubblePreview={!hasConversation}
+															onApprove={() => approveCustomiser(turn.customisation!)}
+															onDeny={() => denyCustomiser(turn.customisation!)}
+															onDismissed={() => current.removeCustomiser(turn.customisation!.id)}
+														/>
+													)}
 													{turn.text
 														.split(/\n{2,}/)
 														.filter(Boolean)
@@ -473,8 +546,17 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 								</Message>
 							)}
 					</MessageList>
-					{!isEmpty && !isThinking && !isClaude && (
-						<Suggestions key={turns.length} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
+					{!hasConversation && hasMessages && !hasOpenCustomiser && (
+						<Suggestions aria-label="Suggested questions" variant="quiet">
+							{(isClaude ? claudeStarters : starters).map(({ question, icon, colour }) => (
+								<Suggestion key={question} icon={<Icon name={icon} style={{ color: colour }} />} onPress={() => ask(question)}>
+									{question}
+								</Suggestion>
+							))}
+						</Suggestions>
+					)}
+					{hasConversation && !isThinking && !isClaude && !hasOpenCustomiser && (
+						<Suggestions key={`${turns.length}-${resolvedCount}`} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
 							{followUps.map((question) => (
 								<Suggestion key={question} onPress={() => ask(question)}>
 									{question}

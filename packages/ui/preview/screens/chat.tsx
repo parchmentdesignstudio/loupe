@@ -1,4 +1,4 @@
-import { type Key, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type Key, type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { IconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
 import { useArriving } from '../../src/arriving.js';
@@ -34,10 +34,33 @@ import {
 	TooltipTrigger,
 } from '../../src/index.js';
 import { type Effort, ModelMenu } from '../blocks/chat.js';
+import {
+	ChatCustomiser,
+	ChatLogoButton,
+	type ChatTheme,
+	type CustomisationEntry,
+	chatBubbleClass,
+	chatThemeStyle,
+	defaultChatTheme,
+	describeChatTheme,
+	hasChatTint,
+	sameChatTheme,
+	useChatTheme,
+} from '../chat-theme.js';
 import { LiveCode } from '../code-block.js';
 import { models } from '../genui/models.mjs';
-import { ParchmentLogo } from '../logo.js';
 import { addressOf, navigate, useAddress } from '../router.js';
+
+const ChatThemeContext = createContext<ChatTheme>(defaultChatTheme);
+
+function UserMessage({ children }: { children: ReactNode }) {
+	const theme = useContext(ChatThemeContext);
+	return (
+		<Message from="user" variant={hasChatTint(theme) ? 'tint' : 'secondary'} className={chatBubbleClass(theme)}>
+			{children}
+		</Message>
+	);
+}
 
 // An assistant in a bookkeeping app, to see every part a chat uses in place, together. Each conversation in the
 // sidebar is a sequence written out step by step, from the question to how it ended: an answer, an approval, one
@@ -88,7 +111,7 @@ const sequences: Sequence[] = [
 		render: (at) =>
 			at >= 1 && (
 				<>
-					<Message from="user" variant="secondary">Which invoices are overdue?</Message>
+					<UserMessage>Which invoices are overdue?</UserMessage>
 					{at >= 2 && (
 						<Message from="assistant">
 							<Reasoning isThinking={at === 2}>
@@ -116,7 +139,7 @@ const sequences: Sequence[] = [
 							)}
 						</Message>
 					)}
-					{at >= 5 && <Message from="user" variant="secondary">Which of them has been late before?</Message>}
+					{at >= 5 && <UserMessage>Which of them has been late before?</UserMessage>}
 					{at >= 6 && (
 						<Message from="assistant">
 							<Activity>Read 2 years of payments</Activity>
@@ -135,7 +158,7 @@ const sequences: Sequence[] = [
 		followUps: ['Pin it to the sidebar', 'Share it with Sam'],
 		render: (at, next) => (
 			<>
-				<Message from="user" variant="secondary">Save the overdue invoices as a view</Message>
+				<UserMessage>Save the overdue invoices as a view</UserMessage>
 				{at >= 1 && (
 					<Message from="assistant">
 						<Activity state={at === 1 ? 'working' : 'done'}>{at === 1 ? 'Drawing the view' : 'Drew the view'}</Activity>
@@ -165,7 +188,7 @@ const sequences: Sequence[] = [
 		followUps: ['Draft them instead', 'Send one to Halden & Co only'],
 		render: (at, next) => (
 			<>
-				<Message from="user" variant="secondary">Email reminders to all five</Message>
+				<UserMessage>Email reminders to all five</UserMessage>
 				{at >= 1 && (
 					<Message from="assistant">
 						<Approval details={<Code title="5 emails" code={reminders} isCopyable={false} />} outcome={at >= 2 ? 'denied' : undefined} outcomeLabel="You chose not to send them" onApprove={next} onDeny={next}>
@@ -185,7 +208,7 @@ const sequences: Sequence[] = [
 		followUps: ['Add a contact for Halden & Co', 'Draft the email anyway'],
 		render: (at) => (
 			<>
-				<Message from="user" variant="secondary">Chase Halden & Co for their invoice</Message>
+				<UserMessage>Chase Halden & Co for their invoice</UserMessage>
 				{at >= 1 && (
 					<Message from="assistant">
 						<ActivityGroup state={at === 1 ? 'working' : 'failed'} label="Couldn’t find a contact for Halden & Co" defaultExpanded>
@@ -206,7 +229,7 @@ const sequences: Sequence[] = [
 		followUps: ['Just the totals, please', 'Compare it with the quarter before'],
 		render: (at) => (
 			<>
-				<Message from="user" variant="secondary">How did we do last quarter?</Message>
+				<UserMessage>How did we do last quarter?</UserMessage>
 				{at >= 1 && (
 					<Message from="assistant">
 						<ActivityGroup state={at === 1 ? 'working' : 'stopped'} label="Read the quarter’s invoices, then stopped drawing the chart">
@@ -417,24 +440,81 @@ function ChatComposer({ onSubmit }: { onSubmit: () => void }) {
 	);
 }
 
+interface ThreadCustomisation extends CustomisationEntry {
+	atStep: number;
+}
+
 // A single conversation's panel, keyed by thread so switching chats in the sidebar mounts it fresh at its settled last
 // step under data-arriving — zero stale frames, zero follow-up fade-in flicker, and instant scroll positioning
-function Conversation({ isNew, sequence }: { isNew: boolean; sequence: Sequence }) {
+function Conversation({
+	isNew,
+	sequence,
+	theme,
+	onThemeChange,
+	customisations,
+	onCustomisationsChange,
+	onStartSequence,
+}: {
+	isNew: boolean;
+	sequence: Sequence;
+	theme: ChatTheme;
+	onThemeChange: (next: ChatTheme) => void;
+	customisations: ThreadCustomisation[];
+	onCustomisationsChange: (updater: (list: ThreadCustomisation[]) => ThreadCustomisation[]) => void;
+	onStartSequence: (targetId: string) => void;
+}) {
 	const last = sequence.steps.length - 1;
 	const [at, setAt] = useState(isNew ? 0 : (sequence.initialStep ?? last));
 	const [isPlaying, setPlaying] = useState(false);
 	const arriving = useArriving<HTMLDivElement>();
 	const scroller = useRef<HTMLDivElement>(null);
 	const initialAt = useRef(at);
+	const hasOpenCustomiser = customisations.some((entry) => !entry.outcome && !entry.isDismissing);
+
+	const scrollToBottom = (instant = false) => {
+		const element = scroller.current;
+		if (!element) return;
+		element.scrollTo({ top: element.scrollHeight, behavior: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	};
+
+	const openCustomiser = () => {
+		if (hasOpenCustomiser) {
+			scrollToBottom();
+			return;
+		}
+		onCustomisationsChange((list) => [...list, { id: crypto.randomUUID(), before: theme, atStep: isNew ? 0 : at }]);
+	};
+	const dismissCustomiser = (id: string) => {
+		onCustomisationsChange((list) => list.map((item) => (item.id === id ? { ...item, isDismissing: true } : item)));
+	};
+	const removeCustomiser = (id: string) => {
+		onCustomisationsChange((list) => list.filter((item) => item.id !== id));
+	};
+	const approveCustomiser = (entry: ThreadCustomisation) => {
+		if (sameChatTheme(theme, entry.before)) {
+			dismissCustomiser(entry.id);
+			return;
+		}
+		const outcomeLabel = describeChatTheme(theme);
+		onCustomisationsChange((list) => list.map((item) => (item.id === entry.id ? { ...item, outcome: 'approved', outcomeLabel } : item)));
+	};
+	const denyCustomiser = (entry: ThreadCustomisation) => {
+		onThemeChange(entry.before);
+		dismissCustomiser(entry.id);
+	};
 
 	const step = (next: number) => {
 		const target = Math.min(Math.max(next, 0), last);
-		if (isNew && target > 0) navigate(`/screens/chat/${sequence.id}`);
+		if (isNew && target > 0) {
+			onStartSequence(sequence.id);
+			navigate(`/screens/chat/${sequence.id}`);
+		}
 		setAt(target);
 		setPlaying(false);
 	};
 	const play = () => {
 		if (isNew) {
+			onStartSequence(sequence.id);
 			navigate(`/screens/chat/${sequence.id}`);
 			setAt(0);
 			setPlaying(true);
@@ -457,23 +537,43 @@ function Conversation({ isNew, sequence }: { isNew: boolean; sequence: Sequence 
 	}, [isPlaying, at, last]);
 
 	// Snap to the foot when a thread first opens; smooth-scroll only as new steps arrive within the same thread
+	const resolvedCount = customisations.filter((entry) => entry.outcome).length;
 	useEffect(() => {
 		const element = scroller.current;
 		if (!element) return;
-		const isInitial = at === initialAt.current;
+		const isInitial = at === initialAt.current && customisations.length === 0;
 		initialAt.current = -1;
 		element.scrollTo({ top: element.scrollHeight, behavior: isInitial || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-	}, [at]);
+	}, [at, customisations.length]);
 
 	const isEmpty = isNew || (sequence.id === 'overdue' && at === 0);
 	const isAnswered = !isNew && at === last && sequence.followUps;
 	const next = () => step(at + 1);
+	const earlyCustomisations = customisations.filter((entry) => entry.atStep === 0);
+	const lateCustomisations = customisations.filter((entry) => entry.atStep > 0);
+
+	const renderCustomisation = (entry: ThreadCustomisation) => (
+		<Message key={entry.id} from="assistant">
+			<ChatCustomiser
+				theme={theme}
+				onChange={onThemeChange}
+				outcome={entry.outcome}
+				outcomeLabel={entry.outcomeLabel}
+				isDismissing={entry.isDismissing}
+				showBubblePreview={isEmpty}
+				onApprove={() => approveCustomiser(entry)}
+				onDeny={() => denyCustomiser(entry)}
+				onDismissed={() => removeCustomiser(entry.id)}
+			/>
+		</Message>
+	);
 
 	return (
-		<div className="flex min-w-0 flex-1 flex-col bg-panel max-md:min-h-dvh md:relative md:z-1 md:my-2 md:mr-2 md:overflow-clip md:rounded-xl md:shadow-panel [--bleed:var(--panel-bleed)]">
+		<div style={chatThemeStyle(theme)} className="flex min-w-0 flex-1 flex-col bg-panel max-md:min-h-dvh md:relative md:z-1 md:my-2 md:mr-2 md:overflow-clip md:rounded-xl md:shadow-panel [--bleed:var(--panel-bleed)]">
 			<header className="flex min-h-12 shrink-0 flex-wrap items-center gap-2 border-b border-bleed/8 px-4 py-2">
+				{!isEmpty && <ChatLogoButton theme={theme} isOpen={hasOpenCustomiser} onPress={openCustomiser} size="small" />}
 				<h1 className="flex min-w-0 items-center gap-2 text-control font-medium">
-					<Icon name={sequence.icon} className="text-muted" />
+					{isEmpty && <Icon name={sequence.icon} className="text-muted" />}
 					<span className="truncate">{isEmpty ? 'New chat' : sequence.name}</span>
 				</h1>
 				<Stepper sequence={sequence} at={at} onStep={step} isPlaying={isPlaying} onPlay={play} />
@@ -485,30 +585,40 @@ function Conversation({ isNew, sequence }: { isNew: boolean; sequence: Sequence 
 					{/* At the foot, by the composer, where the conversation will start. The margin takes back the gap to the empty
 					    list after it, so it ends where a conversation's last message does */}
 					{isEmpty && (
-						<div className="mt-auto -mb-6 flex flex-col gap-4">
-							{/* The 24px mark drawn at 32px, with its margin scaled to match, so its page still lines up with the text */}
-							<span className="flex [&>svg]:-ml-1 [&>svg]:size-8">
-								<ParchmentLogo size={24} />
-							</span>
+						<div className={`mt-auto flex flex-col gap-4 ${customisations.length > 0 ? '' : '-mb-6'}`}>
+							<ChatLogoButton theme={theme} isOpen={hasOpenCustomiser} onPress={openCustomiser} />
 							<div className="flex flex-col gap-1">
 								<p className="text-title">What would you like to know?</p>
 								<p className="text-body text-muted">Ask about your invoices, clients and payments, or ask for a view of them.</p>
 							</div>
-							<Suggestions aria-label="Suggested questions" variant="starter">
-								{starters.map(({ question, icon, colour }) => (
-									<Suggestion key={question} icon={<Icon name={icon} style={{ color: colour }} />} onPress={next}>
-										{question}
-									</Suggestion>
-								))}
-							</Suggestions>
+							{customisations.length === 0 && (
+								<Suggestions aria-label="Suggested questions" variant="starter">
+									{starters.map(({ question, icon, colour }) => (
+										<Suggestion key={question} icon={<Icon name={icon} style={{ color: colour }} />} onPress={next}>
+											{question}
+										</Suggestion>
+									))}
+								</Suggestions>
+							)}
 						</div>
 					)}
 					{/* There from the start, even empty, so the first message arrives */}
 					<MessageList aria-label="Conversation">
+						{earlyCustomisations.map(renderCustomisation)}
 						{sequence.render(at, next)}
+						{lateCustomisations.map(renderCustomisation)}
 					</MessageList>
-					{isAnswered && (
-						<Suggestions key={`${sequence.id}-${at}`} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
+					{isEmpty && customisations.length > 0 && !hasOpenCustomiser && (
+						<Suggestions aria-label="Suggested questions" variant="starter">
+							{starters.map(({ question, icon, colour }) => (
+								<Suggestion key={question} icon={<Icon name={icon} style={{ color: colour }} />} onPress={next}>
+									{question}
+								</Suggestion>
+							))}
+						</Suggestions>
+					)}
+					{isAnswered && !hasOpenCustomiser && (
+						<Suggestions key={`${sequence.id}-${at}-${resolvedCount}`} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
 							{/* Each plays the conversation again, as there's no more of it written */}
 							{sequence.followUps!.map((question) => (
 								<Suggestion
@@ -534,12 +644,46 @@ function Conversation({ isNew, sequence }: { isNew: boolean; sequence: Sequence 
 
 export function ChatScreen() {
 	const { isNew, sequence } = useChatRoute();
+	const [theme, setTheme] = useChatTheme();
+	const [customisationsByThread, setCustomisationsByThread] = useState<Record<string, ThreadCustomisation[]>>({});
 	const threadKey = isNew ? 'new' : sequence.id;
 	const selectedRoute = isNew ? '/screens/chat/new' : `/screens/chat/${sequence.id}`;
+	const customisations = customisationsByThread[threadKey] ?? [];
+
+	const updateThreadCustomisations = (updater: (list: ThreadCustomisation[]) => ThreadCustomisation[]) =>
+		setCustomisationsByThread((all) => ({ ...all, [threadKey]: updater(all[threadKey] ?? []) }));
+
+	const startSequenceFromNew = (targetId: string) =>
+		setCustomisationsByThread((all) => {
+			const carried = (all.new ?? []).filter((entry) => entry.outcome);
+			if (carried.length === 0) return all;
+			return {
+				...all,
+				new: [],
+				[targetId]: [...carried, ...(all[targetId] ?? [])],
+			};
+		});
+
+	const handleNewChat = () => {
+		setCustomisationsByThread((all) => (all.new?.length ? { ...all, new: [] } : all));
+		navigate('/screens/chat/new');
+	};
+
 	return (
-		<div className="font-sans text-body text-ink md:flex md:h-dvh">
-			<Sidebar selectedRoute={selectedRoute} onNewChat={() => navigate('/screens/chat/new')} />
-			<Conversation key={threadKey} isNew={isNew} sequence={sequence} />
-		</div>
+		<ChatThemeContext.Provider value={theme}>
+			<div className="font-sans text-body text-ink md:flex md:h-dvh">
+				<Sidebar selectedRoute={selectedRoute} onNewChat={handleNewChat} />
+				<Conversation
+					key={threadKey}
+					isNew={isNew}
+					sequence={sequence}
+					theme={theme}
+					onThemeChange={setTheme}
+					customisations={customisations}
+					onCustomisationsChange={updateThreadCustomisations}
+					onStartSequence={startSequenceFromNew}
+				/>
+			</div>
+		</ChatThemeContext.Provider>
 	);
 }
