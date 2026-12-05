@@ -1,6 +1,5 @@
 import { Icon } from '@parchment/icons/react';
-import { Suspense, useContext, useEffect, useState, useSyncExternalStore } from 'react';
-import { OverlayTriggerStateContext } from 'react-aria-components/Dialog';
+import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Choice, ControlGroup, SwitchControl } from './controls.js';
 import { lazily } from './lazily.js';
 import { type Appearance as Scheme, DialogHeading, Drawer, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger, useAppearance, useOnOffLabels } from '../src/index.js';
@@ -95,10 +94,20 @@ export function Customisation() {
 	const hasCompose = useHasCompose();
 	const [isComposing, setComposing] = useCompose();
 	// On a phone these sit in a drawer over the page, which Compose can't reach past, so turning it on closes the drawer
-	const drawer = useContext(OverlayTriggerStateContext);
+	// first, as Escape does: a sheet closed from its state is left over the page, leaving. Compose comes on once it's gone
 	const turnCompose = (on: boolean) => {
-		setComposing(on);
-		if (on && matchMedia('(width < 48rem)').matches) drawer?.close();
+		const drawer = document.querySelector('[data-sheet-content]');
+		if (!on || !drawer || !matchMedia('(width < 48rem)').matches) return setComposing(on);
+		// After the tap that turned it on has finished, as a sheet that starts to close under a finger stops halfway
+		setTimeout(() => {
+			drawer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+			const started = performance.now();
+			const whenGone = () => {
+				if (document.querySelector('[data-exiting]') && performance.now() - started < 1500) requestAnimationFrame(whenGone);
+				else compose()?.toggle(true);
+			};
+			requestAnimationFrame(whenGone);
+		}, 120);
 	};
 
 	return (

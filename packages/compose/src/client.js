@@ -183,7 +183,7 @@ function h(tag, properties = {}, ...children) {
 export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   const keys = readShortcut(shortcut)
 
-  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, drawing: false, box: null, from: 'base', file: '' }
+  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, paused: false, drawing: false, box: null, from: 'base', file: '' }
   const record = { styles: new Map(), groups: new Set(), copies: new Map(), removed: [], deleted: [], moved: new Map() }
   const history = { done: [], undone: [], batch: null }
 
@@ -1124,6 +1124,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     painting = state.on
     if (!state.on) return
     requestAnimationFrame(paint)
+    // Paused, the page is the page's again, and nothing is drawn over it
+    if (state.paused) {
+      if (drawn) layer.replaceChildren()
+      drawn = ''
+      return
+    }
     if (state.selected.some((element) => !element.isConnected)) select(state.selected.filter((element) => element.isConnected))
     const parts = []
     const box = (kind, rect, extra) => parts.push({ kind, left: rect.left, top: rect.top, width: rect.width, height: rect.height, ...extra })
@@ -1310,6 +1316,13 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     },
     setGap: (element, value) => setValue(element, 'gap', gapValue(value, Boolean(getComputedStyle(document.documentElement).getPropertyValue('--spacing')))),
     setSubgrid,
+    // Hands the page back, to use its own menus and links, while the panel and what's selected stay
+    setPaused: (on) => {
+      state.paused = on
+      state.hover = state.press = state.drag = state.box = null
+      state.drawing = false
+      render()
+    },
     draw: () => {
       state.drawing = true
       say('Drag around what to select')
@@ -1424,8 +1437,11 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
 
   // ——— The page's own events, caught before the page sees them while Compose is on
 
+  // On, and not paused for the page to be used
+  const live = () => state.on && !state.paused
+
   const swallow = (event) => {
-    if (!state.on || ours(event)) return
+    if (!live() || ours(event)) return
     event.preventDefault()
     event.stopPropagation()
   }
@@ -1451,7 +1467,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   function onPointerDown(event) {
-    if (!state.on || ours(event) || event.button !== 0) return
+    if (!live() || ours(event) || event.button !== 0) return
     if (event.pointerType === 'touch') return onTouchDown(event)
     swallow(event)
     root.activeElement?.blur()
@@ -1496,7 +1512,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   function onPointerMove(event) {
-    if (!state.on) return
+    if (!live()) return
     if (state.drag) return state.drag.move(event)
     if (state.press) {
       if (Math.hypot(event.clientX - state.press.x, event.clientY - state.press.y) < 4) return
@@ -1535,7 +1551,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       event.preventDefault()
       return toggle()
     }
-    if (!state.on) return
+    if (!live()) return
     const target = event.composedPath()[0]
     // Typing in the page, such as into its own search, is the page's
     if (!ours(event) && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName))) return

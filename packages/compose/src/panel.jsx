@@ -1,7 +1,7 @@
 // Compose's panel and its opening button, drawn with Loupe's components. `api` is what client.js lets it read and do.
 // The panel has no names beside its controls: each one says what it is, by its options, its icon or its label,
 // and what's done less often is in the menu
-import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, Ellipsis, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
+import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, Cursorarrow, Ellipsis, Play, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
 import { Button, Keyboard, ListBoxItem, Menu, MenuItem, MenuSeparator, MenuTrigger, NumberField, Select, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger } from '@parchment/ui'
 import { useState } from 'react'
 import { UNSAFE_PortalProvider } from 'react-aria'
@@ -171,7 +171,7 @@ function Layout({ api, element }) {
 }
 
 function Panel({ api }) {
-  const { selected, touch, several, from, copied } = api.state
+  const { selected, touch, several, paused, from, copied } = api.state
   const primary = selected.at(-1)
   const command = api.isMac ? '⌘' : 'Ctrl '
   const count = api.count()
@@ -202,6 +202,14 @@ function Panel({ api }) {
           ))}
           {primary && <span className="min-w-0 truncate px-2 font-medium">{api.label(primary)}</span>}
         </div>
+        {/* Pressed, the page works as it does without Compose, so its menus open and close, and pressed again Compose
+            picks up where it was */}
+        <TooltipTrigger>
+          <Button variant="ghost" size="small" aria-label={paused ? 'Back to composing' : 'Use the page'} onPress={() => api.setPaused(!paused)}>
+            {paused ? <Play /> : <Cursorarrow />}
+          </Button>
+          <Tooltip>{paused ? 'Back to composing' : 'Use the page'}</Tooltip>
+        </TooltipTrigger>
         {primary && (
           <>
             <TooltipTrigger>
