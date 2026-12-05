@@ -50,6 +50,10 @@ describe('enclosed', () => {
     expect(ids(draw(340, 190, 660, 310))).toEqual(['b'])
   })
 
+  it('takes what it falls just short of, as a box drawn by hand does', () => {
+    expect(ids(draw(20, 395, 960, 595))).toEqual(['first', 'second'])
+  })
+
   it('selects nothing where nothing is wholly inside', () => {
     expect(draw(100, 220, 200, 230)).toEqual([])
   })

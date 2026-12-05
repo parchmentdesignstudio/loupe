@@ -28,6 +28,8 @@ const rectOf = (node) => node.getBoundingClientRect()
 const gripInset = (size) => Math.max(size / 2, 7)
 const trackMidpoint = (tracks, index) => (tracks[index - 1].end + tracks[index].start) / 2
 const cssLength = (value) => (typeof value === 'number' ? `${value}px` : value)
+// Shift, ⌘ or Ctrl held, a press draws a box rather than grabbing what's under it
+const boxing = (event) => event.shiftKey || event.metaKey || event.ctrlKey
 const announce = () => window.parchmentGrid && dispatchEvent(new CustomEvent('grid:change'))
 
 const childOf = (ancestor, element) => {
@@ -1279,6 +1281,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   layer.addEventListener('pointerdown', (event) => {
+    // With Shift, ⌘ or Ctrl held, a press on a handle, grip or badge draws a box, as it does anywhere else
+    if (boxing(event)) {
+      event.preventDefault()
+      state.press = { box: true, x: event.clientX, y: event.clientY }
+      return
+    }
     const { x, y } = event.target.dataset
     const element = state.selected.at(-1)
     if (event.target.matches('.grip') && element) {
@@ -1517,7 +1525,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     event.stopPropagation()
   }
 
-  // A box drawn over the page selects what's wholly inside it, as whole children of one parent. Let go with ⌘ or Ctrl
+  // A box drawn over the page selects what's inside it, as whole children of one parent. Let go with ⌘ or Ctrl
   // held and they're grouped too
   function drawBox(origin) {
     let edges = null
@@ -1543,13 +1551,14 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     swallow(event)
     root.activeElement?.blur()
     const target = pickAt(event.target, event.clientX, event.clientY)
-    if (!target) return
-    const held = state.selected.find((element) => element.contains(target))
-    // Clicked, it adds to what's selected or takes from it. Dragged, it draws a box
-    if (event.metaKey || event.ctrlKey || event.shiftKey) {
-      state.press = { box: true, x: event.clientX, y: event.clientY, toggle: () => select(held ? state.selected.filter((other) => other !== held) : [...state.selected, resolve(target)]) }
+    const held = target && state.selected.find((element) => element.contains(target))
+    // Clicked, it adds to what's selected or takes from it. Dragged, it draws a box from wherever it started, over an
+    // element, what's selected or nothing, and moves nothing
+    if (boxing(event)) {
+      state.press = { box: true, x: event.clientX, y: event.clientY, toggle: target && (() => select(held ? state.selected.filter((other) => other !== held) : [...state.selected, resolve(target)])) }
       return
     }
+    if (!target) return
     // A press on what's selected may be the start of dragging it, so going inside it waits until the press ends
     if (!held) select([resolve(target)])
     state.press = { element: held ?? state.selected[0], inside: held && held !== target ? childOf(held, target) : null, x: event.clientX, y: event.clientY }
