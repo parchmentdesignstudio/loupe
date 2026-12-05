@@ -3,12 +3,30 @@ export declare const approval: import("tailwind-variants").TVReturnType<{
     hasDetails: {
         true: {
             bar: string;
+            outcomeTrack: string;
+            wellTrack: string;
         };
         false: {
             bar: string;
+            outcomeTrack: string;
+            wellTrack: string;
+        };
+    };
+    settled: {
+        true: {
+            outcomeTrack: string;
+            outcomeInner: string;
+        };
+        false: {
+            outcomeTrack: string;
+            outcomeInner: string;
         };
     };
 }, {
+    shell: string;
+    outcomeTrack: string;
+    outcomeInner: string;
+    wellTrack: string;
     base: string[];
     details: string;
     bar: string;
