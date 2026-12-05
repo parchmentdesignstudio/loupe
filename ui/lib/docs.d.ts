@@ -80,8 +80,10 @@ export interface DocsSearchPage {
 export interface DocsSearchCommand {
     id: string;
     name: string;
-    /** What it belongs to, or its shortcut, shown at the row's end */
+    /** What it belongs to, shown at the row's end */
     group?: string;
+    /** Its shortcut, such as ⌥G, shown plain at the row's end in place of its group */
+    keys?: string;
     onAction: () => void;
 }
 export interface DocsSearchProps {

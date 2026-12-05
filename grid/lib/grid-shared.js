@@ -11,5 +11,5 @@ function t(t) {
 	};
 	return a.shown = `${a.alt ? "⌥" : ""}${a.shift ? "⇧" : ""}${a.command ? e ? "⌘" : "Ctrl " : ""}${r.toUpperCase()}`, a.matches = (e) => e.altKey === a.alt && (e.metaKey || e.ctrlKey) === a.command && e.shiftKey === a.shift && (e.code === a.code || e.key.toLowerCase() === r), a;
 }
-var n = () => location.pathname + (location.hash.startsWith("#/") ? location.hash : ""), r = () => `compose:${n()}`, i = "compose:on";
+var n = () => location.pathname + (location.hash.startsWith("#/") ? location.hash : ""), r = () => `grid:${n()}`, i = "grid:on";
 export { r as a, t as i, e as n, n as r, i as t };

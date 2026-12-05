@@ -1,7 +1,7 @@
 import { type ComponentProps } from 'react';
 import { Keyboard as AriaKeyboard } from 'react-aria-components/Keyboard';
 export interface KeyboardProps extends ComponentProps<typeof AriaKeyboard> {
-    /** A key, raised off the text around it, or plain text in a quieter tone, as it is in a Tooltip */
+    /** A key, raised off the text around it, or plain text in a quieter tone, as it is in a Tooltip or a Menu */
     variant?: 'raised' | 'plain';
 }
 export declare const KeyboardVariantContext: import("react").Context<NonNullable<"plain" | "raised" | undefined>>;

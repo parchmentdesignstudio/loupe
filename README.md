@@ -8,7 +8,7 @@ Parchment’s shared design library, used by mcknny, iamsteve.me and parchment. 
 | `@parchment/icons` | Line and solid icons at 16 and 24px |
 | `@parchment/ui` | Accessible React components, built on React Aria |
 | `@parchment/logos` | Company logos, with versions drawn for 16px where a company’s own doesn’t hold up |
-| `@parchment/compose` | Rearranges a page’s layout in the browser, on its own CSS grid, and hands the changes to whoever writes the source |
+| `@parchment/grid` | Rearranges a page’s layout in the browser, on its own CSS grid, and hands the changes to whoever writes the source |
 
 | Tool | What it does | Command |
 |---|---|---|
@@ -17,7 +17,7 @@ Parchment’s shared design library, used by mcknny, iamsteve.me and parchment. 
 
 ## Use Loupe in a project
 
-Install the single `@parchment/loupe` package from the `release` branch, which exposes selective, tree-shakeable subpaths for UI, icons, logos, and Compose:
+Install the single `@parchment/loupe` package from the `release` branch, which exposes selective, tree-shakeable subpaths for UI, icons, logos, and Grid:
 
 ```json
 "loupe": "npm install @parchment/loupe@github:parchmentdesignstudio/loupe#release"
@@ -30,7 +30,7 @@ import { Button } from '@parchment/loupe/ui'
 import { ArrowUp, Checkmark } from '@parchment/loupe/icons'
 import Icon from '@parchment/loupe/icons/astro'
 import { Logo } from '@parchment/loupe/logos'
-import compose from '@parchment/loupe/compose/astro'
+import grid from '@parchment/loupe/grid/astro'
 ```
 
 The UI’s components need React 19 and Tailwind 4. Import a brand, its theme and components in the site’s CSS, and point Tailwind at its classes:
@@ -53,7 +53,7 @@ Or import Parchment’s own look directly with `@import "@parchment/loupe/tokens
 
 With a brand of its own, that’s `css/base.css` and the brand’s CSS. A component’s sheet is named for its file in `lib`, so `Dialog.css` covers `Modal` and `DialogTrigger` too, and `Field.css` covers `Label`, `Description` and `FieldError`. Each brings in what its component draws with, as `Select.css` does the list box and popover a select opens, so a site needs a sheet only for each component it imports. A component without its sheet has no styles, so add the sheet when the site starts to use it. Button on its own comes to 67KB, or 12KB gzipped, of which the tokens are 37KB and 7KB.
 
-Individual package branches (`#ui`, `#icons`, `#logos`, `#compose`) remain supported if a project only wants one standalone package.
+Individual package branches (`#ui`, `#icons`, `#logos`, `#grid`) remain supported if a project only wants one standalone package.
 
 ## Tokens
 
@@ -427,20 +427,22 @@ import { Logo } from '@parchment/logos/react'
 
 Logos are 16px tall by default, and as wide as their proportions make them. `size` sets the height. A version drawn for that size is used when there is one, otherwise the original scales to it, and asking for a size a logo has neither for is an error. Without `label` the logo is hidden from screen readers.
 
-## Compose
+## Grid
 
-Compose works on a page that’s already running in a dev server. It groups elements, lays a group out as a grid, a subgrid or flex, and moves things about on the grid, all as changes to the live page. Nothing is written to the source. Copy changes gives a list of what changed, each element named by its tag, classes, words and the file and line it was written at, to paste to an agent or make by hand.
+Grid works on a page that’s already running in a dev server. It groups elements, lays a group out as a grid, a subgrid or flex, and moves things about on the grid, all as changes to the live page. Nothing is written to the source. Copy changes gives a list of what changed, each element named by its tag, classes, words and the file and line it was written at, to paste to an agent or make by hand.
 
-`pnpm compose` opens a page of loose, stacked elements to try it on, at localhost:5191.
+`pnpm grid` opens a page of loose, stacked elements to try it on, at localhost:5191.
 
 | To | Do |
 |---|---|
-| Open or close it | ⌥G, the Compose button, or its button in Astro’s toolbar |
-| Select | Click. A click stays at the level of what’s selected, and clicking inside what’s selected goes one level in. The arrow keys select the element that lies that way among its siblings, ⇧↩ the parent, ↩ the first child and ⇥ the next sibling, and the panel’s header lists the way down to it |
+| Open or close it | ⌥G, the Grid button, or its button in Astro’s toolbar |
+| Select | Click. A click stays at the level of what’s selected, and clicking inside what’s selected goes one level in. It takes what’s drawn under the pointer, so a link stretched over a card doesn’t stand in for everything on it. ↑ selects the parent and ↓ the first child, as the header’s arrows do, and ← and → the sibling before or after. ⇧↩ and ↩ do the same as ↑ and ↓, and ⇥ goes to the next sibling. The header names the parent and the selected element, with an arrow to the parent and one to the first child |
 | Select several | ⌘-click or ⇧-click |
-| On a phone | Two taps select, as one finger scrolls the page. Select several, in the panel’s menu, makes each double tap add to what’s selected. Drag what’s selected, or its handles, as with a mouse |
-| Group, ungroup | ⌘G wraps what’s selected in a new `div`. ⇧⌘G takes a wrapper away and leaves what it held |
-| Lay out | Block, Grid or Flex in the panel. A new grid has 12 columns, with every child across all of them, so nothing moves until it’s dragged. A grid inside a grid can take its columns or rows as a subgrid |
+| Collapse | The arrow in the header folds the panel into a toolbar of its header alone, and it stays folded until it’s opened again |
+| On a phone | A tap selects, and a swipe still scrolls the page. Select several, in the panel’s Grid menu, makes each tap add to what’s selected. Drag what’s selected, or its handles, as with a mouse. The header has no room for the parent’s name, so its arrow stands in. The pointer at the start of the header pauses Grid, so the page’s own menus and links work, and play picks up where it was. With an item selected, a grid’s line numbers are only there to read, as its handles sit on the lines: select the grid, with the up arrow, to drag them. Padding and gaps, a switch in the panel, swaps the handles for grips that drag the selected element’s padding and gaps, as the two are too close to tell apart under a finger. It turns off when another element is selected. A column line’s badge takes the line nearest the finger, the badges keep to the foot of the screen when the grid’s top is scrolled away or under the panel, and the widths show above the finger as it drags |
+| Draw a box | Shift-drag around elements to select what’s wholly inside, as whole children of one parent, so what’s already in a wrapper comes with it. A box around all of a parent’s children selects the parent. Let go with ⌘ held to group them as well. On a phone, Draw a box is in the Grid menu |
+| Group, ungroup | G wraps what’s selected in a new `div`. In a grid, a group across more than one column is a subgrid, so what’s in it keeps its columns. Anywhere else it’s a grid of one column, a start with no bias to lay out from. ⇧G takes a wrapper away and leaves what it held. Explode, E or in the Grid menu, takes away every wrapper inside what’s selected, or the whole page, so it can be grouped afresh. A wrapper there is a `div` that holds elements and no words of its own |
+| Lay out | Block, Grid or Flex in the panel. A new grid has 12 columns, with every child across all of them, so nothing moves until it’s dragged. A grid of one column that’s given more keeps what’s in it across all of them too. A grid inside a grid takes the columns it lies across as a subgrid, so the two line up, and can take its rows too. Turned off, a subgrid keeps those tracks as its own. Masonry stacks a grid’s items down its columns with `display: grid-lanes`, which Safari has and other browsers have behind a flag. They show it as the grid it falls back to, and the list of changes says to write `display: grid` first |
 | Set the gap | A bare number is a step of Tailwind’s spacing scale, so 4 is `gap-4`, and 4 8 is `gap-y-4 gap-x-8`. The list of changes names the class beside the value. A length, such as 24px, is kept as it’s typed |
 | Drag the gap or padding | A selected container has a green grip in each gap and on each side’s padding. Dragging one moves it by steps of the spacing scale. With ⌥ held, a gap’s grip sets the gap both ways, and a side’s grip sets the opposite side too. The list of changes gathers matching sides, as `padding-inline: 2rem (px-8)` |
 | Move on a grid | Drag, or ⇧ with an arrow key. The handles, or ⌥ with an arrow key, change what it spans. Drag past the last row to start a new one |
@@ -450,74 +452,75 @@ Compose works on a page that’s already running in a dev server. It groups elem
 | Fill the width with type | Fill width, in the panel, for an element that holds text, such as a line of a hero’s lock-up. It goes on one line, or as many as it has `<br>`s, at a size that’s a share of its container’s width (`cqi`), so it keeps filling it as the page narrows. Its parent becomes the container. Change the columns it spans and it’s sized again |
 | Size the columns | Drag a column line and one of the columns beside it takes what the other gives up, in quarters of a fraction. The plus after the last line adds a column |
 | Align in its cell | Across and Down, in the panel, for an item on a grid |
-| Duplicate, delete | ⌘D and Delete, each in the list of changes |
-| Everything else | The panel has no names beside its controls, and only what changes the selected element’s layout. The icon at the start of a field or select says what it sets. The panel sits at the top right and grows downwards, and nothing in it moves when it reports: the button says Copied in the width it has, and anything else floats beside the panel. Some stand in for icons not drawn yet, listed in `packages/icons/WANTED.md`. Group, ungroup, duplicate, delete, undo, redo, reset and handing an item back to the grid to place are in its menu, each with its shortcut |
-| Lay out a width at a time | Every width, at the foot of the panel, is the breakpoint what you change applies from: every width, or `lg` and up. Narrow the window below it and the page falls back to what’s under it, to compose that too. They’re Tailwind’s breakpoints, or the site’s own where it sets `--breakpoint-*`, and the list of changes keeps each apart, as `From lg (1024px): grid-column: 1 / span 6`. Grouping and moving are the same at every width |
+| Span every column | F, or Span every column in the panel, puts an item of a grid across all of its columns, `1 / -1`. Again and the grid places it. What’s ungrouped from a group the grid placed for itself spans every column too, rather than sharing the group’s one cell |
+| Duplicate, delete | D and Delete, each in the list of changes |
+| Everything else | The panel has no names beside its controls, and only what changes the selected element’s layout. The icon at the start of a field or select says what it sets. The panel sits at the top right and grows downwards. Dragged by its header, it settles in the nearest corner, and is there next time. In a corner at the foot it grows upwards. Nothing in it moves when it reports: the button says Copied in the width it has, and anything else floats beside the panel. Some stand in for icons not drawn yet, listed in `packages/icons/WANTED.md`. Group, ungroup, duplicate, delete, undo, redo, reset and handing an item back to the grid to place are in its menu, each with its shortcut |
+| Lay out a width at a time | Every width, at the foot of the panel, is the breakpoint what you change applies from: every width, or `lg` and up. Narrow the window below it and the page falls back to what’s under it, to grid that too. They’re Tailwind’s breakpoints, or the site’s own where it sets `--breakpoint-*`, and the list of changes keeps each apart, as `From lg (1024px): grid-column: 1 / span 6`. Grouping and moving are the same at every width |
 | Name a line | Double-click its number. A place then uses the name, as in `grid-column: content-start / content-end` |
-| Undo, redo | ⌘Z and ⇧⌘Z. Reset puts the page back as it was |
+| Undo, redo | ⌘Z and ⇧⌘Z. Reset puts the page back as it was. The other shortcuts are single letters that work while something’s selected, so none takes a key the browser keeps |
 
 The first time an item is moved on a grid, every item in that grid is given the place it has. The browser moves an item it placed itself when another is put in its way, so without this, dragging one thing would shuffle the rest, and nothing could overlap.
 
-CSS has a property for type that fills its width, `text-fit: grow`, but it isn’t in every browser yet, so Compose writes the `cqi` size, which is, and the list of changes says the property could take over.
+CSS has a property for type that fills its width, `text-fit: grow`, but it isn’t in every browser yet, so Grid writes the `cqi` size, which is, and the list of changes says the property could take over.
 
-The panel is drawn with Loupe’s own components, inside a shadow root, so the page’s styles don’t reach it and Loupe’s don’t reach the page. `pnpm --filter @parchment/compose build` writes two files to `lib`, which is committed. `compose.js` is the loader, a couple of kilobytes, and all a page fetches until Compose is opened: it holds the shortcut, and what a site’s menu of commands lists. `compose-client.js` is the tool, with React, the components and their compiled styles inside it, as a site that has none of them still has to run it. It’s fetched when Compose is first opened, or once the page has loaded and is idle where there’s something to show before that: Compose’s own button, changes kept from before a reload, or Compose having been open. The styles are only those of the components the panel is drawn with, and nothing of them goes on the page. The demo runs from `src`, so a change there shows without building.
+The panel is drawn with Loupe’s own components, inside a shadow root, so the page’s styles don’t reach it and Loupe’s don’t reach the page. `pnpm --filter @parchment/grid build` writes two files to `lib`, which is committed. `grid.js` is the loader, a couple of kilobytes, and all a page fetches until Grid is opened: it holds the shortcut, and what a site’s menu of commands lists. `grid-client.js` is the tool, with React, the components and their compiled styles inside it, as a site that has none of them still has to run it. It’s fetched when Grid is first opened, or once the page has loaded and is idle where there’s something to show before that: Grid’s own button, changes kept from before a reload, or Grid having been open. The styles are only those of the components the panel is drawn with, and nothing of them goes on the page. The demo runs from `src`, so a change there shows without building.
 
-The changes are kept for the tab, so they’re made again after a reload, and Compose opens again if it was open. They’re let go when the page itself is different, as it is once an agent has put them in the source. A page known by its hash, as `#/ui/button` is, keeps its changes apart from the others at that path. A copy that was changed after it was made comes back as it looked, without its own entries in the list.
+The changes are kept for the tab, so they’re made again after a reload, and Grid opens again if it was open. They’re let go when the page itself is different, as it is once an agent has put them in the source. A page known by its hash, as `#/ui/button` is, keeps its changes apart from the others at that path. A copy that was changed after it was made comes back as it looked, without its own entries in the list.
 
 ### Using it in a site
 
 ```sh
-pnpm add -D github:parchmentdesignstudio/loupe#compose
+pnpm add -D github:parchmentdesignstudio/loupe#grid
 ```
 
-In Astro it’s an integration, which adds Compose to the dev toolbar and keeps the file and line Astro gives each element:
+In Astro it’s an integration, which adds Grid to the dev toolbar and keeps the file and line Astro gives each element:
 
 ```js
-import compose from '@parchment/compose/astro'
+import grid from '@parchment/grid/astro'
 
-export default defineConfig({ integrations: [compose()] })
+export default defineConfig({ integrations: [grid()] })
 ```
 
-With Vite alone it’s a plugin, which adds a Compose button to every page of the dev server. Run `locate` from `scripts/locate.mjs` beside it, as Loupe’s tools do, and each element in the list has its file and line as well:
+With Vite alone it’s a plugin, which adds a Grid button to every page of the dev server. Run `locate` from `scripts/locate.mjs` beside it, as Loupe’s tools do, and each element in the list has its file and line as well:
 
 ```js
-import { compose } from '@parchment/compose/vite'
+import { grid } from '@parchment/grid/vite'
 
-export default defineConfig({ plugins: [compose()] })
+export default defineConfig({ plugins: [grid()] })
 ```
 
 Anywhere else, such as Next.js, whose dev menu can’t be added to, call `mount()` from code that only runs in development. This hasn’t been tried in Next.js yet, and without a file and line each element is named by a path of selectors instead:
 
 ```js
-if (process.env.NODE_ENV === 'development') import('@parchment/compose').then(({ mount }) => mount())
+if (process.env.NODE_ENV === 'development') import('@parchment/grid').then(({ mount }) => mount())
 ```
 
-With the Astro integration or the Vite plugin, the dev server also keeps the list in `.compose/changes.md` in the site, written as each change is made and removed when there are none, so an agent can be told to make the layout changes in that file with nothing copied. Add `.compose` to the site’s `.gitignore`. `window.parchmentCompose.changes()` returns the same list, for an agent that can drive the browser to read for itself.
+With the Astro integration or the Vite plugin, the dev server also keeps the list in `.grid/changes.md` in the site, written as each change is made and removed when there are none, so an agent can be told to make the layout changes in that file with nothing copied. Add `.grid` to the site’s `.gitignore`. `window.parchmentGrid.changes()` returns the same list, for an agent that can drive the browser to read for itself.
 
 ### Opening it
 
-⌥G opens and closes Compose wherever it’s on the page. The Vite plugin and `mount()` also put a Compose button at the foot of the page, and both take options for a site that opens it another way:
+⌥G opens and closes Grid wherever it’s on the page. The Vite plugin and `mount()` also put a Grid button at the foot of the page, and both take options for a site that opens it another way:
 
 ```js
-compose({ launcher: false, shortcut: 'cmd+shift+l' })
+grid({ launcher: false, shortcut: 'cmd+shift+l' })
 ```
 
 `launcher: false` leaves the button out, and `shortcut` changes the keys, or is `false` for none. The Astro integration takes `shortcut`, as its button is the toolbar’s.
 
-A site with its own menu of commands, such as one behind ⌘K, lists what Compose offers by asking it. Compose is only on the page in development, so in a build there’s nothing to ask and nothing is listed:
+A site with its own menu of commands, such as one behind ⌘K, lists what Grid offers by asking it. Grid is only on the page in development, so in a build there’s nothing to ask and nothing is listed:
 
 ```js
-const commands = window.parchmentCompose?.commands() ?? []
-// [{ id: 'compose', name: 'Compose this page', keys: '⌥G', run }]
+const commands = window.parchmentGrid?.commands() ?? []
+// [{ id: 'grid', name: 'Open Grid', keys: '⌥G', run }]
 ```
 
-Each has a `name` to show, `keys` if it has a shortcut, and `run`. What’s offered changes, as Close Compose replaces Compose this page while it’s open, and copying and resetting appear once there are changes, so ask again on the window’s `compose:change` event.
+Each has a `name` to show, `keys` if it has a shortcut, and `run`. What’s offered changes, as Close Grid replaces Open Grid while it’s open, and copying and resetting appear once there are changes, so ask again on the window’s `grid:change` event.
 
-Loupe’s own preview and tools have Compose this way, with no button: ⌥G in any of them, and in the preview’s search as well, through `DocsSearch`’s `commands`.
+Loupe’s own preview and tools have Grid this way, with no button: ⌥G in any of them, and in the preview’s search as well, through `DocsSearch`’s `commands`.
 
 ## Releasing
 
-Loupe has one version, in the root `package.json`, which the preview shows beside the logo. Below 1.0 it’s marked alpha there: usable, as React Aria stands behind it, but not yet at the quality to rely on in production. 1.0 is when it is. The UI, icons, logos and Compose share it, so they move together even when only one of them changed. `pnpm bump` sets it everywhere:
+Loupe has one version, in the root `package.json`, which the preview shows beside the logo. Below 1.0 it’s marked alpha there: usable, as React Aria stands behind it, but not yet at the quality to rely on in production. 1.0 is when it is. The UI, icons, logos and Grid share it, so they move together even when only one of them changed. `pnpm bump` sets it everywhere:
 
 ```sh
 pnpm bump 0.15.0
@@ -527,8 +530,8 @@ pnpm release
 `pnpm release` runs lint (`--deny-warnings`), typecheck, tests and builds once, assembles the single `@parchment/loupe` package into `dist/loupe/`, pushes it to the `release` branch and tags it `v<version>`. Sites can pin with `#v0.15.0` or follow `#release`.
 
 - `pnpm release --dry-run` runs every check and assembles `dist/loupe/` locally without pushing.
-- `pnpm release --all` publishes the unified `#release` branch plus the individual `#ui`, `#icons`, `#logos` and `#compose` branches in one run.
-- `pnpm release icons` (or `ui`, `logos`, `compose`) publishes just that single package branch.
+- `pnpm release --all` publishes the unified `#release` branch plus the individual `#ui`, `#icons`, `#logos` and `#grid` branches in one run.
+- `pnpm release icons` (or `ui`, `logos`, `grid`) publishes just that single package branch.
 
 ## Device
 

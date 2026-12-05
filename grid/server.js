@@ -1,15 +1,15 @@
-// The dev server's side of Compose. It serves Compose's own files, as they're built, so the dev server neither
+// The dev server's side of Grid. It serves Grid's own files, as they're built, so the dev server neither
 // transforms them nor writes a source map for them, and it keeps the list of changes in a file, for an agent to read
 // without anything being copied. Used by the Vite plugin and the Astro integration
 import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const changesFile = '.compose/changes.md'
+export const changesFile = '.grid/changes.md'
 
 const lib = fileURLToPath(new URL('./lib', import.meta.url))
 
-// One of Compose's built files, by its name alone, so nothing outside lib can be asked for
+// One of Grid's built files, by its name alone, so nothing outside lib can be asked for
 function file(request, response) {
   const name = (request.url ?? '').split('?')[0].slice(1)
   const path = /^[\w-]+\.js$/.test(name) ? join(lib, name) : ''
@@ -30,13 +30,13 @@ function file(request, response) {
 }
 
 /**
- * Connect middleware for /__compose: GET of a file's name sends that file of Compose's, GET alone says it's here and
+ * Connect middleware for /__grid: GET of a file's name sends that file of Grid's, GET alone says it's here and
  * where it writes, and POST writes the changes, or clears them when there are none
  */
 export function middleware(root) {
   return (request, response) => {
     const site = request.headers['sec-fetch-site']
-    // A browser too old to say where a request is from can still load Compose, but not write
+    // A browser too old to say where a request is from can still load Grid, but not write
     if ((!site || site === 'same-origin') && file(request, response)) return
     if (site !== 'same-origin' || !['GET', 'POST'].includes(request.method)) {
       response.statusCode = 403
@@ -48,7 +48,7 @@ export function middleware(root) {
     request.on('end', () => {
       const path = join(root, changesFile)
       if (body.trim()) {
-        mkdirSync(join(root, '.compose'), { recursive: true })
+        mkdirSync(join(root, '.grid'), { recursive: true })
         writeFileSync(path, `${body.trim()}\n`)
       } else rmSync(path, { force: true })
       response.statusCode = 204

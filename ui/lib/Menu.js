@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Menu as AriaMenu, MenuItem as AriaMenuItem, MenuSection as AriaMenuSection, Separator, SubmenuTrigger as AriaSubmenuTrigger } from 'react-aria-components/Menu';
 import { Check, ChevronRight } from './glyphs.js';
+import { KeyboardVariantContext } from './Keyboard.js';
 import { option, section, truncateText } from './ListBox.js';
 import { Popover } from './Popover.js';
 import { composeClassName, tv } from './tv.js';
@@ -29,7 +30,7 @@ const menuItem = tv({
 });
 export function MenuItem({ variant, ...props }) {
     const textValue = props.textValue ?? (typeof props.children === 'string' ? props.children : undefined);
-    return (_jsx(AriaMenuItem, { ...props, textValue: textValue, className: composeRenderProps(props.className, (className) => menuItem({ variant, className })), children: composeRenderProps(props.children, (children, { selectionMode, isSelected, hasSubmenu }) => (_jsxs(_Fragment, { children: [_jsx("span", { className: "flex min-w-0 flex-1 items-center gap-2 group-data-[selected]:font-(--option-selected-font-weight) [&>kbd]:ms-auto [&>kbd]:shrink-0", children: truncateText(children) }), selectionMode !== 'none' && isSelected && _jsx(Check, {}), hasSubmenu && _jsx(ChevronRight, { className: "size-4 shrink-0 fill-none stroke-current stroke-[1.5] text-muted" })] }))) }));
+    return (_jsx(AriaMenuItem, { ...props, textValue: textValue, className: composeRenderProps(props.className, (className) => menuItem({ variant, className })), children: composeRenderProps(props.children, (children, { selectionMode, isSelected, hasSubmenu }) => (_jsxs(_Fragment, { children: [_jsx(KeyboardVariantContext.Provider, { value: "plain", children: _jsx("span", { className: "flex min-w-0 flex-1 items-center gap-2 group-data-[selected]:font-(--option-selected-font-weight) [&>kbd]:ms-auto [&>kbd]:shrink-0 [&>kbd]:ps-4", children: truncateText(children) }) }), selectionMode !== 'none' && isSelected && _jsx(Check, {}), hasSubmenu && _jsx(ChevronRight, { className: "size-4 shrink-0 fill-none stroke-current stroke-[1.5] text-muted" })] }))) }));
 }
 /** Menu items grouped under a Header, which goes first inside it */
 export function MenuSection(props) {

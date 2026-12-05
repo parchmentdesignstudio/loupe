@@ -1,7 +1,7 @@
 {
   "name": "@parchment/loupe",
-  "version": "0.17.6",
-  "description": "Loupe — Parchment’s design system: accessible React Aria UI components, tree-shakeable icons (React, Astro, SVG, CSS), brand logos, and Compose",
+  "version": "0.18.0",
+  "description": "Loupe — Parchment’s design system: accessible React Aria UI components, tree-shakeable icons (React, Astro, SVG, CSS), brand logos, and Grid",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -76,19 +76,19 @@
     "./logos/astro": "./logos/lib/astro/Logo.astro",
     "./logos/logos.json": "./logos/logos.json",
     "./logos/svg/*": "./logos/svg/*",
-    "./compose": {
-      "types": "./compose/index.d.ts",
-      "default": "./compose/lib/compose.js"
+    "./grid": {
+      "types": "./grid/index.d.ts",
+      "default": "./grid/lib/grid.js"
     },
-    "./compose/vite": {
-      "types": "./compose/index.d.ts",
-      "default": "./compose/vite.js"
+    "./grid/vite": {
+      "types": "./grid/index.d.ts",
+      "default": "./grid/vite.js"
     },
-    "./compose/astro": {
-      "types": "./compose/index.d.ts",
-      "default": "./compose/astro.js"
+    "./grid/astro": {
+      "types": "./grid/index.d.ts",
+      "default": "./grid/astro.js"
     },
-    "./compose/astro-app": "./compose/astro-app.js"
+    "./grid/astro-app": "./grid/astro-app.js"
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
