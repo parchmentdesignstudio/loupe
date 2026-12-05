@@ -701,10 +701,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         // Inside a grid it takes the columns it lies across, so the two line up. In one column, it gets its own
         write(element, COLUMNS, spansColumns(element) ? 'subgrid' : `repeat(12, ${FRACTION})`)
         // Each element starts across the whole grid, so nothing moves until it's dragged
-        for (const child of children) {
-          const style = getComputedStyle(child)
-          if (style.gridColumnStart === 'auto' && style.gridColumnEnd === 'auto') write(child, 'grid-column', '1 / -1')
-        }
+        spanUnplaced(element)
         return
       }
       for (const property of [COLUMNS, ROWS]) write(element, property, '')
@@ -738,14 +735,34 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (on && !CSS.supports('display', 'grid-lanes')) say('This browser shows masonry as a grid')
   }
 
+  // Elements the grid places itself take one track each. Spread across all of them, they stay as wide as they were
+  function spanUnplaced(element) {
+    for (const child of element.children) {
+      const style = getComputedStyle(child)
+      if (style.display === 'none' || style.position === 'absolute' || style.position === 'fixed') continue
+      if (style.gridColumnStart === 'auto' && style.gridColumnEnd === 'auto') write(child, 'grid-column', '1 / -1')
+    }
+  }
+
+  // A grid of one column that gains more keeps what's in it full width
+  function widened(element, property, run) {
+    const before = property === COLUMNS && geometry(element)
+    const single = before && !before.lanes && before.columns.tracks.length <= 1
+    change([element, ...element.children], () => {
+      run()
+      const after = single && geometry(element)
+      if (after && after.columns.tracks.length > 1) spanUnplaced(element)
+    })
+  }
+
   function setCount(element, property, count) {
-    change([element], () => assign(element, property, formatTemplate(withCount(template(element, property), count, property === ROWS ? 'auto' : FRACTION))))
+    widened(element, property, () => assign(element, property, formatTemplate(withCount(template(element, property), count, property === ROWS ? 'auto' : FRACTION))))
   }
 
   function setValue(element, property, value) {
     const text = value.trim()
     if (text && !CSS.supports(property, text)) return false
-    change([element], () => assign(element, property, text))
+    widened(element, property, () => assign(element, property, text))
   }
 
   // ——— Type that fills its width
