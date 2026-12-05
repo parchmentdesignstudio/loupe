@@ -207,6 +207,7 @@ function Panel({ api }) {
           <Menu>
             <MenuItem onAction={api.group}>Group {key(`${command}G`)}</MenuItem>
             <MenuItem onAction={api.ungroup}>Ungroup {key(`⇧${command}G`)}</MenuItem>
+            <MenuItem onAction={api.explode}>Explode</MenuItem>
             <MenuItem onAction={api.duplicate}>Duplicate {key(`${command}D`)}</MenuItem>
             {isPlaced && <MenuItem onAction={() => api.clearPlace(primary)}>Let the grid place it</MenuItem>}
             {touch && <MenuItem onAction={api.draw}>Draw a box</MenuItem>}

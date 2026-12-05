@@ -279,6 +279,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   function batch(run) {
+    // Inside another, its steps are that one's
+    if (history.batch) return run()
     const steps = (history.batch = [])
     try {
       run()
@@ -586,6 +588,19 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       }
     })
     select(freed)
+  }
+
+  // Takes away every wrapper inside what's selected, or the whole page, innermost first, so what they held can be
+  // grouped afresh. A wrapper is a div that holds elements and no words of its own. It's one step to undo
+  function explode() {
+    const scope = state.selected.length === 1 ? state.selected[0] : document.body
+    const wrappers = [...scope.querySelectorAll('div')].filter((element) => element.children.length && !hasLooseText(element) && !element.contains(host)).toReversed()
+    if (!wrappers.length) return say('Nothing in it to explode')
+    batch(() => {
+      state.selected = wrappers
+      ungroup()
+    })
+    select(scope === document.body ? [] : [scope])
   }
 
   // Puts an element before another, in its own parent or a different one. A place on the grid it leaves means
@@ -1263,6 +1278,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     toggle,
     group,
     ungroup,
+    explode,
     duplicate,
     remove,
     reset,
