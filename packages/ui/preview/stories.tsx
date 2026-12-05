@@ -72,6 +72,7 @@ const modules = {
 	table: lazily(() => import('./playgrounds/table.js')),
 	tabs: lazily(() => import('./playgrounds/tabs.js')),
 	tagGroup: lazily(() => import('./playgrounds/tag-group.js')),
+	stream: lazily(() => import('./playgrounds/stream.js')),
 	textEffect: lazily(() => import('./playgrounds/text-effect.js')),
 	textField: lazily(() => import('./playgrounds/text-field.js')),
 	toast: lazily(() => import('./playgrounds/toast.js')),
@@ -315,6 +316,13 @@ const groups: Group[] = [
 				description: 'One message in a conversation. A person’s sits in a tinted bubble at the end of the row, and a reply is plain text across it. In a MessageList, a screen reader reads each out as it arrives',
 				exports: ['Message', 'MessageList'],
 				stories: [{ name: 'Build one', render: modules.message('MessagePlayground') }],
+			},
+			{
+				id: 'stream',
+				name: 'Stream',
+				description: 'Text that streams in, such as a reply from a model, shown at a steady pace however unevenly it arrives. Only whole words show, each fading in where it’ll stay, so nothing already shown moves. With reduced motion, it keeps up with what’s arrived',
+				exports: ['Stream'],
+				stories: [{ name: 'Build one', render: modules.stream('StreamPlayground') }],
 			},
 			{
 				id: 'activity',
@@ -832,7 +840,7 @@ const regrouped: Record<string, string[]> = {
 	Data: ['Avatar', 'Card', 'Code', 'Grid list', 'List', 'Swatch', 'Table', 'Tag group'],
 	Feedback: ['Alert', 'Empty state', 'Progress bar', 'Scribble', 'Status', 'Toast'],
 	Writing: ['Aside', 'Quote'],
-	Conversation: ['Activity', 'Activity group', 'Approval', 'Composer', 'File badge', 'Message', 'Reasoning', 'Sources', 'Suggestions'],
+	Conversation: ['Activity', 'Activity group', 'Approval', 'Composer', 'File badge', 'Message', 'Reasoning', 'Sources', 'Stream', 'Suggestions'],
 	Overlays: ['Dialog', 'Menu', 'Popover', 'Preview trigger', 'Drawer', 'Tooltip'],
 	Navigation: ['Breadcrumbs', 'Disclosure', 'Link', 'Navigation', 'Navigation tree', 'Pagination', 'Tabs'],
 };

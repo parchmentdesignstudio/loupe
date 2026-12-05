@@ -65,7 +65,7 @@ A reply from an assistant that does more than write holds these between its para
 
 ```
 What is this part of the reply?
- ├── The answer's words → a <p> in the Message
+ ├── The answer's words → a <p> in the Message, or Stream while they're still arriving
  ├── Something it did, such as a tool it called
  │    ├── Two or more in a row → ActivityGroup holding an Activity for each
  │    └── One → Activity

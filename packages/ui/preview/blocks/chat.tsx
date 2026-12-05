@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { IconName } from '@parchment/icons';
 import { Icon } from '@parchment/icons/react';
-import { Button, Chip, Composer, DialogClose, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover, DialogHeading, Drawer, DrawerTrigger, Message, MessageList, Scribble, Suggestion, Suggestions, TextEffect, Tooltip, TooltipTrigger } from '../../src/index.js';
+import { Button, Chip, Composer, DialogClose, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover, DialogHeading, Drawer, DrawerTrigger, Message, MessageList, Scribble, Stream, Suggestion, Suggestions, TextEffect, Tooltip, TooltipTrigger } from '../../src/index.js';
 import { codeOf } from '../code.js';
 import type { Node, Panel, Values } from '../genui/catalogue.js';
 import { Generated } from '../genui/render.js';
@@ -32,6 +32,8 @@ interface Turn {
 	/** Files sent with a question. Their contents aren't kept over a reload, only their names */
 	files?: Attachment[];
 	isError?: boolean;
+	/** Still coming in */
+	isStreaming?: boolean;
 }
 
 // Olive is too dark to show on a dark row, so in the dark it's mixed halfway to the light olive
@@ -49,7 +51,7 @@ const replies: Record<string, string[]> = {
 	'What’s in season now?': ['Leeks, parsnips, kale and the last of the apples. Forced rhubarb starts soon.'],
 };
 const followUps = ['Could it be vegan?', 'How long does it keep?', 'What goes with it?'];
-const fallback = ['Good question. In a real chat the answer would stream in here, a line at a time.'];
+const fallback = ['Good question. In a real chat the answer would stream in here, as this one does.'];
 const claudeStarters: Starter[] = [
 	{ question: 'Show this month’s overdue invoices', icon: 'tablecells', colour: 'var(--color-marigold-83)' },
 	{ question: 'A settings panel for notifications', icon: 'bell', colour: 'var(--color-apricot-73)' },
@@ -164,6 +166,8 @@ function restore(source: Source) {
 	const draft = recall<string>(keyOf(source, 'draft'), '');
 	const files = recall<Attachment[]>(keyOf(source, 'files'), []);
 	const attached = recall<string[]>(keyOf(source, 'attached'), [PAGE]);
+	// A reply left half streamed stays as far as it got
+	turns.forEach((turn) => delete turn.isStreaming);
 	const last = turns.at(-1);
 	if (last?.from !== 'user') return { turns, draft, files, attached };
 	// Its files go back with it, to send again
@@ -305,7 +309,8 @@ export function useConversation(source: Source = 'samples', isRemembered = true)
 		const sent = files.filter((file) => !file.problem);
 		const asked: Turn = { from: 'user', text: question, note, ...(sent.length && { files: sent }) };
 		setFiles([]);
-		setTurns((list) => [...list, asked]);
+		// A reply still streaming ends where it got to
+		setTurns((list) => [...list.map((turn) => (turn.isStreaming ? { ...turn, isStreaming: false } : turn)), asked]);
 		setThinking(true);
 		clearTimeout(timer.current);
 		if (isClaude) {
@@ -327,9 +332,17 @@ export function useConversation(source: Source = 'samples', isRemembered = true)
 			});
 			return;
 		}
+		// Then the reply streams in as a model's does, in uneven bursts that break words
+		const text = (replies[question] ?? fallback).join('\n\n');
+		const send = (from: number) => {
+			const to = Math.min(text.length, from + 2 + Math.floor(Math.random() * 14));
+			setTurns((list) => list.map((turn) => (turn.isStreaming ? { ...turn, text: text.slice(0, to), isStreaming: to < text.length } : turn)));
+			if (to < text.length) timer.current = setTimeout(() => send(to), Math.random() < 0.15 ? 150 + Math.random() * 250 : 10 + Math.random() * 50);
+		};
 		timer.current = setTimeout(() => {
 			setThinking(false);
-			setTurns((list) => [...list, ...(replies[question] ?? fallback).map((text) => ({ from: 'assistant' as const, text }))]);
+			setTurns((list) => [...list, { from: 'assistant', text: '', isStreaming: true }]);
+			send(0);
 		}, THINKING);
 	};
 	const restart = () => {
@@ -448,14 +461,11 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 											)
 										: run.map((turn, at) => (
 												<div key={at} className="flex flex-col gap-3">
-													{turn.text
-														.split(/\n{2,}/)
-														.filter(Boolean)
-														.map((paragraph) => (
-															<p key={paragraph} className={turn.isError ? 'text-danger' : undefined}>
-																{paragraph}
-															</p>
-														))}
+													{turn.isError ? (
+														<p className="text-danger">{turn.text}</p>
+													) : (
+														turn.text && <Stream isStreaming={turn.isStreaming}>{turn.text}</Stream>
+													)}
 													{turn.ui && <Generated ui={turn.ui} title={turn.title} values={turn.tweaked ?? turn.values} panel={turn.panel} onAction={ask} onValuesChange={(values) => tweak(turn, values)} />}
 												</div>
 											))}
@@ -473,7 +483,7 @@ export function Chat({ title = 'Ask the kitchen', source = 'samples', conversati
 								</Message>
 							)}
 					</MessageList>
-					{!isEmpty && !isThinking && !isClaude && (
+					{!isEmpty && !isThinking && !turns.at(-1)?.isStreaming && !isClaude && (
 						<Suggestions key={turns.length} aria-label="Follow-up questions" variant="follow-up" className="-mx-2 -mt-4">
 							{followUps.map((question) => (
 								<Suggestion key={question} onPress={() => ask(question)}>
