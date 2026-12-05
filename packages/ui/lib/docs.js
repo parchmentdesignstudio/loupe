@@ -6,6 +6,7 @@ import { Button } from './Button.js';
 import { Dialog, Modal } from './Dialog.js';
 import { Drawer, DrawerTrigger } from './Drawer.js';
 import { Ellipsis, House, MagnifyingGlass } from './glyphs.js';
+import { Keyboard } from './Keyboard.js';
 import { ListBox, ListBoxItem } from './ListBox.js';
 import { Navigation } from './Navigation.js';
 import { SearchField } from './SearchField.js';
@@ -62,7 +63,7 @@ export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, onNavig
         return () => window.removeEventListener('keydown', onKey);
     }, [onOpenChange]);
     // It opens over the page, outside DocsShell, so it sets its own type
-    return (_jsx(Modal, { isOpen: isOpen, onOpenChange: onOpenChange, isDismissable: true, placement: "top", className: "[--modal-max-height:min(28rem,70vh)]", children: _jsx(Dialog, { "aria-label": "Search", className: "flex flex-col gap-2 [--dialog-padding:--spacing(3)] font-(family-name:--typeface-body) text-body", children: ({ close }) => (_jsxs(Autocomplete, { filter: contains, children: [_jsx(SearchField, { "aria-label": "Search", placeholder: placeholder, autoFocus: true }), _jsx(ListBox, { "aria-label": commands.length > 0 ? 'Commands and pages' : 'Pages', items: [...commands.map((command) => ({ href: `command:${command.id}`, name: command.name, group: command.group ?? '' })), ...pages], onAction: (key) => {
+    return (_jsx(Modal, { isOpen: isOpen, onOpenChange: onOpenChange, isDismissable: true, placement: "top", className: "[--modal-max-height:min(28rem,70vh)]", children: _jsx(Dialog, { "aria-label": "Search", className: "flex flex-col gap-2 [--dialog-padding:--spacing(3)] font-(family-name:--typeface-body) text-body", children: ({ close }) => (_jsxs(Autocomplete, { filter: contains, children: [_jsx(SearchField, { "aria-label": "Search", placeholder: placeholder, autoFocus: true }), _jsx(ListBox, { "aria-label": commands.length > 0 ? 'Commands and pages' : 'Pages', items: [...commands.map((command) => ({ href: `command:${command.id}`, name: command.name, group: command.group ?? '', keys: command.keys })), ...pages], onAction: (key) => {
                             close();
                             const command = commands.find(({ id }) => `command:${id}` === key);
                             if (command)
@@ -71,5 +72,5 @@ export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, onNavig
                                 onNavigate(String(key));
                             else
                                 window.location.assign(String(key));
-                        }, renderEmptyState: () => _jsx("p", { className: "px-3 py-1.5 font-(family-name:--typeface-body) text-control text-muted", children: "Nothing called that" }), className: "-mx-1 -mb-1 min-h-0 flex-1", children: (page) => (_jsxs(ListBoxItem, { id: page.href, textValue: page.name, children: [page.name, _jsx("span", { className: "ms-auto font-(family-name:--typeface-body) text-label text-muted", children: page.group })] })) })] })) }) }));
+                        }, renderEmptyState: () => _jsx("p", { className: "px-3 py-1.5 font-(family-name:--typeface-body) text-control text-muted", children: "Nothing called that" }), className: "-mx-1 -mb-1 min-h-0 flex-1", children: (page) => (_jsxs(ListBoxItem, { id: page.href, textValue: page.name, children: [page.name, page.keys ? (_jsx(Keyboard, { variant: "plain", className: "ms-auto text-label", children: page.keys })) : (_jsx("span", { className: "ms-auto font-(family-name:--typeface-body) text-label text-muted", children: page.group }))] })) })] })) }) }));
 }

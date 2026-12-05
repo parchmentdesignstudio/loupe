@@ -5,6 +5,7 @@ import { Button } from './Button.js';
 import { Dialog, Modal } from './Dialog.js';
 import { Drawer, DrawerTrigger } from './Drawer.js';
 import { Ellipsis, House, MagnifyingGlass } from './glyphs.js';
+import { Keyboard } from './Keyboard.js';
 import { ListBox, ListBoxItem } from './ListBox.js';
 import { Navigation } from './Navigation.js';
 import { SearchField } from './SearchField.js';
@@ -232,8 +233,10 @@ export interface DocsSearchPage {
 export interface DocsSearchCommand {
 	id: string;
 	name: string;
-	/** What it belongs to, or its shortcut, shown at the row's end */
+	/** What it belongs to, shown at the row's end */
 	group?: string;
+	/** Its shortcut, such as ⌥G, shown plain at the row's end in place of its group */
+	keys?: string;
 	onAction: () => void;
 }
 
@@ -272,7 +275,7 @@ export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, onNavig
 						<SearchField aria-label="Search" placeholder={placeholder} autoFocus />
 						<ListBox
 							aria-label={commands.length > 0 ? 'Commands and pages' : 'Pages'}
-							items={[...commands.map((command) => ({ href: `command:${command.id}`, name: command.name, group: command.group ?? '' })), ...pages]}
+							items={[...commands.map((command) => ({ href: `command:${command.id}`, name: command.name, group: command.group ?? '', keys: command.keys })), ...pages] as (DocsSearchPage & { keys?: string })[]}
 							onAction={(key) => {
 								close();
 								const command = commands.find(({ id }) => `command:${id}` === key);
@@ -286,7 +289,13 @@ export function DocsSearch({ pages, commands = [], isOpen, onOpenChange, onNavig
 							{(page) => (
 								<ListBoxItem id={page.href} textValue={page.name}>
 									{page.name}
-									<span className="ms-auto font-(family-name:--typeface-body) text-label text-muted">{page.group}</span>
+									{page.keys ? (
+										<Keyboard variant="plain" className="ms-auto text-label">
+											{page.keys}
+										</Keyboard>
+									) : (
+										<span className="ms-auto font-(family-name:--typeface-body) text-label text-muted">{page.group}</span>
+									)}
 								</ListBoxItem>
 							)}
 						</ListBox>

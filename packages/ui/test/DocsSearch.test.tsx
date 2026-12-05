@@ -7,7 +7,7 @@ describe('DocsSearch', () => {
 	it('lists commands before the pages, and runs one rather than going anywhere', async () => {
 		const onAction = vi.fn();
 		const onOpenChange = vi.fn();
-		render(<DocsSearch isOpen onOpenChange={onOpenChange} pages={[{ href: '#/button', name: 'Button', group: 'Actions' }]} commands={[{ id: 'grid', name: 'Open Grid', group: '⌥G', onAction }]} />);
+		render(<DocsSearch isOpen onOpenChange={onOpenChange} pages={[{ href: '#/button', name: 'Button', group: 'Actions' }]} commands={[{ id: 'grid', name: 'Open Grid', keys: '⌥G', onAction }]} />);
 		const options = screen.getAllByRole('option');
 		expect(options.map((option) => option.textContent)).toEqual(['Open Grid⌥G', 'ButtonActions']);
 		await userEvent.click(options[0]);

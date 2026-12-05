@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Menu as AriaMenu, MenuItem as AriaMenuItem, type MenuItemProps as AriaMenuItemProps, type MenuProps as AriaMenuProps, MenuSection as AriaMenuSection, type MenuSectionProps, Separator, type SeparatorProps, SubmenuTrigger as AriaSubmenuTrigger, type SubmenuTriggerProps } from 'react-aria-components/Menu';
 import { Check, ChevronRight } from './glyphs.js';
+import { KeyboardVariantContext } from './Keyboard.js';
 import { option, section, truncateText } from './ListBox.js';
 import { Popover, type PopoverProps } from './Popover.js';
 import { composeClassName, tv } from './tv.js';
@@ -56,7 +57,10 @@ export function MenuItem({ variant, ...props }: MenuItemProps) {
 		<AriaMenuItem {...props} textValue={textValue} className={composeRenderProps(props.className, (className) => menuItem({ variant, className }))}>
 			{composeRenderProps(props.children, (children, { selectionMode, isSelected, hasSubmenu }) => (
 				<>
-					<span className="flex min-w-0 flex-1 items-center gap-2 group-data-[selected]:font-(--option-selected-font-weight) [&>kbd]:ms-auto [&>kbd]:shrink-0">{truncateText(children)}</span>
+					{/* A shortcut is plain text at the row's end, quieter than its name, as a menu on the Mac has it */}
+					<KeyboardVariantContext.Provider value="plain">
+						<span className="flex min-w-0 flex-1 items-center gap-2 group-data-[selected]:font-(--option-selected-font-weight) [&>kbd]:ms-auto [&>kbd]:shrink-0 [&>kbd]:ps-4">{truncateText(children)}</span>
+					</KeyboardVariantContext.Provider>
 					{/* At the end, as a Select's option has it, so a choice in a menu reads the same as one in a Select */}
 					{selectionMode !== 'none' && isSelected && <Check />}
 					{hasSubmenu && <ChevronRight className="size-4 shrink-0 fill-none stroke-current stroke-[1.5] text-muted" />}

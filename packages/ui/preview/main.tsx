@@ -598,7 +598,7 @@ if (!import.meta.env.SSR) start();
 // Grid is on the page in development, from its Vite plugin, and says what it can do. Listing that in search opens
 // it from ⌘K, with no button of its own on the page
 type GridWindow = { parchmentGrid?: { commands(): { id: string; name: string; keys?: string; run(): void }[] } };
-const readGridCommands = (): DocsSearchCommand[] => (typeof window === 'undefined' ? [] : ((window as GridWindow).parchmentGrid?.commands() ?? [])).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Grid', onAction: run }));
+const readGridCommands = (): DocsSearchCommand[] => (typeof window === 'undefined' ? [] : ((window as GridWindow).parchmentGrid?.commands() ?? [])).map(({ id, name, keys, run }) => ({ id, name, group: 'Grid', keys, onAction: run }));
 function useGridCommands(): DocsSearchCommand[] {
 	const [commands, setCommands] = useState<DocsSearchCommand[]>(readGridCommands);
 	useEffect(() => {
