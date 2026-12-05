@@ -2,6 +2,8 @@
 @import '../tokens.css';
 @source '../src';
 @source './';
+@source '../../grid/src/panel.jsx';
+@source '../../grid/src/states.jsx';
 
 /* Loupe's own site, set in the brand's typefaces as Tailwind's font-sans, font-mono and font-serif */
 @theme inline {

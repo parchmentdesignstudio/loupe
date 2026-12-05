@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 import { Keyboard as AriaKeyboard, KeyboardContext } from 'react-aria-components/Keyboard';
 import { useSlottedContext } from 'react-aria-components/slots';
 import { tv } from './tv.js';
-// What a Keyboard is drawn as where no variant is given, so a Tooltip's shortcuts are plain without being told
+// What a Keyboard is drawn as where no variant is given, so a Tooltip's or a Menu's shortcuts are plain without being told
 export const KeyboardVariantContext = createContext('raised');
 const keyboard = tv({
     base: 'font-(family-name:--typeface-body) whitespace-nowrap',
@@ -11,7 +11,8 @@ const keyboard = tv({
         variant: {
             // At least as wide as it's tall, so a key of one character is square, like a key on a keyboard
             raised: 'mx-[0.25ch] inline-block min-w-[calc(1lh+var(--keyboard-padding-y)*2)] text-center rounded-(--keyboard-radius) bg-(--keyboard-fill,var(--color-raised)) px-(--keyboard-padding-x) py-(--keyboard-padding-y) text-(color:--keyboard-text,var(--color-ink)) shadow-raised [--shadow-raised-color:var(--keyboard-shadow)]',
-            plain: 'text-current/64',
+            // Its keys close together and its figures in columns, so shortcuts down a menu line up at the end of each row
+            plain: 'text-current/64 tabular-nums',
         },
     },
 });
@@ -35,9 +36,9 @@ const symbols = {
 // Shortcuts written as text, split into their keys: a symbol on its own, and a run of anything else, such as Esc
 const pattern = new RegExp(`[${Object.keys(symbols).join('')}]|[^${Object.keys(symbols).join('')}]+`, 'gu');
 const split = (shortcut) => (shortcut.match(pattern) ?? []).map((key) => key.trim()).filter(Boolean);
-// Space between keys, as a key's own characters have none
-const gap = 'not-first:ms-[0.2em]';
-function keys(children) {
+// Space between keys, as a key's own characters have none. Plain, they sit closer, as a menu's shortcuts do
+const gaps = { raised: 'not-first:ms-[0.2em]', plain: 'not-first:ms-[0.06em]' };
+function keys(children, gap) {
     if (typeof children !== 'string')
         return children;
     return split(children).map((key, index) => {
@@ -53,5 +54,6 @@ export function Keyboard({ variant, children, ...props }) {
     // A menu item is described by its shortcut. Hidden, the shortcut stays its description but leaves its name
     const isDescription = useSlottedContext(KeyboardContext)?.id != null;
     const inherited = useContext(KeyboardVariantContext);
-    return (_jsx(AriaKeyboard, { "aria-hidden": isDescription || undefined, ...props, className: keyboard({ variant: variant ?? inherited, className: props.className }), children: keys(children) }));
+    const shown = variant ?? inherited;
+    return (_jsx(AriaKeyboard, { "aria-hidden": isDescription || undefined, ...props, className: keyboard({ variant: shown, className: props.className }), children: keys(children, gaps[shown]) }));
 }

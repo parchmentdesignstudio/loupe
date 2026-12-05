@@ -482,7 +482,7 @@ function Preview({ asked }: { asked: string }) {
 		if (next) setSettings('closed');
 	};
 
-	const commands = useComposeCommands();
+	const commands = useGridCommands();
 
 	return (
 		<>
@@ -595,17 +595,17 @@ function start() {
 
 if (!import.meta.env.SSR) start();
 
-// Compose is on the page in development, from its Vite plugin, and says what it can do. Listing that in search opens
+// Grid is on the page in development, from its Vite plugin, and says what it can do. Listing that in search opens
 // it from ⌘K, with no button of its own on the page
-type ComposeWindow = { parchmentCompose?: { commands(): { id: string; name: string; keys?: string; run(): void }[] } };
-const readComposeCommands = (): DocsSearchCommand[] => (typeof window === 'undefined' ? [] : ((window as ComposeWindow).parchmentCompose?.commands() ?? [])).map(({ id, name, keys, run }) => ({ id, name, group: keys ?? 'Compose', onAction: run }));
-function useComposeCommands(): DocsSearchCommand[] {
-	const [commands, setCommands] = useState<DocsSearchCommand[]>(readComposeCommands);
+type GridWindow = { parchmentGrid?: { commands(): { id: string; name: string; keys?: string; run(): void }[] } };
+const readGridCommands = (): DocsSearchCommand[] => (typeof window === 'undefined' ? [] : ((window as GridWindow).parchmentGrid?.commands() ?? [])).map(({ id, name, keys, run }) => ({ id, name, group: 'Grid', keys, onAction: run }));
+function useGridCommands(): DocsSearchCommand[] {
+	const [commands, setCommands] = useState<DocsSearchCommand[]>(readGridCommands);
 	useEffect(() => {
-		const update = () => setCommands(readComposeCommands());
+		const update = () => setCommands(readGridCommands());
 		update();
-		window.addEventListener('compose:change', update);
-		return () => window.removeEventListener('compose:change', update);
+		window.addEventListener('grid:change', update);
+		return () => window.removeEventListener('grid:change', update);
 	}, []);
 	return commands;
 }

@@ -36,9 +36,9 @@ jobs:
           fi
           if [ -n "$base" ] && [ "$base" != "$(git rev-parse HEAD)" ] && changed=$(git diff --name-only "$base" HEAD) &&
             ! grep -qE '^(pnpm-lock\.yaml|package\.json|pnpm-workspace\.yaml|\.oxlintrc\.json|\.github/|scripts/)' <<< "$changed"; then
-            # The device tool's tests load its Vite config, which takes Compose's plugin by path, not as a dependency
+            # The device tool's tests load its Vite config, which takes Grid's plugin by path, not as a dependency
             device=
-            if grep -q '^packages/compose/' <<< "$changed"; then device=--filter=@parchment/device; fi
+            if grep -q '^packages/grid/' <<< "$changed"; then device=--filter=@parchment/device; fi
             pnpm --filter "...[$base]" $device --parallel --no-bail test
           else
             pnpm -r --parallel --no-bail test
