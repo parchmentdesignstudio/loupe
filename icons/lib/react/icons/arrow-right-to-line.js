@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ArrowRightToLine = /*#__PURE__*/ createIcon("ArrowRightToLine", "arrow-right-to-line", {"line/16":{"viewBox":"0 0 16 16","body":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M13 8H2m7 4 4-4-4-4m5 0v8\"/>"},"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M4 7.25a.5.5 0 0 0-.5.5v.5a.5.5 0 0 0 .5.5h5.63l-2.786 2.786a.5.5 0 0 0 0 .707l.354.353a.5.5 0 0 0 .707 0l4.242-4.242a.5.5 0 0 0 0-.708L7.904 3.404h-.707l-.354.353a.5.5 0 0 0 0 .707L9.629 7.25zm10.75-4a.5.5 0 0 0-.5-.5h-.5a.5.5 0 0 0-.5.5v9.5a.5.5 0 0 0 .5.5h.5a.5.5 0 0 0 .5-.5z\"/>"}})
+export default ArrowRightToLine

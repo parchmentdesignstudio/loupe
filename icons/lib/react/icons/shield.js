@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const Shield = /*#__PURE__*/ createIcon("Shield", "shield", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"M3.25 1.25h9.5a1 1 0 0 1 1 1v7.937a1.5 1.5 0 0 1-.68 1.257l-4.387 2.86a1.25 1.25 0 0 1-1.366 0l-4.386-2.86a1.5 1.5 0 0 1-.681-1.257V2.25a1 1 0 0 1 1-1m.5 1.5H7.5V7H3.75zm4.75 0h3.75V7H8.5zM3.75 8H7.5v4.633l-3.75-2.446zM8.5 8h3.75v2.187L8.5 12.633z\"/><path d=\"M3.75 2.75H7.5V7H3.75zm4.75 0h3.75V7H8.5zM3.75 8H7.5v4.633l-3.75-2.446zM8.5 8h3.75v2.187L8.5 12.633z\" opacity=\".2\"/></g>"}})
+export default Shield

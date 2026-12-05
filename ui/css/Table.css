@@ -1,0 +1,13 @@
+/* Tailwind reads Table.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/Table.js";
+@source "../lib/Button.js";
+@source "../lib/Checkbox.js";
+@source "../lib/Field.js";
+@source "../lib/Keyboard.js";
+@source "../lib/ListBox.js";
+@source "../lib/Menu.js";
+@source "../lib/Popover.js";
+@source "../lib/ProgressBar.js";
+@source "../lib/glyphs.js";
+@source "../lib/tv.js";

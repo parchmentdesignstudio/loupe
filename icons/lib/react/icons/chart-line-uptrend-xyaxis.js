@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ChartLineUptrendXyaxis = /*#__PURE__*/ createIcon("ChartLineUptrendXyaxis", "chart-line-uptrend-xyaxis", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M2 2h.5a.5.5 0 0 1 .5.5v10h11a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5H2.5a1 1 0 0 1-1-1V2.5A.5.5 0 0 1 2 2m2.994 6.886 2.18-2.616a.75.75 0 0 1 1.106-.05l1.39 1.388L12.6 3.7a.5.5 0 0 1 .7-.1l.4.3a.5.5 0 0 1 .1.7l-3.45 4.6a.75.75 0 0 1-1.13.08L7.8 7.861 6.146 9.846a.5.5 0 0 1-.704.064l-.384-.32a.5.5 0 0 1-.064-.704\"/>"}})
+export default ChartLineUptrendXyaxis

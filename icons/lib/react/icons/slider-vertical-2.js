@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const SliderVertical2 = /*#__PURE__*/ createIcon("SliderVertical2", "slider-vertical-2", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M5.75 2.5v5.379a2.25 2.25 0 0 1 0 4.242V13.5a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5v-1.379a2.25 2.25 0 0 1 0-4.242V2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5m6 0v1.379a2.25 2.25 0 0 1 0 4.242V13.5a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V8.121a2.25 2.25 0 0 1 0-4.242V2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5M5 10.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m6-4a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5\"/>"}})
+export default SliderVertical2

@@ -1,0 +1,6 @@
+/* Tailwind reads Sources.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/Sources.js";
+@source "../lib/Popover.js";
+@source "../lib/glyphs.js";
+@source "../lib/tv.js";

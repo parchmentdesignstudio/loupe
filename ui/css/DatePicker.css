@@ -1,0 +1,13 @@
+/* Tailwind reads DatePicker.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/DatePicker.js";
+@source "../lib/Button.js";
+@source "../lib/Calendar.js";
+@source "../lib/DateField.js";
+@source "../lib/Dialog.js";
+@source "../lib/Field.js";
+@source "../lib/Popover.js";
+@source "../lib/ProgressBar.js";
+@source "../lib/glyphs.js";
+@source "../lib/media.js";
+@source "../lib/tv.js";

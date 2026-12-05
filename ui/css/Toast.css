@@ -1,0 +1,6 @@
+/* Tailwind reads Toast.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/Toast.js";
+@source "../lib/glyphs.js";
+@source "../lib/media.js";
+@source "../lib/tv.js";

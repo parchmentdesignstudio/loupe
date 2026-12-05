@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const AutolayoutH = /*#__PURE__*/ createIcon("AutolayoutH", "autolayout-h", {"line/16":{"viewBox":"0 0 16 16","body":"<g stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"4\" height=\"12\" x=\"2\" y=\"2\" rx=\"1\" style=\"fill:var(--icon-fill, Canvas)\"/><rect width=\"4\" height=\"12\" x=\"10\" y=\"2\" rx=\"1\" style=\"fill:var(--icon-fill, Canvas)\"/></g>"},"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><rect width=\"5\" height=\"13\" x=\"2\" y=\"1.5\" rx=\".5\"/><rect width=\"5\" height=\"13\" x=\"9\" y=\"1.5\" rx=\".5\"/></g>"}})
+export default AutolayoutH

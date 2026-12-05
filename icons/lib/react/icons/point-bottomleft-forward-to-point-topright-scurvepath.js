@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const PointBottomleftForwardToPointToprightScurvepath = /*#__PURE__*/ createIcon("PointBottomleftForwardToPointToprightScurvepath", "point-bottomleft-forward-to-point-topright-scurvepath", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"none\" fill-rule=\"evenodd\" transform=\"translate(1.75 1.75)\"><path stroke=\"currentColor\" stroke-width=\"1.5\" d=\"M1.75 10.75c9 0 0-9 9-9\"/><circle cx=\"1.75\" cy=\"10.75\" r=\"1.75\" fill=\"currentColor\"/><circle cx=\"10.75\" cy=\"1.75\" r=\"1.75\" fill=\"currentColor\"/></g>"}})
+export default PointBottomleftForwardToPointToprightScurvepath

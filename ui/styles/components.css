@@ -1,0 +1,1232 @@
+/* Component tokens: the few choices on each component that a site may want to restyle, named --component-what. Each
+   starts at a value from the brand or theme.css, so they agree until one is changed, and sets no value of its own
+   they could hold. Set one on :root to restyle every button, or on an element to restyle the buttons inside it. In
+   the base layer, so a site's own :root wins without !important.
+
+   A colour starts at a role, which a section can re-set, as a brand band sets its own --color-raised. Set here, a
+   colour would take :root's role rather than the section's, so the colours are left unset: each component reads one
+   with the value here as its fallback, and @media not all lists them without setting them. A site's own CSS reads one
+   with the same fallback. A fill mixed from --bleed stays in its component for the same reason. A shadow's colour is
+   set here all the same, as the theme sets its shadow colours on :root too.
+
+   Components come in the preview sidebar's order. A heading on its own line names a component, then groups its tokens
+   as Shape, Type, Space, Colour, Shadow and Motion, in that order, and the line above each token says what it changes */
+@layer base {
+	:root {
+		/* Focus ring, which every control shares */
+
+		/* Space */
+
+		/* How far outside a control its ring for keyboard focus sits */
+		--focus-ring-offset: 2px;
+
+		/* TextEffect */
+
+		/* Colour */
+
+		@media not all {
+			/* The ray's colours, from its leading edge to its trailing one. Either side of them is the text's own colour */
+			--text-effect-ray-1: var(--color-ray-1);
+			--text-effect-ray-2: var(--color-ray-2);
+			--text-effect-ray-3: var(--color-ray-3);
+			--text-effect-ray-4: var(--color-ray-4);
+			--text-effect-ray-5: var(--color-ray-5);
+		}
+
+		/* Button */
+
+		/* Shape */
+
+		/* The corners. Inside a rounded box, the box's radius less the gap round the button, so the two sit concentric */
+		--button-radius: var(--radius-lg);
+
+		/* Type */
+
+		/* The label's weight. Its size is text-control, which every control shares */
+		--button-font-weight: var(--weight-medium);
+		/* A small button's text, a step under a control's, as 13px sits large in a 28px button. Medium takes text-control */
+		--button-small-text: var(--text-label);
+
+		/* Space */
+
+		/* The padding beside an icon. A label brings 4px of its own, more as the text grows, so beside text it's that much more */
+		--button-padding-x: --spacing(2);
+		/* The padding above and below the 20px line, so a medium button is 32px tall */
+		--button-padding-y: --spacing(1.5);
+		/* A small button's padding beside an icon */
+		--button-small-padding-x: --spacing(1.5);
+		/* A small button's padding above and below, so it's 28px tall */
+		--button-small-padding-y: --spacing(1);
+
+		/* A tray round a filled button's fill, as a well with a face sitting in it. The button grows by it on every side,
+		   and its corners by it too, so --button-radius stays the face's. The variant's shadow paints it, with an inset ring
+		   as wide. 0 by default, so the fill covers the whole button. mcknny sets its primary's to 4px */
+		@media not all {
+			--button-primary-tray: 0px;
+			--button-quiet-tray: 0px;
+			--button-danger-tray: 0px;
+		}
+
+		/* Colour */
+
+		@media not all {
+			/* Primary's fill, marigold */
+			--button-primary-fill: var(--color-primary);
+			/* The text on primary, ink */
+			--button-primary-text: var(--color-on-primary);
+			/* Quiet's fill, slate */
+			--button-quiet-fill: var(--color-quiet);
+			/* The text on quiet, ink */
+			--button-quiet-text: var(--color-on-quiet);
+			/* Danger's fill, red in both themes */
+			--button-danger-fill: var(--color-danger-fill);
+			/* The text on danger, white in both themes */
+			--button-danger-text: var(--color-on-danger-fill);
+		}
+
+		/* Shadow */
+
+		/* Each variant's whole shadow, its hover's and, on a filled button, the bevel inside its fill. Unset, so each is
+		   its recipe in styles/theme.css, where the variants sit side by side. Set one to replace it, or none for a
+		   flat button. A recipe set here reads the roles at :root, as the parts Button works out from a fill are its own */
+		@media not all {
+			--button-secondary-shadow: var(--shadow-button);
+			--button-secondary-shadow-lifted: var(--shadow-button-lifted);
+			--button-primary-shadow: var(--shadow-button-primary);
+			--button-primary-shadow-lifted: var(--shadow-button-primary-lifted);
+			--button-primary-bevel: var(--shadow-button-primary-bevel);
+			--button-quiet-shadow: var(--shadow-button-quiet);
+			--button-quiet-shadow-lifted: var(--shadow-button-quiet-lifted);
+			--button-quiet-bevel: var(--shadow-button-quiet-bevel);
+			--button-danger-shadow: var(--shadow-button-danger);
+			--button-danger-shadow-lifted: var(--shadow-button-danger-lifted);
+			--button-danger-bevel: var(--shadow-button-danger-bevel);
+		}
+
+		/* The shadow's colour under a raised button, which grows on hover. Transparent makes it flat and keeps its edge */
+		--button-shadow: var(--shadow-raised-color);
+		/* Primary (marigold), quiet and danger are filled, and lit like a glossy surface. Their edge isn't --edge but a
+		   ring a little darker than the fill: its lightness, as a share of the fill's. Lower is a darker ring */
+		--button-filled-rim: 0.84;
+		/* In the light, the first, closest layer of a filled button's shadow, as a share of the shadow's colour */
+		--button-filled-contact: 67%;
+		/* How much lighter the fill is at the top than its colour, as white mixed into it */
+		--button-filled-light: 4%;
+		/* In the light, the bottom of the fill is a touch deeper than its colour: darker, as lightness taken away, and
+		   richer, as a factor on its chroma */
+		--button-filled-depth: 0.02;
+		--button-filled-depth-chroma: 1.14;
+		/* How much lighter the whole fill gets on hover, as white mixed into it. The top stays lighter by the amount above */
+		--button-filled-hover-light: 12%;
+		/* The bevel: a light line under the top and a soft band below it, as white mixed into the fill */
+		--button-filled-bevel: 20%;
+		/* In the light, a highlight over the bevel, along the top and, fainter, along the bottom. It's the bevel's colour
+		   made lighter, as lightness added, and softer, as a factor on its chroma, and the bottom one shows this much */
+		--button-filled-highlight: 0.05;
+		--button-filled-highlight-chroma: 0.85;
+		--button-filled-highlight-bottom: 80%;
+		/* A band of the ring's colour along the bottom, in full in the light. In the dark, where there's no ring, this
+		   much of it, with a deeper band of it under that */
+		--button-filled-shade-dark: 20%;
+		/* In the dark, a bright line along the top and a lighter one along the bottom, as white mixed into the fill, and
+		   how much the bottom one shows */
+		--button-filled-top-line-dark: 64%;
+		--button-filled-bottom-line-dark: 32%;
+		--button-filled-bottom-line-dark-strength: 80%;
+		/* Danger's lines in the dark, as how much they show. Full strength, they're harsh on red */
+		--button-danger-top-line-dark-strength: 48%;
+		--button-danger-bottom-line-dark-strength: 36%;
+
+		/* Motion */
+
+		/* How small the contents press to */
+		--button-press-scale: 0.975;
+
+		/* Chip */
+
+		/* Shape */
+
+		/* A large chip's corners, the default, as a button's */
+		--chip-radius: var(--radius-lg);
+		/* A medium chip's corners, concentric with a 4px FileBadge inset by 4px */
+		--chip-medium-radius: var(--radius-lg);
+		/* A small chip's corners, concentric with a 3px FileBadge inset by 3px */
+		--chip-small-radius: var(--radius-md);
+
+		/* Space */
+
+		/* A large chip's padding beside its label, and tighter beside an icon or badge */
+		--chip-padding-x: --spacing(3);
+		--chip-icon-padding-x: --spacing(2);
+		/* A large chip's padding above and below the 20px line, so it's 32px tall */
+		--chip-padding-y: --spacing(1.5);
+		/* A medium chip's padding beside its label, and tighter beside an icon or badge */
+		--chip-medium-padding-x: --spacing(2);
+		--chip-medium-icon-padding-x: --spacing(1);
+		/* A medium chip's padding above and below the 16px line, so it's 24px tall */
+		--chip-medium-padding-y: --spacing(1);
+		/* A small chip's padding beside its label, and tighter beside an icon or badge */
+		--chip-small-padding-x: --spacing(1.5);
+		--chip-small-icon-padding-x: --spacing(0.75);
+		/* A small chip's padding above and below, so it's 20px tall */
+		--chip-small-padding-y: --spacing(0.5);
+
+		/* Colour */
+
+		@media not all {
+			/* The fill, raised off the page */
+			--chip-fill: var(--color-raised);
+			/* The fill on hover */
+			--chip-hover-fill: var(--color-surface);
+			/* The label's colour */
+			--chip-text: var(--color-ink);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under a chip. Transparent makes it flat and keeps its edge */
+		--chip-shadow: var(--shadow-raised-color);
+
+		/* Motion */
+
+		/* How small a chip presses to */
+		--chip-press-scale: 0.97;
+
+		/* File badge */
+
+		/* Type */
+
+		/* The letters' weight */
+		--file-badge-font-weight: var(--weight-bold);
+
+		/* Shape */
+
+		/* A badge's corners */
+		--file-badge-radius: var(--radius-sm);
+
+		/* Space */
+
+		/* A badge's padding beside its letters */
+		--file-badge-padding-x: --spacing(1);
+
+		/* Colour */
+
+		@media not all {
+			/* Plain text and anything unknown, sand: the hue its fill is a tint of */
+			--file-badge-text-fill: var(--color-file-text);
+			/* Its letters */
+			--file-badge-text-mark: var(--color-file-text-mark);
+			/* Data and scripts, yellow: the hue its fill is a tint of */
+			--file-badge-data-fill: var(--color-file-data);
+			/* Its letters */
+			--file-badge-data-mark: var(--color-file-data-mark);
+			/* Sheets, teal: the hue its fill is a tint of */
+			--file-badge-sheet-fill: var(--color-file-sheet);
+			/* Its letters */
+			--file-badge-sheet-mark: var(--color-file-sheet-mark);
+			/* A PDF, red: the hue its fill is a tint of */
+			--file-badge-pdf-fill: var(--color-file-pdf);
+			/* Its letters */
+			--file-badge-pdf-mark: var(--color-file-pdf-mark);
+			/* Code and documents, sky: the hue its fill is a tint of */
+			--file-badge-code-fill: var(--color-file-code);
+			/* Its letters */
+			--file-badge-code-mark: var(--color-file-code-mark);
+			/* Design files and styles, violet: the hue its fill is a tint of */
+			--file-badge-design-fill: var(--color-file-design);
+			/* Its letters */
+			--file-badge-design-mark: var(--color-file-design-mark);
+			/* Pictures, sound and video, pink: the hue its fill is a tint of */
+			--file-badge-media-fill: var(--color-file-media);
+			/* Its letters */
+			--file-badge-media-mark: var(--color-file-media-mark);
+		}
+
+		/* Keyboard */
+
+		/* Shape */
+
+		/* A raised key's corners */
+		--keyboard-radius: var(--radius-sm);
+
+		/* Space */
+
+		/* The padding beside a raised key's characters */
+		--keyboard-padding-x: --spacing(1.5);
+		/* The padding above and below a raised key's characters, which keeps it close to the line it sits in */
+		--keyboard-padding-y: --spacing(0.25);
+
+		/* Colour */
+
+		@media not all {
+			/* A raised key's fill */
+			--keyboard-fill: var(--color-raised);
+			/* A raised key's characters */
+			--keyboard-text: var(--color-ink);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under a raised key. Transparent makes it flat and keeps its edge */
+		--keyboard-shadow: var(--shadow-raised-color);
+
+		/* ToggleButtonGroup */
+
+		/* Shape */
+
+		/* The track's corners. Each button's are these less the inset, so the two sit concentric */
+		--toggle-button-group-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* The track's padding round its buttons */
+		--toggle-button-group-inset: --spacing(0.75);
+
+		/* Type */
+
+		/* The buttons' weight */
+		--toggle-button-group-font-weight: var(--weight-medium);
+
+		/* Colour */
+
+		@media not all {
+			/* The fill that marks the chosen button in a well */
+			--toggle-button-group-chosen-fill: var(--color-chosen);
+			/* The tint on each chosen button in a raised group, pink */
+			--toggle-button-group-raised-chosen-fill: var(--color-chosen-tint);
+			/* A chosen button's text in a raised group */
+			--toggle-button-group-raised-chosen-text: var(--color-on-chosen-tint);
+		}
+
+		/* Toolbar */
+
+		/* Space */
+
+		/* The space between its controls */
+		--toolbar-gap: --spacing(1);
+
+		/* Fields: every box you type or pick in, from a text field to a date picker, so they change together */
+
+		/* Shape */
+
+		/* A field's corners */
+		--field-radius: var(--radius-lg);
+
+		/* Type */
+
+		/* A field's label's weight. Its size is text-control, which every control shares */
+		--field-label-font-weight: var(--weight-medium);
+
+		/* Space */
+
+		/* The padding beside the text */
+		--field-padding-x: --spacing(3);
+		/* The padding above and below the 20px line, so a medium field is 32px tall, as a button is */
+		--field-padding-y: --spacing(1.5);
+		/* A small field's padding beside the text */
+		--field-small-padding-x: --spacing(2.5);
+		/* A small field's padding above and below, so it's 28px tall */
+		--field-small-padding-y: --spacing(1);
+
+		/* Colour */
+
+		@media not all {
+			/* The box's fill, raised off the page */
+			--field-fill: var(--color-raised);
+			/* What's typed */
+			--field-text: var(--color-ink);
+			/* The hint shown while it's empty */
+			--field-placeholder: var(--color-muted);
+			/* The ring round the field that has focus */
+			--field-focus-ring: var(--color-ink);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under the box. Transparent makes it flat and keeps its edge */
+		--field-shadow: var(--shadow-raised-color);
+
+		/* Checkbox */
+
+		/* Shape */
+
+		/* The box's corners */
+		--checkbox-radius: var(--radius-sm);
+
+		/* Colour */
+
+		@media not all {
+			/* The box's fill, raised off the page */
+			--checkbox-fill: var(--color-raised);
+			/* The tick and the dash */
+			--checkbox-mark: var(--color-ink);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under the box. Transparent makes it flat and keeps its edge */
+		--checkbox-shadow: var(--shadow-raised-color);
+
+		/* Motion */
+
+		/* How small the box presses to */
+		--checkbox-press-scale: 0.9;
+
+		/* Radio */
+
+		/* Colour */
+
+		@media not all {
+			/* The circle's fill, raised off the page */
+			--radio-fill: var(--color-raised);
+			/* The dot in a chosen circle */
+			--radio-dot: var(--color-ink);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under the circle. Transparent makes it flat and keeps its edge */
+		--radio-shadow: var(--shadow-raised-color);
+
+		/* Motion */
+
+		/* How small the circle presses to */
+		--radio-press-scale: 0.9;
+
+		/* Slider */
+
+		/* Colour */
+
+		@media not all {
+			/* The rail up to the thumb */
+			--slider-fill: var(--color-ink);
+			/* The thumb */
+			--slider-thumb: var(--color-knob);
+		}
+
+		/* Switch */
+
+		/* Shape */
+
+		/* The track's corners, when its shape is rounded. The handle's are 2px less, so the two sit concentric */
+		--switch-radius: var(--radius-md);
+		/* The space above and below each of a group's rows, as a divided list's */
+		--switch-group-padding-y: var(--list-divided-padding-y);
+
+		/* Colour */
+
+		@media not all {
+			/* The track when on, the green a success status uses */
+			--switch-on-fill: var(--color-tone-success);
+			/* The handle when off */
+			--switch-handle: var(--color-knob);
+			/* The handle when on, white in both themes */
+			--switch-on-handle: var(--color-white);
+		}
+
+		/* Calendar */
+
+		/* Shape */
+
+		/* A day's corners, which a range's band rounds to where it begins and ends */
+		--calendar-day-radius: var(--radius-md);
+
+		/* Type */
+
+		/* The month's weight over each grid */
+		--calendar-heading-font-weight: var(--weight-medium);
+
+		/* Colour */
+
+		@media not all {
+			/* A chosen day's fill, and a range's ends */
+			--calendar-selected-fill: var(--color-ink);
+			/* A chosen day's number */
+			--calendar-selected-text: var(--color-paper);
+			/* The dot under today */
+			--calendar-today: var(--color-accent);
+		}
+
+		/* ColorArea */
+
+		/* Shape */
+
+		/* The square's corners */
+		--color-area-radius: var(--radius-lg);
+
+		/* ColorSlider */
+
+		/* Shape */
+
+		/* The track's corners */
+		--color-slider-radius: var(--radius-lg);
+
+		/* ColorSwatchPicker */
+
+		/* Space */
+
+		/* The gap between its swatches */
+		--color-swatch-picker-gap: --spacing(2);
+
+		/* ColorSwatchPickerItem */
+
+		/* Shape */
+
+		/* A swatch's corners, which its ring follows */
+		--color-swatch-picker-item-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* A swatch's width and height, in a picker that isn't a grid of columns */
+		--color-swatch-picker-item-size: --spacing(8);
+
+		/* ColorThumb */
+
+		/* Colour */
+
+		@media not all {
+			/* The edge round the thumb, white in both themes so it shows on any colour */
+			--color-thumb-edge: var(--color-white);
+		}
+
+		/* DropZone */
+
+		/* Shape */
+
+		/* A dashed zone's corners */
+		--drop-zone-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* The padding round what's in a dashed zone */
+		--drop-zone-padding: --spacing(6);
+
+		/* Colour */
+
+		@media not all {
+			/* A dashed zone's text */
+			--drop-zone-text: var(--color-muted);
+			/* A dashed zone's edge and text while a file is over it */
+			--drop-zone-target: var(--color-ink);
+		}
+
+		/* Avatar */
+
+		/* Type */
+
+		/* The initials' weight, bold as a page's title */
+		--avatar-font-weight: var(--weight-bold);
+
+		/* Code */
+
+		/* Shape */
+
+		/* A block's corners */
+		--code-radius: var(--radius-xl);
+
+		/* GridList */
+
+		/* Space */
+
+		/* The gap between a stack's rows */
+		--grid-list-gap: --spacing(0.5);
+		/* A grid's columns, as many tiles of 128px or more as fit, sharing what's left */
+		--grid-list-columns: repeat(auto-fill, minmax(8rem, 1fr));
+
+		/* GridListItem */
+
+		/* Shape */
+
+		/* An item's corners, in a stack or a grid */
+		--grid-list-item-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* The padding beside a row's text, in a stack */
+		--grid-list-item-padding-x: --spacing(3);
+		/* The padding above and below a row's 20px line, so it's 32px tall */
+		--grid-list-item-padding-y: --spacing(1.5);
+		/* The padding inside a tile, in a grid or a row that wraps */
+		--grid-list-tile-padding: --spacing(2);
+		/* The width of a tile's edge */
+		--grid-list-tile-edge-width: 1px;
+
+		/* Colour */
+
+		@media not all {
+			/* The edge round a chosen tile, in a grid */
+			--grid-list-item-selected-edge: var(--color-ink);
+		}
+
+		/* Swatch */
+
+		/* Shape */
+
+		/* A large swatch's corners, the default */
+		--swatch-radius: var(--radius-lg);
+		/* A medium swatch's corners */
+		--swatch-medium-radius: var(--radius-md);
+		/* A field swatch's corners, before a field's value */
+		--swatch-field-radius: var(--radius-sm);
+		/* A small swatch's corners, which keep it a square at 12px */
+		--swatch-small-radius: 3px;
+
+		/* Table */
+
+		/* Shape */
+
+		/* A raised table's corners */
+		--table-radius: var(--radius-lg);
+
+		/* Type */
+
+		/* A column heading's weight */
+		--table-column-font-weight: var(--weight-medium);
+
+		/* Space */
+
+		/* The padding beside a cell's text. The first and last cells keep 16px at the box's edges */
+		--table-cell-padding-x: --spacing(3);
+		/* The padding above and below a cell's 20px line, so a row is 40px tall */
+		--table-cell-padding-y: --spacing(2.5);
+		/* The same in a compact table, so a row is 32px tall */
+		--table-compact-cell-padding-y: --spacing(1.5);
+
+		/* Colour */
+
+		@media not all {
+			/* A raised table's fill, which its sticky header shares */
+			--table-raised-fill: var(--color-raised);
+			/* A flush table's header fill, the panel it fills */
+			--table-flush-fill: var(--color-panel);
+			/* A column heading, muted until it's sorted or hovered */
+			--table-column-text: var(--color-muted);
+		}
+
+		/* Tag */
+
+		/* Shape */
+
+		/* A tag's corners */
+		--tag-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* The padding beside a tag's label */
+		--tag-padding-x: --spacing(2);
+		/* The padding above and below the 16px line, so a tag is 24px tall */
+		--tag-padding-y: --spacing(1);
+
+		/* Colour */
+
+		@media not all {
+			/* A chosen tag's fill */
+			--tag-selected-fill: var(--color-chosen-tint);
+			/* A chosen tag's label */
+			--tag-selected-text: var(--color-on-chosen-tint);
+		}
+
+		/* Tones: what alerts, statuses and an avatar's status dot are coloured by, shared so they agree */
+
+		/* Colour */
+
+		@media not all {
+			/* Nothing to act on, sand */
+			--tone-neutral: var(--color-tone-neutral);
+			/* Worth knowing, blue */
+			--tone-info: var(--color-tone-info);
+			/* Done or well, green, as an avatar is online */
+			--tone-success: var(--color-tone-success);
+			/* Needs a look, yellow, as an avatar is away */
+			--tone-warning: var(--color-tone-warning);
+			/* Gone wrong, red, as an avatar is busy */
+			--tone-danger: var(--color-tone-danger);
+		}
+
+		/* Alert */
+
+		/* Shape */
+
+		/* The box's corners */
+		--alert-radius: var(--radius-lg);
+
+		/* Type */
+
+		/* The title's weight */
+		--alert-title-font-weight: var(--weight-medium);
+
+		/* Space */
+
+		/* The padding round what's in the box */
+		--alert-padding: --spacing(3);
+
+		/* Card */
+
+		/* Shape */
+
+		/* The corners */
+		--card-radius: var(--radius-xl);
+
+		/* Type */
+
+		/* The title's weight */
+		--card-title-font-weight: var(--weight-medium);
+		/* A figure that leads, a step past prose's display, drawn in as large type sits loose */
+		--card-figure-size: 1.75rem;
+		--card-figure-line-height: 2rem;
+		--card-figure-letter-spacing: -0.02em;
+
+		/* Space */
+
+		/* The padding round what's in it */
+		--card-padding: --spacing(4);
+		/* The space between its title, what it holds and its buttons */
+		--card-gap: --spacing(3);
+		/* The space between the title and its figure, which read as one */
+		--card-figure-title-gap: --spacing(1);
+		/* The space between a figure and the line that describes it */
+		--card-figure-gap: --spacing(6);
+
+		/* Scribble */
+
+		/* Its size, as wide as its loops run and as tall as a line of text */
+		--scribble-width: 1.4375rem;
+		--scribble-height: 1rem;
+
+		/* List */
+
+		/* Space */
+
+		/* The space between an item's icon, words and value */
+		--list-item-gap: --spacing(2);
+		/* The padding above and below each row of a divided list, either side of its line */
+		--list-divided-padding-y: --spacing(3);
+		/* The space between the items of a plain list */
+		--list-plain-gap: --spacing(2);
+
+		/* Colour */
+
+		@media not all {
+			/* The icon before an item */
+			--list-icon: var(--color-muted);
+		}
+
+		/* EmptyState */
+
+		/* Shape */
+
+		/* The icon's tile's corners */
+		--empty-state-icon-radius: var(--radius-xl);
+
+		/* Type */
+
+		/* The title's weight */
+		--empty-state-title-font-weight: var(--weight-medium);
+
+		/* Space */
+
+		/* The padding beside it */
+		--empty-state-padding-x: --spacing(6);
+		/* The padding above and below it */
+		--empty-state-padding-y: --spacing(12);
+
+		/* Colour */
+
+		@media not all {
+			/* The icon's tile, raised off the page */
+			--empty-state-icon-fill: var(--color-raised);
+			/* The icon */
+			--empty-state-icon: var(--color-muted);
+		}
+
+		/* ProgressBar */
+
+		/* Space */
+
+		/* The bar's thickness */
+		--progress-bar-height: --spacing(1);
+
+		/* Colour */
+
+		@media not all {
+			/* How far it's come */
+			--progress-bar-fill: var(--color-ink);
+		}
+
+		/* Status */
+
+		/* Type */
+
+		/* A badge's weight */
+		--status-badge-font-weight: var(--weight-medium);
+
+		/* Space */
+
+		/* A badge's padding beside its text */
+		--status-badge-padding-x: --spacing(2);
+		/* A badge's padding above and below, so it's 20px tall on the label's line */
+		--status-badge-padding-y: --spacing(0.5);
+
+		/* Toast */
+
+		/* Shape */
+
+		/* The corners */
+		--toast-radius: var(--radius-lg);
+
+		/* Type */
+
+		/* The title's weight */
+		--toast-title-font-weight: var(--weight-medium);
+
+		/* Colour */
+
+		@media not all {
+			/* The fill, ink as a surface */
+			--toast-fill: var(--color-inverse);
+			/* The text on it */
+			--toast-text: var(--color-paper);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under it */
+		--toast-shadow: var(--shadow-overlay-color);
+
+		/* Aside */
+
+		/* Space */
+
+		/* A signpost's rule's width */
+		--aside-signpost-rule-width: 2px;
+		/* An afterthought's rule's width */
+		--aside-afterthought-rule-width: 1px;
+
+		/* Colour */
+
+		@media not all {
+			/* A signpost's rule, the accent */
+			--aside-signpost-rule: var(--color-accent);
+			/* An afterthought's text */
+			--aside-afterthought-text: var(--color-muted);
+		}
+
+		/* Quote */
+
+		/* Type */
+
+		/* The family, Livory, in its italic. A quote in prose takes it too */
+		--quote-font-family: var(--typeface-quote);
+		/* The size */
+		--quote-font-size: 1.5rem;
+
+		/* Message */
+
+		/* Shape */
+
+		/* A person's tinted bubble's corners, matching a button's 8px, so every bubble style shares them. One with a
+		   button's face takes --button-radius itself */
+		--message-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* The padding beside a bubble's text, where a button's label sits: its padding and the label's own 4px */
+		--message-padding-x: --spacing(3);
+		/* The padding above a bubble's text */
+		--message-padding-top: --spacing(1.5);
+		/* The padding below it */
+		--message-padding-bottom: --spacing(1.5);
+		/* The space between messages */
+		--message-list-gap: --spacing(6);
+
+		/* Colour */
+
+		@media not all {
+			/* A person's bubble */
+			--message-fill: color-mix(in oklab, var(--color-bleed) 8%, transparent);
+		}
+
+		/* Suggestions */
+
+		/* Space */
+
+		/* The space between starter rows */
+		--suggestions-gap: --spacing(2);
+
+		/* Colour */
+
+		@media not all {
+			/* The arrow before a follow-up, which hangs it off the reply above */
+			--suggestions-follow-up-mark: var(--color-accent);
+		}
+
+		/* Sources */
+
+		/* Shape */
+
+		/* A source's corners, round unless set */
+		--source-radius: calc(infinity * 1px);
+
+		/* Space */
+
+		/* The space between sources */
+		--sources-gap: --spacing(1.5);
+		/* The space between rows of sources, once the rest are shown */
+		--sources-row-gap: --spacing(1.5);
+		/* The space between a source's icon, name and arrow */
+		--source-gap: --spacing(1);
+		/* The padding inside a source */
+		--source-padding-x: --spacing(1.5);
+		--source-padding-y: --spacing(0.5);
+
+		/* Size */
+
+		/* The widest a source gets before its name is cut short */
+		--source-max-width: --spacing(64);
+
+		/* Activity */
+
+		/* Space */
+
+		/* The space between its mark and its words */
+		--activity-gap: --spacing(2);
+
+		/* Activity group */
+
+		/* Space */
+
+		/* The space between its lines */
+		--activity-group-gap: --spacing(1.5);
+		/* The space between the folded line's words and the triangle that opens it */
+		--activity-group-triangle-gap: --spacing(1);
+		/* How far the folded lines are set in from their rule */
+		--activity-group-indent: --spacing(3);
+		/* The space between the folded line and the lines under it */
+		--activity-group-padding-top: --spacing(1.5);
+
+		/* Reasoning */
+
+		/* Space */
+
+		/* The space between its paragraphs */
+		--reasoning-gap: --spacing(2);
+		/* The space between its line's mark and its words, as an activity's */
+		--reasoning-mark-gap: --spacing(2);
+		/* The space between its line's words and the triangle that opens it, as an activity group's */
+		--reasoning-triangle-gap: --spacing(1);
+		/* How far the thinking is set in from its rule, which runs down from the middle of the mark: the rest of the
+		   mark and the gap after it, so the thinking starts under the heading's words */
+		--reasoning-indent: calc(var(--reasoning-mark-gap) + 7.5px);
+		/* The space between the heading and the thinking's cap height, where its rule starts: as far under the heading as
+		   an activity group's rule starts, which is its padding and the 3.75px to its first mark's stroke */
+		--reasoning-padding-top: calc(var(--activity-group-padding-top) + 3.75px);
+
+		/* Approval */
+
+		/* Shape */
+
+		/* The well's corners, concentric with the 8px Code or Card nested inside it */
+		--approval-radius: calc(var(--radius-lg) + var(--approval-padding));
+
+		/* Space */
+
+		/* The padding inside the well */
+		--approval-padding: --spacing(2);
+		/* The space between the details and the question bar */
+		--approval-gap: --spacing(2);
+
+		/* Colour */
+
+		@media not all {
+			/* The well's background, dropped to the page's ground */
+			--approval-fill: var(--color-ground);
+		}
+
+		/* Options: each choice in a menu, a select or a combo box, shared so they change together */
+
+		/* Shape */
+
+		/* An option's corners: the popover's less the list's padding, so the two run parallel */
+		--option-radius: var(--radius-sm);
+
+		/* Type */
+
+		/* A chosen option's weight, in a select or combo box */
+		--option-selected-font-weight: var(--weight-medium);
+
+		/* Space */
+
+		/* The padding round the options, between them and the popover's edge */
+		--option-list-padding: --spacing(1);
+		/* The padding beside an option's text */
+		--option-padding-x: --spacing(3);
+		/* The padding above and below its 20px line, so it's 32px tall */
+		--option-padding-y: --spacing(1.5);
+
+		/* Colour */
+
+		@media not all {
+			/* An option's text */
+			--option-text: var(--color-ink);
+		}
+
+		/* Dialog */
+
+		/* Space */
+
+		/* The padding round what a dialog holds, which its actions' footer runs flush to. A drawer's too */
+		--dialog-padding: --spacing(6);
+		/* The same for a dialog in a popover */
+		--dialog-popover-padding: --spacing(4);
+		/* The room its heading leaves for the close button in the corner */
+		--dialog-heading-padding-right: --spacing(10);
+
+		/* Colour */
+
+		@media not all {
+			/* The footer behind a dialog's actions */
+			--dialog-actions-fill: var(--color-panel);
+		}
+
+		/* Modal */
+
+		/* Shape */
+
+		/* The box's corners */
+		--modal-radius: var(--radius-xl);
+
+		/* Space */
+
+		/* The tallest the box gets, the window's height less the backdrop's padding */
+		--modal-max-height: 100%;
+
+		/* Colour */
+
+		@media not all {
+			/* The box's fill */
+			--modal-fill: var(--color-overlay);
+			/* What covers the page behind it, the ground most of the way to opaque */
+			--modal-backdrop: color-mix(in oklab, var(--color-ground) 88%, transparent);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under the box */
+		--modal-shadow: var(--shadow-overlay-color);
+
+		/* Popover */
+
+		/* Shape */
+
+		/* The corners, which a menu's, a select's and a combo box's lists share */
+		--popover-radius: var(--radius-lg);
+
+		/* Colour */
+
+		@media not all {
+			/* The fill, which its arrow shares */
+			--popover-fill: var(--color-overlay);
+			/* The text in it */
+			--popover-text: var(--color-ink);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under it */
+		--popover-shadow: var(--shadow-overlay-color);
+
+		/* Drawer */
+
+		/* Shape */
+
+		/* The corners */
+		--drawer-radius: var(--radius-xl);
+		/* How wide it is when it pushes the page aside */
+		--drawer-push-width: --spacing(80);
+
+		/* Colour */
+
+		@media not all {
+			/* The fill */
+			--drawer-fill: var(--color-overlay);
+			/* What covers the page behind the first drawer */
+			--drawer-backdrop: var(--color-scrim);
+			/* The fill when it pushes the page aside, which it slides over */
+			--drawer-push-fill: var(--color-ground);
+		}
+
+		/* Shadow */
+
+		/* The shadow's colour under it */
+		--drawer-shadow: var(--shadow-overlay-color);
+
+		/* Tooltip */
+
+		/* Shape */
+
+		/* The corners */
+		--tooltip-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* The padding beside the text */
+		--tooltip-padding-x: --spacing(2.5);
+		/* The padding above and below the text */
+		--tooltip-padding-y: --spacing(1.5);
+
+		/* Colour */
+
+		@media not all {
+			/* The fill, ink as a surface */
+			--tooltip-fill: var(--color-inverse);
+			/* The text on it */
+			--tooltip-text: var(--color-paper);
+		}
+
+		/* Breadcrumbs */
+
+		/* Type */
+
+		/* The weight. Its size is text-control, which every control shares */
+		--breadcrumbs-font-weight: var(--weight-medium);
+
+		/* Colour */
+
+		@media not all {
+			/* A page on the way */
+			--breadcrumbs-text: var(--color-muted);
+			/* The current page, and a page on hover */
+			--breadcrumbs-current-text: var(--color-ink);
+		}
+
+		/* DisclosureHeader */
+
+		/* Type */
+
+		/* The trigger's weight */
+		--disclosure-header-font-weight: var(--weight-medium);
+
+		/* Space */
+
+		/* The padding above and below a medium trigger, which a group's lines run between */
+		--disclosure-header-padding-y: --spacing(4);
+		/* The same for a small trigger */
+		--disclosure-header-small-padding-y: --spacing(1.5);
+
+		/* DisclosurePanel */
+
+		/* Space */
+
+		/* The space under a medium panel's content, to the next line */
+		--disclosure-panel-padding-bottom: --spacing(4);
+
+		/* Navigation */
+
+		/* Space */
+
+		/* The sidebar's width, on a wide screen */
+		--navigation-width: --spacing(60);
+		/* Its height there, the window's, as it stays put while the page scrolls */
+		--navigation-height: 100dvh;
+		/* The padding beside its links */
+		--navigation-padding-x: --spacing(3);
+		/* The padding above and below them */
+		--navigation-padding-y: --spacing(6);
+
+		/* NavigationTreeItem */
+
+		/* Shape */
+
+		/* A link's corners */
+		--navigation-tree-item-radius: var(--radius-lg);
+
+		/* Type */
+
+		/* A link's weight. Its size is text-control, which every control shares */
+		--navigation-tree-item-font-weight: var(--weight-medium);
+
+		/* Space */
+
+		/* The padding beside a link's text */
+		--navigation-tree-item-padding-x: --spacing(3);
+		/* The padding above and below its 20px line, so it's 32px tall */
+		--navigation-tree-item-padding-y: --spacing(1.5);
+
+		/* Colour */
+
+		@media not all {
+			/* A link's text */
+			--navigation-tree-item-text: var(--color-ink);
+			/* The current page's link, the accent */
+			--navigation-tree-item-current-text: var(--color-accent);
+		}
+
+		/* Link */
+
+		/* Shape */
+
+		/* The corners its focus ring follows, and a fill a page gives it */
+		--link-radius: var(--radius-sm);
+
+		/* Space */
+
+		/* How far the underline sits below the text */
+		--link-underline-offset: 2px;
+
+		/* Colour */
+
+		@media not all {
+			/* Its words */
+			--link-text: var(--color-ink);
+			/* The underline, a faint ink so the words lead */
+			--link-underline: color-mix(in oklab, var(--color-ink) 32%, transparent);
+			/* The underline on hover, full ink */
+			--link-hover-underline: var(--color-ink);
+		}
+
+		/* Pagination */
+
+		/* Shape */
+
+		/* The current page's corners, as a button's */
+		--pagination-current-radius: var(--radius-lg);
+
+		/* Space */
+
+		/* The space between the pages */
+		--pagination-gap: --spacing(1);
+
+		/* Tabs */
+
+		/* Space */
+
+		/* The space between a row of tabs and its panel */
+		--tabs-gap: --spacing(5);
+
+		/* TabList */
+
+		/* Space */
+
+		/* The space between tabs in a row */
+		--tab-list-gap: --spacing(6);
+
+		/* Tab */
+
+		/* Type */
+
+		/* A tab's weight. Its size is text-control, which every control shares */
+		--tab-font-weight: var(--weight-medium);
+
+		/* Colour */
+
+		@media not all {
+			/* A tab's label */
+			--tab-text: var(--color-muted);
+			/* The chosen tab's label, and any tab's on hover */
+			--tab-selected-text: var(--color-ink);
+			/* The bar under the chosen tab */
+			--tab-indicator: var(--color-ink);
+		}
+
+	}
+}

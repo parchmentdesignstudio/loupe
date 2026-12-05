@@ -1,0 +1,19 @@
+/* Tailwind reads docs.js and each file it brings in, for the classes they draw with and no others.
+   Made from lib by pnpm --filter @parchment/ui build */
+@source "../lib/docs.js";
+@source "../lib/Breadcrumbs.js";
+@source "../lib/Button.js";
+@source "../lib/Dialog.js";
+@source "../lib/Drawer.js";
+@source "../lib/Field.js";
+@source "../lib/Keyboard.js";
+@source "../lib/ListBox.js";
+@source "../lib/Menu.js";
+@source "../lib/Navigation.js";
+@source "../lib/Popover.js";
+@source "../lib/ProgressBar.js";
+@source "../lib/SearchField.js";
+@source "../lib/Tooltip.js";
+@source "../lib/glyphs.js";
+@source "../lib/media.js";
+@source "../lib/tv.js";

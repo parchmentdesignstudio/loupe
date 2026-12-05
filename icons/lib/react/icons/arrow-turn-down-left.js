@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ArrowTurnDownLeft = /*#__PURE__*/ createIcon("ArrowTurnDownLeft", "arrow-turn-down-left", {"solid/16":{"viewBox":"0 0 16 16","body":"<g fill=\"currentColor\" fill-rule=\"evenodd\"><rect width=\"1.5\" height=\"7\" x=\"11.75\" y=\"2\" rx=\".5\"/><path d=\"M10.5 11.25a2.75 2.75 0 0 0 2.75-2.75h-1.5c0 .69-.56 1.25-1.25 1.25z\"/><rect width=\"8.45\" height=\"1.5\" x=\"2.55\" y=\"9.75\" rx=\".5\"/><path d=\"m5.603 7.318.354.354a.5.5 0 0 1 0 .707L3.835 10.5l2.122 2.121a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0l-2.828-2.828a.5.5 0 0 1 0-.708l2.828-2.828a.5.5 0 0 1 .707 0\"/></g>"}})
+export default ArrowTurnDownLeft

@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon.js'
+export const ArrowCounterclockwiseSquare = /*#__PURE__*/ createIcon("ArrowCounterclockwiseSquare", "arrow-counterclockwise-square", {"solid/16":{"viewBox":"0 0 16 16","body":"<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m5.063 1.217.354.354a.375.375 0 0 1 0 .53l-.525.524H8c1.458 0 2.766.872 3.334 2.201l.072.184a3.625 3.625 0 1 1-7.025 1.03.375.375 0 0 1 .439-.35l.5.087a.37.37 0 0 1 .307.38A2.375 2.375 0 1 0 8 5.875h-.108l.525.524a.375.375 0 0 1 0 .53l-.354.354a.375.375 0 0 1-.53 0L5.765 5.515a.375.375 0 0 1 0-.53l1.768-1.768a.375.375 0 0 1 .53 0\"/>"}})
+export default ArrowCounterclockwiseSquare
