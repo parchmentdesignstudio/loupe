@@ -33,6 +33,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @parchment/ui site:build
+        env:
+          LOUPE_COMPOSE: 1
       - name: Upload a version of the Worker, without deploying it
         id: upload
         working-directory: packages/ui

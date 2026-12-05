@@ -19,8 +19,9 @@ const builtOn = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '
 export default defineConfig({
 	root: 'preview',
 	define: { LOUPE_BUILT_ON: JSON.stringify(builtOn) },
-	// Compose has no button of its own here: ⌥G opens it, or search does
-	plugins: [locate(), compose({ launcher: false }), details(), highlightedCode(), componentNames(), saveTokens(), saveReviews(), claude(), react(), tailwindcss(), prerender()],
+	// Compose has no button of its own here: ⌥G opens it, or search does, or the switch in settings. A pull request's
+	// preview has it too, so it can be tried on a phone, but the site doesn't
+	plugins: [locate(), compose({ launcher: false, build: Boolean(process.env.LOUPE_COMPOSE) }), details(), highlightedCode(), componentNames(), saveTokens(), saveReviews(), claude(), react(), tailwindcss(), prerender()],
 	build: {
 		rolldownOptions: {
 			output: {
