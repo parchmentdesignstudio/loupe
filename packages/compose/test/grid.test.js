@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parseTemplate, placement, placeTracks, withCount } from '../src/grid.js'
+import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parseTemplate, placement, placeTracks, withCount, fromLine } from '../src/grid.js'
 
 describe('parseTemplate', () => {
   it('reads sizes and the names on each line', () => {
@@ -122,5 +122,15 @@ describe('placement', () => {
 
   it('spans from a named start to an end with no name', () => {
     expect(placement([['hero'], [], []], 1, 2)).toBe('hero / span 1')
+  })
+})
+
+describe('fromLine', () => {
+  it('counts an item’s lines from where the subgrid starts', () => {
+    expect(fromLine({ start: 4, end: 7 }, 3)).toEqual({ start: 2, end: 5 })
+  })
+
+  it('leaves them as they are for a subgrid from the first line', () => {
+    expect(fromLine({ start: 1, end: 3 }, 1)).toEqual({ start: 1, end: 3 })
   })
 })

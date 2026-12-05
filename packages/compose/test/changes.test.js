@@ -33,6 +33,12 @@ describe('summarise', () => {
     expect(text).toContain('3. <img> “The harbour” (/site/src/pages/index.astro:14:3)')
   })
 
+  it('says masonry needs a grid to fall back to', () => {
+    const changes = record()
+    styled(changes, document.querySelector('main'), { display: 'grid-lanes' })
+    expect(summarise(changes).text).toContain('display: grid-lanes (after display: grid, which browsers without masonry keep)')
+  })
+
   it('lists what a new group wraps, and refers to it by its number afterwards', () => {
     const changes = record()
     const group = document.createElement('div')

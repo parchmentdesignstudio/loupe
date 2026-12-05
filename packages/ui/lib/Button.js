@@ -73,10 +73,11 @@ export const button = tv({
         },
         // No set height: the padding, a token for each size, adds to the 20px line. An icon sits on the line, as text does,
         // so a button with only an icon is as tall. The label brings 4px of its own each side, tucking an icon closer to the
-        // corner than text. A button with just an icon pads it evenly, so it's square, or a circle when full
+        // corner than text. A button with just an icon pads it evenly, so it's square, or a circle when full. A small
+        // button's text is a step smaller, --button-small-text, on the same line
         size: {
             medium: 'px-[calc(var(--button-padding-x)+var(--tray))] py-[calc(var(--button-padding-y)+var(--tray))]',
-            small: 'px-[calc(var(--button-small-padding-x)+var(--tray))] py-[calc(var(--button-small-padding-y)+var(--tray))]',
+            small: 'px-[calc(var(--button-small-padding-x)+var(--tray))] py-[calc(var(--button-small-padding-y)+var(--tray))] [--text-control:var(--button-small-text)]',
         },
         // Its label and icons sit in its middle, or at its start, as in a list of suggestions
         align: {

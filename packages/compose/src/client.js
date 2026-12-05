@@ -1,7 +1,8 @@
 // Compose: rearrange a page's layout in the browser, then hand the changes to whoever writes the source.
 // Everything it does is a change to the live page, kept in `record`, which `summarise` turns into the handover
 import { describe, summarise } from './changes.js'
-import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parseTemplate, placement, placeTracks, withCount } from './grid.js'
+import { enclosed } from './box.js'
+import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parseTemplate, placement, placeTracks, withCount, fromLine } from './grid.js'
 import { gapSteps, gapValue } from './spacing.js'
 import sheet from 'virtual:compose-panel-styles'
 import { createPanel } from './panel.jsx'
@@ -13,6 +14,8 @@ const ROWS = 'grid-template-rows'
 const FRACTION = 'minmax(0, 1fr)'
 const REPLACED = /^(img|svg|video|canvas|picture|iframe|input|button|select|textarea|object|embed)$/
 const px = (value) => parseFloat(value) || 0
+const CORNER = 'parchment-compose-corner'
+const COLLAPSED = 'parchment-compose-collapsed'
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high)
 const snapshotText = (saved) => JSON.stringify(saved.map(([, , values]) => [...values]))
 const isWholeNumber = (value) => /^-?\d+$/.test(value)
@@ -62,9 +65,15 @@ function linesIn(item, grid) {
   }
 }
 
+// Whether an element's box takes in a point
+function holds(element, x, y) {
+  const rect = element.getBoundingClientRect()
+  return rect.width > 0 && rect.height > 0 && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
+}
+
 function geometry(element) {
   const style = getComputedStyle(element)
-  if (!style.display.endsWith('grid')) return null
+  if (!/grid(-lanes)?$/.test(style.display)) return null
   const rect = element.getBoundingClientRect()
   const left = rect.left + px(style.borderLeftWidth) + px(style.paddingLeft)
   const top = rect.top + px(style.borderTopWidth) + px(style.paddingTop)
@@ -90,6 +99,8 @@ function geometry(element) {
     height,
     columns: axis('columns', style.gridTemplateColumns, style.columnGap, left, width, style.justifyContent),
     rows: axis('rows', style.gridTemplateRows, style.rowGap, top, height, style.alignContent),
+    // Masonry stacks its items down each column, so they've no rows to be placed on
+    lanes: style.display.endsWith('grid-lanes'),
   }
 }
 
@@ -179,7 +190,7 @@ function h(tag, properties = {}, ...children) {
 export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   const keys = readShortcut(shortcut)
 
-  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, from: 'base', file: '' }
+  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, spacing: false, collapsed: localStorage.getItem(COLLAPSED) === 'true', paused: false, drawing: false, box: null, from: 'base', file: '' }
   const record = { styles: new Map(), groups: new Set(), copies: new Map(), removed: [], deleted: [], moved: new Map() }
   const history = { done: [], undone: [], batch: null }
 
@@ -226,6 +237,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const value = composed(element, property) || original.get(property)
     element.style.removeProperty(property)
     if (value) element.style.setProperty(property, value)
+    // Where the browser can't lay out masonry yet, it's shown as the grid it falls back to
+    if (value && !element.style.getPropertyValue(property) && value.endsWith('grid-lanes')) element.style.setProperty(property, value.replace('-lanes', ''))
     else if (!element.getAttribute('style')) element.removeAttribute('style')
   }
 
@@ -274,6 +287,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   function batch(run) {
+    // Inside another, its steps are that one's
+    if (history.batch) return run()
     const steps = (history.batch = [])
     try {
       run()
@@ -312,7 +327,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
 
   function place(item, grid, lines) {
     if (lines.columns) write(item, 'grid-column', placement(grid.columns.names, lines.columns.start, lines.columns.end))
-    if (lines.rows) write(item, 'grid-row', placement(grid.rows.names, lines.rows.start, lines.rows.end))
+    if (lines.rows && !grid.lanes) write(item, 'grid-row', placement(grid.rows.names, lines.rows.start, lines.rows.end))
   }
 
   // Gives every item the place it has now. An item the browser placed moves when another is put in its way, so
@@ -346,6 +361,23 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     return element === document.documentElement ? document.body : element
   }
 
+  // What's under a point, by where things are drawn. A link stretched over its card, by a ::after laid over it, takes
+  // every press on the card, as does anything over an inert area, so where what was pressed isn't under the point
+  // itself, it's found from the nearest element that is, going down through whatever holds the point
+  function pickAt(node, x, y) {
+    const picked = pick(node)
+    if (!picked || picked === document.body || holds(picked, x, y)) return picked
+    let element = picked.parentElement
+    while (element && element !== document.body && !holds(element, x, y)) element = element.parentElement
+    if (!element) return picked
+    for (;;) {
+      const inner = [...element.children].findLast((child) => child !== host && holds(child, x, y))
+      if (!inner) break
+      element = inner
+    }
+    return pick(element)
+  }
+
   // A click stays at the level of what's selected: on something beside it, or on whatever holds the pointer among
   // its siblings. Clicking inside what's selected goes one level in. With nothing selected, it's the element itself
   function resolve(target) {
@@ -356,6 +388,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   function select(elements) {
+    // Padding and gaps are dragged one element at a time, so choosing another puts its columns back
+    if (elements.at(-1) !== state.selected.at(-1)) state.spacing = false
     state.selected = elements
     render()
   }
@@ -494,13 +528,35 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       // In a grid the group takes the room its elements had between them, and they let go of their own places
       const before = snapshot([wrapper, ...elements])
       apply()
+      let subgrid = false
       if (outer) {
         const span = (axis) => ({ start: Math.min(...lines.map((line) => line[axis].start)), end: Math.max(...lines.map((line) => line[axis].end)) })
-        place(wrapper, outer, { columns: span('columns'), rows: elements.some((element) => composed(element, 'grid-row')) ? span('rows') : null })
+        const columns = span('columns')
+        const rows = elements.some((element) => composed(element, 'grid-row')) ? span('rows') : null
+        place(wrapper, outer, { columns, rows })
         for (const element of elements) {
           write(element, 'grid-column', '')
           write(element, 'grid-row', '')
         }
+        // Across more than one column the group is a subgrid, so what's in it keeps the columns it had, and the rows
+        // where it was placed on them. Its rows keep the grid's gap, so nothing moves
+        subgrid = columns.end - columns.start > 1
+        if (subgrid) {
+          const ownRows = rows && rows.end - rows.start > 1
+          write(wrapper, 'display', 'grid')
+          write(wrapper, COLUMNS, 'subgrid')
+          if (ownRows) write(wrapper, ROWS, 'subgrid')
+          else if (px(getComputedStyle(parent).rowGap)) write(wrapper, 'row-gap', getComputedStyle(parent).rowGap)
+          const inner = geometry(wrapper)
+          elements.forEach((element, index) => {
+            place(element, inner, { columns: fromLine(lines[index].columns, columns.start), rows: ownRows ? fromLine(lines[index].rows, rows.start) : null })
+          })
+        }
+      }
+      // Anywhere else it's a grid of one column and one row, a start with no bias that's laid out from there
+      if (!subgrid) {
+        write(wrapper, 'display', 'grid')
+        write(wrapper, COLUMNS, FRACTION)
       }
       push({
         undo: () => {
@@ -566,6 +622,19 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       }
     })
     select(freed)
+  }
+
+  // Takes away every wrapper inside what's selected, or the whole page, innermost first, so what they held can be
+  // grouped afresh. A wrapper is a div that holds elements and no words of its own. It's one step to undo
+  function explode() {
+    const scope = state.selected.length === 1 ? state.selected[0] : document.body
+    const wrappers = [...scope.querySelectorAll('div')].filter((element) => element.children.length && !hasLooseText(element) && !element.contains(host)).toReversed()
+    if (!wrappers.length) return say('Nothing in it to explode')
+    batch(() => {
+      state.selected = wrappers
+      ungroup()
+    })
+    select(scope === document.body ? [] : [scope])
   }
 
   // Puts an element before another, in its own parent or a different one. A place on the grid it leaves means
@@ -655,12 +724,10 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       assign(element, 'display', mode)
       if (mode === 'grid') {
         if (authored(element, COLUMNS) && authored(element, COLUMNS) !== 'none') return
-        write(element, COLUMNS, `repeat(12, ${FRACTION})`)
+        // Inside a grid it takes the columns it lies across, so the two line up. In one column, it gets its own
+        write(element, COLUMNS, spansColumns(element) ? 'subgrid' : `repeat(12, ${FRACTION})`)
         // Each element starts across the whole grid, so nothing moves until it's dragged
-        for (const child of children) {
-          const style = getComputedStyle(child)
-          if (style.gridColumnStart === 'auto' && style.gridColumnEnd === 'auto') write(child, 'grid-column', '1 / -1')
-        }
+        spanUnplaced(element)
         return
       }
       for (const property of [COLUMNS, ROWS]) write(element, property, '')
@@ -669,14 +736,59 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     })
   }
 
+  function spansColumns(element) {
+    const outer = element !== document.body && geometry(element.parentElement)
+    if (!outer) return false
+    const lines = linesIn(element, outer).columns
+    return lines.end - lines.start > 1
+  }
+
+  // Off, a subgrid falls back to the tracks a stylesheet gives it, or keeps the ones it had as its own, so what's
+  // placed on them stays put
+  function setSubgrid(element, property, on) {
+    change([element], () => {
+      if (on) return write(element, property, 'subgrid')
+      const { tracks, names } = geometry(element)[property === COLUMNS ? 'columns' : 'rows']
+      write(element, property, '')
+      const own = authored(element, property)
+      if (own && own !== 'none' && !own.startsWith('subgrid')) return
+      write(element, property, tracks.length ? formatTemplate({ sizes: tracks.map(() => (property === ROWS ? 'auto' : FRACTION)), names }) : 'none')
+    })
+  }
+
+  function setLanes(element, on) {
+    change([element], () => (on ? write(element, 'display', 'grid-lanes') : assign(element, 'display', 'grid')))
+    if (on && !CSS.supports('display', 'grid-lanes')) say('This browser shows masonry as a grid')
+  }
+
+  // Elements the grid places itself take one track each. Spread across all of them, they stay as wide as they were
+  function spanUnplaced(element) {
+    for (const child of element.children) {
+      const style = getComputedStyle(child)
+      if (style.display === 'none' || style.position === 'absolute' || style.position === 'fixed') continue
+      if (style.gridColumnStart === 'auto' && style.gridColumnEnd === 'auto') write(child, 'grid-column', '1 / -1')
+    }
+  }
+
+  // A grid of one column that gains more keeps what's in it full width
+  function widened(element, property, run) {
+    const before = property === COLUMNS && geometry(element)
+    const single = before && !before.lanes && before.columns.tracks.length <= 1
+    change([element, ...element.children], () => {
+      run()
+      const after = single && geometry(element)
+      if (after && after.columns.tracks.length > 1) spanUnplaced(element)
+    })
+  }
+
   function setCount(element, property, count) {
-    change([element], () => assign(element, property, formatTemplate(withCount(template(element, property), count, property === ROWS ? 'auto' : FRACTION))))
+    widened(element, property, () => assign(element, property, formatTemplate(withCount(template(element, property), count, property === ROWS ? 'auto' : FRACTION))))
   }
 
   function setValue(element, property, value) {
     const text = value.trim()
     if (text && !CSS.supports(property, text)) return false
-    change([element], () => assign(element, property, text))
+    widened(element, property, () => assign(element, property, text))
   }
 
   // ——— Type that fills its width
@@ -926,7 +1038,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         for (const [index, value] of [[line - 2, one], [line - 1, total - one]]) sizes[index] = wrapped ? `minmax(0, ${value}fr)` : `${value}fr`
         restore(before)
         write(element, COLUMNS, formatTemplate({ sizes, names: tracks.names }))
-        state.note = { left: clientX + 14, top: press.y + 18, text: `${one}fr ${total - one}fr` }
+        // Above a finger, which would cover it below
+        state.note = { left: clientX + 14, top: press.touch ? press.y - 56 : press.y + 18, text: `${one}fr ${total - one}fr` }
       },
       end() {
         state.note = null
@@ -1055,6 +1168,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     painting = state.on
     if (!state.on) return
     requestAnimationFrame(paint)
+    // Paused, the page is the page's again, and nothing is drawn over it
+    if (state.paused) {
+      if (drawn) layer.replaceChildren()
+      drawn = ''
+      return
+    }
     if (state.selected.some((element) => !element.isConnected)) select(state.selected.filter((element) => element.isConnected))
     const parts = []
     const box = (kind, rect, extra) => parts.push({ kind, left: rect.left, top: rect.top, width: rect.width, height: rect.height, ...extra })
@@ -1062,6 +1181,10 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const outer = primary?.parentElement && primary !== document.body ? geometry(primary.parentElement) : null
     const own = primary ? geometry(primary) : null
     const focus = state.drag?.grid ? outer : (own ?? outer)
+    // Under a finger, padding grips and the handles that place or size columns sit too close to tell apart, so a touch
+    // screen shows one or the other, as the panel's switch says. A pointer is fine enough for both
+    const spacing = !state.touch || state.spacing
+    const placing = !state.touch || !state.spacing
 
     for (const grid of [outer, own]) {
       if (!grid) continue
@@ -1074,7 +1197,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (primary) {
       const rect = primary.getBoundingClientRect()
       box('tag', { left: rect.left, top: Math.max(rect.top, 16), width: 'auto', height: 'auto' }, { text: label(primary) })
-      if (outer && !state.drag?.flow) {
+      if (outer && !state.drag?.flow && placing) {
         for (const x of [-1, 0, 1]) {
           for (const y of [-1, 0, 1]) {
             if (x || y) parts.push({ kind: 'handle', left: rect.left + ((x + 1) / 2) * rect.width, top: rect.top + ((y + 1) / 2) * rect.height, x, y })
@@ -1082,16 +1205,25 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         }
       }
     }
-    if (focus && (!state.drag || state.drag.line)) {
-      const badge = (axis, line, left, top) => parts.push({ kind: 'badge', left, top, axis, line, text: focus[axis].names[line - 1]?.join(' ') || `${line}` })
-      const above = focus.top > 28 ? focus.top - 12 : focus.top + 12
+    if (focus && placing && (!state.drag || state.drag.line)) {
+      // On a touch screen an item's handles sit on the grid's lines, too close to tell apart under a finger, so with an
+      // item selected the lines are only numbers to read. With the grid itself selected they're dragged
+      const still = state.touch && focus === outer
+      const badge = (axis, line, left, top) => parts.push({ kind: still ? 'badge still' : 'badge', left, top, axis, line, text: focus[axis].names[line - 1]?.join(' ') || `${line}` })
+      // Over the grid's top edge. Where that's been scrolled away or is under the panel, they keep to the edge of the
+      // window the panel isn't at, within the grid, so a finger can still reach them
+      const edge = focus.top > 28 ? focus.top - 12 : focus.top + 12
+      const covering = panel.getBoundingClientRect()
+      const covered = !panel.hidden && edge > covering.top - 12 && edge < covering.bottom + 12
+      const atFoot = panel.dataset.corner?.startsWith('top') !== false
+      const above = edge >= 16 && !covered ? edge : atFoot ? Math.max(Math.min(innerHeight - 28, focus.top + focus.height - 12), focus.top + 12) : Math.min(Math.max(16, focus.top + 12), focus.top + focus.height - 12)
       const beside = focus.left > 28 ? focus.left - 14 : focus.left + 14
       for (let line = 1; line <= focus.columns.tracks.length + 1 && focus.columns.tracks.length; line++) badge('columns', line, linePosition(focus.columns.tracks, line), above)
       for (let line = 1; line <= focus.rows.tracks.length + 1 && focus.rows.tracks.length; line++) badge('rows', line, beside, linePosition(focus.rows.tracks, line))
-      if (focus.columns.tracks.length && !focus.columns.subgrid && !state.drag) parts.push({ kind: 'badge add', left: focus.columns.tracks.at(-1).end + 22, top: above, add: 'columns', text: '+' })
+      if (focus.columns.tracks.length && !focus.columns.subgrid && !state.drag && !still) parts.push({ kind: 'badge add', left: focus.columns.tracks.at(-1).end + 22, top: above, add: 'columns', text: '+' })
     }
     // Grips for the selected container's padding, a side each, and for the gaps between its tracks or children
-    if (primary?.children.length && (!state.drag || state.drag.spacing)) {
+    if (primary?.children.length && spacing && (!state.drag || state.drag.spacing)) {
       const rect = primary.getBoundingClientRect()
       const style = getComputedStyle(primary)
       const edge = { left: rect.left + px(style.borderLeftWidth), right: rect.right - px(style.borderRightWidth), top: rect.top + px(style.borderTopWidth), bottom: rect.bottom - px(style.borderBottomWidth) }
@@ -1130,6 +1262,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (state.landing) box('landing', state.landing)
     if (state.note) parts.push({ kind: 'note', ...state.note })
     if (state.indicator) box('drop', state.indicator)
+    if (state.box) box('marquee', state.box)
 
     const text = JSON.stringify(parts)
     if (text === drawn) return
@@ -1157,8 +1290,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       const { axis, line, add } = event.target.dataset
       event.preventDefault()
       if (add) return setCount(layer.grid.element, COLUMNS, layer.grid.columns.tracks.length + 1)
-      // Pressed and moved it resizes the columns either side. Pressed twice, it's named, below
-      if (axis === 'columns' && !layer.grid.columns.subgrid) state.drag = dragLine(layer.grid, Number(line), { x: event.clientX, y: event.clientY })
+      // Pressed and moved it resizes the columns either side. Pressed twice, it's named, below. A finger is wider than
+      // narrow columns, so it takes the line nearest where it pressed, rather than whichever badge it covered most
+      const touch = event.pointerType === 'touch'
+      const tracks = layer.grid.columns.tracks
+      const at = touch && axis === 'columns' ? clamp(nearestLine(tracks, event.clientX), 2, tracks.length) : Number(line)
+      if (axis === 'columns' && !layer.grid.columns.subgrid) state.drag = dragLine(layer.grid, at, { x: event.clientX, y: event.clientY, touch })
       return
     }
     if (!event.target.matches('.handle') || !element) return
@@ -1213,9 +1350,13 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     label,
     geometry,
     select,
+    // What holds the selected element, and the first thing it holds, as ⇧↵ and ↵ go
+    parentOf: (element) => (element && element !== document.body ? element.parentElement : null),
+    childOf: (element) => element?.firstElementChild ?? null,
     toggle,
     group,
     ungroup,
+    explode,
     duplicate,
     remove,
     reset,
@@ -1235,10 +1376,19 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       return gapSteps(composed(element, 'gap')) ?? (composed(element, 'gap') || (gap === 'normal' ? '' : gap))
     },
     setGap: (element, value) => setValue(element, 'gap', gapValue(value, Boolean(getComputedStyle(document.documentElement).getPropertyValue('--spacing')))),
-    // A subgrid from a stylesheet is turned off by saying none, and one Compose set by taking it away again
-    setSubgrid(element, property, on) {
-      change([element], () => write(element, property, on ? 'subgrid' : composed(element, property) === 'subgrid' ? '' : 'none'))
+    setSubgrid,
+    // Hands the page back, to use its own menus and links, while the panel and what's selected stay
+    setPaused: (on) => {
+      state.paused = on
+      state.hover = state.press = state.drag = state.box = null
+      state.drawing = false
+      render()
     },
+    draw: () => {
+      state.drawing = true
+      say('Drag around what to select')
+    },
+    setLanes,
     placeOf(element, outer) {
       const { columns, rows } = linesIn(element, outer)
       return `Column ${columns.start} / ${columns.end}, row ${rows.start} / ${rows.end}`
@@ -1246,6 +1396,16 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     clearPlace(element) {
       if (!composed(element, 'grid-column') && !composed(element, 'grid-row')) return say('The grid already places it')
       change([element], () => ['grid-column', 'grid-row'].forEach((property) => write(element, property, '')))
+    },
+    // Collapsed, the panel is a toolbar, which it stays until it's expanded
+    setCollapsed(on) {
+      state.collapsed = on
+      localStorage.setItem(COLLAPSED, String(on))
+      render()
+    },
+    setSpacing(on) {
+      state.spacing = on
+      render()
     },
     setSeveral(on) {
       state.several = on
@@ -1298,85 +1458,160 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     render()
   }
 
-  // The panel moves by its header, to get it off whatever is being worked on
+  // The panel moves by its header, to get it off whatever is being worked on, and settles in the corner nearest where
+  // it's let go. It's in that corner next time too
+  try {
+    panel.dataset.corner = localStorage.getItem(CORNER) || 'top-right'
+  } catch {
+    panel.dataset.corner = 'top-right'
+  }
+  function settle() {
+    const before = panel.getBoundingClientRect()
+    const corner = `${before.top + before.height / 2 < innerHeight / 2 ? 'top' : 'bottom'}-${before.left + before.width / 2 < innerWidth / 2 ? 'left' : 'right'}`
+    for (const property of ['left', 'top', 'right', 'bottom']) panel.style.removeProperty(property)
+    panel.dataset.corner = corner
+    try {
+      localStorage.setItem(CORNER, corner)
+    } catch {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // From where it was let go to the corner, as a glide
+    const after = panel.getBoundingClientRect()
+    panel.style.transition = 'none'
+    panel.style.translate = `${before.left - after.left}px ${before.top - after.top}px`
+    panel.getBoundingClientRect()
+    panel.style.transition = 'translate 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)'
+    panel.style.translate = '0 0'
+  }
   panel.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('header') || event.target.closest('button')) return
+    // From anywhere in the header but its icon buttons, as the path fills most of it on a phone. A path's name that's
+    // dragged isn't pressed
+    const path = event.composedPath()
+    if (!path.some((node) => node.localName === 'header') || path.some((node) => node.localName === 'button' && node.hasAttribute('aria-label'))) return
     const rect = panel.getBoundingClientRect()
     const from = { x: event.clientX - rect.left, y: event.clientY - rect.top }
-    const drag = (moved) => Object.assign(panel.style, { left: `${clamp(moved.clientX - from.x, 0, innerWidth - rect.width)}px`, top: `${clamp(moved.clientY - from.y, 0, innerHeight - 40)}px`, right: 'auto', bottom: 'auto' })
+    let moved = false
+    const drag = (pointer) => {
+      moved = true
+      Object.assign(panel.style, { left: `${clamp(pointer.clientX - from.x, 0, innerWidth - rect.width)}px`, top: `${clamp(pointer.clientY - from.y, 0, innerHeight - 40)}px`, right: 'auto', bottom: 'auto', translate: '', transition: '' })
+    }
+    // A finger's drag can end as a cancel, where the browser took the touch over
+    const end = () => {
+      removeEventListener('pointermove', drag)
+      removeEventListener('pointerup', end)
+      removeEventListener('pointercancel', end)
+      if (moved) settle()
+    }
     addEventListener('pointermove', drag)
-    addEventListener('pointerup', () => removeEventListener('pointermove', drag), { once: true })
+    addEventListener('pointerup', end)
+    addEventListener('pointercancel', end)
   })
 
   // ——— The page's own events, caught before the page sees them while Compose is on
 
+  // On, and not paused for the page to be used
+  const live = () => state.on && !state.paused
+
   const swallow = (event) => {
-    if (!state.on || ours(event)) return
+    if (!live() || ours(event)) return
     event.preventDefault()
     event.stopPropagation()
   }
 
+  // A box drawn over the page selects what's wholly inside it, as whole children of one parent. Let go with ⌘ or Ctrl
+  // held and they're grouped too
+  function drawBox(origin) {
+    let edges = null
+    return {
+      move(event) {
+        edges = { left: Math.min(origin.x, event.clientX), top: Math.min(origin.y, event.clientY), right: Math.max(origin.x, event.clientX), bottom: Math.max(origin.y, event.clientY) }
+        state.box = { left: edges.left, top: edges.top, width: edges.right - edges.left, height: edges.bottom - edges.top }
+      },
+      end(event) {
+        state.box = null
+        state.drawing = false
+        const found = edges ? [...new Set(enclosed(document.body, edges, { skip: (element) => element === host }).map(pick).filter(Boolean))] : []
+        if (!found.length) return say('Draw around whole elements')
+        select(found)
+        if (found.length > 1 && (event?.metaKey || event?.ctrlKey)) group()
+      },
+    }
+  }
+
   function onPointerDown(event) {
-    if (!state.on || ours(event) || event.button !== 0) return
+    if (!live() || ours(event) || event.button !== 0) return
     if (event.pointerType === 'touch') return onTouchDown(event)
     swallow(event)
     root.activeElement?.blur()
-    const target = pick(event.target)
+    const target = pickAt(event.target, event.clientX, event.clientY)
     if (!target) return
     const held = state.selected.find((element) => element.contains(target))
+    // Clicked, it adds to what's selected or takes from it. Dragged, it draws a box
     if (event.metaKey || event.ctrlKey || event.shiftKey) {
-      return select(held ? state.selected.filter((other) => other !== held) : [...state.selected, resolve(target)])
+      state.press = { box: true, x: event.clientX, y: event.clientY, toggle: () => select(held ? state.selected.filter((other) => other !== held) : [...state.selected, resolve(target)]) }
+      return
     }
     // A press on what's selected may be the start of dragging it, so going inside it waits until the press ends
     if (!held) select([resolve(target)])
     state.press = { element: held ?? state.selected[0], inside: held && held !== target ? childOf(held, target) : null, x: event.clientX, y: event.clientY }
   }
 
-  // A finger scrolls the page, so one tap selects nothing: two do. A touch that starts on what's selected and
-  // moves is a drag, which the touchmove listener below keeps the page from scrolling under
+  // A finger scrolls the page, so a tap selects once it's let go without having moved. A touch that starts on what's
+  // selected and moves is a drag, which the touchmove listener below keeps the page from scrolling under
   function onTouchDown(event) {
     if (!state.touch) {
       state.touch = true
       render()
     }
-    const target = pick(event.target)
-    if (!target) return
-    const { tap } = state
-    const again = tap && event.timeStamp - tap.time < 350 && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 30
-    state.tap = again ? null : { time: event.timeStamp, x: event.clientX, y: event.clientY }
-    const held = state.selected.find((element) => element.contains(target))
-    if (!again) {
-      if (held) state.press = { element: held, inside: null, touch: true, x: event.clientX, y: event.clientY }
+    if (state.drawing) {
+      state.press = { box: true, touch: true, x: event.clientX, y: event.clientY }
       return
     }
+    const target = pickAt(event.target, event.clientX, event.clientY)
+    if (!target) return
+    const held = state.selected.find((element) => element.contains(target))
+    state.tap = { x: event.clientX, y: event.clientY, target, held }
+    if (held) state.press = { element: held, inside: null, touch: true, x: event.clientX, y: event.clientY }
+  }
+
+  // A tap on what's selected goes inside it, as a click does. With several on, it adds or takes away
+  function tapped({ target, held }) {
     state.zoom = true
     root.activeElement?.blur()
-    state.press = null
     if (state.several) select(held ? state.selected.filter((other) => other !== held) : [...state.selected, resolve(target)])
+    else if (held) select([held === target ? held : childOf(held, target)])
     else select([resolve(target)])
   }
 
   function onPointerMove(event) {
-    if (!state.on) return
+    if (!live()) return
     if (state.drag) return state.drag.move(event)
     if (state.press) {
       if (Math.hypot(event.clientX - state.press.x, event.clientY - state.press.y) < 4) return
+      if (state.press.box) {
+        state.drag = drawBox(state.press)
+        state.press = null
+        return state.drag.move(event)
+      }
       select([state.press.element])
       state.drag = beginDrag(state.press)
       if (state.drag) state.drag[geometry(state.press.element.parentElement) ? 'grid' : 'flow'] = true
       state.press = state.drag ? state.press : null
       return state.drag?.move(event)
     }
-    const target = ours(event) || event.pointerType === 'touch' ? null : pick(document.elementFromPoint(event.clientX, event.clientY))
+    const target = ours(event) || event.pointerType === 'touch' ? null : pickAt(document.elementFromPoint(event.clientX, event.clientY), event.clientX, event.clientY)
     state.hover = target && resolve(target)
   }
 
-  function onPointerUp() {
+  function onPointerUp(event) {
+    const { tap } = state
+    state.tap = null
     if (state.drag) {
-      state.drag.end()
+      state.drag.end(event)
       state.drag = null
       render()
-    } else if (state.press?.inside) select([state.press.inside])
+    } else if (state.press?.box) state.press.toggle?.()
+    else if (tap && event.type === 'pointerup' && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 10) tapped(tap)
+    else if (state.press?.inside) select([state.press.inside])
     else if (state.press && !state.press.touch && state.selected.length > 1) select([state.press.element])
     state.press = null
   }
@@ -1387,7 +1622,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       event.preventDefault()
       return toggle()
     }
-    if (!state.on) return
+    if (!live()) return
     const target = event.composedPath()[0]
     // Typing in the page, such as into its own search, is the page's
     if (!ours(event) && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName))) return
@@ -1444,7 +1679,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   addEventListener('pointerup', onPointerUp, true)
   addEventListener('pointercancel', onPointerUp, true)
   addEventListener('touchmove', (event) => state.on && (state.press || state.drag) && event.cancelable && event.preventDefault(), { capture: true, passive: false })
-  // The second tap of two would otherwise zoom the page in
+  // A tap that selects would otherwise count towards a double-tap that zooms the page in
   addEventListener(
     'touchend',
     (event) => {

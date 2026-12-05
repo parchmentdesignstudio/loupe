@@ -93,6 +93,22 @@ export function Customisation() {
 	const [hasLabels, setLabels] = useOnOffLabels();
 	const hasCompose = useHasCompose();
 	const [isComposing, setComposing] = useCompose();
+	// On a phone these sit in a drawer over the page, which Compose can't reach past, so turning it on closes the drawer
+	// first, as Escape does: a sheet closed from its state is left over the page, leaving. Compose comes on once it's gone
+	const turnCompose = (on: boolean) => {
+		const drawer = document.querySelector('[data-sheet-content]');
+		if (!on || !drawer || !matchMedia('(width < 48rem)').matches) return setComposing(on);
+		// After the tap that turned it on has finished, as a sheet that starts to close under a finger stops halfway
+		setTimeout(() => {
+			drawer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+			const started = performance.now();
+			const whenGone = () => {
+				if (document.querySelector('[data-exiting]') && performance.now() - started < 1500) requestAnimationFrame(whenGone);
+				else compose()?.toggle(true);
+			};
+			requestAnimationFrame(whenGone);
+		}, 120);
+	};
 
 	return (
 		<div className="flex flex-col">
@@ -105,7 +121,7 @@ export function Customisation() {
 			</ControlGroup>
 			{hasCompose && (
 				<ControlGroup label="Layout">
-					<SwitchControl label="Compose" value={isComposing} onChange={setComposing} />
+					<SwitchControl label="Compose" value={isComposing} onChange={turnCompose} />
 				</ControlGroup>
 			)}
 		</div>

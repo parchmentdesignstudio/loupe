@@ -1,7 +1,7 @@
 // Compose's panel and its opening button, drawn with Loupe's components. `api` is what client.js lets it read and do.
 // The panel has no names beside its controls: each one says what it is, by its options, its icon or its label,
 // and what's done less often is in the menu
-import { ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUpAndDown, Ellipsis, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
+import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, ChevronDown, ChevronUp, Cursorarrow, Gearshape, Play, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
 import { Button, Keyboard, ListBoxItem, Menu, MenuItem, MenuSeparator, MenuTrigger, NumberField, Select, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger } from '@parchment/ui'
 import { useState } from 'react'
 import { UNSAFE_PortalProvider } from 'react-aria'
@@ -81,8 +81,9 @@ const Toggles = ({ children }) => <div className="flex flex-col gap-2 px-1 pt-1"
 
 function Layout({ api, element }) {
   const style = getComputedStyle(element)
-  const mode = style.display.endsWith('grid') ? 'grid' : style.display.endsWith('flex') ? 'flex' : 'block'
-  const isItem = element !== document.body && getComputedStyle(element.parentElement).display.endsWith('grid')
+  const lanes = api.written(element, 'display').endsWith('grid-lanes')
+  const mode = lanes || /grid(-lanes)?$/.test(style.display) ? 'grid' : style.display.endsWith('flex') ? 'flex' : 'block'
+  const isItem = element !== document.body && /grid(-lanes)?$/.test(getComputedStyle(element.parentElement).display)
   const grid = mode === 'grid' && api.geometry(element)
   const fills = element !== document.body && api.holdsText(element)
   // Which way a flex container's items run, as align and justify swap with it
@@ -90,6 +91,8 @@ function Layout({ api, element }) {
   const gap = <Text label="Gap" icon="arrow-left-arrow-right" placeholder="Gap" value={api.gapOf(element)} onCommit={(value) => api.setGap(element, value)} />
   const subgrid = (property) => api.written(element, property).startsWith('subgrid')
   const sizes = (property) => (api.written(element, property) === 'none' ? '' : api.written(element, property))
+  // On a touch screen the grips for padding and gaps take the place of the column handles while this is on
+  const spacing = api.state.touch && element.children.length > 0
 
   return (
     <>
@@ -113,7 +116,7 @@ function Layout({ api, element }) {
             </Pair>
           )}
           <Pair>
-            {!subgrid(ROWS) && <Text label="Row sizes" icon="line-3-horizontal" placeholder="Rows, auto" value={sizes(ROWS)} onCommit={(value) => api.setValue(element, ROWS, value)} />}
+            {!subgrid(ROWS) && !lanes && <Text label="Row sizes" icon="line-3-horizontal" placeholder="Rows, auto" value={sizes(ROWS)} onCommit={(value) => api.setValue(element, ROWS, value)} />}
             {gap}
           </Pair>
         </>
@@ -134,22 +137,34 @@ function Layout({ api, element }) {
           <Choice label="Down its rows" icon="arrow-up-and-down" options={SELF} value={SELF.includes(style.alignSelf) ? style.alignSelf : 'stretch'} onChange={(value) => api.assign(element, 'align-self', value)} />
         </Pair>
       )}
-      {(fills || mode === 'flex' || (mode === 'grid' && isItem)) && (
+      {(fills || spacing || mode === 'flex' || mode === 'grid') && (
         <Toggles>
           {mode === 'flex' && (
             <Switch isSelected={style.flexWrap === 'wrap'} onChange={(on) => api.assign(element, 'flex-wrap', on ? 'wrap' : 'nowrap')}>
               Wrap
             </Switch>
           )}
+          {mode === 'grid' && (
+            <Switch isSelected={lanes} onChange={(on) => api.setLanes(element, on)}>
+              Masonry
+            </Switch>
+          )}
           {mode === 'grid' && isItem && (
             <>
               <Switch isSelected={subgrid(COLUMNS)} onChange={(on) => api.setSubgrid(element, COLUMNS, on)}>
-                Columns from its grid
+                Subgrid columns
               </Switch>
-              <Switch isSelected={subgrid(ROWS)} onChange={(on) => api.setSubgrid(element, ROWS, on)}>
-                Rows from its grid
-              </Switch>
+              {!lanes && (
+                <Switch isSelected={subgrid(ROWS)} onChange={(on) => api.setSubgrid(element, ROWS, on)}>
+                  Subgrid rows
+                </Switch>
+              )}
             </>
+          )}
+          {spacing && (
+            <Switch isSelected={api.state.spacing} onChange={(on) => api.setSpacing(on)}>
+              Padding and gaps
+            </Switch>
           )}
           {fills && (
             <Switch isSelected={api.fitted(element)} onChange={(on) => api.setFit(element, on)}>
@@ -162,8 +177,8 @@ function Layout({ api, element }) {
   )
 }
 
-function Panel({ api }) {
-  const { selected, touch, several, from, copied } = api.state
+export function Panel({ api }) {
+  const { selected, touch, several, paused, from, copied, collapsed } = api.state
   const primary = selected.at(-1)
   const command = api.isMac ? '⌘' : 'Ctrl '
   const count = api.count()
@@ -178,29 +193,65 @@ function Panel({ api }) {
   // What's done by a shortcut, or seldom, so it needn't be in view. The keys aren't shown where there's no keyboard
   const key = (keys) => (touch ? null : <Keyboard>{keys}</Keyboard>)
   return (
-    <div className="relative flex max-h-full w-72 flex-col rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]">
+    // Every size of type at 12px, a step under a control's 13px, or 16px on a touch screen, as the panel is dense. iOS
+    // zooms into a field under 16px when it's tapped. Collapsed, it's a toolbar as wide as what's in it
+    <div className={`relative flex max-h-full flex-col [--text-body:var(--text-label)] [--text-control:var(--text-label)] ${collapsed ? 'w-max max-w-72' : 'w-72'} rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]`}>
       <header className="flex cursor-grab touch-none items-center gap-1 p-2 active:cursor-grabbing">
+        {/* The parent gives way before the selected element's own name, and each is cut short rather than overlap. On a
+            phone the arrow beside them takes the parent's place */}
         <div className="flex min-w-0 flex-1 items-center overflow-hidden pl-1">
           {!primary && <span className="px-1 font-medium">Compose</span>}
-          {path.slice(-2).map((node, index) => (
-            <span key={index} className="flex min-w-0 shrink items-center text-muted">
-              <Button variant="ghost" size="small" className="min-w-0 [--button-ghost-text:var(--color-muted)]" onPress={() => api.select([node])}>
-                {api.label(node)}
+          {!touch && path.slice(-1).map((node, index) => (
+            <span key={index} className="flex min-w-0 shrink-[4] items-center text-muted">
+              <Button variant="ghost" size="small" className="min-w-0 shrink! overflow-hidden [--button-ghost-text:var(--color-muted)] [&>span]:min-w-0 [&>span]:max-w-full" onPress={() => api.select([node])}>
+                <span className="truncate">{api.label(node)}</span>
               </Button>
               ›
             </span>
           ))}
-          {primary && <span className="shrink-0 truncate px-2 font-medium">{api.label(primary)}</span>}
+          {primary && <span className="min-w-0 truncate px-2 font-medium">{api.label(primary)}</span>}
         </div>
+        {/* Pressed, the page works as it does without Compose, so its menus open and close, and pressed again Compose
+            picks up where it was */}
+        <TooltipTrigger>
+          <Button variant="ghost" size="small" aria-label={paused ? 'Back to composing' : 'Use the page'} onPress={() => api.setPaused(!paused)}>
+            {paused ? <Play /> : <Cursorarrow />}
+          </Button>
+          <Tooltip>{paused ? 'Back to composing' : 'Use the page'}</Tooltip>
+        </TooltipTrigger>
+        {primary && (
+          <>
+            <TooltipTrigger>
+              <Button variant="ghost" size="small" aria-label="Select its parent" isDisabled={!api.parentOf(primary)} onPress={() => api.select([api.parentOf(primary)])}>
+                <ArrowUp />
+              </Button>
+              <Tooltip>Parent {key(`⇧↵`)}</Tooltip>
+            </TooltipTrigger>
+            <TooltipTrigger>
+              <Button variant="ghost" size="small" aria-label="Select its first child" isDisabled={!api.childOf(primary)} onPress={() => api.select([api.childOf(primary)])}>
+                <ArrowDown />
+              </Button>
+              <Tooltip>First child {key('↵')}</Tooltip>
+            </TooltipTrigger>
+          </>
+        )}
+        <TooltipTrigger>
+          <Button variant="ghost" size="small" aria-label={collapsed ? 'Expand' : 'Collapse'} onPress={() => api.setCollapsed(!collapsed)}>
+            {collapsed ? <ChevronDown /> : <ChevronUp />}
+          </Button>
+          <Tooltip>{collapsed ? 'Expand' : 'Collapse'}</Tooltip>
+        </TooltipTrigger>
         <MenuTrigger>
-          <Button variant="ghost" size="small" aria-label="More">
-            <Ellipsis />
+          <Button variant="ghost" size="small" aria-label="Settings">
+            <Gearshape />
           </Button>
           <Menu>
             <MenuItem onAction={api.group}>Group {key(`${command}G`)}</MenuItem>
             <MenuItem onAction={api.ungroup}>Ungroup {key(`⇧${command}G`)}</MenuItem>
+            <MenuItem onAction={api.explode}>Explode</MenuItem>
             <MenuItem onAction={api.duplicate}>Duplicate {key(`${command}D`)}</MenuItem>
             {isPlaced && <MenuItem onAction={() => api.clearPlace(primary)}>Let the grid place it</MenuItem>}
+            {touch && <MenuItem onAction={api.draw}>Draw a box</MenuItem>}
             {touch && <MenuItem onAction={() => api.setSeveral(!several)}>{several ? 'Select one at a time' : 'Select several'}</MenuItem>}
             <MenuSeparator />
             <MenuItem onAction={api.undo}>Undo {key(`${command}Z`)}</MenuItem>
@@ -219,21 +270,28 @@ function Panel({ api }) {
           <Tooltip>Close</Tooltip>
         </TooltipTrigger>
       </header>
-      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-3 pb-3">
-        {!primary && <p className="text-body text-muted">{touch ? 'Double-tap an element to select it.' : `Click an element to select it, and ${command.trim()}-click to add more.`}</p>}
-        {selected.length > 1 && <p className="text-body text-muted">{`${selected.length} selected. ${touch ? 'Group them from the menu.' : `${command}G groups them.`}`}</p>}
-        {selected.length === 1 && <Layout api={api} element={primary} />}
-      </div>
-      {/* Nothing in the foot changes size: the button has a set width, whatever it says, so the select keeps its own. The
-          select's words say what it is, so it has no icon */}
-      <footer className="flex shrink-0 items-center gap-2 border-t border-bleed/8 p-2">
-        <Select variant="filled" size="small" className="min-w-0 flex-1" aria-label="The width changes apply from" items={froms} value={froms.some(({ id }) => id === from) ? from : 'base'} onChange={(id) => id !== null && api.setFrom(String(id))}>
-          {(item) => <ListBoxItem>{item.name}</ListBoxItem>}
-        </Select>
-        <Button variant={count ? 'primary' : 'secondary'} size="small" className="w-32 shrink-0 tabular-nums" onPress={api.copy}>
-          {copied ? 'Copied' : count ? `Copy ${count} ${count === 1 ? 'change' : 'changes'}` : 'Copy changes'}
-        </Button>
-      </footer>
+      {!collapsed && (
+        <>
+          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-3 pb-3">
+            {!primary && <p className="text-body text-muted">{touch ? 'Tap an element to select it.' : `Click an element to select it, ${command.trim()}-click to add more, or shift-drag around several.`}</p>}
+            {selected.length > 1 && <p className="text-body text-muted">{`${selected.length} selected. ${touch ? 'Group them from the menu.' : `${command}G groups them.`}`}</p>}
+            {selected.length === 1 && <Layout api={api} element={primary} />}
+          </div>
+          {/* Nothing in the foot changes size: the button has a set width, whatever it says, so the select keeps its own. The
+              select's words say what it is, so it has no icon. Narrower than the first breakpoint, as on a phone, there's
+              only every width to choose, so the button has the foot to itself */}
+          <footer className="flex shrink-0 items-center gap-2 border-t border-bleed/8 p-2">
+            {froms.length > 1 && (
+              <Select variant="filled" size="small" className="min-w-0 flex-1" aria-label="The width changes apply from" items={froms} value={froms.some(({ id }) => id === from) ? from : 'base'} onChange={(id) => id !== null && api.setFrom(String(id))}>
+                {(item) => <ListBoxItem>{item.name}</ListBoxItem>}
+              </Select>
+            )}
+            <Button variant={count ? 'primary' : 'secondary'} size="small" className={`${froms.length > 1 ? 'w-32 shrink-0' : 'flex-1'} tabular-nums`} onPress={api.copy}>
+              {copied ? 'Copied' : count ? `Copy ${count} ${count === 1 ? 'change' : 'changes'}` : 'Copy changes'}
+            </Button>
+          </footer>
+        </>
+      )}
       {/* A message floats beside the panel, so it pushes nothing */}
       {message && <output className={`absolute right-0 rounded-lg bg-inverse px-3 py-1.5 text-label text-paper shadow-floating ${api.messageAbove() ? 'bottom-full mb-2' : 'top-full mt-2'}`}>{message}</output>}
     </div>

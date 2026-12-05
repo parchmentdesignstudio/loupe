@@ -168,3 +168,8 @@ export function placement(names, start, end) {
   if (end - start === 1 && typeof first === 'number') return `${first}`
   return `${first} / span ${end - start}`
 }
+
+/** An item's lines counted from where a subgrid starts on its grid, so it stays in the same place once it's inside */
+export function fromLine(lines, from) {
+  return { start: lines.start - from + 1, end: lines.end - from + 1 }
+}

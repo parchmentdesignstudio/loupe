@@ -16,3 +16,9 @@
     @slot;
   }
 }
+
+/* Every size of type at 12px, menus and tooltips too, as the panel has it (panel.jsx) */
+:host {
+  --text-body: var(--text-label);
+  --text-control: var(--text-label);
+}
