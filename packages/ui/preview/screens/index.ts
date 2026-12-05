@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { ChatScreen } from './chat.js';
+import { ComposeScreen } from './compose.js';
 import { LeadsScreen } from './leads.js';
 
 // Whole screens built from loupe alone, each at its own address and filling the window, to see how the components hold
@@ -13,7 +14,11 @@ export interface Screen {
 	render: ComponentType;
 }
 
-export const screens: Screen[] = !import.meta.env.DEV ? [] : [
+// Compose's panel is in a pull request's preview as Compose is, and not on the site
+const compose: Screen[] = import.meta.env.DEV || LOUPE_COMPOSE ? [{ id: 'compose', name: 'Compose', description: 'Compose’s panel in every state it has, side by side', render: ComposeScreen }] : [];
+
+export const screens: Screen[] = !import.meta.env.DEV ? compose : [
+	...compose,
 	{
 		id: 'leads',
 		name: 'Leads',

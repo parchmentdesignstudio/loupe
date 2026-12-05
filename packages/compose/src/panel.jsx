@@ -177,7 +177,7 @@ function Layout({ api, element }) {
   )
 }
 
-function Panel({ api }) {
+export function Panel({ api }) {
   const { selected, touch, several, paused, from, copied } = api.state
   const primary = selected.at(-1)
   const command = api.isMac ? '⌘' : 'Ctrl '
@@ -268,12 +268,15 @@ function Panel({ api }) {
         {selected.length === 1 && <Layout api={api} element={primary} />}
       </div>
       {/* Nothing in the foot changes size: the button has a set width, whatever it says, so the select keeps its own. The
-          select's words say what it is, so it has no icon */}
+          select's words say what it is, so it has no icon. Narrower than the first breakpoint, as on a phone, there's
+          only every width to choose, so the button has the foot to itself */}
       <footer className="flex shrink-0 items-center gap-2 border-t border-bleed/8 p-2">
-        <Select variant="filled" size="small" className="min-w-0 flex-1" aria-label="The width changes apply from" items={froms} value={froms.some(({ id }) => id === from) ? from : 'base'} onChange={(id) => id !== null && api.setFrom(String(id))}>
-          {(item) => <ListBoxItem>{item.name}</ListBoxItem>}
-        </Select>
-        <Button variant={count ? 'primary' : 'secondary'} size="small" className="w-32 shrink-0 tabular-nums" onPress={api.copy}>
+        {froms.length > 1 && (
+          <Select variant="filled" size="small" className="min-w-0 flex-1" aria-label="The width changes apply from" items={froms} value={froms.some(({ id }) => id === from) ? from : 'base'} onChange={(id) => id !== null && api.setFrom(String(id))}>
+            {(item) => <ListBoxItem>{item.name}</ListBoxItem>}
+          </Select>
+        )}
+        <Button variant={count ? 'primary' : 'secondary'} size="small" className={`${froms.length > 1 ? 'w-32 shrink-0' : 'flex-1'} tabular-nums`} onPress={api.copy}>
           {copied ? 'Copied' : count ? `Copy ${count} ${count === 1 ? 'change' : 'changes'}` : 'Copy changes'}
         </Button>
       </footer>
