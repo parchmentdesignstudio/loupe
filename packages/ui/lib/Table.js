@@ -1,5 +1,5 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useContext } from 'react';
+import { createContext, useContext, useMemo, useRef } from 'react';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { Cell as AriaCell, Collection, Column as AriaColumn, ResizableTableContainer, Row as AriaRow, Table as AriaTable, TableBody as AriaTableBody, TableHeader as AriaTableHeader, TableLoadMoreItem as AriaTableLoadMoreItem, TableStateContext, useTableOptions } from 'react-aria-components/Table';
 import { Button } from './Button.js';
@@ -95,13 +95,16 @@ const cellContent = tv({
         },
     },
 });
+const SelectionAnchorContext = createContext(null);
 /**
  * Rows of records under sortable columns, such as customers, invoices or members, on a raised box. Set isRowHeader on
  * the column that names each row, and give the table an aria-label
  */
 export function Table({ density = 'comfortable', variant, className, ...props }) {
     const { container, grid } = table({ variant });
-    return (_jsx(ResizableTableContainer, { "data-density": density, className: container({ className }), children: _jsx(AriaTable, { ...props, className: grid() }) }));
+    const anchorRef = useRef(null);
+    const anchor = useMemo(() => ({ get: () => anchorRef.current, set: (key) => { anchorRef.current = key; } }), []);
+    return (_jsx(SelectionAnchorContext.Provider, { value: anchor, children: _jsx(ResizableTableContainer, { "data-density": density, className: container({ className }), children: _jsx(AriaTable, { ...props, className: grid() }) }) }));
 }
 // An unticked box is raised, like the table under it, so its edge mixes from the table's own bleed to stand apart
 const selectionBox = '[--edge:light-dark(color-mix(in_oklab,var(--bleed)_12%,transparent),var(--dark-edge))]';
@@ -137,10 +140,66 @@ export function TableBody({ renderEmptyState, ...props }) {
                 return typeof empty === 'string' ? _jsx("div", { className: "px-4 py-3 text-center font-(family-name:--typeface-body) text-control text-muted", children: empty }) : empty;
             }) }));
 }
+const preventShiftSelect = (event) => {
+    if (event.shiftKey)
+        event.preventDefault();
+};
+// React Aria's row checkbox calls toggleSelection without checking shiftKey, so Shift-clicking two checkboxes leaves
+// the rows between them untouched. Capturing Shift-click here fills (or clears) the range from the last toggled row
+function RowSelectionCheckbox() {
+    const state = useContext(TableStateContext);
+    const anchor = useContext(SelectionAnchorContext);
+    const rowKeyOf = (target) => {
+        if (!state)
+            return;
+        const tr = target.closest('tr');
+        const rows = tr?.parentElement ? [...tr.parentElement.children] : [];
+        const index = tr ? rows.indexOf(tr) : -1;
+        const children = state.collection.getChildren?.(state.collection.body.key);
+        const keys = children ? [...children].filter((node) => node.type === 'item').map((node) => node.key) : [];
+        const key = keys[index];
+        return key != null ? { keys, key } : undefined;
+    };
+    const onClickCapture = (event) => {
+        const hit = rowKeyOf(event.currentTarget);
+        if (!hit || !state)
+            return;
+        const { keys, key } = hit;
+        const manager = state.selectionManager;
+        if (!event.shiftKey) {
+            anchor?.set(key);
+            return;
+        }
+        const fromKey = anchor?.get() ?? manager.focusedKey;
+        const fromIndex = fromKey != null ? keys.indexOf(fromKey) : -1;
+        const toIndex = keys.indexOf(key);
+        if (fromKey == null || fromIndex < 0 || toIndex < 0) {
+            anchor?.set(key);
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        const select = manager.isSelected(fromKey);
+        const next = manager.isSelectAll ? new Set(keys.filter((each) => !manager.isDisabled(each))) : new Set(manager.selectedKeys);
+        const [start, end] = fromIndex < toIndex ? [fromIndex, toIndex] : [toIndex, fromIndex];
+        for (let i = start; i <= end; i++) {
+            const each = keys[i];
+            if (manager.isDisabled(each))
+                continue;
+            if (select)
+                next.add(each);
+            else
+                next.delete(each);
+        }
+        manager.setSelectedKeys(next);
+        manager.setFocusedKey(key);
+    };
+    return (_jsx("span", { className: "inline-flex", onMouseDownCapture: preventShiftSelect, onClickCapture: onClickCapture, children: _jsx(Checkbox, { slot: "selection", className: selectionBox }) }));
+}
 /** A row of cells. An href makes it a link and onAction an action; with several to choose, it starts with a checkbox */
 export function Row({ columns, children, ...props }) {
     const { selectionBehavior, selectionMode } = useTableOptions();
-    return (_jsxs(AriaRow, { ...props, className: composeRenderProps(props.className, (className) => tableRow({ className })), children: [selectionBehavior === 'toggle' && selectionMode === 'multiple' && (_jsx(AriaCell, { className: tableCell({ hasCheckbox: true }), children: _jsx(Checkbox, { slot: "selection", className: selectionBox }) })), _jsx(Collection, { items: columns, dependencies: props.dependencies, children: children })] }));
+    return (_jsxs(AriaRow, { ...props, className: composeRenderProps(props.className, (className) => tableRow({ className })), children: [selectionBehavior === 'toggle' && selectionMode === 'multiple' && (_jsx(AriaCell, { className: tableCell({ hasCheckbox: true }), children: _jsx(RowSelectionCheckbox, {}) })), _jsx(Collection, { items: columns, dependencies: props.dependencies, children: children })] }));
 }
 // Reads the column's alignment as the cell renders, where the table's state is to hand
 function CellContent({ align, columnIndex, children }) {

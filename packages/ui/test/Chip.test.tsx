@@ -35,7 +35,7 @@ describe('Chip', () => {
 		);
 		expect(screen.getByRole('button', { name: 'Raised' }).className).toContain('shadow-raised');
 		expect(screen.getByRole('button', { name: 'Outline' }).className).not.toContain('shadow-raised');
-		expect(screen.getByRole('button', { name: 'Outline' }).className).toContain('before:border-bleed/16');
+		expect(screen.getByRole('button', { name: 'Outline' }).className).toContain('before:border-bleed/12');
 		expect(screen.getByRole('button', { name: 'Dashed' }).className).toContain('before:border-dashed');
 	});
 

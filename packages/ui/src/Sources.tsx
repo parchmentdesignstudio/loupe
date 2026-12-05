@@ -1,7 +1,9 @@
 import { Children, createContext, type CSSProperties, isValidElement, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from 'react-aria-components/Button';
 import { Link } from 'react-aria-components/Link';
+import { PreviewTrigger } from 'react-aria-components/PreviewTrigger';
 import { ArrowUpRight } from './glyphs.js';
+import { Popover } from './Popover.js';
 import { focusRing, tv } from './tv.js';
 
 // Where a reply's words came from, as a row of small links under them, so a reader can check them. A row of its own,
@@ -28,6 +30,16 @@ const chip = tv({
 	],
 });
 
+// A source's link inside the +N preview popover: a compact full-width row with concentric corners inside the popover's
+// list padding, matching Menu's options
+const row = tv({
+	extend: focusRing,
+	base: [
+		'flex w-full min-w-0 cursor-default items-center gap-2 rounded-(--option-radius) px-2 py-1.5 font-(family-name:--typeface-body) text-label font-(--weight-medium) text-muted [--focus-ring-offset:0px] transition-colors duration-fast ease-standard [&>img]:size-3.5 [&>img]:shrink-0 [&>svg]:size-3.5 [&>svg]:shrink-0 motion-reduce:transition-none',
+		'data-hovered:bg-bleed/8 data-hovered:text-ink hover:bg-bleed/8 hover:text-ink data-pressed:bg-bleed/12 data-pressed:text-ink',
+	],
+});
+
 /** How many sources fit on one line beside a chip for the rest, at least one, which is cut short if it must be */
 export function sourcesThatFit(widths: number[], more: number, gap: number, room: number) {
 	// Half a pixel of slack, as widths round differently from one measure to the next
@@ -40,6 +52,7 @@ export function sourcesThatFit(widths: number[], more: number, gap: number, room
 }
 
 const NewTabLabelContext = createContext('(opens in a new tab)');
+const InPopoverContext = createContext(false);
 
 const moreOf = (count: number) => (count === 1 ? 'Show 1 more source' : `Show ${count} more sources`);
 
@@ -90,7 +103,8 @@ export function Sources({ 'aria-label': label = 'Sources', maxVisible = 2, moreL
 
 	const visible = Math.max(1, Math.min(fit, maxVisible));
 	const shown = isExpanded ? all : all.slice(0, visible);
-	const rest = all.length - shown.length;
+	const hidden = isExpanded ? [] : all.slice(visible);
+	const rest = hidden.length;
 
 	// From the keyboard, focus moves on to the first source it showed, as the chip that had it has gone
 	useEffect(() => {
@@ -109,16 +123,29 @@ export function Sources({ 'aria-label': label = 'Sources', maxVisible = 2, moreL
 				))}
 				{rest > 0 && (
 					<li className={item({ className: 'shrink-0' })}>
-						<Button
-							aria-label={moreLabel(rest)}
-							onPress={(event) => {
-								if (event.pointerType === 'keyboard' || event.pointerType === 'virtual') focusFrom.current = visible;
-								setExpanded(true);
-							}}
-							className={chip({ className: 'tabular-nums' })}
-						>
-							+{rest}
-						</Button>
+						<PreviewTrigger>
+							<Button
+								aria-label={moreLabel(rest)}
+								onPress={(event) => {
+									if (event.pointerType === 'keyboard' || event.pointerType === 'virtual') focusFrom.current = visible;
+									setExpanded(true);
+								}}
+								className={chip({ className: 'tabular-nums' })}
+							>
+								+{rest}
+							</Button>
+							<Popover placement="bottom start" offset={6} className="max-w-72 min-w-44 p-(--option-list-padding)">
+								<InPopoverContext.Provider value={true}>
+									<ul aria-label={moreLabel(rest)} className="flex max-h-60 flex-col overflow-auto overscroll-contain">
+										{hidden.map((source, index) => (
+											<li key={isValidElement(source) && source.key != null ? source.key : index} className="flex min-w-0">
+												{source}
+											</li>
+										))}
+									</ul>
+								</InPopoverContext.Provider>
+							</Popover>
+						</PreviewTrigger>
 					</li>
 				)}
 			</ul>
@@ -153,13 +180,14 @@ export interface SourceProps {
 /** A page or site a reply drew on, as a link in Sources */
 export function Source({ href, children, icon, isExternal = /^https?:\/\//.test(href), className }: SourceProps) {
 	const newTabLabel = useContext(NewTabLabelContext);
+	const inPopover = useContext(InPopoverContext);
 	return (
-		<Link href={href} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined} className={chip({ className })}>
+		<Link href={href} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined} className={inPopover ? row({ className }) : chip({ className })}>
 			{icon}
 			<span className="min-w-0 truncate">{children}</span>
 			{isExternal && (
 				<>
-					<ArrowUpRight className="size-3.5 shrink-0 fill-none stroke-current stroke-2 rtl:-scale-x-100" />
+					<ArrowUpRight className={`${inPopover ? 'ms-auto ' : ''}size-3.5 shrink-0 fill-none stroke-current stroke-2 rtl:-scale-x-100`} />
 					{/* The space is outside the hidden words, as names are joined without one. In a flex row it takes no room */}{' '}
 					<span className="sr-only">{newTabLabel}</span>
 				</>

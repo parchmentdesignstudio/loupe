@@ -14,6 +14,7 @@ describe('FileList', () => {
 		);
 		const [brief, photo] = screen.getAllByRole('row');
 		expect(within(brief).getByText('brief.pdf', { selector: '.sr-only' })).toBeTruthy();
+		expect(within(brief).getByText('pdf')).toBeTruthy();
 		expect(within(brief).getByText('482 kB')).toBeTruthy();
 		expect(within(photo).getByText('hero.jpg', { selector: '.sr-only' })).toBeTruthy();
 		expect(within(photo).getByText('2.4 MB')).toBeTruthy();

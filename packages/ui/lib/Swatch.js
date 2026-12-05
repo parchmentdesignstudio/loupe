@@ -29,5 +29,5 @@ export const checkerboard = 'repeating-conic-gradient(color-mix(in oklab, var(--
 export const swatchStyle = (color) => ({ backgroundImage: `linear-gradient(${color}, ${color}), ${checkerboard}`, '--swatch-color': color });
 /** A colour shown as a square, from any CSS colour or token. ColorSwatch is the one for a colour React Aria picks */
 export function Swatch({ color, size, label, className, style, ...props }) {
-    return _jsx("span", { ...props, ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }), className: swatch({ size, className }), style: { ...(color ? swatchStyle(color) : undefined), ...style } });
+    return _jsx("span", { ...props, "data-swatch": "", ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }), className: swatch({ size, className }), style: { ...(color ? swatchStyle(color) : undefined), ...style } });
 }

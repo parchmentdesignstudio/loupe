@@ -6,18 +6,32 @@ import { Button } from './Button.js';
 import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 
-// An assistant asking before it does something that can't be taken back, such as writing a file. It's a raised card
-// in the reply, as it's the one part of a reply that waits on the person, with the yes as the primary button. Once
-// answered, the buttons give way to a line saying the answer's on its way, so it can't be answered twice. Once it's
-// settled, the card gives way to an Activity line, as by then it's one more thing that happened. What it would do, such
-// as the file it would write, sits under the question, so it's answered knowing. The card fades out before the line
-// takes its place, so the one reads as becoming the other
+// An assistant asking before it does something that can't be taken back, such as writing a file. It sits in a recessed
+// well in the reply — dropped to the page's ground, with an inset shadow under its top lip and a light edge along its
+// bottom — so what's inside it, the details and its buttons, lift off it, with the yes as the primary button. What it
+// would do, such as the file it would write, sits above the question and buttons, so you look it over and land on the
+// decision. Once answered, the buttons give way to a line saying the answer's on its way, so it can't be answered
+// twice. Once it's settled, the well gives way to an Activity line, as by then it's one more thing that happened. The
+// well fades out before the line takes its place, so the one reads as becoming the other
 export const approval = tv({
 	slots: {
-		base: 'flex flex-col gap-(--approval-gap) rounded-(--approval-radius) bg-raised p-(--approval-padding) font-(family-name:--typeface-body) text-ink shadow-raised transition-[opacity,translate] duration-base ease-standard [--bleed:var(--raised-bleed)] motion-reduce:transition-none arrive:translate-y-1 arrive:opacity-0 data-leaving:animate-fade-out',
-		details: 'min-w-0',
-		prompt: 'text-body text-pretty',
-		actions: 'flex flex-wrap gap-2',
+		base: [
+			'flex flex-col gap-(--approval-gap) rounded-(--approval-radius) bg-(--approval-fill,var(--color-ground)) p-(--approval-padding) font-(family-name:--typeface-body) text-ink [--bleed:var(--ground-bleed)]',
+			'inset-shadow-well shadow-[0_1px_0_var(--well-lowlight)] [--well-lowlight:light-dark(var(--color-white),color-mix(in_oklab,var(--bleed)_8%,transparent))]',
+			'transition-[opacity,translate] duration-base ease-standard motion-reduce:transition-none arrive:translate-y-1 arrive:opacity-0 data-leaving:animate-fade-out',
+		],
+		details: 'min-w-0 [--card-radius:var(--radius-lg)] [--code-radius:var(--radius-lg)]',
+		bar: 'flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-1 pe-1',
+		prompt: 'min-w-44 flex-1 py-(--button-small-padding-y) text-body font-(--weight-medium) text-pretty',
+		actions: 'ms-auto flex shrink-0 flex-wrap items-center gap-2',
+	},
+	variants: {
+		// With details above it, the prompt lines up with the 16px inner keyline of Code and Card; on its own, its
+		// start padding matches its vertical room
+		hasDetails: {
+			true: { bar: 'ps-4' },
+			false: { bar: 'ps-2' },
+		},
 	},
 });
 
@@ -26,7 +40,7 @@ const endings = { approved: 'Approved', denied: 'Denied', ended: 'Ended without 
 export interface ApprovalProps {
 	/** What's being asked, as a question, such as Save this view as invoices.json? */
 	children: ReactNode;
-	/** What it would do, such as a Code with the file it would write or the values it would send, under the question */
+	/** What it would do, such as a Code with the file it would write or the values it would send, above the question */
 	details?: ReactNode;
 	onApprove?: () => void;
 	onDeny?: () => void;
@@ -49,7 +63,7 @@ export interface ApprovalProps {
 /** A question an assistant asks before it acts, with a button for yes and one for no */
 export function Approval({ children, details, onApprove, onDeny, approveLabel = 'Approve', denyLabel = 'Deny', isPending = false, pendingLabel = 'Sending your answer', outcome, outcomeLabel, className }: ApprovalProps) {
 	const id = useId();
-	const { base, prompt, details: detailsSlot, actions } = approval();
+	const { base, details: detailsSlot, bar, prompt, actions } = approval({ hasDetails: Boolean(details) });
 	const arriving = useArriving<HTMLDivElement>();
 	// The outcome the line shows, once the card has faded out. Only a card fades, so one it opens with, a change from
 	// one outcome to another, and any with reduced motion, when there's no fade to wait for, show at once
@@ -85,26 +99,32 @@ export function Approval({ children, details, onApprove, onDeny, approveLabel = 
 			}}
 			className={base({ className })}
 		>
-			<p id={id} className={prompt()}>
-				{children}
-			</p>
 			{details && (
 				<div className={detailsSlot()}>
 					{details}
 				</div>
 			)}
-			{isPending ? (
-				<Activity state="working">{pendingLabel}</Activity>
-			) : (
-				<div className={actions()}>
-					<Button size="small" onPress={onApprove}>
-						{approveLabel}
-					</Button>
-					<Button size="small" variant="secondary" onPress={onDeny}>
-						{denyLabel}
-					</Button>
-				</div>
-			)}
+			<div className={bar()}>
+				<p id={id} className={prompt()}>
+					{children}
+				</p>
+				{isPending ? (
+					<div className={actions()}>
+						<Activity state="working" className="py-(--button-small-padding-y)">
+							{pendingLabel}
+						</Activity>
+					</div>
+				) : (
+					<div className={actions()}>
+						<Button size="small" variant="secondary" onPress={onDeny}>
+							{denyLabel}
+						</Button>
+						<Button size="small" onPress={onApprove}>
+							{approveLabel}
+						</Button>
+					</div>
+				)}
+			</div>
 		</Group>
 	);
 }

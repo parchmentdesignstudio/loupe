@@ -33,14 +33,16 @@ export function TagGroup<T extends object>({ label, description, errorMessage, i
 }
 
 // Its states are React Aria's data attributes. Only a tag that can be chosen or acted on takes the hover, which React
-// Aria knows and nothing in the HTML says, so there's no :hover to stand in before it hydrates. Chosen, it's ink, a
-// touch lighter when hovered, and muted when it's disabled as well
+// Aria knows and nothing in the HTML says, so there's no :hover to stand in before it hydrates. Chosen, it takes
+// Loupe's chosen tint and text, as ToggleButtonGroup does when several can be chosen, with a matching hairline edge
 export const tag = tv({
 	extend: focusRing,
 	base: [
-		'inline-flex max-w-full cursor-default items-center gap-1 rounded-(--tag-radius) bg-bleed/8 px-(--tag-padding-x) py-(--tag-padding-y) font-(family-name:--typeface-body) text-label leading-4 text-ink transition-colors duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
-		'data-hovered:not-data-selected:bg-bleed/12 data-disabled:not-data-selected:text-muted data-allows-removing:pr-1',
-		'data-selected:bg-(--tag-selected-fill,var(--color-ink)) data-selected:text-(color:--tag-selected-text,var(--color-paper)) data-selected:data-hovered:bg-ink/88 data-selected:data-disabled:bg-muted data-selected:data-disabled:text-paper',
+		'inline-flex max-w-full cursor-default items-center gap-1 rounded-(--tag-radius) bg-bleed/8 px-(--tag-padding-x) py-(--tag-padding-y) font-(family-name:--typeface-body) text-label leading-4 text-ink transition-[background-color,color,box-shadow,scale] duration-fast ease-standard [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none',
+		'data-hovered:not-data-selected:bg-bleed/12 data-pressed:scale-(--chip-press-scale) data-disabled:not-data-selected:text-muted data-allows-removing:pr-1',
+		'data-selected:bg-(--tag-selected-fill,var(--color-chosen-tint)) data-selected:text-(color:--tag-selected-text,var(--color-on-chosen-tint)) data-selected:inset-ring data-selected:inset-ring-[color-mix(in_oklab,var(--tag-selected-text,var(--color-on-chosen-tint))_20%,transparent)]',
+		'data-selected:data-hovered:bg-[color-mix(in_oklab,var(--tag-selected-fill,var(--color-chosen-tint)),var(--tag-selected-text,var(--color-on-chosen-tint))_8%)]',
+		'data-selected:data-disabled:bg-bleed/12 data-selected:data-disabled:text-muted data-selected:data-disabled:inset-ring-bleed/12',
 	],
 });
 

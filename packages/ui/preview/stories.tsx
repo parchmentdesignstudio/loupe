@@ -352,6 +352,7 @@ const groups: Group[] = [
 					{ name: 'Build one', render: modules.approval('ApprovalPlayground') },
 					{ name: 'Answering', render: modules.approval('Answering') },
 					{ name: 'With details', render: modules.approval('WithDetails') },
+					{ name: 'Scenarios', render: modules.approval('Scenarios') },
 				],
 			},
 			{
