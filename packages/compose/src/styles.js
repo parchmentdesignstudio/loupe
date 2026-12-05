@@ -49,6 +49,7 @@ export const styles = `
   background: white;
 }
 .drop { background: var(--select); border-radius: 1px; }
+.marquee { border: 1px dashed var(--select); background: color-mix(in oklab, var(--select) 6%, transparent); }
 .landing { border: 1.5px dashed var(--select); border-radius: 3px; background: color-mix(in oklab, var(--select) 8%, transparent); }
 .badge.add { cursor: pointer; background: var(--color-raised); color: var(--color-ink); box-shadow: var(--shadow-raised); }
 .badge[data-axis='columns'] { cursor: ew-resize; }

@@ -1,6 +1,7 @@
 // Compose: rearrange a page's layout in the browser, then hand the changes to whoever writes the source.
 // Everything it does is a change to the live page, kept in `record`, which `summarise` turns into the handover
 import { describe, summarise } from './changes.js'
+import { enclosed } from './box.js'
 import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parseTemplate, placement, placeTracks, withCount, fromLine } from './grid.js'
 import { gapSteps, gapValue } from './spacing.js'
 import sheet from 'virtual:compose-panel-styles'
@@ -181,7 +182,7 @@ function h(tag, properties = {}, ...children) {
 export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   const keys = readShortcut(shortcut)
 
-  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, from: 'base', file: '' }
+  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, drawing: false, box: null, from: 'base', file: '' }
   const record = { styles: new Map(), groups: new Set(), copies: new Map(), removed: [], deleted: [], moved: new Map() }
   const history = { done: [], undone: [], batch: null }
 
@@ -1175,6 +1176,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (state.landing) box('landing', state.landing)
     if (state.note) parts.push({ kind: 'note', ...state.note })
     if (state.indicator) box('drop', state.indicator)
+    if (state.box) box('marquee', state.box)
 
     const text = JSON.stringify(parts)
     if (text === drawn) return
@@ -1281,6 +1283,10 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     },
     setGap: (element, value) => setValue(element, 'gap', gapValue(value, Boolean(getComputedStyle(document.documentElement).getPropertyValue('--spacing')))),
     setSubgrid,
+    draw: () => {
+      state.drawing = true
+      say('Drag around what to select')
+    },
     setLanes,
     placeOf(element, outer) {
       const { columns, rows } = linesIn(element, outer)
@@ -1359,6 +1365,26 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     event.stopPropagation()
   }
 
+  // A box drawn over the page selects what's wholly inside it, as whole children of one parent. Let go with ⌘ or Ctrl
+  // held and they're grouped too
+  function drawBox(origin) {
+    let edges = null
+    return {
+      move(event) {
+        edges = { left: Math.min(origin.x, event.clientX), top: Math.min(origin.y, event.clientY), right: Math.max(origin.x, event.clientX), bottom: Math.max(origin.y, event.clientY) }
+        state.box = { left: edges.left, top: edges.top, width: edges.right - edges.left, height: edges.bottom - edges.top }
+      },
+      end(event) {
+        state.box = null
+        state.drawing = false
+        const found = edges ? [...new Set(enclosed(document.body, edges, { skip: (element) => element === host }).map(pick).filter(Boolean))] : []
+        if (!found.length) return say('Draw around whole elements')
+        select(found)
+        if (found.length > 1 && (event?.metaKey || event?.ctrlKey)) group()
+      },
+    }
+  }
+
   function onPointerDown(event) {
     if (!state.on || ours(event) || event.button !== 0) return
     if (event.pointerType === 'touch') return onTouchDown(event)
@@ -1367,8 +1393,10 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const target = pick(event.target)
     if (!target) return
     const held = state.selected.find((element) => element.contains(target))
+    // Clicked, it adds to what's selected or takes from it. Dragged, it draws a box
     if (event.metaKey || event.ctrlKey || event.shiftKey) {
-      return select(held ? state.selected.filter((other) => other !== held) : [...state.selected, resolve(target)])
+      state.press = { box: true, x: event.clientX, y: event.clientY, toggle: () => select(held ? state.selected.filter((other) => other !== held) : [...state.selected, resolve(target)]) }
+      return
     }
     // A press on what's selected may be the start of dragging it, so going inside it waits until the press ends
     if (!held) select([resolve(target)])
@@ -1381,6 +1409,10 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (!state.touch) {
       state.touch = true
       render()
+    }
+    if (state.drawing) {
+      state.press = { box: true, touch: true, x: event.clientX, y: event.clientY }
+      return
     }
     const target = pick(event.target)
     if (!target) return
@@ -1404,6 +1436,11 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (state.drag) return state.drag.move(event)
     if (state.press) {
       if (Math.hypot(event.clientX - state.press.x, event.clientY - state.press.y) < 4) return
+      if (state.press.box) {
+        state.drag = drawBox(state.press)
+        state.press = null
+        return state.drag.move(event)
+      }
       select([state.press.element])
       state.drag = beginDrag(state.press)
       if (state.drag) state.drag[geometry(state.press.element.parentElement) ? 'grid' : 'flow'] = true
@@ -1414,12 +1451,13 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     state.hover = target && resolve(target)
   }
 
-  function onPointerUp() {
+  function onPointerUp(event) {
     if (state.drag) {
-      state.drag.end()
+      state.drag.end(event)
       state.drag = null
       render()
-    } else if (state.press?.inside) select([state.press.inside])
+    } else if (state.press?.box) state.press.toggle?.()
+    else if (state.press?.inside) select([state.press.inside])
     else if (state.press && !state.press.touch && state.selected.length > 1) select([state.press.element])
     state.press = null
   }

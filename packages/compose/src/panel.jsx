@@ -209,6 +209,7 @@ function Panel({ api }) {
             <MenuItem onAction={api.ungroup}>Ungroup {key(`⇧${command}G`)}</MenuItem>
             <MenuItem onAction={api.duplicate}>Duplicate {key(`${command}D`)}</MenuItem>
             {isPlaced && <MenuItem onAction={() => api.clearPlace(primary)}>Let the grid place it</MenuItem>}
+            {touch && <MenuItem onAction={api.draw}>Draw a box</MenuItem>}
             {touch && <MenuItem onAction={() => api.setSeveral(!several)}>{several ? 'Select one at a time' : 'Select several'}</MenuItem>}
             <MenuSeparator />
             <MenuItem onAction={api.undo}>Undo {key(`${command}Z`)}</MenuItem>
@@ -228,7 +229,7 @@ function Panel({ api }) {
         </TooltipTrigger>
       </header>
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-3 pb-3">
-        {!primary && <p className="text-body text-muted">{touch ? 'Double-tap an element to select it.' : `Click an element to select it, and ${command.trim()}-click to add more.`}</p>}
+        {!primary && <p className="text-body text-muted">{touch ? 'Double-tap an element to select it.' : `Click an element to select it, ${command.trim()}-click to add more, or shift-drag around several.`}</p>}
         {selected.length > 1 && <p className="text-body text-muted">{`${selected.length} selected. ${touch ? 'Group them from the menu.' : `${command}G groups them.`}`}</p>}
         {selected.length === 1 && <Layout api={api} element={primary} />}
       </div>
