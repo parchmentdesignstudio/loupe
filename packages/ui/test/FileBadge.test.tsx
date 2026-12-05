@@ -35,15 +35,15 @@ describe('FileBadge', () => {
 		expect(screen.getByTestId('badge').className).toContain('--file-badge-pdf-fill');
 	});
 
-	it('cuts an extension past five letters to four', () => {
+	it('cuts an extension past six letters to four', () => {
 		render(
 			<>
-				<FileBadge name="page.astro" data-testid="five" />
 				<FileBadge name="logo.sketch" data-testid="six" />
+				<FileBadge name="notes.markdown" data-testid="eight" />
 			</>,
 		);
-		expect(screen.getByTestId('five').firstChild?.textContent).toBe('astro');
-		expect(screen.getByTestId('six').firstChild?.textContent).toBe('sket');
+		expect(screen.getByTestId('six').firstChild?.textContent).toBe('sketch');
+		expect(screen.getByTestId('eight').firstChild?.textContent).toBe('mark');
 	});
 
 	it('names a chip along with its label', () => {

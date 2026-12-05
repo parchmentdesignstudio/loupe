@@ -65,7 +65,7 @@ export function ComposerPlayground() {
 					submitIcon={<Icon name={submitIcon} />}
 					context={
 						hasContext ? (
-							<Chip size="small" onPress={() => setContext(false)}>
+							<Chip size="medium" variant="outline" onPress={() => setContext(false)}>
 								Leek and potato soup
 							</Chip>
 						) : undefined

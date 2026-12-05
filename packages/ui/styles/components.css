@@ -146,23 +146,26 @@
 
 		/* A large chip's corners, the default, as a button's */
 		--chip-radius: var(--radius-lg);
-		/* A medium chip's corners */
-		--chip-medium-radius: var(--radius-md);
-		/* A small chip's corners */
+		/* A medium chip's corners, concentric with a 4px FileBadge inset by 4px */
+		--chip-medium-radius: var(--radius-lg);
+		/* A small chip's corners, concentric with a 3px FileBadge inset by 3px */
 		--chip-small-radius: var(--radius-md);
 
 		/* Space */
 
-		/* A large chip's padding beside its label */
+		/* A large chip's padding beside its label, and tighter beside an icon or badge */
 		--chip-padding-x: --spacing(3);
+		--chip-icon-padding-x: --spacing(2);
 		/* A large chip's padding above and below the 20px line, so it's 32px tall */
 		--chip-padding-y: --spacing(1.5);
-		/* A medium chip's padding beside its label */
+		/* A medium chip's padding beside its label, and tighter beside an icon or badge */
 		--chip-medium-padding-x: --spacing(2);
+		--chip-medium-icon-padding-x: --spacing(1);
 		/* A medium chip's padding above and below the 16px line, so it's 24px tall */
 		--chip-medium-padding-y: --spacing(1);
-		/* A small chip's padding beside its label */
+		/* A small chip's padding beside its label, and tighter beside an icon or badge */
 		--chip-small-padding-x: --spacing(1.5);
+		--chip-small-icon-padding-x: --spacing(0.75);
 		/* A small chip's padding above and below, so it's 20px tall */
 		--chip-small-padding-y: --spacing(0.5);
 
@@ -616,9 +619,9 @@
 
 		@media not all {
 			/* A chosen tag's fill */
-			--tag-selected-fill: var(--color-ink);
+			--tag-selected-fill: var(--color-chosen-tint);
 			/* A chosen tag's label */
-			--tag-selected-text: var(--color-paper);
+			--tag-selected-text: var(--color-on-chosen-tint);
 		}
 
 		/* Tones: what alerts, statuses and an avatar's status dot are coloured by, shared so they agree */
@@ -920,15 +923,22 @@
 
 		/* Shape */
 
-		/* The card's corners */
-		--approval-radius: var(--radius-xl);
+		/* The well's corners, concentric with the 8px Code or Card nested inside it */
+		--approval-radius: calc(var(--radius-lg) + var(--approval-padding));
 
 		/* Space */
 
-		/* The padding inside the card */
-		--approval-padding: --spacing(3);
-		/* The space between the question and its buttons */
-		--approval-gap: --spacing(3);
+		/* The padding inside the well */
+		--approval-padding: --spacing(2);
+		/* The space between the details and the question bar */
+		--approval-gap: --spacing(2);
+
+		/* Colour */
+
+		@media not all {
+			/* The well's background, dropped to the page's ground */
+			--approval-fill: var(--color-ground);
+		}
 
 		/* Options: each choice in a menu, a select or a combo box, shared so they change together */
 

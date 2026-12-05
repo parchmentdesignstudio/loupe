@@ -11,11 +11,21 @@ const files: Record<FileKind, string[]> = {
 	media: ['Hero.png', 'Voice note.mp3', 'Demo.mov'],
 };
 
+const labels: Record<FileKind, string> = {
+	text: 'Text',
+	data: 'Data',
+	sheet: 'Sheet',
+	pdf: 'PDF',
+	code: 'Code',
+	design: 'Design',
+	media: 'Media',
+};
+
 const withoutExtension = (name: string) => name.replace(/\.[^.]+$/, '');
 
-function FileChip({ name, size = 'small' }: { name: string; size?: 'small' | 'medium' }) {
+function FileChip({ name, size = 'small', variant = 'raised' }: { name: string; size?: 'small' | 'medium'; variant?: 'raised' | 'outline' }) {
 	return (
-		<Chip size={size}>
+		<Chip size={size} variant={variant}>
 			<FileBadge name={name} />
 			{withoutExtension(name)}
 		</Chip>
@@ -28,12 +38,12 @@ export function EveryFileKind() {
 		<div className="flex flex-col gap-4">
 			{(Object.keys(files) as FileKind[]).map((kind) => (
 				<div key={kind} className="flex items-center gap-4">
-					<span className="w-14 shrink-0 text-label text-muted capitalize">{kind}</span>
-					<ChipGroup aria-label={`${kind} files`}>
+					<span className="w-14 shrink-0 text-label text-muted">{labels[kind]}</span>
+					<ChipGroup aria-label={`${labels[kind]} files`}>
 						{files[kind].map((name) => (
 							<FileChip key={name} name={name} />
 						))}
-						<FileChip name={files[kind][0]} size="medium" />
+						<FileChip name={files[kind][0]} size="medium" variant="outline" />
 					</ChipGroup>
 				</div>
 			))}
@@ -64,9 +74,9 @@ export function FilesInConversation() {
 				onSubmit={() => {}}
 				context={
 					<>
-						<FileChip name="tokens.json" />
-						<FileChip name="theme.css" />
-						<FileChip name="Hero.png" />
+						<FileChip name="tokens.json" size="medium" variant="outline" />
+						<FileChip name="theme.css" size="medium" variant="outline" />
+						<FileChip name="Hero.png" size="medium" variant="outline" />
 					</>
 				}
 			/>

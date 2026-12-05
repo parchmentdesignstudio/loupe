@@ -10,22 +10,23 @@ import { reducesMotion } from './media.js';
 import { tv } from './tv.js';
 const composer = tv({
     slots: {
-        // Context, when there is any, takes a row of its own above the text. It rings while focus is anywhere in it, by
-        // React Aria's data-focus-within or the browser's own :focus-within, which are the same, and goes flat when
-        // disabled
+        // Context, when there is any, takes a row of its own above the text. The box owns the outer padding and a
+        // consistent vertical gap between context, input and toolbar. It rings while focus is anywhere in it, by React
+        // Aria's data-focus-within or the browser's own :focus-within, which are the same, and goes flat when disabled
         group: [
-            'flex flex-wrap items-end gap-x-2 rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) py-1 pr-2.5 pl-(--field-padding-x) shadow-field [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
+            'flex flex-wrap items-end gap-x-2 gap-y-2.5 rounded-(--field-radius) bg-(--field-fill,var(--color-raised)) py-2.5 pr-2.5 pl-(--field-padding-x) shadow-field [--shadow-raised-color:var(--field-shadow)] outline-offset-2 outline-(color:--field-focus-ring,var(--color-ink)) forced-colors:outline-[Highlight] in-data-[show-focus]:outline-2',
             'outline-0 data-focus-within:outline-2 focus-within:outline-2 data-disabled:bg-bleed/12 data-disabled:shadow-none',
         ],
-        // One line to begin with, growing with what's written up to about six, then it scrolls
-        context: 'flex basis-full flex-wrap gap-1 pt-1.5',
-        input: 'max-h-40 min-w-0 flex-1 resize-none bg-transparent py-2 font-(family-name:--typeface-body) text-control leading-6 text-(color:--field-text,var(--color-ink)) outline-none field-sizing-content placeholder:text-(color:--field-placeholder,var(--color-muted))',
+        // One line to begin with, growing with what's written up to about six, then it scrolls. 24px line + 4px py = 28px,
+        // matching a small button's height so single-row send centres naturally
+        context: 'flex basis-full flex-wrap gap-1',
+        input: 'max-h-40 min-w-0 flex-1 resize-none bg-transparent py-0.5 font-(family-name:--typeface-body) text-control leading-6 text-(color:--field-text,var(--color-ink)) outline-none field-sizing-content placeholder:text-(color:--field-placeholder,var(--color-muted))',
         // Centres the send button on the line of text. It sits further in than the box's radius, so it takes the smallest
         // corner rather than a concentric one, which would be square
         send: '[--button-radius:var(--radius-sm)]',
         // With a start or actions, the text takes the box's width and a toolbar under it holds them and the send button,
         // as Claude's composer does: what to add at the start, how it's sent at the end, by the button that sends it
-        toolbar: 'flex basis-full items-center gap-1 pb-1.5',
+        toolbar: 'flex basis-full items-center gap-1',
         // Mirrors the send button: as far in from the start as it is from the end, and with its corner, so both sit in the
         // box's corners alike. Too far in for a concentric radius, so the smallest, as send has
         start: '-ms-[calc(var(--field-padding-x)-0.625rem)] flex items-center gap-1 [--button-radius:var(--radius-sm)]',
@@ -33,8 +34,8 @@ const composer = tv({
     },
     variants: {
         hasToolbar: {
-            false: { send: 'mb-1.5' },
-            true: { input: 'basis-full', send: 'mb-0' },
+            false: {},
+            true: { input: 'basis-full' },
         },
     },
 });

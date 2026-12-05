@@ -14,7 +14,7 @@ export declare const fileBadge: import("tailwind-variants").TVReturnType<{
         design: string;
         media: string;
     };
-}, undefined, "inline-block shrink-0 rounded-(--file-badge-radius) bg-[color-mix(in_oklab,var(--file-badge)_20%,transparent)] px-(--file-badge-padding-x) font-(family-name:--typeface-body) text-[0.625rem]/3.5 font-(--file-badge-font-weight) tracking-[0.03em] text-(color:--file-badge-text) uppercase", undefined, undefined, undefined>;
+}, undefined, "inline-flex shrink-0 items-center justify-center rounded-(--file-badge-radius) bg-[color-mix(in_oklab,var(--file-badge)_20%,transparent)] px-(--file-badge-padding-x) font-(family-name:--typeface-body) text-(length:--file-badge-size,0.625rem) leading-(--file-badge-line-height,0.875rem) font-(--file-badge-font-weight) tracking-[0.03em] text-(color:--file-badge-text) uppercase", undefined, undefined, undefined>;
 export interface FileBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
     /** The file's name, or just its extension: report.pdf, .pdf or pdf all read PDF */
     name: string;

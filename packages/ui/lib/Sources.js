@@ -2,7 +2,9 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import { Children, createContext, isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from 'react-aria-components/Button';
 import { Link } from 'react-aria-components/Link';
+import { PreviewTrigger } from 'react-aria-components/PreviewTrigger';
 import { ArrowUpRight } from './glyphs.js';
+import { Popover } from './Popover.js';
 import { focusRing, tv } from './tv.js';
 // Where a reply's words came from, as a row of small links under them, so a reader can check them. A row of its own,
 // as chips set among the words are taller than a line and push the lines apart. It shows up to two by default (or fewer
@@ -26,6 +28,15 @@ const chip = tv({
         'data-hovered:border-bleed/32 data-hovered:text-ink hover:not-data-disabled:border-bleed/32 hover:not-data-disabled:text-ink data-pressed:text-ink',
     ],
 });
+// A source's link inside the +N preview popover: a compact full-width row with concentric corners inside the popover's
+// list padding, matching Menu's options
+const row = tv({
+    extend: focusRing,
+    base: [
+        'flex w-full min-w-0 cursor-default items-center gap-2 rounded-(--option-radius) px-2 py-1.5 font-(family-name:--typeface-body) text-label font-(--weight-medium) text-muted [--focus-ring-offset:0px] transition-colors duration-fast ease-standard [&>img]:size-3.5 [&>img]:shrink-0 [&>svg]:size-3.5 [&>svg]:shrink-0 motion-reduce:transition-none',
+        'data-hovered:bg-bleed/8 data-hovered:text-ink hover:bg-bleed/8 hover:text-ink data-pressed:bg-bleed/12 data-pressed:text-ink',
+    ],
+});
 /** How many sources fit on one line beside a chip for the rest, at least one, which is cut short if it must be */
 export function sourcesThatFit(widths, more, gap, room) {
     // Half a pixel of slack, as widths round differently from one measure to the next
@@ -39,6 +50,7 @@ export function sourcesThatFit(widths, more, gap, room) {
     return 1;
 }
 const NewTabLabelContext = createContext('(opens in a new tab)');
+const InPopoverContext = createContext(false);
 const moreOf = (count) => (count === 1 ? 'Show 1 more source' : `Show ${count} more sources`);
 /** The pages and sites a reply drew on, as a row of small links under it */
 export function Sources({ 'aria-label': label = 'Sources', maxVisible = 2, moreLabel = moreOf, newTabLabel = '(opens in a new tab)', children, className }) {
@@ -73,7 +85,8 @@ export function Sources({ 'aria-label': label = 'Sources', maxVisible = 2, moreL
     }, []);
     const visible = Math.max(1, Math.min(fit, maxVisible));
     const shown = isExpanded ? all : all.slice(0, visible);
-    const rest = all.length - shown.length;
+    const hidden = isExpanded ? [] : all.slice(visible);
+    const rest = hidden.length;
     // From the keyboard, focus moves on to the first source it showed, as the chip that had it has gone
     useEffect(() => {
         if (!isExpanded || focusFrom.current === undefined)
@@ -81,14 +94,15 @@ export function Sources({ 'aria-label': label = 'Sources', maxVisible = 2, moreL
         listRef.current?.querySelectorAll('a')[focusFrom.current]?.focus();
         focusFrom.current = undefined;
     }, [isExpanded]);
-    return (_jsxs(NewTabLabelContext.Provider, { value: newTabLabel, children: [_jsxs("ul", { ref: listRef, "aria-label": label, "data-expanded": isExpanded || undefined, className: base({ className }), children: [shown.map((source, index) => (_jsx("li", { className: item(), style: index >= visible ? { '--delay': `${Math.min(index - visible, 3) * 50}ms` } : undefined, children: source }, isValidElement(source) && source.key != null ? source.key : index))), rest > 0 && (_jsx("li", { className: item({ className: 'shrink-0' }), children: _jsxs(Button, { "aria-label": moreLabel(rest), onPress: (event) => {
-                                if (event.pointerType === 'keyboard' || event.pointerType === 'virtual')
-                                    focusFrom.current = visible;
-                                setExpanded(true);
-                            }, className: chip({ className: 'tabular-nums' }), children: ["+", rest] }) }))] }), _jsxs("div", { "aria-hidden": "true", inert: true, className: "pointer-events-none invisible absolute h-0 overflow-hidden", children: [_jsx("div", { ref: copyRef, className: "flex w-max", children: all.map((source, index) => (_jsx("span", { className: "flex", children: source }, isValidElement(source) && source.key != null ? source.key : index))) }), _jsxs("span", { ref: moreRef, className: chip({ className: 'tabular-nums' }), children: ["+", all.length] })] })] }));
+    return (_jsxs(NewTabLabelContext.Provider, { value: newTabLabel, children: [_jsxs("ul", { ref: listRef, "aria-label": label, "data-expanded": isExpanded || undefined, className: base({ className }), children: [shown.map((source, index) => (_jsx("li", { className: item(), style: index >= visible ? { '--delay': `${Math.min(index - visible, 3) * 50}ms` } : undefined, children: source }, isValidElement(source) && source.key != null ? source.key : index))), rest > 0 && (_jsx("li", { className: item({ className: 'shrink-0' }), children: _jsxs(PreviewTrigger, { children: [_jsxs(Button, { "aria-label": moreLabel(rest), onPress: (event) => {
+                                        if (event.pointerType === 'keyboard' || event.pointerType === 'virtual')
+                                            focusFrom.current = visible;
+                                        setExpanded(true);
+                                    }, className: chip({ className: 'tabular-nums' }), children: ["+", rest] }), _jsx(Popover, { placement: "bottom start", offset: 6, className: "max-w-72 min-w-44 p-(--option-list-padding)", children: _jsx(InPopoverContext.Provider, { value: true, children: _jsx("ul", { "aria-label": moreLabel(rest), className: "flex max-h-60 flex-col overflow-auto overscroll-contain", children: hidden.map((source, index) => (_jsx("li", { className: "flex min-w-0", children: source }, isValidElement(source) && source.key != null ? source.key : index))) }) }) })] }) }))] }), _jsxs("div", { "aria-hidden": "true", inert: true, className: "pointer-events-none invisible absolute h-0 overflow-hidden", children: [_jsx("div", { ref: copyRef, className: "flex w-max", children: all.map((source, index) => (_jsx("span", { className: "flex", children: source }, isValidElement(source) && source.key != null ? source.key : index))) }), _jsxs("span", { ref: moreRef, className: chip({ className: 'tabular-nums' }), children: ["+", all.length] })] })] }));
 }
 /** A page or site a reply drew on, as a link in Sources */
 export function Source({ href, children, icon, isExternal = /^https?:\/\//.test(href), className }) {
     const newTabLabel = useContext(NewTabLabelContext);
-    return (_jsxs(Link, { href: href, target: isExternal ? '_blank' : undefined, rel: isExternal ? 'noopener noreferrer' : undefined, className: chip({ className }), children: [icon, _jsx("span", { className: "min-w-0 truncate", children: children }), isExternal && (_jsxs(_Fragment, { children: [_jsx(ArrowUpRight, { className: "size-3.5 shrink-0 fill-none stroke-current stroke-2 rtl:-scale-x-100" }), ' ', _jsx("span", { className: "sr-only", children: newTabLabel })] }))] }));
+    const inPopover = useContext(InPopoverContext);
+    return (_jsxs(Link, { href: href, target: isExternal ? '_blank' : undefined, rel: isExternal ? 'noopener noreferrer' : undefined, className: inPopover ? row({ className }) : chip({ className }), children: [icon, _jsx("span", { className: "min-w-0 truncate", children: children }), isExternal && (_jsxs(_Fragment, { children: [_jsx(ArrowUpRight, { className: `${inPopover ? 'ms-auto ' : ''}size-3.5 shrink-0 fill-none stroke-current stroke-2 rtl:-scale-x-100` }), ' ', _jsx("span", { className: "sr-only", children: newTabLabel })] }))] }));
 }

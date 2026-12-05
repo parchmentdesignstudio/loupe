@@ -43,5 +43,5 @@ export interface SwatchProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'colo
 
 /** A colour shown as a square, from any CSS colour or token. ColorSwatch is the one for a colour React Aria picks */
 export function Swatch({ color, size, label, className, style, ...props }: SwatchProps) {
-	return <span {...props} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} className={swatch({ size, className })} style={{ ...(color ? swatchStyle(color) : undefined), ...style }} />;
+	return <span {...props} data-swatch="" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} className={swatch({ size, className })} style={{ ...(color ? swatchStyle(color) : undefined), ...style }} />;
 }

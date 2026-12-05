@@ -1,6 +1,6 @@
-import { type ReactNode, useContext } from 'react';
+import { createContext, type MouseEvent, type ReactNode, useContext, useMemo, useRef } from 'react';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
-import { Cell as AriaCell, type CellProps as AriaCellProps, Collection, Column as AriaColumn, type ColumnProps as AriaColumnProps, ResizableTableContainer, Row as AriaRow, type RowProps, Table as AriaTable, TableBody as AriaTableBody, type TableBodyProps, TableHeader as AriaTableHeader, type TableHeaderProps, TableLoadMoreItem as AriaTableLoadMoreItem, type TableLoadMoreItemProps, type TableProps as AriaTableProps, TableStateContext, useTableOptions } from 'react-aria-components/Table';
+import { Cell as AriaCell, type CellProps as AriaCellProps, Collection, Column as AriaColumn, type ColumnProps as AriaColumnProps, type Key, ResizableTableContainer, Row as AriaRow, type RowProps, Table as AriaTable, TableBody as AriaTableBody, type TableBodyProps, TableHeader as AriaTableHeader, type TableHeaderProps, TableLoadMoreItem as AriaTableLoadMoreItem, type TableLoadMoreItemProps, type TableProps as AriaTableProps, TableStateContext, useTableOptions } from 'react-aria-components/Table';
 import { Button } from './Button.js';
 import { Checkbox } from './Checkbox.js';
 import { ChevronDown, Ellipsis } from './glyphs.js';
@@ -115,16 +115,27 @@ export interface TableProps extends Omit<AriaTableProps, 'className'> {
 	className?: string;
 }
 
+// Remembers the last row toggled by checkbox so Shift-clicking another checkbox fills the range between them
+interface SelectionAnchor {
+	get: () => Key | null;
+	set: (key: Key) => void;
+}
+const SelectionAnchorContext = createContext<SelectionAnchor | null>(null);
+
 /**
  * Rows of records under sortable columns, such as customers, invoices or members, on a raised box. Set isRowHeader on
  * the column that names each row, and give the table an aria-label
  */
 export function Table({ density = 'comfortable', variant, className, ...props }: TableProps) {
 	const { container, grid } = table({ variant });
+	const anchorRef = useRef<Key | null>(null);
+	const anchor = useMemo<SelectionAnchor>(() => ({ get: () => anchorRef.current, set: (key) => { anchorRef.current = key; } }), []);
 	return (
-		<ResizableTableContainer data-density={density} className={container({ className })}>
-			<AriaTable {...props} className={grid()} />
-		</ResizableTableContainer>
+		<SelectionAnchorContext.Provider value={anchor}>
+			<ResizableTableContainer data-density={density} className={container({ className })}>
+				<AriaTable {...props} className={grid()} />
+			</ResizableTableContainer>
+		</SelectionAnchorContext.Provider>
 	);
 }
 
@@ -200,6 +211,65 @@ export function TableBody<T extends object>({ renderEmptyState, ...props }: Tabl
 	);
 }
 
+const preventShiftSelect = (event: MouseEvent<HTMLSpanElement>) => {
+	if (event.shiftKey) event.preventDefault();
+};
+
+// React Aria's row checkbox calls toggleSelection without checking shiftKey, so Shift-clicking two checkboxes leaves
+// the rows between them untouched. Capturing Shift-click here fills (or clears) the range from the last toggled row
+function RowSelectionCheckbox() {
+	const state = useContext(TableStateContext);
+	const anchor = useContext(SelectionAnchorContext);
+
+	const rowKeyOf = (target: HTMLElement): { keys: Key[]; key: Key } | undefined => {
+		if (!state) return;
+		const tr = target.closest('tr');
+		const rows = tr?.parentElement ? [...tr.parentElement.children] : [];
+		const index = tr ? rows.indexOf(tr) : -1;
+		const children = state.collection.getChildren?.(state.collection.body.key);
+		const keys = children ? [...children].filter((node) => node.type === 'item').map((node) => node.key) : [];
+		const key = keys[index];
+		return key != null ? { keys, key } : undefined;
+	};
+
+	const onClickCapture = (event: MouseEvent<HTMLSpanElement>) => {
+		const hit = rowKeyOf(event.currentTarget);
+		if (!hit || !state) return;
+		const { keys, key } = hit;
+		const manager = state.selectionManager;
+		if (!event.shiftKey) {
+			anchor?.set(key);
+			return;
+		}
+		const fromKey = anchor?.get() ?? manager.focusedKey;
+		const fromIndex = fromKey != null ? keys.indexOf(fromKey) : -1;
+		const toIndex = keys.indexOf(key);
+		if (fromKey == null || fromIndex < 0 || toIndex < 0) {
+			anchor?.set(key);
+			return;
+		}
+		event.preventDefault();
+		event.stopPropagation();
+		const select = manager.isSelected(fromKey);
+		const next = manager.isSelectAll ? new Set(keys.filter((each) => !manager.isDisabled(each))) : new Set(manager.selectedKeys);
+		const [start, end] = fromIndex < toIndex ? [fromIndex, toIndex] : [toIndex, fromIndex];
+		for (let i = start; i <= end; i++) {
+			const each = keys[i];
+			if (manager.isDisabled(each)) continue;
+			if (select) next.add(each);
+			else next.delete(each);
+		}
+		manager.setSelectedKeys(next);
+		manager.setFocusedKey(key);
+	};
+
+	return (
+		<span className="inline-flex" onMouseDownCapture={preventShiftSelect} onClickCapture={onClickCapture}>
+			<Checkbox slot="selection" className={selectionBox} />
+		</span>
+	);
+}
+
 /** A row of cells. An href makes it a link and onAction an action; with several to choose, it starts with a checkbox */
 export function Row<T extends object>({ columns, children, ...props }: RowProps<T>) {
 	const { selectionBehavior, selectionMode } = useTableOptions();
@@ -207,7 +277,7 @@ export function Row<T extends object>({ columns, children, ...props }: RowProps<
 		<AriaRow {...props} className={composeRenderProps(props.className, (className) => tableRow({ className }))}>
 			{selectionBehavior === 'toggle' && selectionMode === 'multiple' && (
 				<AriaCell className={tableCell({ hasCheckbox: true })}>
-					<Checkbox slot="selection" className={selectionBox} />
+					<RowSelectionCheckbox />
 				</AriaCell>
 			)}
 			<Collection items={columns} dependencies={props.dependencies}>

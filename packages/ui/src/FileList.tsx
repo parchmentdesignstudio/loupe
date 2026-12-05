@@ -3,6 +3,7 @@ import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import type { GridListItemProps } from 'react-aria-components/GridList';
 import { useLocale } from 'react-aria-components/I18nProvider';
 import { Button } from './Button.js';
+import { fileBadge, fileExtension, fileKind } from './FileBadge.js';
 import { GridList, GridListItem, type GridListProps } from './GridList.js';
 import { Check, Cross } from './glyphs.js';
 import { ProgressBar } from './ProgressBar.js';
@@ -128,11 +129,38 @@ export function FileListItem({ file, name = file?.name ?? '', size = file?.size,
 	const { locale } = useLocale();
 	const attach = useObjectUrl(thumbnail ? undefined : file);
 	const isImage = thumbnail != null || (file?.type.startsWith('image/') ?? false);
+	const dot = name.lastIndexOf('.');
+	const rawExt = dot > 0 ? fileExtension(name) : '';
+	const badgeText = rawExt.length > 6 ? rawExt.slice(0, 4) : rawExt;
 	const slots = fileListItem({ status });
 	const sizeText = size != null ? formatSize(size, locale) : undefined;
 	return (
 		<GridListItem {...props} textValue={name} className={composeRenderProps(props.className, (className) => slots.base({ className }))}>
-			<span className={slots.thumbnail()}>{isImage ? <img ref={thumbnail ? undefined : attach} src={thumbnail} alt="" className={slots.image()} /> : <Document />}</span>
+			{isImage ? (
+				<span className={slots.thumbnail()}>
+					<img ref={thumbnail ? undefined : attach} src={thumbnail} alt="" className={slots.image()} />
+				</span>
+			) : badgeText ? (
+				<span
+					aria-hidden="true"
+					data-file-badge=""
+					className={fileBadge({
+						kind: fileKind(name),
+						className: [
+							'relative size-9 overflow-hidden [--file-badge-radius:var(--radius-md)] after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-bleed/8',
+							badgeText.length > 4 && '[--file-badge-size:0.5rem]',
+						]
+							.filter(Boolean)
+							.join(' '),
+					})}
+				>
+					{badgeText}
+				</span>
+			) : (
+				<span className={slots.thumbnail()}>
+					<Document />
+				</span>
+			)}
 			<span className={slots.body()}>
 				<span className={slots.name()} title={name}>
 					<MiddleTruncated name={name} />
