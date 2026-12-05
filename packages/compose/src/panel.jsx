@@ -1,7 +1,7 @@
 // Compose's panel and its opening button, drawn with Loupe's components. `api` is what client.js lets it read and do.
 // The panel has no names beside its controls: each one says what it is, by its options, its icon or its label,
 // and what's done less often is in the menu
-import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, Cursorarrow, Ellipsis, Play, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
+import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, ChevronDown, ChevronUp, Cursorarrow, Gearshape, Play, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
 import { Button, Keyboard, ListBoxItem, Menu, MenuItem, MenuSeparator, MenuTrigger, NumberField, Select, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger } from '@parchment/ui'
 import { useState } from 'react'
 import { UNSAFE_PortalProvider } from 'react-aria'
@@ -178,7 +178,7 @@ function Layout({ api, element }) {
 }
 
 export function Panel({ api }) {
-  const { selected, touch, several, paused, from, copied } = api.state
+  const { selected, touch, several, paused, from, copied, collapsed } = api.state
   const primary = selected.at(-1)
   const command = api.isMac ? '⌘' : 'Ctrl '
   const count = api.count()
@@ -193,9 +193,9 @@ export function Panel({ api }) {
   // What's done by a shortcut, or seldom, so it needn't be in view. The keys aren't shown where there's no keyboard
   const key = (keys) => (touch ? null : <Keyboard>{keys}</Keyboard>)
   return (
-    // TRIAL: every size of type at 11px, a step under a control's 13px, or 16px on a touch screen. iOS zooms into a field
-    // under 16px when it's tapped
-    <div className="relative flex max-h-full w-72 flex-col [--text-body:0.6875rem] [--text-control:0.6875rem] [--text-label:0.6875rem] [--button-small-text:0.6875rem] rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]">
+    // Every size of type at 12px, a step under a control's 13px, or 16px on a touch screen, as the panel is dense. iOS
+    // zooms into a field under 16px when it's tapped. Collapsed, it's a toolbar as wide as what's in it
+    <div className={`relative flex max-h-full flex-col [--text-body:var(--text-label)] [--text-control:var(--text-label)] ${collapsed ? 'w-max max-w-72' : 'w-72'} rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]`}>
       <header className="flex cursor-grab touch-none items-center gap-1 p-2 active:cursor-grabbing">
         {/* The parent gives way before the selected element's own name, and each is cut short rather than overlap. On a
             phone the arrow beside them takes the parent's place */}
@@ -235,9 +235,15 @@ export function Panel({ api }) {
             </TooltipTrigger>
           </>
         )}
+        <TooltipTrigger>
+          <Button variant="ghost" size="small" aria-label={collapsed ? 'Expand' : 'Collapse'} onPress={() => api.setCollapsed(!collapsed)}>
+            {collapsed ? <ChevronDown /> : <ChevronUp />}
+          </Button>
+          <Tooltip>{collapsed ? 'Expand' : 'Collapse'}</Tooltip>
+        </TooltipTrigger>
         <MenuTrigger>
-          <Button variant="ghost" size="small" aria-label="More">
-            <Ellipsis />
+          <Button variant="ghost" size="small" aria-label="Settings">
+            <Gearshape />
           </Button>
           <Menu>
             <MenuItem onAction={api.group}>Group {key(`${command}G`)}</MenuItem>
@@ -264,24 +270,28 @@ export function Panel({ api }) {
           <Tooltip>Close</Tooltip>
         </TooltipTrigger>
       </header>
-      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-3 pb-3">
-        {!primary && <p className="text-body text-muted">{touch ? 'Tap an element to select it.' : `Click an element to select it, ${command.trim()}-click to add more, or shift-drag around several.`}</p>}
-        {selected.length > 1 && <p className="text-body text-muted">{`${selected.length} selected. ${touch ? 'Group them from the menu.' : `${command}G groups them.`}`}</p>}
-        {selected.length === 1 && <Layout api={api} element={primary} />}
-      </div>
-      {/* Nothing in the foot changes size: the button has a set width, whatever it says, so the select keeps its own. The
-          select's words say what it is, so it has no icon. Narrower than the first breakpoint, as on a phone, there's
-          only every width to choose, so the button has the foot to itself */}
-      <footer className="flex shrink-0 items-center gap-2 border-t border-bleed/8 p-2">
-        {froms.length > 1 && (
-          <Select variant="filled" size="small" className="min-w-0 flex-1" aria-label="The width changes apply from" items={froms} value={froms.some(({ id }) => id === from) ? from : 'base'} onChange={(id) => id !== null && api.setFrom(String(id))}>
-            {(item) => <ListBoxItem>{item.name}</ListBoxItem>}
-          </Select>
-        )}
-        <Button variant={count ? 'primary' : 'secondary'} size="small" className={`${froms.length > 1 ? 'w-32 shrink-0' : 'flex-1'} tabular-nums`} onPress={api.copy}>
-          {copied ? 'Copied' : count ? `Copy ${count} ${count === 1 ? 'change' : 'changes'}` : 'Copy changes'}
-        </Button>
-      </footer>
+      {!collapsed && (
+        <>
+          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-3 pb-3">
+            {!primary && <p className="text-body text-muted">{touch ? 'Tap an element to select it.' : `Click an element to select it, ${command.trim()}-click to add more, or shift-drag around several.`}</p>}
+            {selected.length > 1 && <p className="text-body text-muted">{`${selected.length} selected. ${touch ? 'Group them from the menu.' : `${command}G groups them.`}`}</p>}
+            {selected.length === 1 && <Layout api={api} element={primary} />}
+          </div>
+          {/* Nothing in the foot changes size: the button has a set width, whatever it says, so the select keeps its own. The
+              select's words say what it is, so it has no icon. Narrower than the first breakpoint, as on a phone, there's
+              only every width to choose, so the button has the foot to itself */}
+          <footer className="flex shrink-0 items-center gap-2 border-t border-bleed/8 p-2">
+            {froms.length > 1 && (
+              <Select variant="filled" size="small" className="min-w-0 flex-1" aria-label="The width changes apply from" items={froms} value={froms.some(({ id }) => id === from) ? from : 'base'} onChange={(id) => id !== null && api.setFrom(String(id))}>
+                {(item) => <ListBoxItem>{item.name}</ListBoxItem>}
+              </Select>
+            )}
+            <Button variant={count ? 'primary' : 'secondary'} size="small" className={`${froms.length > 1 ? 'w-32 shrink-0' : 'flex-1'} tabular-nums`} onPress={api.copy}>
+              {copied ? 'Copied' : count ? `Copy ${count} ${count === 1 ? 'change' : 'changes'}` : 'Copy changes'}
+            </Button>
+          </footer>
+        </>
+      )}
       {/* A message floats beside the panel, so it pushes nothing */}
       {message && <output className={`absolute right-0 rounded-lg bg-inverse px-3 py-1.5 text-label text-paper shadow-floating ${api.messageAbove() ? 'bottom-full mb-2' : 'top-full mt-2'}`}>{message}</output>}
     </div>

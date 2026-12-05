@@ -38,9 +38,9 @@ function Fixture({ into }) {
 }
 
 // What the panel asks of client.js, answered from the fixture. Nothing it's asked to do changes anything
-function standIn({ selected = [], touch = false, paused = false, spacing = false, several = false, count = 0, copied = false, message = '', wide = true }) {
+function standIn({ selected = [], touch = false, collapsed = false, paused = false, spacing = false, several = false, count = 0, copied = false, message = '', wide = true }) {
   return {
-    state: { selected, touch, paused, spacing, several, copied, from: 'base' },
+    state: { selected, touch, collapsed, paused, spacing, several, copied, from: 'base' },
     isMac: true,
     count: () => count,
     message: () => message,
@@ -60,7 +60,7 @@ function standIn({ selected = [], touch = false, paused = false, spacing = false
     parentOf: (element) => element?.parentElement ?? null,
     childOf: (element) => element?.firstElementChild ?? null,
     ...Object.fromEntries(
-      ['select', 'toggle', 'setFrom', 'copy', 'group', 'ungroup', 'explode', 'duplicate', 'remove', 'reset', 'undo', 'redo', 'draw', 'clearPlace', 'setLayout', 'setCount', 'setValue', 'setGap', 'setSubgrid', 'setLanes', 'setFit', 'setPaused', 'setSeveral', 'setSpacing', 'assign'].map((name) => [name, nothing]),
+      ['select', 'toggle', 'setFrom', 'copy', 'group', 'ungroup', 'explode', 'duplicate', 'remove', 'reset', 'undo', 'redo', 'draw', 'clearPlace', 'setLayout', 'setCount', 'setValue', 'setGap', 'setSubgrid', 'setLanes', 'setFit', 'setPaused', 'setSeveral', 'setSpacing', 'setCollapsed', 'assign'].map((name) => [name, nothing]),
     ),
   }
 }
@@ -81,6 +81,9 @@ const states = (find) => [
   ['Paused', { selected: [find('.card')], paused: true }],
   ['A message', { selected: [find('.page')], message: 'Copied 3 changes' }],
   ['Copied', { selected: [find('.page')], count: 3, copied: true }],
+  ['Collapsed', { collapsed: true }],
+  ['Collapsed, a grid', { selected: [find('.page')], collapsed: true }],
+  ['Collapsed, on a phone', { selected: [find('.card')], touch: true, wide: false, collapsed: true }],
 ]
 
 /** Every state of Compose's panel, side by side */

@@ -17,10 +17,8 @@
   }
 }
 
-/* TRIAL: every size of type at 11px, menus and tooltips too, as the panel has it (panel.jsx) */
+/* Every size of type at 12px, menus and tooltips too, as the panel has it (panel.jsx) */
 :host {
-  --text-body: 0.6875rem;
-  --text-control: 0.6875rem;
-  --text-label: 0.6875rem;
-  --button-small-text: 0.6875rem;
+  --text-body: var(--text-label);
+  --text-control: var(--text-label);
 }

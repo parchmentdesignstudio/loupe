@@ -15,6 +15,7 @@ const FRACTION = 'minmax(0, 1fr)'
 const REPLACED = /^(img|svg|video|canvas|picture|iframe|input|button|select|textarea|object|embed)$/
 const px = (value) => parseFloat(value) || 0
 const CORNER = 'parchment-compose-corner'
+const COLLAPSED = 'parchment-compose-collapsed'
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high)
 const snapshotText = (saved) => JSON.stringify(saved.map(([, , values]) => [...values]))
 const isWholeNumber = (value) => /^-?\d+$/.test(value)
@@ -189,7 +190,7 @@ function h(tag, properties = {}, ...children) {
 export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   const keys = readShortcut(shortcut)
 
-  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, spacing: false, paused: false, drawing: false, box: null, from: 'base', file: '' }
+  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, spacing: false, collapsed: localStorage.getItem(COLLAPSED) === 'true', paused: false, drawing: false, box: null, from: 'base', file: '' }
   const record = { styles: new Map(), groups: new Set(), copies: new Map(), removed: [], deleted: [], moved: new Map() }
   const history = { done: [], undone: [], batch: null }
 
@@ -1395,6 +1396,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     clearPlace(element) {
       if (!composed(element, 'grid-column') && !composed(element, 'grid-row')) return say('The grid already places it')
       change([element], () => ['grid-column', 'grid-row'].forEach((property) => write(element, property, '')))
+    },
+    // Collapsed, the panel is a toolbar, which it stays until it's expanded
+    setCollapsed(on) {
+      state.collapsed = on
+      localStorage.setItem(COLLAPSED, String(on))
+      render()
     },
     setSpacing(on) {
       state.spacing = on
