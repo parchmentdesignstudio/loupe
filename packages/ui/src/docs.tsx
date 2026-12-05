@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useState } from 'react';
 import { Autocomplete, useFilter } from 'react-aria-components/Autocomplete';
 import { Breadcrumb, Breadcrumbs } from './Breadcrumbs.js';
 import { Button } from './Button.js';
@@ -63,18 +63,7 @@ export interface DocsShellProps {
 
 export function DocsShell({ brand, nav, navLabel, home, trail, barStart, actions, phoneActions, drawerEnd, aside, toggles, isAsideOpen = false, current, scrollerRef, children }: DocsShellProps) {
 	const [isOpen, setOpen] = useState(false);
-	const [togglesWidth, setTogglesWidth] = useState(0);
-	const togglesRef = useRef<HTMLDivElement>(null);
 	const hasToggles = toggles != null && toggles !== false;
-	useLayoutEffect(() => {
-		const element = togglesRef.current;
-		if (!hasToggles || !element) return;
-		const measure = () => setTogglesWidth(element.offsetWidth);
-		measure();
-		const observer = new ResizeObserver(measure);
-		observer.observe(element);
-		return () => observer.disconnect();
-	}, [hasToggles]);
 	const [shown, setShown] = useState(current);
 	if (shown !== current) {
 		setShown(current);
@@ -111,9 +100,10 @@ export function DocsShell({ brand, nav, navLabel, home, trail, barStart, actions
 			    sticky columns either side, which would otherwise paint over its shadow. Clipped, not hidden: anything
 			    absolute in the page without a positioned parent, such as a screen reader's label, hangs off its bottom,
 			    and focus or find would scroll a hidden card to reach it, carrying the toggles up past its top */}
+			{/* --docs-toggles counts the toggles, as 28px buttons 4px apart, rather than measuring them once the page is
+			    running, which left the page's first paint with none and its actions jumping under them */}
 			<div
-				className="min-w-0 flex-1 bg-panel md:relative md:z-1 md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:overflow-clip md:rounded-xl md:shadow-shell"
-				style={hasToggles ? ({ '--docs-toggles': `${togglesWidth}px` } as CSSProperties) : undefined}
+				className={`min-w-0 flex-1 bg-panel md:relative md:z-1 md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:overflow-clip md:rounded-xl md:shadow-shell ${hasToggles ? '[--docs-toggles:1.75rem] has-[[data-docs-toggles]>:nth-child(2)]:[--docs-toggles:3.75rem] has-[[data-docs-toggles]>:nth-child(3)]:[--docs-toggles:5.75rem]' : ''}`}
 			>
 				{/* The card's own bleed, so lines inside suit it, while its shadow keeps the ground's. Clipped, not hidden, so an
 				    aside past the card's edge can't scroll it sideways */}
@@ -155,7 +145,7 @@ export function DocsShell({ brand, nav, navLabel, home, trail, barStart, actions
 				</div>
 				{/* Over whichever bar is at the end, so they don't move as a drawer opens, and keep focus as they're pressed */}
 				{hasToggles && (
-					<div ref={togglesRef} className="absolute end-3.5 top-0 z-20 flex h-12 items-center gap-1 max-md:hidden">
+					<div data-docs-toggles className="absolute end-3.5 top-0 z-20 flex h-12 items-center gap-1 max-md:hidden">
 						{toggles}
 					</div>
 				)}
