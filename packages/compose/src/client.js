@@ -14,6 +14,7 @@ const ROWS = 'grid-template-rows'
 const FRACTION = 'minmax(0, 1fr)'
 const REPLACED = /^(img|svg|video|canvas|picture|iframe|input|button|select|textarea|object|embed)$/
 const px = (value) => parseFloat(value) || 0
+const CORNER = 'parchment-compose-corner'
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high)
 const snapshotText = (saved) => JSON.stringify(saved.map(([, , values]) => [...values]))
 const isWholeNumber = (value) => /^-?\d+$/.test(value)
@@ -1275,6 +1276,9 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     label,
     geometry,
     select,
+    // What holds the selected element, and the first thing it holds, as ⇧↵ and ↵ go
+    parentOf: (element) => (element && element !== document.body ? element.parentElement : null),
+    childOf: (element) => element?.firstElementChild ?? null,
     toggle,
     group,
     ungroup,
@@ -1363,14 +1367,52 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     render()
   }
 
-  // The panel moves by its header, to get it off whatever is being worked on
+  // The panel moves by its header, to get it off whatever is being worked on, and settles in the corner nearest where
+  // it's let go. It's in that corner next time too
+  try {
+    panel.dataset.corner = localStorage.getItem(CORNER) || 'top-right'
+  } catch {
+    panel.dataset.corner = 'top-right'
+  }
+  function settle() {
+    const before = panel.getBoundingClientRect()
+    const corner = `${before.top + before.height / 2 < innerHeight / 2 ? 'top' : 'bottom'}-${before.left + before.width / 2 < innerWidth / 2 ? 'left' : 'right'}`
+    for (const property of ['left', 'top', 'right', 'bottom']) panel.style.removeProperty(property)
+    panel.dataset.corner = corner
+    try {
+      localStorage.setItem(CORNER, corner)
+    } catch {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // From where it was let go to the corner, as a glide
+    const after = panel.getBoundingClientRect()
+    panel.style.transition = 'none'
+    panel.style.translate = `${before.left - after.left}px ${before.top - after.top}px`
+    panel.getBoundingClientRect()
+    panel.style.transition = 'translate 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)'
+    panel.style.translate = '0 0'
+  }
   panel.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('header') || event.target.closest('button')) return
+    // From anywhere in the header but its icon buttons, as the path fills most of it on a phone. A path's name that's
+    // dragged isn't pressed
+    const path = event.composedPath()
+    if (!path.some((node) => node.localName === 'header') || path.some((node) => node.localName === 'button' && node.hasAttribute('aria-label'))) return
     const rect = panel.getBoundingClientRect()
     const from = { x: event.clientX - rect.left, y: event.clientY - rect.top }
-    const drag = (moved) => Object.assign(panel.style, { left: `${clamp(moved.clientX - from.x, 0, innerWidth - rect.width)}px`, top: `${clamp(moved.clientY - from.y, 0, innerHeight - 40)}px`, right: 'auto', bottom: 'auto' })
+    let moved = false
+    const drag = (pointer) => {
+      moved = true
+      Object.assign(panel.style, { left: `${clamp(pointer.clientX - from.x, 0, innerWidth - rect.width)}px`, top: `${clamp(pointer.clientY - from.y, 0, innerHeight - 40)}px`, right: 'auto', bottom: 'auto', translate: '', transition: '' })
+    }
+    // A finger's drag can end as a cancel, where the browser took the touch over
+    const end = () => {
+      removeEventListener('pointermove', drag)
+      removeEventListener('pointerup', end)
+      removeEventListener('pointercancel', end)
+      if (moved) settle()
+    }
     addEventListener('pointermove', drag)
-    addEventListener('pointerup', () => removeEventListener('pointermove', drag), { once: true })
+    addEventListener('pointerup', end)
+    addEventListener('pointercancel', end)
   })
 
   // ——— The page's own events, caught before the page sees them while Compose is on
@@ -1419,8 +1461,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     state.press = { element: held ?? state.selected[0], inside: held && held !== target ? childOf(held, target) : null, x: event.clientX, y: event.clientY }
   }
 
-  // A finger scrolls the page, so one tap selects nothing: two do. A touch that starts on what's selected and
-  // moves is a drag, which the touchmove listener below keeps the page from scrolling under
+  // A finger scrolls the page, so a tap selects once it's let go without having moved. A touch that starts on what's
+  // selected and moves is a drag, which the touchmove listener below keeps the page from scrolling under
   function onTouchDown(event) {
     if (!state.touch) {
       state.touch = true
@@ -1432,18 +1474,17 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     }
     const target = pick(event.target)
     if (!target) return
-    const { tap } = state
-    const again = tap && event.timeStamp - tap.time < 350 && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 30
-    state.tap = again ? null : { time: event.timeStamp, x: event.clientX, y: event.clientY }
     const held = state.selected.find((element) => element.contains(target))
-    if (!again) {
-      if (held) state.press = { element: held, inside: null, touch: true, x: event.clientX, y: event.clientY }
-      return
-    }
+    state.tap = { x: event.clientX, y: event.clientY, target, held }
+    if (held) state.press = { element: held, inside: null, touch: true, x: event.clientX, y: event.clientY }
+  }
+
+  // A tap on what's selected goes inside it, as a click does. With several on, it adds or takes away
+  function tapped({ target, held }) {
     state.zoom = true
     root.activeElement?.blur()
-    state.press = null
     if (state.several) select(held ? state.selected.filter((other) => other !== held) : [...state.selected, resolve(target)])
+    else if (held) select([held === target ? held : childOf(held, target)])
     else select([resolve(target)])
   }
 
@@ -1468,11 +1509,14 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   function onPointerUp(event) {
+    const { tap } = state
+    state.tap = null
     if (state.drag) {
       state.drag.end(event)
       state.drag = null
       render()
     } else if (state.press?.box) state.press.toggle?.()
+    else if (tap && event.type === 'pointerup' && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 10) tapped(tap)
     else if (state.press?.inside) select([state.press.inside])
     else if (state.press && !state.press.touch && state.selected.length > 1) select([state.press.element])
     state.press = null
@@ -1541,7 +1585,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   addEventListener('pointerup', onPointerUp, true)
   addEventListener('pointercancel', onPointerUp, true)
   addEventListener('touchmove', (event) => state.on && (state.press || state.drag) && event.cancelable && event.preventDefault(), { capture: true, passive: false })
-  // The second tap of two would otherwise zoom the page in
+  // A tap that selects would otherwise count towards a double-tap that zooms the page in
   addEventListener(
     'touchend',
     (event) => {

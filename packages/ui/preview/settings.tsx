@@ -1,5 +1,6 @@
 import { Icon } from '@parchment/icons/react';
-import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { OverlayTriggerStateContext } from 'react-aria-components/Dialog';
 import { Choice, ControlGroup, SwitchControl } from './controls.js';
 import { lazily } from './lazily.js';
 import { type Appearance as Scheme, DialogHeading, Drawer, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger, useAppearance, useOnOffLabels } from '../src/index.js';
@@ -93,6 +94,12 @@ export function Customisation() {
 	const [hasLabels, setLabels] = useOnOffLabels();
 	const hasCompose = useHasCompose();
 	const [isComposing, setComposing] = useCompose();
+	// On a phone these sit in a drawer over the page, which Compose can't reach past, so turning it on closes the drawer
+	const drawer = useContext(OverlayTriggerStateContext);
+	const turnCompose = (on: boolean) => {
+		setComposing(on);
+		if (on && matchMedia('(width < 48rem)').matches) drawer?.close();
+	};
 
 	return (
 		<div className="flex flex-col">
@@ -105,7 +112,7 @@ export function Customisation() {
 			</ControlGroup>
 			{hasCompose && (
 				<ControlGroup label="Layout">
-					<SwitchControl label="Compose" value={isComposing} onChange={setComposing} />
+					<SwitchControl label="Compose" value={isComposing} onChange={turnCompose} />
 				</ControlGroup>
 			)}
 		</div>

@@ -1,7 +1,7 @@
 // Compose's panel and its opening button, drawn with Loupe's components. `api` is what client.js lets it read and do.
 // The panel has no names beside its controls: each one says what it is, by its options, its icon or its label,
 // and what's done less often is in the menu
-import { ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUpAndDown, Ellipsis, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
+import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, Ellipsis, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
 import { Button, Keyboard, ListBoxItem, Menu, MenuItem, MenuSeparator, MenuTrigger, NumberField, Select, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger } from '@parchment/ui'
 import { useState } from 'react'
 import { UNSAFE_PortalProvider } from 'react-aria'
@@ -188,18 +188,36 @@ function Panel({ api }) {
   return (
     <div className="relative flex max-h-full w-72 flex-col rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]">
       <header className="flex cursor-grab touch-none items-center gap-1 p-2 active:cursor-grabbing">
+        {/* The parent gives way before the selected element's own name, and each is cut short rather than overlap. On a
+            phone the arrow beside them takes the parent's place */}
         <div className="flex min-w-0 flex-1 items-center overflow-hidden pl-1">
           {!primary && <span className="px-1 font-medium">Compose</span>}
-          {path.slice(-2).map((node, index) => (
-            <span key={index} className="flex min-w-0 shrink items-center text-muted">
-              <Button variant="ghost" size="small" className="min-w-0 [--button-ghost-text:var(--color-muted)]" onPress={() => api.select([node])}>
-                {api.label(node)}
+          {!touch && path.slice(-1).map((node, index) => (
+            <span key={index} className="flex min-w-0 shrink-[4] items-center text-muted">
+              <Button variant="ghost" size="small" className="min-w-0 shrink! overflow-hidden [--button-ghost-text:var(--color-muted)] [&>span]:min-w-0 [&>span]:max-w-full" onPress={() => api.select([node])}>
+                <span className="truncate">{api.label(node)}</span>
               </Button>
               ›
             </span>
           ))}
-          {primary && <span className="shrink-0 truncate px-2 font-medium">{api.label(primary)}</span>}
+          {primary && <span className="min-w-0 truncate px-2 font-medium">{api.label(primary)}</span>}
         </div>
+        {primary && (
+          <>
+            <TooltipTrigger>
+              <Button variant="ghost" size="small" aria-label="Select its parent" isDisabled={!api.parentOf(primary)} onPress={() => api.select([api.parentOf(primary)])}>
+                <ArrowUp />
+              </Button>
+              <Tooltip>Parent {key(`⇧↵`)}</Tooltip>
+            </TooltipTrigger>
+            <TooltipTrigger>
+              <Button variant="ghost" size="small" aria-label="Select its first child" isDisabled={!api.childOf(primary)} onPress={() => api.select([api.childOf(primary)])}>
+                <ArrowDown />
+              </Button>
+              <Tooltip>First child {key('↵')}</Tooltip>
+            </TooltipTrigger>
+          </>
+        )}
         <MenuTrigger>
           <Button variant="ghost" size="small" aria-label="More">
             <Ellipsis />
@@ -230,7 +248,7 @@ function Panel({ api }) {
         </TooltipTrigger>
       </header>
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-3 pb-3">
-        {!primary && <p className="text-body text-muted">{touch ? 'Double-tap an element to select it.' : `Click an element to select it, ${command.trim()}-click to add more, or shift-drag around several.`}</p>}
+        {!primary && <p className="text-body text-muted">{touch ? 'Tap an element to select it.' : `Click an element to select it, ${command.trim()}-click to add more, or shift-drag around several.`}</p>}
         {selected.length > 1 && <p className="text-body text-muted">{`${selected.length} selected. ${touch ? 'Group them from the menu.' : `${command}G groups them.`}`}</p>}
         {selected.length === 1 && <Layout api={api} element={primary} />}
       </div>

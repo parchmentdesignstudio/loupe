@@ -95,7 +95,10 @@ export const styles = `
 .panel, .launcher, .floats > * { pointer-events: auto; }
 .panel, .launcher { position: fixed; }
 /* From the top, so the panel grows downwards as rows come and go and what's in it stays where it was */
-.panel { top: 16px; right: 16px; display: flex; max-height: calc(100dvh - 32px); user-select: none; }
+.panel { top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; max-height: calc(100dvh - 32px); user-select: none; }
+/* In a corner at the foot, from the bottom instead, so it grows upwards and stays in its corner */
+.panel[data-corner^='bottom'] { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); }
+.panel[data-corner$='left'] { right: auto; left: max(16px, env(safe-area-inset-left)); }
 .launcher { left: 16px; bottom: 16px; }
 .handle, .badge, .grip { touch-action: none; }
 /* On a touch screen each takes a finger: 44px to press, whatever its size to look at */
