@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Publishes Loupe to GitHub release branches so any site can install with
 // "github:parchmentdesignstudio/loupe#release" (the single @parchment/loupe package)
-// or individual legacy branches ("#ui", "#icons", "#logos", "#compose").
+// or individual legacy branches ("#ui", "#icons", "#logos", "#grid").
 //
 //   pnpm release             — runs gates, builds, and publishes @parchment/loupe to #release
 //   pnpm release --all       — publishes #release AND every individual package branch
@@ -12,7 +12,7 @@ import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import { assembleLoupe } from './assemble-loupe.mjs'
 
-const PACKAGES = ['ui', 'icons', 'logos', 'compose']
+const PACKAGES = ['ui', 'icons', 'logos', 'grid']
 const args = process.argv.slice(2)
 const isDryRun = args.includes('--dry-run')
 const isAll = args.includes('--all')

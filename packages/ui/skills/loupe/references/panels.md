@@ -1,8 +1,8 @@
 # Panels
 
 A panel of controls beside or over the thing it changes: an inspector, a tool's settings, a palette that floats. It's
-used many times an hour, so it's dense and quiet, and its order does the explaining. Compose's panel
-(`packages/compose/src/panel.jsx`) is the worked example, and `packages/compose/prototype` has the three layouts it
+used many times an hour, so it's dense and quiet, and its order does the explaining. Grid's panel
+(`packages/grid/src/panel.jsx`) is the worked example, and `packages/grid/prototype` has the three layouts it
 was chosen from.
 
 ## What goes where

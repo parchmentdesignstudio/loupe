@@ -51,33 +51,33 @@ export function useStored<T extends string>(key: string, fallback: T) {
 	return [value, (next: T) => remember(key, next)] as const;
 }
 
-// Compose, which rearranges the page's layout, is on the page in development, from its Vite plugin. Only its loader
+// Grid, which rearranges the page's layout, is on the page in development, from its Vite plugin. Only its loader
 // is there until it's turned on, so a preview that never uses it never fetches it
-type ComposeWindow = { parchmentCompose?: { toggle(on?: boolean): void; readonly active: boolean } };
-const compose = () => (window as ComposeWindow).parchmentCompose;
-const followCompose = (onChange: () => void) => {
-	window.addEventListener('compose:change', onChange);
-	return () => window.removeEventListener('compose:change', onChange);
+type GridWindow = { parchmentGrid?: { toggle(on?: boolean): void; readonly active: boolean } };
+const grid = () => (window as GridWindow).parchmentGrid;
+const followGrid = (onChange: () => void) => {
+	window.addEventListener('grid:change', onChange);
+	return () => window.removeEventListener('grid:change', onChange);
 };
-const useHasCompose = () => useSyncExternalStore(followCompose, () => Boolean(compose()), () => false);
+const useHasGrid = () => useSyncExternalStore(followGrid, () => Boolean(grid()), () => false);
 
-/** Whether Compose is on, and turning it on and off. It reads as where it was put while Compose is fetched, the first time */
-function useCompose() {
-	const isOn = useSyncExternalStore(followCompose, () => compose()?.active ?? false, () => false);
+/** Whether Grid is on, and turning it on and off. It reads as where it was put while Grid is fetched, the first time */
+function useGrid() {
+	const isOn = useSyncExternalStore(followGrid, () => grid()?.active ?? false, () => false);
 	const [wanted, setWanted] = useState<boolean | null>(null);
-	// Clears the optimistic state once Compose settles into it, or when Compose can't be fetched
+	// Clears the optimistic state once Grid settles into it, or when Grid can't be fetched
 	useEffect(() => {
 		const onChange = (event: Event) => {
 			const failed = Boolean((event as CustomEvent<{ failed?: boolean } | null>).detail?.failed);
-			const active = compose()?.active ?? false;
+			const active = grid()?.active ?? false;
 			setWanted((current) => (failed || current === active ? null : current));
 		};
-		window.addEventListener('compose:change', onChange);
-		return () => window.removeEventListener('compose:change', onChange);
+		window.addEventListener('grid:change', onChange);
+		return () => window.removeEventListener('grid:change', onChange);
 	}, []);
 	const toggle = (on: boolean) => {
 		setWanted(on);
-		compose()?.toggle(on);
+		grid()?.toggle(on);
 	};
 	return [wanted ?? isOn, toggle] as const;
 }
@@ -86,25 +86,25 @@ const schemes = ['light', 'auto', 'dark'] as const satisfies readonly Scheme[];
 
 /**
  * How the preview looks and behaves for whoever's reading it, as rows of controls, as a playground's are: light or dark,
- * the switches' on/off labels, and Compose where it's on the page
+ * the switches' on/off labels, and Grid where it's on the page
  */
 export function Customisation() {
 	const [appearance, setAppearance] = useAppearance();
 	const [hasLabels, setLabels] = useOnOffLabels();
-	const hasCompose = useHasCompose();
-	const [isComposing, setComposing] = useCompose();
-	// On a phone these sit in a drawer over the page, which Compose can't reach past, so turning it on closes the drawer
-	// first, as Escape does: a sheet closed from its state is left over the page, leaving. Compose comes on once it's gone
-	const turnCompose = (on: boolean) => {
+	const hasGrid = useHasGrid();
+	const [isGridOn, setGridOn] = useGrid();
+	// On a phone these sit in a drawer over the page, which Grid can't reach past, so turning it on closes the drawer
+	// first, as Escape does: a sheet closed from its state is left over the page, leaving. Grid comes on once it's gone
+	const turnGrid = (on: boolean) => {
 		const drawer = document.querySelector('[data-sheet-content]');
-		if (!on || !drawer || !matchMedia('(width < 48rem)').matches) return setComposing(on);
+		if (!on || !drawer || !matchMedia('(width < 48rem)').matches) return setGridOn(on);
 		// After the tap that turned it on has finished, as a sheet that starts to close under a finger stops halfway
 		setTimeout(() => {
 			drawer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 			const started = performance.now();
 			const whenGone = () => {
 				if (document.querySelector('[data-exiting]') && performance.now() - started < 1500) requestAnimationFrame(whenGone);
-				else compose()?.toggle(true);
+				else grid()?.toggle(true);
 			};
 			requestAnimationFrame(whenGone);
 		}, 120);
@@ -119,9 +119,9 @@ export function Customisation() {
 			<ControlGroup label="Accessibility">
 				<SwitchControl label="On/off labels" value={hasLabels} onChange={setLabels} />
 			</ControlGroup>
-			{hasCompose && (
+			{hasGrid && (
 				<ControlGroup label="Layout">
-					<SwitchControl label="Compose" value={isComposing} onChange={turnCompose} />
+					<SwitchControl label="Grid" value={isGridOn} onChange={turnGrid} />
 				</ControlGroup>
 			)}
 		</div>

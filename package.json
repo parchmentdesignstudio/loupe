@@ -15,7 +15,7 @@
     "ui": "pnpm --filter @parchment/ui dev",
     "device": "pnpm --filter @parchment/device dev",
     "favicon": "pnpm --filter @parchment/favicon dev",
-    "compose": "pnpm --filter @parchment/compose dev",
+    "grid": "pnpm --filter @parchment/grid dev",
     "bump": "node scripts/bump.mjs",
     "release": "node scripts/release.mjs",
     "elyx:tokens": "node scripts/elyx-tokens.mjs",

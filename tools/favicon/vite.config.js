@@ -3,10 +3,10 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { locate } from '../../scripts/locate.mjs'
-import { compose } from '../../packages/compose/vite.js'
+import { grid } from '../../packages/grid/vite.js'
 
 export default defineConfig({
-  plugins: [locate(), compose({ launcher: false }), react(), tailwindcss()],
+  plugins: [locate(), grid({ launcher: false }), react(), tailwindcss()],
   build: {
     rolldownOptions: {
       input: {

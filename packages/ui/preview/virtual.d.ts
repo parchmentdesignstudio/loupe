@@ -1,7 +1,7 @@
 /** The day the preview was built, as YYYY-MM-DD (vite.config.ts) */
 declare const LOUPE_BUILT_ON: string;
-/** Whether Compose is built into this preview, as a pull request's is (vite.config.ts) */
-declare const LOUPE_COMPOSE: boolean;
+/** Whether Grid is built into this preview, as a pull request's is (vite.config.ts) */
+declare const LOUPE_GRID: boolean;
 declare module 'virtual:details' {
 	const details: import('./details.mjs').Details;
 	export default details;

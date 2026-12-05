@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Assembles all publishable Loupe packages (ui, icons, logos, compose) into a single
+// Assembles all publishable Loupe packages (ui, icons, logos, grid) into a single
 // tree-shakeable @parchment/loupe package in dist/loupe/ with clean subpath exports.
 //
 //   pnpm build:loupe
@@ -9,7 +9,7 @@ import path from 'node:path'
 
 const ROOT = process.cwd()
 const OUT = path.join(ROOT, 'dist/loupe')
-const PACKAGES = ['ui', 'icons', 'logos', 'compose']
+const PACKAGES = ['ui', 'icons', 'logos', 'grid']
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 
@@ -49,7 +49,7 @@ export function assembleLoupe(outDir = OUT) {
   const manifest = {
     name: '@parchment/loupe',
     version,
-    description: 'Loupe — Parchment’s design system: accessible React Aria UI components, tree-shakeable icons (React, Astro, SVG, CSS), brand logos, and Compose',
+    description: 'Loupe — Parchment’s design system: accessible React Aria UI components, tree-shakeable icons (React, Astro, SVG, CSS), brand logos, and Grid',
     type: 'module',
     sideEffects: ['*.css'],
     exports: {
@@ -122,19 +122,19 @@ export function assembleLoupe(outDir = OUT) {
       './logos/astro': './logos/lib/astro/Logo.astro',
       './logos/logos.json': './logos/logos.json',
       './logos/svg/*': './logos/svg/*',
-      './compose': {
-        types: './compose/index.d.ts',
-        default: './compose/lib/compose.js',
+      './grid': {
+        types: './grid/index.d.ts',
+        default: './grid/lib/grid.js',
       },
-      './compose/vite': {
-        types: './compose/index.d.ts',
-        default: './compose/vite.js',
+      './grid/vite': {
+        types: './grid/index.d.ts',
+        default: './grid/vite.js',
       },
-      './compose/astro': {
-        types: './compose/index.d.ts',
-        default: './compose/astro.js',
+      './grid/astro': {
+        types: './grid/index.d.ts',
+        default: './grid/astro.js',
       },
-      './compose/astro-app': './compose/astro-app.js',
+      './grid/astro-app': './grid/astro-app.js',
     },
     dependencies: manifests.ui.dependencies,
     peerDependencies: {
@@ -143,7 +143,7 @@ export function assembleLoupe(outDir = OUT) {
       react: manifests.ui.peerDependencies.react,
       'react-dom': manifests.ui.peerDependencies['react-dom'],
       shiki: manifests.ui.peerDependencies.shiki,
-      vite: manifests.compose.peerDependencies.vite,
+      vite: manifests.grid.peerDependencies.vite,
     },
     peerDependenciesMeta: {
       '@shikijs/transformers': { optional: true },

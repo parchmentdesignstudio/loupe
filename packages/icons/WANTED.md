@@ -141,9 +141,9 @@ A first set of 16 sits on the Weather artboard: `cloud-sun`, `cloud-moon`, `clou
 
 Drawings that weren't chosen stay on their own artboards, for later: Bee options, Car options (nine car concepts, none shipped yet), Globe options (the outline globe, the cut-out globe shipped in 0.17.0, and draft A with an unbroken rim; drafts B and C became `globe` and `globe-alt`) and Shield options (the plain shield from before the kite shield, plus a peaked kite and one with the cross cut out) and Envelope options (the closed envelope as shipped and taller, each with its divide as drawn and as a 0.75 line, and the open envelope with a 0.75 and a 1.25 divide).
 
-## Missing for Compose
+## Missing for Grid
 
-Compose’s panel (`packages/compose/src/panel.jsx`) has no names beside its controls, so the icon at the start of each field and select is its name. These are the ones it wants and what stands in for each until it’s drawn. Names are SF Symbols’ where it has one, and worth checking against it before drawing. All at 16px, solid.
+Grid’s panel (`packages/grid/src/panel.jsx`) has no names beside its controls, so the icon at the start of each field and select is its name. These are the ones it wants and what stands in for each until it’s drawn. Names are SF Symbols’ where it has one, and worth checking against it before drawing. All at 16px, solid.
 
 | Icon | For | Stands in now |
 |---|---|---|
@@ -158,7 +158,7 @@ Compose’s panel (`packages/compose/src/panel.jsx`) has no names beside its con
 
 These the set has, and the panel uses as they are: `rectangle-split-3x1` for how many columns, `ruler` for their sizes, `display` for the breakpoint, `ellipsis` and `xmark`.
 
-A row of tools, as one of the panel’s prototypes had (`packages/compose/prototype`), would also want these:
+A row of tools, as one of the panel’s prototypes had (`packages/grid/prototype`), would also want these:
 
 | Icon | For | Stands in now |
 |---|---|---|
