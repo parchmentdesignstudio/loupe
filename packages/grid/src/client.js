@@ -1657,10 +1657,13 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     // A focused control in the panel keeps the keys that work it, and an open menu or list keeps them all
     if (ours(event) && (event.composedPath().includes(floats) || key.startsWith('arrow') || ['enter', 'tab', ' '].includes(key))) return
     const primary = state.selected.at(-1)
-    if (command && key === 'g') (event.shiftKey ? ungroup : group)()
-    else if (command && key === 'z') (event.shiftKey ? redo : undo)()
-    else if (command && key === 'd') duplicate()
+    // Undo keeps ⌘Z, as the page's own undo is Grid's while it's open. The rest are single letters, so none takes a
+    // key the browser keeps, such as ⌘D for a bookmark or ⌘G for find next
+    if (command && key === 'z') (event.shiftKey ? redo : undo)()
     else if (command || (event.altKey && !key.startsWith('arrow'))) return
+    else if (key === 'g' && primary) (event.shiftKey ? ungroup : group)()
+    else if (key === 'd' && !event.shiftKey && primary) duplicate()
+    else if (key === 'e' && !event.shiftKey && primary) explode()
     else if ((key === 'delete' || key === 'backspace') && primary) remove()
     else if (key === 'f' && !event.shiftKey && primary) setSpansAll(primary)
     else if (key === 'escape' && state.selected.length) select([])

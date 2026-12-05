@@ -1,7 +1,7 @@
 // Grid's panel and its opening button, drawn with Loupe's components. `api` is what client.js lets it read and do.
 // The panel has no names beside its controls: each one says what it is, by its options, its icon or its label,
 // and what's done less often is in the menu
-import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, ChevronDown, ChevronUp, Cursorarrow, Gearshape, Play, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
+import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, ChevronDown, ChevronUp, Cursorarrow, Play, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
 import { Button, Keyboard, ListBoxItem, Menu, MenuItem, MenuSeparator, MenuTrigger, NumberField, Select, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger } from '@parchment/ui'
 import { useState } from 'react'
 import { UNSAFE_PortalProvider } from 'react-aria'
@@ -247,14 +247,14 @@ export function Panel({ api }) {
           <Tooltip>{collapsed ? 'Expand' : 'Collapse'}</Tooltip>
         </TooltipTrigger>
         <MenuTrigger>
-          <Button variant="ghost" size="small" aria-label="Settings">
-            <Gearshape />
+          <Button variant="ghost" size="small">
+            Grid
           </Button>
           <Menu>
-            <MenuItem onAction={api.group}>Group {key(`${command}G`)}</MenuItem>
-            <MenuItem onAction={api.ungroup}>Ungroup {key(`⇧${command}G`)}</MenuItem>
-            <MenuItem onAction={api.explode}>Explode</MenuItem>
-            <MenuItem onAction={api.duplicate}>Duplicate {key(`${command}D`)}</MenuItem>
+            <MenuItem onAction={api.group}>Group {key('G')}</MenuItem>
+            <MenuItem onAction={api.ungroup}>Ungroup {key('⇧G')}</MenuItem>
+            <MenuItem onAction={api.explode}>Explode {key('E')}</MenuItem>
+            <MenuItem onAction={api.duplicate}>Duplicate {key('D')}</MenuItem>
             {isPlaced && !api.spansAll(primary) && <MenuItem onAction={() => api.setSpansAll(primary, true)}>Span every column {key('F')}</MenuItem>}
             {isPlaced && <MenuItem onAction={() => api.clearPlace(primary)}>Let the grid place it</MenuItem>}
             {touch && <MenuItem onAction={api.draw}>Draw a box</MenuItem>}
@@ -280,7 +280,7 @@ export function Panel({ api }) {
         <>
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-3 pb-3">
             {!primary && <p className="text-body text-muted">{touch ? 'Tap an element to select it.' : `Click an element to select it, ${command.trim()}-click to add more, or shift-drag around several.`}</p>}
-            {selected.length > 1 && <p className="text-body text-muted">{`${selected.length} selected. ${touch ? 'Group them from the menu.' : `${command}G groups them.`}`}</p>}
+            {selected.length > 1 && <p className="text-body text-muted">{`${selected.length} selected. ${touch ? 'Group them from the menu.' : 'G groups them.'}`}</p>}
             {selected.length === 1 && <Layout api={api} element={primary} />}
           </div>
           {/* Nothing in the foot changes size: the button has a set width, whatever it says, so the select keeps its own. The
