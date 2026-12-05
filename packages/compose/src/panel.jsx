@@ -193,7 +193,9 @@ export function Panel({ api }) {
   // What's done by a shortcut, or seldom, so it needn't be in view. The keys aren't shown where there's no keyboard
   const key = (keys) => (touch ? null : <Keyboard>{keys}</Keyboard>)
   return (
-    <div className="relative flex max-h-full w-72 flex-col rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]">
+    // TRIAL: every size of type at 11px, a step under a control's 13px, or 16px on a touch screen. iOS zooms into a field
+    // under 16px when it's tapped
+    <div className="relative flex max-h-full w-72 flex-col [--text-body:0.6875rem] [--text-control:0.6875rem] [--text-label:0.6875rem] rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]">
       <header className="flex cursor-grab touch-none items-center gap-1 p-2 active:cursor-grabbing">
         {/* The parent gives way before the selected element's own name, and each is cut short rather than overlap. On a
             phone the arrow beside them takes the parent's place */}
