@@ -20798,7 +20798,7 @@ function Jv({ api: e, element: t }) {
 		placeholder: "Gap",
 		value: e.gapOf(t),
 		onCommit: (n) => e.setGap(t, n)
-	}), u = (n) => e.written(t, n).startsWith("subgrid"), d = (n) => e.written(t, n) === "none" ? "" : e.written(t, n);
+	}), u = (n) => e.written(t, n).startsWith("subgrid"), d = (n) => e.written(t, n) === "none" ? "" : e.written(t, n), f = e.state.touch && t.children.length > 0;
 	return /* @__PURE__ */ (0, q.jsxs)(q.Fragment, { children: [
 		/* @__PURE__ */ (0, q.jsx)(Wv, {
 			label: "Layout",
@@ -20868,7 +20868,7 @@ function Jv({ api: e, element: t }) {
 			value: zv.includes(n.alignSelf) ? n.alignSelf : "stretch",
 			onChange: (n) => e.assign(t, "align-self", n)
 		})] }),
-		(s || i === "flex" || i === "grid") && /* @__PURE__ */ (0, q.jsxs)(qv, { children: [
+		(s || f || i === "flex" || i === "grid") && /* @__PURE__ */ (0, q.jsxs)(qv, { children: [
 			i === "flex" && /* @__PURE__ */ (0, q.jsx)(gv, {
 				isSelected: n.flexWrap === "wrap",
 				onChange: (n) => e.assign(t, "flex-wrap", n ? "wrap" : "nowrap"),
@@ -20888,6 +20888,11 @@ function Jv({ api: e, element: t }) {
 				onChange: (n) => e.setSubgrid(t, Iv, n),
 				children: "Rows from its grid"
 			})] }),
+			f && /* @__PURE__ */ (0, q.jsx)(gv, {
+				isSelected: e.state.spacing,
+				onChange: (t) => e.setSpacing(t),
+				children: "Padding and gaps"
+			}),
 			s && /* @__PURE__ */ (0, q.jsx)(gv, {
 				isSelected: e.fitted(t),
 				onChange: (n) => e.setFit(t, n),
@@ -21229,6 +21234,7 @@ function wy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		tap: null,
 		touch: matchMedia("(pointer: coarse)").matches,
 		several: !1,
+		spacing: !1,
 		paused: !1,
 		drawing: !1,
 		box: null,
@@ -21380,7 +21386,7 @@ function wy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		return n && n !== e && n.contains(e) ? gy(n, e) : e;
 	}
 	function xe(e) {
-		l.selected = e, dt();
+		e.at(-1) !== l.selected.at(-1) && (l.spacing = !1), l.selected = e, dt();
 	}
 	let Se = (e) => u.groups.has(e) ? "group" : u.copies.has(e) ? `${e.localName} copy` : e.localName + (e.classList[0] ? `.${e.classList[0]}` : ""), Ce = /* @__PURE__ */ new Map();
 	function we() {
@@ -21998,7 +22004,7 @@ function wy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			width: n.width,
 			height: n.height,
 			...r
-		}), n = l.selected.at(-1), r = n?.parentElement && n !== document.body ? yy(n.parentElement) : null, i = n ? yy(n) : null, a = l.drag?.grid ? r : i ?? r;
+		}), n = l.selected.at(-1), r = n?.parentElement && n !== document.body ? yy(n.parentElement) : null, i = n ? yy(n) : null, a = l.drag?.grid ? r : i ?? r, o = !l.touch || l.spacing, s = !l.touch || !l.spacing;
 		for (let e of [r, i]) {
 			if (!e) continue;
 			let n = e === a ? "" : " quiet";
@@ -22024,7 +22030,7 @@ function wy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 				top: Math.max(i.top, 16),
 				width: "auto",
 				height: "auto"
-			}, { text: Se(n) }), r && !l.drag?.flow) for (let t of [
+			}, { text: Se(n) }), r && !l.drag?.flow && s) for (let t of [
 				-1,
 				0,
 				1
@@ -22040,7 +22046,7 @@ function wy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 				y: n
 			});
 		}
-		if (a && (!l.drag || l.drag.line)) {
+		if (a && s && (!l.drag || l.drag.line)) {
 			let t = l.touch && a === r, n = (n, r, i, o) => e.push({
 				kind: t ? "badge still" : "badge",
 				left: i,
@@ -22059,7 +22065,7 @@ function wy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 				text: "+"
 			});
 		}
-		if (n?.children.length && (!l.drag || l.drag.spacing)) {
+		if (n?.children.length && o && (!l.drag || l.drag.spacing)) {
 			let r = n.getBoundingClientRect(), a = getComputedStyle(n), o = {
 				left: r.left + $(a.borderLeftWidth),
 				right: r.right - $(a.borderRightWidth),
@@ -22127,8 +22133,8 @@ function wy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			kind: "note",
 			...l.note
 		}), l.indicator && t("drop", l.indicator), l.box && t("marquee", l.box);
-		let o = JSON.stringify(e);
-		o !== it && (it = o, m.replaceChildren(...e.map(({ kind: e, left: t, top: n, width: r, height: i, text: a, ...o }) => {
+		let c = JSON.stringify(e);
+		c !== it && (it = c, m.replaceChildren(...e.map(({ kind: e, left: t, top: n, width: r, height: i, text: a, ...o }) => {
 			let s = Cy("div", {
 				class: e,
 				style: `left:${t}px;top:${n}px;${r === void 0 ? "" : `width:${my(r)};height:${my(i)}`}`
@@ -22228,6 +22234,9 @@ function wy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		clearPlace(e) {
 			if (!D(e, "grid-column") && !D(e, "grid-row")) return lt("The grid already places it");
 			me([e], () => ["grid-column", "grid-row"].forEach((t) => A(e, t, "")));
+		},
+		setSpacing(e) {
+			l.spacing = e, dt();
 		},
 		setSeveral(e) {
 			l.several = e, dt();

@@ -183,7 +183,7 @@ function h(tag, properties = {}, ...children) {
 export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   const keys = readShortcut(shortcut)
 
-  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, paused: false, drawing: false, box: null, from: 'base', file: '' }
+  const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, spacing: false, paused: false, drawing: false, box: null, from: 'base', file: '' }
   const record = { styles: new Map(), groups: new Set(), copies: new Map(), removed: [], deleted: [], moved: new Map() }
   const history = { done: [], undone: [], batch: null }
 
@@ -364,6 +364,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   function select(elements) {
+    // Padding and gaps are dragged one element at a time, so choosing another puts its columns back
+    if (elements.at(-1) !== state.selected.at(-1)) state.spacing = false
     state.selected = elements
     render()
   }
@@ -1155,6 +1157,10 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const outer = primary?.parentElement && primary !== document.body ? geometry(primary.parentElement) : null
     const own = primary ? geometry(primary) : null
     const focus = state.drag?.grid ? outer : (own ?? outer)
+    // Under a finger, padding grips and the handles that place or size columns sit too close to tell apart, so a touch
+    // screen shows one or the other, as the panel's switch says. A pointer is fine enough for both
+    const spacing = !state.touch || state.spacing
+    const placing = !state.touch || !state.spacing
 
     for (const grid of [outer, own]) {
       if (!grid) continue
@@ -1167,7 +1173,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (primary) {
       const rect = primary.getBoundingClientRect()
       box('tag', { left: rect.left, top: Math.max(rect.top, 16), width: 'auto', height: 'auto' }, { text: label(primary) })
-      if (outer && !state.drag?.flow) {
+      if (outer && !state.drag?.flow && placing) {
         for (const x of [-1, 0, 1]) {
           for (const y of [-1, 0, 1]) {
             if (x || y) parts.push({ kind: 'handle', left: rect.left + ((x + 1) / 2) * rect.width, top: rect.top + ((y + 1) / 2) * rect.height, x, y })
@@ -1175,7 +1181,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         }
       }
     }
-    if (focus && (!state.drag || state.drag.line)) {
+    if (focus && placing && (!state.drag || state.drag.line)) {
       // On a touch screen an item's handles sit on the grid's lines, too close to tell apart under a finger, so with an
       // item selected the lines are only numbers to read. With the grid itself selected they're dragged
       const still = state.touch && focus === outer
@@ -1193,7 +1199,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       if (focus.columns.tracks.length && !focus.columns.subgrid && !state.drag && !still) parts.push({ kind: 'badge add', left: focus.columns.tracks.at(-1).end + 22, top: above, add: 'columns', text: '+' })
     }
     // Grips for the selected container's padding, a side each, and for the gaps between its tracks or children
-    if (primary?.children.length && (!state.drag || state.drag.spacing)) {
+    if (primary?.children.length && spacing && (!state.drag || state.drag.spacing)) {
       const rect = primary.getBoundingClientRect()
       const style = getComputedStyle(primary)
       const edge = { left: rect.left + px(style.borderLeftWidth), right: rect.right - px(style.borderRightWidth), top: rect.top + px(style.borderTopWidth), bottom: rect.bottom - px(style.borderBottomWidth) }
@@ -1366,6 +1372,10 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     clearPlace(element) {
       if (!composed(element, 'grid-column') && !composed(element, 'grid-row')) return say('The grid already places it')
       change([element], () => ['grid-column', 'grid-row'].forEach((property) => write(element, property, '')))
+    },
+    setSpacing(on) {
+      state.spacing = on
+      render()
     },
     setSeveral(on) {
       state.several = on

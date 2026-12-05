@@ -91,6 +91,8 @@ function Layout({ api, element }) {
   const gap = <Text label="Gap" icon="arrow-left-arrow-right" placeholder="Gap" value={api.gapOf(element)} onCommit={(value) => api.setGap(element, value)} />
   const subgrid = (property) => api.written(element, property).startsWith('subgrid')
   const sizes = (property) => (api.written(element, property) === 'none' ? '' : api.written(element, property))
+  // On a touch screen the grips for padding and gaps take the place of the column handles while this is on
+  const spacing = api.state.touch && element.children.length > 0
 
   return (
     <>
@@ -135,7 +137,7 @@ function Layout({ api, element }) {
           <Choice label="Down its rows" icon="arrow-up-and-down" options={SELF} value={SELF.includes(style.alignSelf) ? style.alignSelf : 'stretch'} onChange={(value) => api.assign(element, 'align-self', value)} />
         </Pair>
       )}
-      {(fills || mode === 'flex' || mode === 'grid') && (
+      {(fills || spacing || mode === 'flex' || mode === 'grid') && (
         <Toggles>
           {mode === 'flex' && (
             <Switch isSelected={style.flexWrap === 'wrap'} onChange={(on) => api.assign(element, 'flex-wrap', on ? 'wrap' : 'nowrap')}>
@@ -158,6 +160,11 @@ function Layout({ api, element }) {
                 </Switch>
               )}
             </>
+          )}
+          {spacing && (
+            <Switch isSelected={api.state.spacing} onChange={(on) => api.setSpacing(on)}>
+              Padding and gaps
+            </Switch>
           )}
           {fills && (
             <Switch isSelected={api.fitted(element)} onChange={(on) => api.setFit(element, on)}>
