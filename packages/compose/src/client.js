@@ -995,7 +995,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         for (const [index, value] of [[line - 2, one], [line - 1, total - one]]) sizes[index] = wrapped ? `minmax(0, ${value}fr)` : `${value}fr`
         restore(before)
         write(element, COLUMNS, formatTemplate({ sizes, names: tracks.names }))
-        state.note = { left: clientX + 14, top: press.y + 18, text: `${one}fr ${total - one}fr` }
+        // Above a finger, which would cover it below
+        state.note = { left: clientX + 14, top: press.touch ? press.y - 56 : press.y + 18, text: `${one}fr ${total - one}fr` }
       },
       end() {
         state.note = null
@@ -1159,7 +1160,13 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     }
     if (focus && (!state.drag || state.drag.line)) {
       const badge = (axis, line, left, top) => parts.push({ kind: 'badge', left, top, axis, line, text: focus[axis].names[line - 1]?.join(' ') || `${line}` })
-      const above = focus.top > 28 ? focus.top - 12 : focus.top + 12
+      // Over the grid's top edge. Where that's been scrolled away or is under the panel, they keep to the edge of the
+      // window the panel isn't at, within the grid, so a finger can still reach them
+      const edge = focus.top > 28 ? focus.top - 12 : focus.top + 12
+      const covering = panel.getBoundingClientRect()
+      const covered = !panel.hidden && edge > covering.top - 12 && edge < covering.bottom + 12
+      const atFoot = panel.dataset.corner?.startsWith('top') !== false
+      const above = edge >= 16 && !covered ? edge : atFoot ? Math.max(Math.min(innerHeight - 28, focus.top + focus.height - 12), focus.top + 12) : Math.min(Math.max(16, focus.top + 12), focus.top + focus.height - 12)
       const beside = focus.left > 28 ? focus.left - 14 : focus.left + 14
       for (let line = 1; line <= focus.columns.tracks.length + 1 && focus.columns.tracks.length; line++) badge('columns', line, linePosition(focus.columns.tracks, line), above)
       for (let line = 1; line <= focus.rows.tracks.length + 1 && focus.rows.tracks.length; line++) badge('rows', line, beside, linePosition(focus.rows.tracks, line))
@@ -1233,8 +1240,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       const { axis, line, add } = event.target.dataset
       event.preventDefault()
       if (add) return setCount(layer.grid.element, COLUMNS, layer.grid.columns.tracks.length + 1)
-      // Pressed and moved it resizes the columns either side. Pressed twice, it's named, below
-      if (axis === 'columns' && !layer.grid.columns.subgrid) state.drag = dragLine(layer.grid, Number(line), { x: event.clientX, y: event.clientY })
+      // Pressed and moved it resizes the columns either side. Pressed twice, it's named, below. A finger is wider than
+      // narrow columns, so it takes the line nearest where it pressed, rather than whichever badge it covered most
+      const touch = event.pointerType === 'touch'
+      const tracks = layer.grid.columns.tracks
+      const at = touch && axis === 'columns' ? clamp(nearestLine(tracks, event.clientX), 2, tracks.length) : Number(line)
+      if (axis === 'columns' && !layer.grid.columns.subgrid) state.drag = dragLine(layer.grid, at, { x: event.clientX, y: event.clientY, touch })
       return
     }
     if (!event.target.matches('.handle') || !element) return

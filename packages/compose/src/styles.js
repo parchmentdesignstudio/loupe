@@ -104,6 +104,7 @@ export const styles = `
 /* On a touch screen each takes a finger: 44px to press, whatever its size to look at */
 @media (pointer: coarse) {
   .handle { width: 18px; height: 18px; border-radius: 5px; }
+  .badge { min-width: 22px; padding: 0 6px; font-size: 12px; line-height: 22px; border-radius: 6px; }
   .handle::after, .grip::after, .badge::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -50%; }
 }
 `
