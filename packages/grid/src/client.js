@@ -6,6 +6,7 @@ import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parse
 import { gapSteps, gapValue } from './spacing.js'
 import sheet from 'virtual:grid-panel-styles'
 import { createPanel } from './panel.jsx'
+import { blocksOf, builtIn, compoundTracks, fetchSite, modulesOf, readSaved, spans, twelfths, writeSaved } from './presets.js'
 import { OPEN, isMac, page, readShortcut, storeKey } from './shared.js'
 import { styles } from './styles.js'
 
@@ -173,6 +174,12 @@ function digest(text) {
   return `${text.length.toString(36)}-${hash.toString(36)}`
 }
 
+// The page's <main>: the outermost one that's shown, as only one should be, or the body where there's none
+function findMain() {
+  const shown = [...document.querySelectorAll('main')].filter((main) => !main.hidden && main.getClientRects().length)
+  return shown.find((main) => !shown.some((other) => other !== main && other.contains(main))) ?? document.body
+}
+
 function h(tag, properties = {}, ...children) {
   const node = document.createElement(tag)
   for (const [key, value] of Object.entries(properties)) {
@@ -188,11 +195,11 @@ function h(tag, properties = {}, ...children) {
  * The tool itself, which the loader fetches and starts once, when Grid is first wanted, and hands on from
  * window.parchmentGrid. It takes what `mount` was given
  */
-export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
+export function start({ launcher = true, shortcut = 'alt+g', presets, onToggle } = {}) {
   const keys = readShortcut(shortcut)
 
   const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, spacing: false, collapsed: localStorage.getItem(COLLAPSED) === 'true', paused: false, drawing: false, box: null, from: 'base', file: '' }
-  const record = { styles: new Map(), groups: new Set(), copies: new Map(), removed: [], deleted: [], moved: new Map() }
+  const record = { styles: new Map(), groups: new Set(), copies: new Map(), added: new Map(), removed: [], deleted: [], moved: new Map() }
   const history = { done: [], undone: [], batch: null }
 
   const host = h('div', { 'data-parchment-grid': true })
@@ -429,7 +436,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       if (!history.done.length || !count) sessionStorage.removeItem(storeKey())
       else {
         stamp()
-        const made = new Map([...[...record.groups].map((node) => [node, { kind: 'div' }]), ...[...record.copies].map(([node, source]) => [node, { kind: 'copy', source, html: node.outerHTML }])].filter(([node]) => node.isConnected))
+        const made = new Map([...[...record.groups].map((node) => [node, { kind: 'div' }]), ...[...record.copies].map(([node, source]) => [node, { kind: 'copy', source, html: node.outerHTML }]), ...[...record.added].map(([node, kind]) => [node, { kind }])].filter(([node]) => node.isConnected))
         const childrenOf = (parent) => [...parent.children].filter((child) => child !== host)
         const parents = new Map([...origins].filter(([, origin]) => origin.parent).map(([, origin]) => [origin.parent, null]))
         for (const node of made.keys()) parents.set(node, null)
@@ -474,7 +481,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const byId = new Map([...origins].map(([element, origin]) => [origin.id, element]))
     const made = saved.made.map(({ kind, html, source }, index) => {
       const holder = document.createElement('template')
-      holder.innerHTML = kind === 'copy' ? html : '<div></div>'
+      holder.innerHTML = kind === 'copy' ? html : kind === 'section' ? '<section data-grid-new></section>' : kind === 'cell' ? '<div data-grid-new></div>' : '<div></div>'
       const node = holder.content.firstElementChild
       byId.set(`n${index}`, node)
       return [node, kind, source]
@@ -485,6 +492,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const redoResume = () => {
       for (const [node, kind, source] of made) {
         if (kind === 'copy') record.copies.set(node, source)
+        else if (kind === 'section' || kind === 'cell') record.added.set(node, kind)
         else record.groups.add(node)
       }
       for (const [id, children] of saved.layouts) byId.get(id).append(...children.map((child) => byId.get(child)))
@@ -500,6 +508,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       for (const [node, kind] of made) {
         node.remove()
         if (kind === 'copy') record.copies.delete(node)
+        else if (kind === 'section' || kind === 'cell') record.added.delete(node)
         else record.groups.delete(node)
       }
       for (const list of [record.removed, record.deleted]) list.length = 0
@@ -662,7 +671,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     })
   }
 
-  const isNew = (element) => record.groups.has(element) || record.copies.has(element)
+  const isNew = (element) => record.groups.has(element) || record.copies.has(element) || record.added.has(element)
 
   function duplicate() {
     const sources = state.selected.filter((element) => element !== document.body && element.parentElement)
@@ -690,6 +699,104 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     select(copies)
   }
 
+  // ——— New sections
+
+  // What to put a new section before: of the places between the container's children, and before and after them
+  // all, the one nearest the middle of the window. Null puts it at the end, as it does in an empty container
+  function spot(parent) {
+    const children = [...parent.children].filter((child) => child !== host && child.getClientRects().length && !/^(script|style|template|link)$/.test(child.localName))
+    if (!children.length) return null
+    const rects = children.map(rectOf)
+    const edges = [rects[0].top, ...rects.slice(1).map((rect, index) => (rects[index].bottom + rect.top) / 2), rects.at(-1).bottom]
+    const middle = innerHeight / 2
+    const nearest = edges.reduce((best, edge, index) => (Math.abs(edge - middle) < Math.abs(edges[best] - middle) ? index : best), 0)
+    return nearest < children.length ? children[nearest] : children.at(-1).nextSibling
+  }
+
+  // A new <section> in view, holding a <div> for each of a preset's cells. In a grid it spans every column as a
+  // subgrid, so what goes in it lines up with the rest of the page. Anywhere else it's a grid of its own, twelve
+  // columns for a preset's cells or one for an empty section, as a new group is. A modular grid is always its own,
+  // as its modules needn't fit the page's columns: square, with the page's gap each way, for what's put in to span.
+  // A block of several modules keeps their shape, near enough, as the gaps between them aren't counted. A compound
+  // grid is its own too, with no cells, as what goes in it is placed on its lines
+  function insert(preset = {}) {
+    const modules = modulesOf(preset)
+    const cells = modules || preset.compound ? [] : (preset.cells ?? [])
+    const parent = findMain()
+    const before = spot(parent)
+    const section = h('section', { 'data-grid-new': true })
+    const blocks = modules ? blocksOf(preset) : []
+    const made = Array.from({ length: modules ? blocks.length : cells.length }, () => h('div', { 'data-grid-new': true }))
+    const outer = geometry(parent)
+    const count = outer ? outer.columns.tracks.length : 0
+    stamp()
+    const apply = () => {
+      parent.insertBefore(section, before)
+      section.append(...made)
+      record.added.set(section, 'section')
+      for (const cell of made) record.added.set(cell, 'cell')
+    }
+    batch(() => {
+      const saved = snapshot([section, ...made])
+      apply()
+      if (outer) write(section, 'grid-column', '1 / -1')
+      write(section, 'display', 'grid')
+      if (preset.compound) {
+        write(section, COLUMNS, compoundTracks(preset.compound).map((track) => `minmax(0, ${track}fr)`).join(' '))
+      } else if (modules) {
+        write(section, COLUMNS, `repeat(${modules[0]}, minmax(0, 1fr))`)
+        const gap = getComputedStyle(parent).columnGap
+        if (px(gap)) write(section, 'gap', gap)
+        if (blocks.some(([wide, tall]) => wide > 1 || tall > 1)) write(section, 'grid-auto-flow', 'dense')
+        made.forEach((cell, index) => {
+          const [wide, tall] = blocks[index]
+          if (wide > 1) write(cell, 'grid-column', `span ${wide}`)
+          if (tall > 1) write(cell, 'grid-row', `span ${tall}`)
+          write(cell, 'aspect-ratio', wide === tall ? '1' : `${wide} / ${tall}`)
+        })
+      } else if (count > 1) {
+        write(section, COLUMNS, 'subgrid')
+        if (px(getComputedStyle(parent).rowGap)) write(section, 'row-gap', getComputedStyle(parent).rowGap)
+      } else write(section, COLUMNS, cells.length ? 'repeat(12, minmax(0, 1fr))' : FRACTION)
+      const widths = spans(cells, count > 1 ? count : 12)
+      if (!modules) made.forEach((cell, index) => write(cell, 'grid-column', `span ${widths[index]}`))
+      push({
+        undo: () => {
+          section.remove()
+          for (const node of [section, ...made]) record.added.delete(node)
+        },
+        redo: apply,
+      })
+      commit(saved)
+    })
+    section.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    select([section])
+  }
+
+  // The selected grid's children as a preset, by the columns each spans
+  function presetOf(element) {
+    const grid = element && geometry(element)
+    const children = grid ? [...element.children].filter((child) => child.getClientRects().length) : []
+    if (!children.length) return null
+    return twelfths(
+      children.map((child) => {
+        const { columns } = linesIn(child, grid)
+        return columns.end - columns.start
+      }),
+      grid.columns.tracks.length,
+    )
+  }
+
+  // A new section or cell holds nothing yet, so it's given room to be seen and chosen. It's Grid's, not a change
+  const placeholder = new CSSStyleSheet()
+  placeholder.replaceSync('[data-grid-new]:empty { min-block-size: 6rem; background: color-mix(in oklab, currentColor 6%, transparent) }')
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, placeholder]
+  const library = { site: [], own: readSaved() }
+  fetchSite(presets).then((list) => {
+    library.site = list
+    render()
+  })
+
   function remove() {
     const elements = state.selected.filter((element) => element !== document.body && element.parentElement)
     if (!elements.length) return say('Select something to delete')
@@ -700,10 +807,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         const parent = element.parentElement
         const next = element.nextSibling
         const copied = record.copies.get(element)
+        const added = record.added.get(element)
         const deletion = { element, parent, described: describe(element, isNew) }
         const apply = () => {
           element.remove()
           if (copied) record.copies.delete(element)
+          else if (added) record.added.delete(element)
           else record.deleted.push(deletion)
         }
         apply()
@@ -711,6 +820,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
           undo: () => {
             parent.insertBefore(element, next)
             if (copied) record.copies.set(element, copied)
+            else if (added) record.added.set(element, added)
             else record.deleted.splice(record.deleted.indexOf(deletion), 1)
           },
           redo: apply,
@@ -1383,6 +1493,21 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     duplicate,
     remove,
     reset,
+    insert,
+    presetOf,
+    // The site's presets, Grid's own and those saved in this browser
+    presets: () => ({ site: library.site, builtIn, own: library.own }),
+    savePreset(cells) {
+      if (library.own.some((preset) => preset.cells.join() === cells.join())) return say('That one’s saved already')
+      library.own = [...library.own, { name: `Spans ${cells.join(', ')} of 12`, cells }]
+      writeSaved(library.own)
+      say('Saved')
+    },
+    forgetPreset(index) {
+      library.own = library.own.filter((_, at) => at !== index)
+      writeSaved(library.own)
+      render()
+    },
     copy,
     undo: () => (history.done.length ? undo() : say('Nothing to undo')),
     redo: () => (history.undone.length ? redo() : say('Nothing to redo')),
@@ -1666,6 +1791,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     else if (key === 'e' && !event.shiftKey && primary) explode()
     else if ((key === 'delete' || key === 'backspace') && primary) remove()
     else if (key === 'f' && !event.shiftKey && primary) setSpansAll(primary)
+    else if (key === 's' && !event.shiftKey) insert()
     else if (key === 'escape' && state.selected.length) select([])
     else if (key === 'escape') toggle(false)
     else if (key === 'enter' && primary) {

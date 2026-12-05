@@ -11,37 +11,38 @@ function r(e) {
 	let t = () => "requestIdleCallback" in window ? requestIdleCallback(e, { timeout: 2e3 }) : setTimeout(e, 200);
 	document.readyState === "complete" ? t() : addEventListener("load", t, { once: !0 });
 }
-function i({ launcher: e = !0, shortcut: i = "alt+g", onToggle: a } = {}) {
+function i({ launcher: e = !0, shortcut: i = "alt+g", presets: a, onToggle: o } = {}) {
 	if (window.parchmentGrid) return window.parchmentGrid;
-	let o = t(i), s = null, c = null, l = () => c ??= import("./grid-client.js").then(({ start: t }) => (removeEventListener("keydown", d, !0), s = t({
+	let s = t(i), c = null, l = null, u = () => l ??= import("./grid-client.js").then(({ start: t }) => (removeEventListener("keydown", f, !0), c = t({
 		launcher: e,
 		shortcut: i,
-		onToggle: a
-	}), s)), u = () => l().then(() => s.toggle(!0), (e) => {
-		c = null, console.warn("Grid couldn’t be loaded", e), dispatchEvent(new CustomEvent("grid:change", { detail: { failed: !0 } }));
+		presets: a,
+		onToggle: o
+	}), c)), d = () => u().then(() => c.toggle(!0), (e) => {
+		l = null, console.warn("Grid couldn’t be loaded", e), dispatchEvent(new CustomEvent("grid:change", { detail: { failed: !0 } }));
 	});
-	function d(e) {
-		o?.matches(e) && (e.preventDefault(), u());
+	function f(e) {
+		s?.matches(e) && (e.preventDefault(), d());
 	}
-	addEventListener("keydown", d, !0);
-	let f = {
+	addEventListener("keydown", f, !0);
+	let p = {
 		toggle(e) {
-			s ? s.toggle(e) : e !== !1 && u();
+			c ? c.toggle(e) : e !== !1 && d();
 		},
 		get active() {
-			return s?.active ?? !1;
+			return c?.active ?? !1;
 		},
-		changes: () => s?.changes() ?? {
+		changes: () => c?.changes() ?? {
 			count: 0,
 			text: ""
 		},
-		commands: () => s?.commands() ?? [{
+		commands: () => c?.commands() ?? [{
 			id: "grid",
 			name: "Open Grid",
-			keys: o?.shown,
-			run: () => f.toggle(!0)
+			keys: s?.shown,
+			run: () => p.toggle(!0)
 		}]
 	};
-	return window.parchmentGrid = f, dispatchEvent(new CustomEvent("grid:change")), (e || n()) && r(() => l().catch(() => c = null)), f;
+	return window.parchmentGrid = p, dispatchEvent(new CustomEvent("grid:change")), (e || n()) && r(() => u().catch(() => l = null)), p;
 }
 export { i as mount };

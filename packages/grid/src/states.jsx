@@ -2,7 +2,9 @@
 // pointer, and with what it's been asked. Each is the real panel, handed a stand-in for client.js that reads a page
 // drawn out of sight here, so its controls come from real elements, as they would on a page
 import { useState } from 'react'
-import { Panel } from './panel.jsx'
+import { popover } from '@parchment/ui'
+import { Panel, PresetGrids } from './panel.jsx'
+import { builtIn } from './presets.js'
 
 const BREAKPOINTS = { base: 0, sm: 640, md: 768, lg: 1024, xl: 1280 }
 const nothing = () => {}
@@ -45,7 +47,7 @@ function Fixture({ into }) {
 }
 
 // What the panel asks of client.js, answered from the fixture. Nothing it's asked to do changes anything
-function standIn({ selected = [], touch = false, collapsed = false, paused = false, spacing = false, several = false, count = 0, copied = false, message = '', wide = true }) {
+function standIn({ selected = [], touch = false, collapsed = false, paused = false, spacing = false, several = false, count = 0, copied = false, message = '', wide = true, own = [], site = [] }) {
   return {
     state: { selected, touch, collapsed, paused, spacing, several, copied, from: 'base' },
     isMac: true,
@@ -70,8 +72,11 @@ function standIn({ selected = [], touch = false, collapsed = false, paused = fal
     gapOf: (element) => getComputedStyle(element).gap.split(' ')[0],
     parentOf: (element) => element?.parentElement ?? null,
     childOf: (element) => element?.firstElementChild ?? null,
+    presets: () => ({ site, builtIn, own }),
+    // The fixture's cards span four columns each
+    presetOf: (element) => (element?.classList.contains('cards') ? [4, 4, 12] : null),
     ...Object.fromEntries(
-      ['select', 'toggle', 'setFrom', 'copy', 'group', 'ungroup', 'explode', 'duplicate', 'remove', 'reset', 'undo', 'redo', 'draw', 'clearPlace', 'setSpansAll', 'setLayout', 'setCount', 'setValue', 'setGap', 'setSubgrid', 'setLanes', 'setFit', 'setPaused', 'setSeveral', 'setSpacing', 'setCollapsed', 'assign'].map((name) => [name, nothing]),
+      ['select', 'toggle', 'setFrom', 'copy', 'group', 'ungroup', 'explode', 'duplicate', 'remove', 'reset', 'undo', 'redo', 'draw', 'clearPlace', 'setSpansAll', 'setLayout', 'setCount', 'setValue', 'setGap', 'setSubgrid', 'setLanes', 'setFit', 'setPaused', 'setSeveral', 'setSpacing', 'setCollapsed', 'assign', 'insert', 'savePreset', 'forgetPreset'].map((name) => [name, nothing]),
     ),
   }
 }
@@ -81,7 +86,7 @@ const states = (find) => [
   ['Nothing selected', {}],
   ['Nothing selected, on a phone', { touch: true, wide: false }],
   ['Text', { selected: [find('.title')] }],
-  ['Grid', { selected: [find('.page')], count: 3 }],
+  ['Grid', { selected: [find('.page')], count: 12 }],
   ['Subgrid', { selected: [find('.cards')] }],
   ['Subgrid, columns and rows', { selected: [find('.rows')] }],
   ['Grid item', { selected: [find('.card')] }],
@@ -97,6 +102,9 @@ const states = (find) => [
   ['Collapsed', { collapsed: true }],
   ['Collapsed, a grid', { selected: [find('.page')], collapsed: true }],
   ['Collapsed, on a phone', { selected: [find('.card')], touch: true, wide: false, collapsed: true }],
+  ['Preset grids', { presets: true }],
+  ['Preset grids, a grid selected', { selected: [find('.cards')], presets: true, own: [{ name: 'Spans 4, 4, 12 of 12', cells: [4, 4, 12] }] }],
+  ['Preset grids, from the site', { presets: true, site: [{ name: 'Feature', cells: [12, 4, 4, 4] }, { name: 'Gallery', modules: [4, 2] }] }],
 ]
 
 /** Every state of Grid's panel, side by side */
@@ -112,7 +120,13 @@ export function GridStates() {
           {states(find).map(([name, options]) => (
             <figure key={name} className="flex flex-col gap-3">
               <figcaption className="text-label text-muted">{name}</figcaption>
-              <Panel api={standIn(options)} />
+              {options.presets ? (
+                <div className={popover({ className: 'w-60' })}>
+                  <PresetGrids api={standIn(options)} element={options.selected?.at(-1)} />
+                </div>
+              ) : (
+                <Panel api={standIn(options)} />
+              )}
             </figure>
           ))}
         </div>

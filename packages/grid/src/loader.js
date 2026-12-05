@@ -21,9 +21,10 @@ function whenIdle(run) {
 
 /**
  * Puts Grid on the page. `launcher` adds its own button, for a page with nothing else to open it from, and
- * `shortcut` is the keys that open and close it, or false for none
+ * `shortcut` is the keys that open and close it, or false for none. `presets` is the address of a JSON file of the
+ * site's own presets for a new section
  */
-export function mount({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
+export function mount({ launcher = true, shortcut = 'alt+g', presets, onToggle } = {}) {
   if (window.parchmentGrid) return window.parchmentGrid
   const keys = readShortcut(shortcut)
   let tool = null
@@ -33,7 +34,7 @@ export function mount({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     (loading ??= import('./client.js').then(({ start }) => {
       // The tool listens for the shortcut itself from here on
       removeEventListener('keydown', onKeyDown, true)
-      tool = start({ launcher, shortcut, onToggle })
+      tool = start({ launcher, shortcut, presets, onToggle })
       return tool
     }))
 

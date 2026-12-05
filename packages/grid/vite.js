@@ -8,9 +8,10 @@ const lib = fileURLToPath(new URL('./lib', import.meta.url))
 /**
  * `launcher: false` leaves out Grid's own button, for a site that opens it by its shortcut or from its own menu.
  * `shortcut` changes the keys from alt+g, or is false for none. `build: true` puts it in a build too, at /__grid/,
- * where it works as it does in development but has no file to keep the changes in
+ * where it works as it does in development but has no file to keep the changes in. `presets` is the address of a
+ * JSON file of the site's own presets for a new section, such as '/grid-presets.json' from its public folder
  */
-export function grid({ launcher = true, shortcut = 'alt+g', build = false } = {}) {
+export function grid({ launcher = true, shortcut = 'alt+g', presets, build = false } = {}) {
   return {
     name: 'grid',
     apply: (_, { command }) => (command === 'serve' || build) && !process.env.VITEST,
@@ -20,7 +21,7 @@ export function grid({ launcher = true, shortcut = 'alt+g', build = false } = {}
     configureServer: (server) => void server.middlewares.use('/__grid', middleware(server.config.root)),
     // Only the loader, a couple of kilobytes, from Grid's own middleware. It fetches the tool when it's first opened
     transformIndexHtml: () => [
-      { tag: 'script', attrs: { type: 'module' }, children: `import { mount } from '/__grid/grid.js'\nmount(${JSON.stringify({ launcher, shortcut })})`, injectTo: 'body' },
+      { tag: 'script', attrs: { type: 'module' }, children: `import { mount } from '/__grid/grid.js'\nmount(${JSON.stringify({ launcher, shortcut, presets })})`, injectTo: 'body' },
     ],
   }
 }
