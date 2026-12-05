@@ -3025,7 +3025,7 @@
 }
 
 @utility icon-book-closed {
-  --icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath fill='%23000' fill-rule='evenodd' d='M2.5 2.5A1.5 1.5 0 0 1 4 1h8.5a1 1 0 0 1 1 1v9.585a.5.5 0 0 1-.333.471 1 1 0 0 0 0 1.884.5.5 0 0 1 .333.471v.085a.5.5 0 0 1-.5.5H4.5a2 2 0 0 1-2-2zm9.499 9.5H4.5a1 1 0 1 0 0 2h7.499a1.25 1.25 0 0 1 0-2M5.5 4.5c0 .138.111.25.25.25h4.5a.25.25 0 0 0 .25-.25V4a.25.25 0 0 0-.25-.25h-4.5A.25.25 0 0 0 5.5 4z'/%3E%3C/svg%3E");
+  --icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath fill='%23000' fill-rule='evenodd' d='M4 1h8.5a1 1 0 0 1 1 1v9.693a.25.25 0 0 1-.025.108l-.263.55a1.5 1.5 0 0 0 0 1.298l.263.55a.25.25 0 0 1 .025.108v.193a.5.5 0 0 1-.5.5H4.5a2 2 0 0 1-2-2V2.5A1.5 1.5 0 0 1 4 1m.5 11H12l-.137.228a1.5 1.5 0 0 0 0 1.544L12 14H4.5a1 1 0 0 1 0-2m1.25-8.25h4.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-4.5a.25.25 0 0 1-.25-.25V4a.25.25 0 0 1 .25-.25'/%3E%3C/svg%3E");
   display: inline-block;
   flex-shrink: 0;
   vertical-align: middle;
@@ -3039,7 +3039,7 @@
 }
 
 @utility icon-solid-book-closed {
-  --icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath fill='%23000' fill-rule='evenodd' d='M2.5 2.5A1.5 1.5 0 0 1 4 1h8.5a1 1 0 0 1 1 1v9.585a.5.5 0 0 1-.333.471 1 1 0 0 0 0 1.884.5.5 0 0 1 .333.471v.085a.5.5 0 0 1-.5.5H4.5a2 2 0 0 1-2-2zm9.499 9.5H4.5a1 1 0 1 0 0 2h7.499a1.25 1.25 0 0 1 0-2M5.5 4.5c0 .138.111.25.25.25h4.5a.25.25 0 0 0 .25-.25V4a.25.25 0 0 0-.25-.25h-4.5A.25.25 0 0 0 5.5 4z'/%3E%3C/svg%3E");
+  --icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath fill='%23000' fill-rule='evenodd' d='M4 1h8.5a1 1 0 0 1 1 1v9.693a.25.25 0 0 1-.025.108l-.263.55a1.5 1.5 0 0 0 0 1.298l.263.55a.25.25 0 0 1 .025.108v.193a.5.5 0 0 1-.5.5H4.5a2 2 0 0 1-2-2V2.5A1.5 1.5 0 0 1 4 1m.5 11H12l-.137.228a1.5 1.5 0 0 0 0 1.544L12 14H4.5a1 1 0 0 1 0-2m1.25-8.25h4.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-4.5a.25.25 0 0 1-.25-.25V4a.25.25 0 0 1 .25-.25'/%3E%3C/svg%3E");
   display: inline-block;
   flex-shrink: 0;
   vertical-align: middle;
