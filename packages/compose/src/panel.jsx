@@ -152,11 +152,11 @@ function Layout({ api, element }) {
           {mode === 'grid' && isItem && (
             <>
               <Switch isSelected={subgrid(COLUMNS)} onChange={(on) => api.setSubgrid(element, COLUMNS, on)}>
-                Columns from its grid
+                Subgrid columns
               </Switch>
               {!lanes && (
                 <Switch isSelected={subgrid(ROWS)} onChange={(on) => api.setSubgrid(element, ROWS, on)}>
-                  Rows from its grid
+                  Subgrid rows
                 </Switch>
               )}
             </>

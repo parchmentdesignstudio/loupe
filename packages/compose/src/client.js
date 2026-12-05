@@ -64,6 +64,12 @@ function linesIn(item, grid) {
   }
 }
 
+// Whether an element's box takes in a point
+function holds(element, x, y) {
+  const rect = element.getBoundingClientRect()
+  return rect.width > 0 && rect.height > 0 && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
+}
+
 function geometry(element) {
   const style = getComputedStyle(element)
   if (!/grid(-lanes)?$/.test(style.display)) return null
@@ -352,6 +358,23 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     while (element.ownerSVGElement) element = element.ownerSVGElement
     while (element.parentElement && getComputedStyle(element).display === 'inline' && !REPLACED.test(element.localName)) element = element.parentElement
     return element === document.documentElement ? document.body : element
+  }
+
+  // What's under a point, by where things are drawn. A link stretched over its card, by a ::after laid over it, takes
+  // every press on the card, as does anything over an inert area, so where what was pressed isn't under the point
+  // itself, it's found from the nearest element that is, going down through whatever holds the point
+  function pickAt(node, x, y) {
+    const picked = pick(node)
+    if (!picked || picked === document.body || holds(picked, x, y)) return picked
+    let element = picked.parentElement
+    while (element && element !== document.body && !holds(element, x, y)) element = element.parentElement
+    if (!element) return picked
+    for (;;) {
+      const inner = [...element.children].findLast((child) => child !== host && holds(child, x, y))
+      if (!inner) break
+      element = inner
+    }
+    return pick(element)
   }
 
   // A click stays at the level of what's selected: on something beside it, or on whatever holds the pointer among
@@ -1512,7 +1535,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (event.pointerType === 'touch') return onTouchDown(event)
     swallow(event)
     root.activeElement?.blur()
-    const target = pick(event.target)
+    const target = pickAt(event.target, event.clientX, event.clientY)
     if (!target) return
     const held = state.selected.find((element) => element.contains(target))
     // Clicked, it adds to what's selected or takes from it. Dragged, it draws a box
@@ -1536,7 +1559,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       state.press = { box: true, touch: true, x: event.clientX, y: event.clientY }
       return
     }
-    const target = pick(event.target)
+    const target = pickAt(event.target, event.clientX, event.clientY)
     if (!target) return
     const held = state.selected.find((element) => element.contains(target))
     state.tap = { x: event.clientX, y: event.clientY, target, held }
@@ -1568,7 +1591,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       state.press = state.drag ? state.press : null
       return state.drag?.move(event)
     }
-    const target = ours(event) || event.pointerType === 'touch' ? null : pick(document.elementFromPoint(event.clientX, event.clientY))
+    const target = ours(event) || event.pointerType === 'touch' ? null : pickAt(document.elementFromPoint(event.clientX, event.clientY), event.clientX, event.clientY)
     state.hover = target && resolve(target)
   }
 
