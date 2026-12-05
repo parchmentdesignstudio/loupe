@@ -33,11 +33,11 @@ const glyph = (name) => {
 }
 
 // Text that's set when the field is left or Enter is pressed, and marked when CSS won't take it
-function TextInput({ label, icon, value, placeholder, onCommit }) {
+function TextInput({ label, icon, value, placeholder, isDisabled, title, onCommit }) {
   const [text, setText] = useState(value)
   const [isInvalid, setInvalid] = useState(false)
   const commit = () => text !== value && setInvalid(onCommit(text) === false)
-  return (
+  const field = (
     <TextField
       variant="filled"
       size="small"
@@ -47,10 +47,18 @@ function TextInput({ label, icon, value, placeholder, onCommit }) {
       placeholder={placeholder}
       value={text}
       isInvalid={isInvalid}
+      isDisabled={isDisabled}
       onChange={setText}
       onBlur={commit}
       onKeyDown={(event) => event.key === 'Enter' && commit()}
     />
+  )
+  return title ? (
+    <div className="flex min-w-0 flex-1" title={title}>
+      {field}
+    </div>
+  ) : (
+    field
   )
 }
 
@@ -76,7 +84,12 @@ function Choice({ label, icon, options, value, onChange }) {
   )
 }
 
-const Pair = ({ children }) => <div className="flex gap-1.5">{children}</div>
+const Pair = ({ children, title }) => (
+  <div className="flex gap-1.5" title={title}>
+    {children}
+  </div>
+)
+const FROM_PARENT = 'From the parent grid'
 const Toggles = ({ children }) => <div className="flex flex-col gap-2 px-1 pt-1">{children}</div>
 
 function Layout({ api, element }) {
@@ -99,24 +112,26 @@ function Layout({ api, element }) {
       <Segments label="Layout" options={[['block', 'Block'], ['grid', 'Grid'], ['flex', 'Flex']]} value={mode} onChange={(value) => api.setLayout(element, value)} />
       {mode === 'grid' && (
         <>
-          {!subgrid(COLUMNS) && (
-            <Pair>
-              <NumberField
-                variant="filled"
-                size="small"
-                className="w-24 shrink-0"
-                start={glyph('rectangle-split-3x1')}
-                aria-label="How many columns"
-                minValue={1}
-                formatOptions={{ maximumFractionDigits: 0 }}
-                value={grid.columns.tracks.length}
-                onChange={(count) => !Number.isNaN(count) && api.setCount(element, COLUMNS, count)}
-              />
-              <Text label="Column sizes" icon="ruler" placeholder="Columns" value={sizes(COLUMNS)} onCommit={(value) => api.setValue(element, COLUMNS, value)} />
-            </Pair>
-          )}
+          {/* A subgrid's tracks are its parent's, so its fields show them and can't be changed */}
+          <Pair title={subgrid(COLUMNS) ? FROM_PARENT : undefined}>
+            <NumberField
+              variant="filled"
+              size="small"
+              className="w-24 shrink-0"
+              start={glyph('rectangle-split-3x1')}
+              aria-label="How many columns"
+              minValue={1}
+              formatOptions={{ maximumFractionDigits: 0 }}
+              value={grid.columns.tracks.length}
+              isDisabled={subgrid(COLUMNS)}
+              onChange={(count) => !Number.isNaN(count) && api.setCount(element, COLUMNS, count)}
+            />
+            <Text label="Column sizes" icon="ruler" placeholder="Columns" value={sizes(COLUMNS)} isDisabled={subgrid(COLUMNS)} onCommit={(value) => api.setValue(element, COLUMNS, value)} />
+          </Pair>
           <Pair>
-            {!subgrid(ROWS) && !lanes && <Text label="Row sizes" icon="line-3-horizontal" placeholder="Rows, auto" value={sizes(ROWS)} onCommit={(value) => api.setValue(element, ROWS, value)} />}
+            {!lanes && (
+              <Text label="Row sizes" icon="line-3-horizontal" placeholder="Rows, auto" value={sizes(ROWS)} isDisabled={subgrid(ROWS)} title={subgrid(ROWS) ? FROM_PARENT : undefined} onCommit={(value) => api.setValue(element, ROWS, value)} />
+            )}
             {gap}
           </Pair>
         </>

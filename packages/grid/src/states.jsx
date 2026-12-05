@@ -27,6 +27,10 @@ function Fixture({ into }) {
             <div className="media" style={{ height: 80 }} />
           </article>
         </section>
+        <div className="rows" style={{ gridColumn: '1 / -1', gridRow: 'span 2', display: 'grid', gridTemplateColumns: 'subgrid', gridTemplateRows: 'subgrid' }}>
+          <p>High water</p>
+          <p>Low water</p>
+        </div>
         <div className="masonry" data-display="grid-lanes" style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
           <div style={{ height: 40 }} />
           <div style={{ height: 60 }} />
@@ -54,7 +58,10 @@ function standIn({ selected = [], touch = false, collapsed = false, paused = fal
     geometry(element) {
       const style = getComputedStyle(element)
       if (style.display !== 'grid') return null
-      return { columns: { tracks: style.gridTemplateColumns.split(' ') } }
+      // A subgrid's columns read as its lines' names, one more than its tracks
+      const words = style.gridTemplateColumns.split(' ')
+      const tracks = words[0] === 'subgrid' ? words.slice(2) : words
+      return { columns: { tracks } }
     },
     written: (element, property) => (property === 'display' && element.dataset.display) || element.style.getPropertyValue(property),
     holdsText: (element) => [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()),
@@ -76,6 +83,7 @@ const states = (find) => [
   ['Text', { selected: [find('.title')] }],
   ['Grid', { selected: [find('.page')], count: 3 }],
   ['Subgrid', { selected: [find('.cards')] }],
+  ['Subgrid, columns and rows', { selected: [find('.rows')] }],
   ['Grid item', { selected: [find('.card')] }],
   ['Grid item, across every column', { selected: [find('.wide')] }],
   ['Masonry', { selected: [find('.masonry')] }],

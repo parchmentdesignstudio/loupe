@@ -20765,21 +20765,26 @@ var Rv = "grid-template-columns", zv = "grid-template-rows", Bv = [
 	let t = Wv[e];
 	return /* @__PURE__ */ (0, J.jsx)(t, {});
 };
-function Kv({ label: e, icon: t, value: n, placeholder: r, onCommit: i }) {
-	let [a, o] = (0, L.useState)(n), [s, c] = (0, L.useState)(!1), l = () => a !== n && c(i(a) === !1);
-	return /* @__PURE__ */ (0, J.jsx)(Rg, {
+function Kv({ label: e, icon: t, value: n, placeholder: r, isDisabled: i, title: a, onCommit: o }) {
+	let [s, c] = (0, L.useState)(n), [l, u] = (0, L.useState)(!1), d = () => s !== n && u(o(s) === !1), f = /* @__PURE__ */ (0, J.jsx)(Rg, {
 		variant: "filled",
 		size: "small",
 		className: "min-w-0 flex-1",
 		"aria-label": e,
 		start: Gv(t),
 		placeholder: r,
-		value: a,
-		isInvalid: s,
-		onChange: o,
-		onBlur: l,
-		onKeyDown: (e) => e.key === "Enter" && l()
+		value: s,
+		isInvalid: l,
+		isDisabled: i,
+		onChange: c,
+		onBlur: d,
+		onKeyDown: (e) => e.key === "Enter" && d()
 	});
+	return a ? /* @__PURE__ */ (0, J.jsx)("div", {
+		className: "flex min-w-0 flex-1",
+		title: a,
+		children: f
+	}) : f;
 }
 function qv({ label: e, options: t, value: n, onChange: r }) {
 	return /* @__PURE__ */ (0, J.jsx)(Mv, {
@@ -20813,14 +20818,15 @@ function Jv({ label: e, icon: t, options: n, value: r, onChange: i }) {
 		children: (e) => /* @__PURE__ */ (0, J.jsx)(fm, { children: e.name })
 	});
 }
-var Yv = ({ children: e }) => /* @__PURE__ */ (0, J.jsx)("div", {
+var Yv = ({ children: e, title: t }) => /* @__PURE__ */ (0, J.jsx)("div", {
 	className: "flex gap-1.5",
+	title: t,
 	children: e
-}), Xv = ({ children: e }) => /* @__PURE__ */ (0, J.jsx)("div", {
+}), Xv = "From the parent grid", Zv = ({ children: e }) => /* @__PURE__ */ (0, J.jsx)("div", {
 	className: "flex flex-col gap-2 px-1 pt-1",
 	children: e
 });
-function Zv({ api: e, element: t }) {
+function Qv({ api: e, element: t }) {
 	let n = getComputedStyle(t), r = e.written(t, "display").endsWith("grid-lanes"), i = r || /grid(-lanes)?$/.test(n.display) ? "grid" : n.display.endsWith("flex") ? "flex" : "block", a = t !== document.body && /grid(-lanes)?$/.test(getComputedStyle(t.parentElement).display), o = i === "grid" && e.geometry(t), s = t !== document.body && e.holdsText(t), c = n.flexDirection.startsWith("row"), l = /* @__PURE__ */ (0, J.jsx)(Uv, {
 		label: "Gap",
 		icon: "arrow-left-arrow-right",
@@ -20839,27 +20845,34 @@ function Zv({ api: e, element: t }) {
 			value: i,
 			onChange: (n) => e.setLayout(t, n)
 		}),
-		i === "grid" && /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [!u(Rv) && /* @__PURE__ */ (0, J.jsxs)(Yv, { children: [/* @__PURE__ */ (0, J.jsx)(Pg, {
-			variant: "filled",
-			size: "small",
-			className: "w-24 shrink-0",
-			start: Gv("rectangle-split-3x1"),
-			"aria-label": "How many columns",
-			minValue: 1,
-			formatOptions: { maximumFractionDigits: 0 },
-			value: o.columns.tracks.length,
-			onChange: (n) => !Number.isNaN(n) && e.setCount(t, Rv, n)
-		}), /* @__PURE__ */ (0, J.jsx)(Uv, {
-			label: "Column sizes",
-			icon: "ruler",
-			placeholder: "Columns",
-			value: d(Rv),
-			onCommit: (n) => e.setValue(t, Rv, n)
-		})] }), /* @__PURE__ */ (0, J.jsxs)(Yv, { children: [!u(zv) && !r && /* @__PURE__ */ (0, J.jsx)(Uv, {
+		i === "grid" && /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [/* @__PURE__ */ (0, J.jsxs)(Yv, {
+			title: u(Rv) ? Xv : void 0,
+			children: [/* @__PURE__ */ (0, J.jsx)(Pg, {
+				variant: "filled",
+				size: "small",
+				className: "w-24 shrink-0",
+				start: Gv("rectangle-split-3x1"),
+				"aria-label": "How many columns",
+				minValue: 1,
+				formatOptions: { maximumFractionDigits: 0 },
+				value: o.columns.tracks.length,
+				isDisabled: u(Rv),
+				onChange: (n) => !Number.isNaN(n) && e.setCount(t, Rv, n)
+			}), /* @__PURE__ */ (0, J.jsx)(Uv, {
+				label: "Column sizes",
+				icon: "ruler",
+				placeholder: "Columns",
+				value: d(Rv),
+				isDisabled: u(Rv),
+				onCommit: (n) => e.setValue(t, Rv, n)
+			})]
+		}), /* @__PURE__ */ (0, J.jsxs)(Yv, { children: [!r && /* @__PURE__ */ (0, J.jsx)(Uv, {
 			label: "Row sizes",
 			icon: "line-3-horizontal",
 			placeholder: "Rows, auto",
 			value: d(zv),
+			isDisabled: u(zv),
+			title: u(zv) ? Xv : void 0,
 			onCommit: (n) => e.setValue(t, zv, n)
 		}), l] })] }),
 		i === "flex" && /* @__PURE__ */ (0, J.jsxs)(J.Fragment, { children: [
@@ -20897,7 +20910,7 @@ function Zv({ api: e, element: t }) {
 			value: Hv.includes(n.alignSelf) ? n.alignSelf : "stretch",
 			onChange: (n) => e.assign(t, "align-self", n)
 		})] }),
-		(s || f || a || i === "flex" || i === "grid") && /* @__PURE__ */ (0, J.jsxs)(Xv, { children: [
+		(s || f || a || i === "flex" || i === "grid") && /* @__PURE__ */ (0, J.jsxs)(Zv, { children: [
 			i === "flex" && /* @__PURE__ */ (0, J.jsx)(yv, {
 				isSelected: n.flexWrap === "wrap",
 				onChange: (n) => e.assign(t, "flex-wrap", n ? "wrap" : "nowrap"),
@@ -20935,7 +20948,7 @@ function Zv({ api: e, element: t }) {
 		] })
 	] });
 }
-function Qv({ api: e }) {
+function $v({ api: e }) {
 	let { selected: t, touch: n, several: r, paused: i, from: a, copied: o, collapsed: s } = e.state, c = t.at(-1), l = e.isMac ? "⌘" : "Ctrl ", u = e.count(), d = e.message(), f = [];
 	for (let e = c?.parentElement; e && e !== document.documentElement; e = e.parentElement) f.unshift(e);
 	let p = Object.entries(e.breakpoints()).filter(([, e]) => e <= innerWidth).map(([e, t]) => ({
@@ -21080,7 +21093,7 @@ function Qv({ api: e }) {
 						className: "text-body text-muted",
 						children: `${t.length} selected. ${n ? "Group them from the menu." : "G groups them."}`
 					}),
-					t.length === 1 && /* @__PURE__ */ (0, J.jsx)(Zv, {
+					t.length === 1 && /* @__PURE__ */ (0, J.jsx)(Qv, {
 						api: e,
 						element: c
 					})
@@ -21111,12 +21124,12 @@ function Qv({ api: e }) {
 		]
 	});
 }
-function $v({ panel: e, opener: t, floats: n }) {
+function ey({ panel: e, opener: t, floats: n }) {
 	let r = [(0, Lv.createRoot)(e), (0, Lv.createRoot)(t)];
 	return (e) => {
 		r[0].render(/* @__PURE__ */ (0, J.jsx)(dd, {
 			getContainer: () => n,
-			children: /* @__PURE__ */ (0, J.jsx)(Qv, { api: e })
+			children: /* @__PURE__ */ (0, J.jsx)($v, { api: e })
 		})), r[1].render(/* @__PURE__ */ (0, J.jsx)(ls, {
 			variant: "secondary",
 			shape: "full",
@@ -21126,10 +21139,10 @@ function $v({ panel: e, opener: t, floats: n }) {
 	};
 }
 // src/styles.js
-var ey = "\n@layer reset {\n  :host { all: initial; }\n}\n:host {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483646;\n  pointer-events: none;\n  color-scheme: light dark;\n  --select: oklch(0.55 0.2 255);\n  --grid: oklch(0.62 0.22 350);\n  --space: oklch(0.6 0.14 165);\n  font-family: var(--font-sans);\n  color: var(--color-ink);\n}\n[hidden] { display: none !important; }\n\n.layer > * { position: fixed; pointer-events: none; }\n.hover { border: 1px solid var(--select); opacity: 0.6; }\n.selected { border: 1.5px solid var(--select); }\n.strip { background: color-mix(in oklab, var(--grid) 5%, transparent); box-shadow: inset 1px 0 color-mix(in oklab, var(--grid) 55%, transparent), inset -1px 0 color-mix(in oklab, var(--grid) 55%, transparent); }\n.rule { box-shadow: inset 0 1px color-mix(in oklab, var(--grid) 55%, transparent), inset 0 -1px color-mix(in oklab, var(--grid) 55%, transparent); }\n.quiet.strip { background: none; box-shadow: inset 1px 0 color-mix(in oklab, var(--grid) 30%, transparent), inset -1px 0 color-mix(in oklab, var(--grid) 30%, transparent); }\n.quiet.rule { box-shadow: inset 0 1px color-mix(in oklab, var(--grid) 30%, transparent), inset 0 -1px color-mix(in oklab, var(--grid) 30%, transparent); }\n.badge {\n  pointer-events: auto;\n  translate: -50% -50%;\n  min-width: 16px;\n  padding: 0 4px;\n  border-radius: 4px;\n  background: var(--grid);\n  color: white;\n  font: 500 10px/16px ui-monospace, Menlo, monospace;\n  text-align: center;\n  white-space: nowrap;\n  cursor: text;\n  user-select: none;\n}\n.handle {\n  pointer-events: auto;\n  translate: -50% -50%;\n  width: 9px;\n  height: 9px;\n  border: 1.5px solid var(--select);\n  border-radius: 2px;\n  background: white;\n}\n.drop { background: var(--select); border-radius: 1px; }\n.marquee { border: 1px dashed var(--select); background: color-mix(in oklab, var(--select) 6%, transparent); }\n.landing { border: 1.5px dashed var(--select); border-radius: 3px; background: color-mix(in oklab, var(--select) 8%, transparent); }\n.badge.add { cursor: pointer; background: var(--color-raised); color: var(--color-ink); box-shadow: var(--shadow-raised); }\n.badge[data-axis='columns'] { cursor: ew-resize; }\n.grip {\n  pointer-events: auto;\n  translate: -50% -50%;\n  width: 12px;\n  height: 24px;\n  padding: 4px;\n  border-radius: 6px;\n  background: var(--space) content-box;\n  cursor: ew-resize;\n  touch-action: none;\n  opacity: 0.75;\n}\n.grip.wide { width: 24px; height: 12px; cursor: ns-resize; }\n.grip:hover { opacity: 1; }\n.band { background: color-mix(in oklab, var(--space) 22%, transparent); }\n.note { padding: 0 6px; border-radius: 4px; background: var(--space); color: white; font: 500 11px/18px ui-monospace, Menlo, monospace; }\n.tag {\n  translate: 0 -100%;\n  padding: 0 5px;\n  border-radius: 4px 4px 0 0;\n  background: var(--select);\n  color: white;\n  font: 500 10px/16px ui-monospace, Menlo, monospace;\n  white-space: nowrap;\n}\n\n.naming {\n  position: fixed;\n  translate: -50% -50%;\n  width: 120px;\n  padding: 4px 8px;\n  border-radius: var(--radius-lg);\n  background: var(--color-raised);\n  box-shadow: var(--shadow-raised);\n  font: 12px/20px var(--font-mono);\n  color: var(--color-ink);\n  pointer-events: auto;\n}\n\n.panel, .launcher, .floats > * { pointer-events: auto; }\n.panel, .launcher { position: fixed; }\n/* From the top, so the panel grows downwards as rows come and go and what's in it stays where it was */\n.panel { top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; max-height: calc(100dvh - 32px); user-select: none; }\n/* In a corner at the foot, from the bottom instead, so it grows upwards and stays in its corner */\n.panel[data-corner^='bottom'] { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); }\n.panel[data-corner$='left'] { right: auto; left: max(16px, env(safe-area-inset-left)); }\n.launcher { left: 16px; bottom: 16px; }\n.handle, .badge, .grip { touch-action: none; }\n/* On a touch screen each takes a finger: 44px to press, whatever its size to look at */\n@media (pointer: coarse) {\n  .handle { width: 18px; height: 18px; border-radius: 5px; }\n  .badge { min-width: 22px; padding: 0 6px; font-size: 12px; line-height: 22px; border-radius: 6px; }\n  .badge.still { pointer-events: none; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; border-radius: 4px; opacity: 0.6; }\n  .badge.still::after { content: none; }\n  .handle::after, .grip::after, .badge::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -50%; }\n}\n", ty = "grid-template-columns", ny = "grid-template-rows", ry = "minmax(0, 1fr)", iy = /^(img|svg|video|canvas|picture|iframe|input|button|select|textarea|object|embed)$/, $ = (e) => parseFloat(e) || 0, ay = "parchment-grid-corner", oy = "parchment-grid-collapsed", sy = (e, t, n) => Math.min(Math.max(e, t), n), cy = (e) => JSON.stringify(e.map(([, , e]) => [...e])), ly = (e) => /^-?\d+$/.test(e), uy = (e) => [...e.childNodes].some((e) => e.nodeType === 3 && e.data.trim()), dy = (e) => [...e.childNodes].some((e) => e.nodeType === 3 && e.data.trim()), fy = (e) => e.clientWidth - $(getComputedStyle(e).paddingLeft) - $(getComputedStyle(e).paddingRight), py = (e) => /^(?:minmax\(0(?:px)?,\s*)?(\d*\.?\d+)fr\)?$/.exec(e ?? "")?.[1], my = (e) => e.getBoundingClientRect(), hy = (e) => Math.max(e / 2, 7), gy = (e, t) => (e[t - 1].end + e[t].start) / 2, _y = (e) => typeof e == "number" ? `${e}px` : e, vy = (e) => e.shiftKey || e.metaKey || e.ctrlKey, yy = () => window.parchmentGrid && dispatchEvent(new CustomEvent("grid:change")), by = (e, t) => {
+var ty = "\n@layer reset {\n  :host { all: initial; }\n}\n:host {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483646;\n  pointer-events: none;\n  color-scheme: light dark;\n  --select: oklch(0.55 0.2 255);\n  --grid: oklch(0.62 0.22 350);\n  --space: oklch(0.6 0.14 165);\n  font-family: var(--font-sans);\n  color: var(--color-ink);\n}\n[hidden] { display: none !important; }\n\n.layer > * { position: fixed; pointer-events: none; }\n.hover { border: 1px solid var(--select); opacity: 0.6; }\n.selected { border: 1.5px solid var(--select); }\n.strip { background: color-mix(in oklab, var(--grid) 5%, transparent); box-shadow: inset 1px 0 color-mix(in oklab, var(--grid) 55%, transparent), inset -1px 0 color-mix(in oklab, var(--grid) 55%, transparent); }\n.rule { box-shadow: inset 0 1px color-mix(in oklab, var(--grid) 55%, transparent), inset 0 -1px color-mix(in oklab, var(--grid) 55%, transparent); }\n.quiet.strip { background: none; box-shadow: inset 1px 0 color-mix(in oklab, var(--grid) 30%, transparent), inset -1px 0 color-mix(in oklab, var(--grid) 30%, transparent); }\n.quiet.rule { box-shadow: inset 0 1px color-mix(in oklab, var(--grid) 30%, transparent), inset 0 -1px color-mix(in oklab, var(--grid) 30%, transparent); }\n.badge {\n  pointer-events: auto;\n  translate: -50% -50%;\n  min-width: 16px;\n  padding: 0 4px;\n  border-radius: 4px;\n  background: var(--grid);\n  color: white;\n  font: 500 10px/16px ui-monospace, Menlo, monospace;\n  text-align: center;\n  white-space: nowrap;\n  cursor: text;\n  user-select: none;\n}\n.handle {\n  pointer-events: auto;\n  translate: -50% -50%;\n  width: 9px;\n  height: 9px;\n  border: 1.5px solid var(--select);\n  border-radius: 2px;\n  background: white;\n}\n.drop { background: var(--select); border-radius: 1px; }\n.marquee { border: 1px dashed var(--select); background: color-mix(in oklab, var(--select) 6%, transparent); }\n.landing { border: 1.5px dashed var(--select); border-radius: 3px; background: color-mix(in oklab, var(--select) 8%, transparent); }\n.badge.add { cursor: pointer; background: var(--color-raised); color: var(--color-ink); box-shadow: var(--shadow-raised); }\n.badge[data-axis='columns'] { cursor: ew-resize; }\n.grip {\n  pointer-events: auto;\n  translate: -50% -50%;\n  width: 12px;\n  height: 24px;\n  padding: 4px;\n  border-radius: 6px;\n  background: var(--space) content-box;\n  cursor: ew-resize;\n  touch-action: none;\n  opacity: 0.75;\n}\n.grip.wide { width: 24px; height: 12px; cursor: ns-resize; }\n.grip:hover { opacity: 1; }\n.band { background: color-mix(in oklab, var(--space) 22%, transparent); }\n.note { padding: 0 6px; border-radius: 4px; background: var(--space); color: white; font: 500 11px/18px ui-monospace, Menlo, monospace; }\n.tag {\n  translate: 0 -100%;\n  padding: 0 5px;\n  border-radius: 4px 4px 0 0;\n  background: var(--select);\n  color: white;\n  font: 500 10px/16px ui-monospace, Menlo, monospace;\n  white-space: nowrap;\n}\n\n.naming {\n  position: fixed;\n  translate: -50% -50%;\n  width: 120px;\n  padding: 4px 8px;\n  border-radius: var(--radius-lg);\n  background: var(--color-raised);\n  box-shadow: var(--shadow-raised);\n  font: 12px/20px var(--font-mono);\n  color: var(--color-ink);\n  pointer-events: auto;\n}\n\n.panel, .launcher, .floats > * { pointer-events: auto; }\n.panel, .launcher { position: fixed; }\n/* From the top, so the panel grows downwards as rows come and go and what's in it stays where it was */\n.panel { top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; max-height: calc(100dvh - 32px); user-select: none; }\n/* In a corner at the foot, from the bottom instead, so it grows upwards and stays in its corner */\n.panel[data-corner^='bottom'] { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); }\n.panel[data-corner$='left'] { right: auto; left: max(16px, env(safe-area-inset-left)); }\n.launcher { left: 16px; bottom: 16px; }\n.handle, .badge, .grip { touch-action: none; }\n/* On a touch screen each takes a finger: 44px to press, whatever its size to look at */\n@media (pointer: coarse) {\n  .handle { width: 18px; height: 18px; border-radius: 5px; }\n  .badge { min-width: 22px; padding: 0 6px; font-size: 12px; line-height: 22px; border-radius: 6px; }\n  .badge.still { pointer-events: none; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; border-radius: 4px; opacity: 0.6; }\n  .badge.still::after { content: none; }\n  .handle::after, .grip::after, .badge::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -50%; }\n}\n", ny = "grid-template-columns", ry = "grid-template-rows", iy = "minmax(0, 1fr)", ay = /^(img|svg|video|canvas|picture|iframe|input|button|select|textarea|object|embed)$/, $ = (e) => parseFloat(e) || 0, oy = "parchment-grid-corner", sy = "parchment-grid-collapsed", cy = (e, t, n) => Math.min(Math.max(e, t), n), ly = (e) => JSON.stringify(e.map(([, , e]) => [...e])), uy = (e) => /^-?\d+$/.test(e), dy = (e) => [...e.childNodes].some((e) => e.nodeType === 3 && e.data.trim()), fy = (e) => [...e.childNodes].some((e) => e.nodeType === 3 && e.data.trim()), py = (e) => e.clientWidth - $(getComputedStyle(e).paddingLeft) - $(getComputedStyle(e).paddingRight), my = (e) => /^(?:minmax\(0(?:px)?,\s*)?(\d*\.?\d+)fr\)?$/.exec(e ?? "")?.[1], hy = (e) => e.getBoundingClientRect(), gy = (e) => Math.max(e / 2, 7), _y = (e, t) => (e[t - 1].end + e[t].start) / 2, vy = (e) => typeof e == "number" ? `${e}px` : e, yy = (e) => e.shiftKey || e.metaKey || e.ctrlKey, by = () => window.parchmentGrid && dispatchEvent(new CustomEvent("grid:change")), xy = (e, t) => {
 	for (; t.parentElement !== e;) t = t.parentElement;
 	return t;
-}, xy = () => {
+}, Sy = () => {
 	let e = getComputedStyle(document.documentElement), t = { base: 0 };
 	for (let [n, r] of [
 		["sm", 40],
@@ -21143,7 +21156,7 @@ var ey = "\n@layer reset {\n  :host { all: initial; }\n}\n:host {\n  position: f
 	}
 	return t;
 };
-function Sy(e, t) {
+function Cy(e, t) {
 	let n = getComputedStyle(e), r = e.getBoundingClientRect();
 	return {
 		columns: ce(t.columns.tracks, {
@@ -21160,18 +21173,18 @@ function Sy(e, t) {
 		})
 	};
 }
-function Cy(e, t, n) {
+function wy(e, t, n) {
 	let r = e.getBoundingClientRect();
 	return r.width > 0 && r.height > 0 && t >= r.left && t <= r.right && n >= r.top && n <= r.bottom;
 }
-function wy(e) {
+function Ty(e) {
 	let t = getComputedStyle(e);
 	if (!/grid(-lanes)?$/.test(t.display)) return null;
 	let n = e.getBoundingClientRect(), r = n.left + $(t.borderLeftWidth) + $(t.paddingLeft), i = n.top + $(t.borderTopWidth) + $(t.paddingTop), a = e.clientWidth - $(t.paddingLeft) - $(t.paddingRight), o = e.clientHeight - $(t.paddingTop) - $(t.paddingBottom), s = (t, n, r, i, a, o) => {
 		if (n.startsWith("subgrid")) {
-			let n = e.parentElement && wy(e.parentElement);
+			let n = e.parentElement && Ty(e.parentElement);
 			if (n?.[t].tracks.length) {
-				let r = Sy(e, n)[t];
+				let r = Cy(e, n)[t];
 				return {
 					tracks: n[t].tracks.slice(r.start - 1, r.end - 1),
 					names: n[t].names.slice(r.start - 1, r.end),
@@ -21205,7 +21218,7 @@ function wy(e) {
 		lanes: t.display.endsWith("grid-lanes")
 	};
 }
-function Ty(e, t) {
+function Ey(e, t) {
 	if (e.style.getPropertyValue(t)) return e.style.getPropertyValue(t);
 	let n = "", r = (i) => {
 		for (let a of i) try {
@@ -21221,7 +21234,7 @@ function Ty(e, t) {
 	} catch {}
 	return n;
 }
-function Ey(e) {
+function Dy(e) {
 	let t = [
 		"translate",
 		"transition",
@@ -21255,17 +21268,17 @@ function Ey(e) {
 		}
 	};
 }
-function Dy(e) {
+function Oy(e) {
 	let t = 5381;
 	for (let n = 0; n < e.length; n++) t = (t * 33 ^ e.charCodeAt(n)) >>> 0;
 	return `${e.length.toString(36)}-${t.toString(36)}`;
 }
-function Oy(e, t = {}, ...n) {
+function ky(e, t = {}, ...n) {
 	let r = document.createElement(e);
 	for (let [e, n] of Object.entries(t)) e.startsWith("on") ? r.addEventListener(e.slice(2), n) : n === !0 ? r.setAttribute(e, "") : n !== !1 && n != null && r.setAttribute(e, n);
 	return r.append(...n.flat().filter((e) => e != null && e !== !1)), r;
 }
-function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
+function Ay({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	let c = t(o), l = {
 		on: !1,
 		selected: [],
@@ -21279,7 +21292,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		touch: matchMedia("(pointer: coarse)").matches,
 		several: !1,
 		spacing: !1,
-		collapsed: localStorage.getItem(oy) === "true",
+		collapsed: localStorage.getItem(sy) === "true",
 		paused: !1,
 		drawing: !1,
 		box: null,
@@ -21296,24 +21309,24 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		done: [],
 		undone: [],
 		batch: null
-	}, f = Oy("div", { "data-parchment-grid": !0 }), p = f.attachShadow({ mode: "open" }), m = Oy("div", { class: "layer" }), h = Oy("div", {
+	}, f = ky("div", { "data-parchment-grid": !0 }), p = f.attachShadow({ mode: "open" }), m = ky("div", { class: "layer" }), h = ky("div", {
 		class: "panel",
 		hidden: !0
-	}), v = Oy("input", {
+	}), v = ky("input", {
 		class: "naming",
 		hidden: !0,
 		"aria-label": "Line name",
 		placeholder: "Line name"
-	}), y = Oy("div", {
+	}), y = ky("div", {
 		class: "launcher",
 		hidden: !a
-	}), b = Oy("div", { class: "floats" });
-	p.append(Oy("style", {}, de), Oy("style", {}, ey), m, v, h, y, b);
-	let x = $v({
+	}), b = ky("div", { class: "floats" });
+	p.append(ky("style", {}, de), ky("style", {}, ty), m, v, h, y, b);
+	let x = ey({
 		panel: h,
 		opener: y,
 		floats: b
-	}), S = (e) => e.composedPath().some((e) => e === f || /^(astro-dev-toolbar|vite-error-overlay)$/.test(e.localName ?? "")), C = () => xy()[l.from] <= innerWidth ? l.from : "base";
+	}), S = (e) => e.composedPath().some((e) => e === f || /^(astro-dev-toolbar|vite-error-overlay)$/.test(e.localName ?? "")), C = () => Sy()[l.from] <= innerWidth ? l.from : "base";
 	function w(e) {
 		return u.styles.has(e) || u.styles.set(e, {
 			original: /* @__PURE__ */ new Map(),
@@ -21326,7 +21339,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	}
 	function D(e, t) {
 		let n = u.styles.get(e)?.layers, r = "";
-		if (n) for (let [e, i] of Object.entries(xy())) i <= innerWidth && n.get(e)?.get(t) && (r = n.get(e).get(t));
+		if (n) for (let [e, i] of Object.entries(Sy())) i <= innerWidth && n.get(e)?.get(t) && (r = n.get(e).get(t));
 		return r;
 	}
 	function k(e, t) {
@@ -21360,7 +21373,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	let re = () => O(u, {
 		path: r(),
 		width: innerWidth,
-		breakpoints: xy()
+		breakpoints: Sy()
 	});
 	function se(e) {
 		if (d.batch) return d.batch.push(e);
@@ -21381,7 +21394,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	}
 	function fe(e) {
 		let t = M(e.map(([e]) => e));
-		cy(e) !== cy(t) && se({
+		ly(e) !== ly(t) && se({
 			undo: () => N(e),
 			redo: () => N(t)
 		});
@@ -21401,19 +21414,19 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	function he(e) {
 		let t = [...e.element.children].filter((e) => {
 			let t = getComputedStyle(e);
-			return t.display !== "none" && !/^(absolute|fixed)$/.test(t.position) && !(ly(t.gridColumnStart) && ly(t.gridRowStart));
-		}), n = t.map((t) => Sy(t, e));
+			return t.display !== "none" && !/^(absolute|fixed)$/.test(t.position) && !(uy(t.gridColumnStart) && uy(t.gridRowStart));
+		}), n = t.map((t) => Cy(t, e));
 		t.forEach((t, r) => L(t, e, n[r]));
 	}
 	function ge(e, t) {
-		let n = te(D(e, t) || Ty(e, t));
+		let n = te(D(e, t) || Ey(e, t));
 		if (n?.sizes.length) return n;
 		let r = te(getComputedStyle(e).getPropertyValue(t)) ?? {
 			sizes: [],
 			names: [[]]
 		}, i = r.sizes.length > 1 && r.sizes.every((e) => Math.abs($(e) - $(r.sizes[0])) < .5);
 		return {
-			sizes: r.sizes.map((e) => t === ny ? "auto" : i ? ry : e),
+			sizes: r.sizes.map((e) => t === ry ? "auto" : i ? iy : e),
 			names: r.names
 		};
 	}
@@ -21421,17 +21434,17 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		if (!(e instanceof Element) || e === f || e.closest("astro-dev-toolbar, vite-error-overlay")) return null;
 		let t = e;
 		for (; t.ownerSVGElement;) t = t.ownerSVGElement;
-		for (; t.parentElement && getComputedStyle(t).display === "inline" && !iy.test(t.localName);) t = t.parentElement;
+		for (; t.parentElement && getComputedStyle(t).display === "inline" && !ay.test(t.localName);) t = t.parentElement;
 		return t === document.documentElement ? document.body : t;
 	}
 	function ve(e, t, n) {
 		let r = _e(e);
-		if (!r || r === document.body || Cy(r, t, n)) return r;
+		if (!r || r === document.body || wy(r, t, n)) return r;
 		let i = r.parentElement;
-		for (; i && i !== document.body && !Cy(i, t, n);) i = i.parentElement;
+		for (; i && i !== document.body && !wy(i, t, n);) i = i.parentElement;
 		if (!i) return r;
 		for (;;) {
-			let e = [...i.children].findLast((e) => e !== f && Cy(e, t, n));
+			let e = [...i.children].findLast((e) => e !== f && wy(e, t, n));
 			if (!e) break;
 			i = e;
 		}
@@ -21439,9 +21452,9 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	}
 	function ye(e) {
 		let t = l.selected.find((t) => t.contains(e));
-		if (t) return t === e ? t : by(t, e);
+		if (t) return t === e ? t : xy(t, e);
 		let n = l.selected.at(-1)?.parentElement;
-		return n && n !== e && n.contains(e) ? by(n, e) : e;
+		return n && n !== e && n.contains(e) ? xy(n, e) : e;
 	}
 	function be(e) {
 		e.at(-1) !== l.selected.at(-1) && (l.spacing = !1), l.selected = e, pt();
@@ -21485,7 +21498,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 					described: t
 				}));
 				sessionStorage.setItem(e(), JSON.stringify({
-					signature: Dy(we),
+					signature: Oy(we),
 					made: [...t.values()],
 					layouts: i,
 					removed: a(u.removed),
@@ -21495,7 +21508,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 				}));
 			}
 		} catch {}
-		yy(), l.file && fetch("/__grid", {
+		by(), l.file && fetch("/__grid", {
 			method: "POST",
 			body: t ? n : ""
 		}).catch(() => {});
@@ -21506,7 +21519,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			t = JSON.parse(sessionStorage.getItem(e()));
 		} catch {}
 		if (!t) return;
-		if (Ce(), t.signature !== Dy(we)) return sessionStorage.removeItem(e()), dt("The page has changed, so the earlier changes were let go");
+		if (Ce(), t.signature !== Oy(we)) return sessionStorage.removeItem(e()), dt("The page has changed, so the earlier changes were let go");
 		let n = new Map([...Se].map(([e, t]) => [t.id, e])), r = t.made.map(({ kind: e, html: t, source: r }, i) => {
 			let a = document.createElement("template");
 			a.innerHTML = e === "copy" ? t : "<div></div>";
@@ -21543,7 +21556,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		let e = l.selected.toSorted((e, t) => e.compareDocumentPosition(t) & 4 ? -1 : 1), t = e[0]?.parentElement;
 		if (!t || e.includes(document.body) || e.some((e) => e.parentElement !== t)) return dt("Elements need the same parent to be grouped");
 		Ce();
-		let n = document.createElement("div"), r = e.map((e) => e.nextSibling), i = wy(t), a = i && e.map((e) => Sy(e, i)), o = () => {
+		let n = document.createElement("div"), r = e.map((e) => e.nextSibling), i = Ty(t), a = i && e.map((e) => Cy(e, i)), o = () => {
 			t.insertBefore(n, e[0]), n.append(...e), u.groups.add(n);
 		};
 		ce(() => {
@@ -21562,8 +21575,8 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 				for (let t of e) A(t, "grid-column", ""), A(t, "grid-row", "");
 				if (c = o.end - o.start > 1, c) {
 					let r = s && s.end - s.start > 1;
-					A(n, "display", "grid"), A(n, ty, "subgrid"), r ? A(n, ny, "subgrid") : $(getComputedStyle(t).rowGap) && A(n, "row-gap", getComputedStyle(t).rowGap);
-					let i = wy(n);
+					A(n, "display", "grid"), A(n, ny, "subgrid"), r ? A(n, ry, "subgrid") : $(getComputedStyle(t).rowGap) && A(n, "row-gap", getComputedStyle(t).rowGap);
+					let i = Ty(n);
 					e.forEach((e, t) => {
 						L(e, i, {
 							columns: ue(a[t].columns, o.start),
@@ -21572,7 +21585,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 					});
 				}
 			}
-			c || (A(n, "display", "grid"), A(n, ty, ry)), se({
+			c || (A(n, "display", "grid"), A(n, ny, iy)), se({
 				undo: () => {
 					for (let n = e.length - 1; n >= 0; n--) t.insertBefore(e[n], r[n]);
 					n.remove(), u.groups.delete(n);
@@ -21584,7 +21597,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	function ke() {
 		let e = l.selected.filter((e) => e !== document.body && e.parentElement && e.children.length);
 		if (!e.length) return dt("Nothing here to ungroup");
-		if (e.some(uy)) return dt("Text of its own would be left loose");
+		if (e.some(dy)) return dt("Text of its own would be left loose");
 		let t = [];
 		Ce(), ce(() => {
 			for (let n of e) {
@@ -21592,9 +21605,9 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 					element: n,
 					parent: e,
 					described: T(n, R)
-				}, c = wy(e), l = wy(n), d = c && Sy(n, c), f = c && ["gridColumnStart", "gridColumnEnd"].every((e) => getComputedStyle(n)[e] === "auto"), p = a.map((e) => {
+				}, c = Ty(e), l = Ty(n), d = c && Cy(n, c), f = c && ["gridColumnStart", "gridColumnEnd"].every((e) => getComputedStyle(n)[e] === "auto"), p = a.map((e) => {
 					if (!c) return null;
-					let t = l && Sy(e, l), n = (e) => ({
+					let t = l && Cy(e, l), n = (e) => ({
 						start: t[e].start + d[e].start - 1,
 						end: t[e].end + d[e].start - 1
 					});
@@ -21619,7 +21632,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		}), be(t);
 	}
 	function Ae() {
-		let e = l.selected.length === 1 ? l.selected[0] : document.body, t = [...e.querySelectorAll("div")].filter((e) => e.children.length && !uy(e) && !e.contains(f)).toReversed();
+		let e = l.selected.length === 1 ? l.selected[0] : document.body, t = [...e.querySelectorAll("div")].filter((e) => e.children.length && !dy(e) && !e.contains(f)).toReversed();
 		if (!t.length) return dt("Nothing in it to explode");
 		ce(() => {
 			l.selected = t, ke();
@@ -21637,7 +21650,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			let t = M([e]);
 			if (a(), n !== r) {
 				for (let t of ["grid-column", "grid-row"]) A(e, t, "");
-				wy(n) && A(e, "grid-column", "1 / -1");
+				Ty(n) && A(e, "grid-column", "1 / -1");
 			}
 			se({
 				undo: () => r.insertBefore(e, i),
@@ -21690,10 +21703,10 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		let n = [...e.children];
 		pe([e, ...n], () => {
 			if (j(e, "display", t), t === "grid") {
-				if (Ty(e, ty) && Ty(e, ty) !== "none") return;
-				A(e, ty, Fe(e) ? "subgrid" : `repeat(12, ${ry})`), Be(e);
+				if (Ey(e, ny) && Ey(e, ny) !== "none") return;
+				A(e, ny, Fe(e) ? "subgrid" : `repeat(12, ${iy})`), Be(e);
 			} else {
-				for (let t of [ty, ny]) A(e, t, "");
+				for (let t of [ny, ry]) A(e, t, "");
 				for (let e of n) for (let t of ["grid-column", "grid-row"]) A(e, t, "");
 				if (t !== "flex") for (let t of [
 					"flex-direction",
@@ -21706,19 +21719,19 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		});
 	}
 	function Fe(e) {
-		let t = e !== document.body && wy(e.parentElement);
+		let t = e !== document.body && Ty(e.parentElement);
 		if (!t) return !1;
-		let n = Sy(e, t).columns;
+		let n = Cy(e, t).columns;
 		return n.end - n.start > 1;
 	}
 	function Ie(e, t, n) {
 		pe([e], () => {
 			if (n) return A(e, t, "subgrid");
-			let { tracks: r, names: i } = wy(e)[t === ty ? "columns" : "rows"];
+			let { tracks: r, names: i } = Ty(e)[t === ny ? "columns" : "rows"];
 			A(e, t, "");
-			let a = Ty(e, t);
+			let a = Ey(e, t);
 			(!a || a === "none" || a.startsWith("subgrid")) && A(e, t, r.length ? ne({
-				sizes: r.map(() => t === ny ? "auto" : ry),
+				sizes: r.map(() => t === ry ? "auto" : iy),
 				names: i
 			}) : "none");
 		});
@@ -21727,13 +21740,13 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		pe([e], () => t ? A(e, "display", "grid-lanes") : j(e, "display", "grid")), t && !CSS.supports("display", "grid-lanes") && dt("This browser shows masonry as a grid");
 	}
 	function Re(e) {
-		let t = e !== document.body && e.parentElement && wy(e.parentElement);
+		let t = e !== document.body && e.parentElement && Ty(e.parentElement);
 		if (!t) return !1;
-		let { columns: n } = Sy(e, t);
+		let { columns: n } = Cy(e, t);
 		return n.start === 1 && n.end === t.columns.tracks.length + 1;
 	}
 	function ze(e, t = !Re(e)) {
-		if (!e.parentElement || !wy(e.parentElement)) return dt("Only an item of a grid spans its columns");
+		if (!e.parentElement || !Ty(e.parentElement)) return dt("Only an item of a grid spans its columns");
 		pe([e], () => A(e, "grid-column", t ? "1 / -1" : ""));
 	}
 	function Be(e) {
@@ -21743,15 +21756,15 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		}
 	}
 	function Ve(e, t, n) {
-		let r = t === ty && wy(e), i = r && !r.lanes && r.columns.tracks.length <= 1;
+		let r = t === ny && Ty(e), i = r && !r.lanes && r.columns.tracks.length <= 1;
 		pe([e, ...e.children], () => {
 			n();
-			let t = i && wy(e);
+			let t = i && Ty(e);
 			t && t.columns.tracks.length > 1 && Be(e);
 		});
 	}
 	function He(e, t, n) {
-		Ve(e, t, () => j(e, t, ne(P(ge(e, t), n, t === ny ? "auto" : ry))));
+		Ve(e, t, () => j(e, t, ne(P(ge(e, t), n, t === ry ? "auto" : iy))));
 	}
 	function Ue(e, t, n) {
 		let r = n.trim();
@@ -21766,10 +21779,10 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			let e = t.getBoundingClientRect().width;
 			A(t, "container-type", "inline-size"), Math.abs(t.getBoundingClientRect().width - e) > 1 ? A(t, "container-type", "") : n = t;
 		}
-		let r = n ? fy(n) : innerWidth, i = document.createRange();
+		let r = n ? py(n) : innerWidth, i = document.createRange();
 		i.selectNodeContents(e);
 		for (let t = 0; t < 2; t++) {
-			let t = $(getComputedStyle(e).fontSize) * fy(e) / i.getBoundingClientRect().width;
+			let t = $(getComputedStyle(e).fontSize) * py(e) / i.getBoundingClientRect().width;
 			A(e, "font-size", `${Math.floor(t / r * 1e4) / 100}${n ? "cqi" : "vw"}`);
 		}
 	}
@@ -21813,7 +21826,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		A(e, "gap", n === r ? n : `${n} ${r}`);
 	}
 	function Xe(e, t, n, r) {
-		let i = t === "columns" ? ty : ny, a = ge(e, i);
+		let i = t === "columns" ? ny : ry, a = ge(e, i);
 		a.names[n - 1] = r.trim().split(/\s+/).filter(Boolean);
 		let o = ne(a);
 		if (!CSS.supports(i, o)) return dt("A line can’t take that name");
@@ -21834,16 +21847,16 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	function Qe(e, t) {
 		let n = l.selected.at(-1), r = n?.parentElement;
 		if (!r || n === document.body) return;
-		let i = wy(r), a = e === "arrowright" || e === "arrowdown";
+		let i = Ty(r), a = e === "arrowright" || e === "arrowdown";
 		if (!i) {
 			if (t) return;
 			let e = a ? n.nextElementSibling?.nextElementSibling ?? null : n.previousElementSibling;
 			return (e || a) && je(n, e), pt();
 		}
-		let o = e === "arrowleft" || e === "arrowright" ? "columns" : "rows", s = Sy(n, i), { start: c, end: u } = s[o], d = i[o].tracks.length + (o === "rows" ? 2 : 1), f = a ? 1 : -1;
+		let o = e === "arrowleft" || e === "arrowright" ? "columns" : "rows", s = Cy(n, i), { start: c, end: u } = s[o], d = i[o].tracks.length + (o === "rows" ? 2 : 1), f = a ? 1 : -1;
 		t ? s[o] = {
 			start: c,
-			end: sy(u + f, c + 1, d)
+			end: cy(u + f, c + 1, d)
 		} : c + f >= 1 && u + f <= d && (s[o] = {
 			start: c + f,
 			end: u + f
@@ -21852,16 +21865,16 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		});
 	}
 	function $e(e, t, n) {
-		let r = wy(e.parentElement), i = Sy(e, r), a = [...e.parentElement.children], o = M(a), s = !1, c = r.columns.tracks, u = r.rows.tracks, d = {
+		let r = Ty(e.parentElement), i = Cy(e, r), a = [...e.parentElement.children], o = M(a), s = !1, c = r.columns.tracks, u = r.rows.tracks, d = {
 			columns: i.columns.end - i.columns.start,
 			rows: i.rows.end - i.rows.start
 		}, f = {
 			column: oe(c, t.x) - i.columns.start,
 			row: oe(u, t.y) - i.rows.start
-		}, p = e.getBoundingClientRect(), m = n ? null : Ey(e), h = null, g = a.filter((t) => t !== e && t.getClientRects().length && !/^(absolute|fixed)$/.test(getComputedStyle(t).position)).map((e) => ({
+		}, p = e.getBoundingClientRect(), m = n ? null : Dy(e), h = null, g = a.filter((t) => t !== e && t.getClientRects().length && !/^(absolute|fixed)$/.test(getComputedStyle(t).position)).map((e) => ({
 			element: e,
 			rect: e.getBoundingClientRect(),
-			lines: Sy(e, r)
+			lines: Cy(e, r)
 		}));
 		return {
 			move(a) {
@@ -21894,7 +21907,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 					});
 				} else if (n) n.x < 0 && (x.columns.start = Math.min(ae(c, _), i.columns.end - 1)), n.x > 0 && (x.columns.end = Math.max(ae(c, _), i.columns.start + 1)), n.y < 0 && (x.rows.start = Math.min(ae(u, v), i.rows.end - 1)), n.y > 0 && (x.rows.end = Math.max(ae(u, v, 24), i.rows.start + 1));
 				else {
-					let e = sy(oe(c, _) - f.column, 1, Math.max(1, c.length + 1 - d.columns)), t = Math.max(1, oe(u, v, 24) - f.row);
+					let e = cy(oe(c, _) - f.column, 1, Math.max(1, c.length + 1 - d.columns)), t = Math.max(1, oe(u, v, 24) - f.row);
 					x.columns = {
 						start: e,
 						end: e + d.columns
@@ -21924,7 +21937,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		};
 	}
 	function et(e, t, n) {
-		let r = e.element, i = ge(r, ty), [a, o] = [py(i.sizes[t - 2]), py(i.sizes[t - 1])].map(Number);
+		let r = e.element, i = ge(r, ny), [a, o] = [my(i.sizes[t - 2]), my(i.sizes[t - 1])].map(Number);
 		if (!a || !o) return null;
 		let s = i.sizes[t - 2].startsWith("minmax"), c = [e.columns.tracks[t - 2], e.columns.tracks[t - 1]].map((e) => e.end - e.start), u = M([r]), d = !1;
 		return {
@@ -21932,9 +21945,9 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			move({ clientX: e }) {
 				if (!d && Math.abs(e - n.x) < 4) return;
 				d = !0;
-				let f = a + o, p = sy((c[0] + e - n.x) / (c[0] + c[1]), 0, 1), m = sy(Math.round(p * f * 4) / 4, .25, f - .25), h = [...i.sizes];
+				let f = a + o, p = cy((c[0] + e - n.x) / (c[0] + c[1]), 0, 1), m = cy(Math.round(p * f * 4) / 4, .25, f - .25), h = [...i.sizes];
 				for (let [e, n] of [[t - 2, m], [t - 1, f - m]]) h[e] = s ? `minmax(0, ${n}fr)` : `${n}fr`;
-				N(u), A(r, ty, ne({
+				N(u), A(r, ny, ne({
 					sizes: h,
 					names: i.names
 				})), l.note = {
@@ -21948,19 +21961,19 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			}
 		};
 	}
-	let tt = (e) => e === document.body || u.groups.has(e) || e.children.length > 0 && !dy(e);
+	let tt = (e) => e === document.body || u.groups.has(e) || e.children.length > 0 && !fy(e);
 	function z(e, { clientX: t, clientY: n, altKey: r }) {
 		l.indicator = l.landing = null;
 		let i = document.elementsFromPoint(t, n).find((t) => t !== f && t !== document.documentElement && !e.contains(t)), a = i && _e(i);
 		if (!a || e.contains(a)) return null;
 		let o = (r) => {
-			let i = my(r);
+			let i = hy(r);
 			return !r.contains(e) && Math.min(t - i.left, i.right - t, n - i.top, i.bottom - n) < 10;
 		}, s = tt(a) && !(a !== document.body && o(a)) ? null : a, c = s ? s.parentElement : a;
 		for (; c !== document.body && c.parentElement && o(c);) [s, c] = [c, c.parentElement];
 		if (s === e) return null;
-		if (wy(c)) {
-			let e = my(c);
+		if (Ty(c)) {
+			let e = hy(c);
 			return l.landing = {
 				left: e.left,
 				top: e.top,
@@ -21971,9 +21984,9 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 				before: null
 			};
 		}
-		let u = getComputedStyle(c), d = u.display.endsWith("flex") && u.flexDirection.startsWith("row"), p = [...c.children].filter((t) => t !== e && t !== f && t.getClientRects().length), m = s && !d && !r ? (t - my(s).left) / my(s).width : .5;
+		let u = getComputedStyle(c), d = u.display.endsWith("flex") && u.flexDirection.startsWith("row"), p = [...c.children].filter((t) => t !== e && t !== f && t.getClientRects().length), m = s && !d && !r ? (t - hy(s).left) / hy(s).width : .5;
 		if (m < 1 / 3 || m > 2 / 3) {
-			let e = my(s);
+			let e = hy(s);
 			return l.indicator = {
 				left: (m > 2 / 3 ? e.right : e.left) - 1,
 				top: e.top,
@@ -21984,9 +21997,9 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 				after: m > 2 / 3
 			};
 		}
-		let h = (e) => d ? e.left + e.width / 2 : e.top + e.height / 2, g = p.find((e) => (d ? t : n) < h(my(e))) ?? null, _ = g ?? p.at(-1);
+		let h = (e) => d ? e.left + e.width / 2 : e.top + e.height / 2, g = p.find((e) => (d ? t : n) < h(hy(e))) ?? null, _ = g ?? p.at(-1);
 		if (!_) {
-			let e = my(c);
+			let e = hy(c);
 			return l.landing = {
 				left: e.left,
 				top: e.top,
@@ -21997,7 +22010,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 				before: g
 			};
 		}
-		let v = my(_);
+		let v = hy(_);
 		return l.indicator = d ? {
 			left: (g ? v.left : v.right) - 1,
 			top: v.top,
@@ -22019,7 +22032,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		t?.pair ? it(t.pair, e, t.after) : t && je(e, t.before, t.parent), n.hold(r.left, r.top), n.settle();
 	}
 	function rt(e, t) {
-		let n = e.getBoundingClientRect(), r = Ey(e), i;
+		let n = e.getBoundingClientRect(), r = Dy(e), i;
 		return {
 			move(a) {
 				r.hold(n.left + a.clientX - t.x, n.top + a.clientY - t.y), i = z(e, a);
@@ -22038,7 +22051,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		};
 		ce(() => {
 			let e = M([i, ...a]);
-			s(), A(i, "display", "grid"), A(i, ty, `repeat(12, ${ry})`), A(a[0], "grid-column", "1 / span 6"), A(a[1], "grid-column", "7 / span 6");
+			s(), A(i, "display", "grid"), A(i, ny, `repeat(12, ${iy})`), A(a[0], "grid-column", "1 / span 6"), A(a[1], "grid-column", "7 / span 6");
 			for (let e of a) A(e, "grid-row", "");
 			se({
 				undo: () => {
@@ -22051,7 +22064,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 	}
 	function at(e, t) {
 		let n = e.element;
-		return n === document.body || !n.parentElement ? null : wy(n.parentElement) ? $e(n, e, t) : t ? null : rt(n, e);
+		return n === document.body || !n.parentElement ? null : Ty(n.parentElement) ? $e(n, e, t) : t ? null : rt(n, e);
 	}
 	let ot = "", st = !1;
 	function ct() {
@@ -22068,7 +22081,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			width: n.width,
 			height: n.height,
 			...r
-		}), n = l.selected.at(-1), r = n?.parentElement && n !== document.body ? wy(n.parentElement) : null, i = n ? wy(n) : null, a = l.drag?.grid ? r : i ?? r, o = !l.touch || l.spacing, s = !l.touch || !l.spacing;
+		}), n = l.selected.at(-1), r = n?.parentElement && n !== document.body ? Ty(n.parentElement) : null, i = n ? Ty(n) : null, a = l.drag?.grid ? r : i ?? r, o = !l.touch || l.spacing, s = !l.touch || !l.spacing;
 		for (let e of [r, i]) {
 			if (!e) continue;
 			let n = e === a ? "" : " quiet";
@@ -22158,24 +22171,24 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 					height: n ? o.bottom - o.top : s[e]
 				});
 			}
-			if (r.width > 64 && r.height > 64 && (u(o.left + hy(s.left), c.y, !0, {
+			if (r.width > 64 && r.height > 64 && (u(o.left + gy(s.left), c.y, !0, {
 				space: "padding",
 				side: "left"
-			}), u(o.right - hy(s.right), c.y, !0, {
+			}), u(o.right - gy(s.right), c.y, !0, {
 				space: "padding",
 				side: "right"
-			}), u(c.x, o.top + hy(s.top), !1, {
+			}), u(c.x, o.top + gy(s.top), !1, {
 				space: "padding",
 				side: "top"
-			}), u(c.x, o.bottom - hy(s.bottom), !1, {
+			}), u(c.x, o.bottom - gy(s.bottom), !1, {
 				space: "padding",
 				side: "bottom"
 			})), i) {
-				for (let e = 1; e < i.columns.tracks.length; e++) u(gy(i.columns.tracks, e), c.y, !0, {
+				for (let e = 1; e < i.columns.tracks.length; e++) u(_y(i.columns.tracks, e), c.y, !0, {
 					space: "gap",
 					axis: "columns"
 				});
-				for (let e = 1; e < i.rows.tracks.length; e++) u(c.x, gy(i.rows.tracks, e), !1, {
+				for (let e = 1; e < i.rows.tracks.length; e++) u(c.x, _y(i.rows.tracks, e), !1, {
 					space: "gap",
 					axis: "rows"
 				});
@@ -22199,15 +22212,15 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		}), l.indicator && t("drop", l.indicator), l.box && t("marquee", l.box);
 		let c = JSON.stringify(e);
 		c !== ot && (ot = c, m.replaceChildren(...e.map(({ kind: e, left: t, top: n, width: r, height: i, text: a, ...o }) => {
-			let s = Oy("div", {
+			let s = ky("div", {
 				class: e,
-				style: `left:${t}px;top:${n}px;${r === void 0 ? "" : `width:${_y(r)};height:${_y(i)}`}`
+				style: `left:${t}px;top:${n}px;${r === void 0 ? "" : `width:${vy(r)};height:${vy(i)}`}`
 			}, a ?? "");
 			return e === "handle" && (s.style.cursor = `${o.y < 0 ? "n" : o.y > 0 ? "s" : ""}${o.x < 0 ? "w" : o.x > 0 ? "e" : ""}-resize`), Object.assign(s.dataset, o), s;
 		})), m.grid = a);
 	}
 	m.addEventListener("pointerdown", (e) => {
-		if (vy(e)) {
+		if (yy(e)) {
 			e.preventDefault(), l.press = {
 				box: !0,
 				x: e.clientX,
@@ -22222,8 +22235,8 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		});
 		else if (e.target.matches(".badge") && m.grid) {
 			let { axis: t, line: n, add: r } = e.target.dataset;
-			if (e.preventDefault(), r) return He(m.grid.element, ty, m.grid.columns.tracks.length + 1);
-			let i = e.pointerType === "touch", a = m.grid.columns.tracks, o = i && t === "columns" ? sy(ae(a, e.clientX), 2, a.length) : Number(n);
+			if (e.preventDefault(), r) return He(m.grid.element, ny, m.grid.columns.tracks.length + 1);
+			let i = e.pointerType === "touch", a = m.grid.columns.tracks, o = i && t === "columns" ? cy(ae(a, e.clientX), 2, a.length) : Number(n);
 			t === "columns" && !m.grid.columns.subgrid && (l.drag = et(m.grid, o, {
 				x: e.clientX,
 				y: e.clientY,
@@ -22259,12 +22272,12 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		message: () => lt,
 		messageAbove: () => h.getBoundingClientRect().bottom + 56 > innerHeight,
 		count: () => re().count,
-		breakpoints: xy,
+		breakpoints: Sy,
 		setFrom(e) {
 			l.from = e, pt();
 		},
 		label: xe,
-		geometry: wy,
+		geometry: Ty,
 		select: be,
 		parentOf: (e) => e && e !== document.body ? e.parentElement : null,
 		childOf: (e) => e?.firstElementChild ?? null,
@@ -22283,8 +22296,8 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		setValue: Ue,
 		setFit: Ke,
 		fitted: We,
-		holdsText: dy,
-		written: (e, t) => D(e, t) || Ty(e, t),
+		holdsText: fy,
+		written: (e, t) => D(e, t) || Ey(e, t),
 		assign: (e, t, n) => pe([e], () => j(e, t, n)),
 		gapOf(e) {
 			let t = getComputedStyle(e).gap;
@@ -22300,7 +22313,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		},
 		setLanes: Le,
 		placeOf(e, t) {
-			let { columns: n, rows: r } = Sy(e, t);
+			let { columns: n, rows: r } = Cy(e, t);
 			return `Column ${n.start} / ${n.end}, row ${r.start} / ${r.end}`;
 		},
 		spansAll: (e) => Re(e),
@@ -22310,7 +22323,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			pe([e], () => ["grid-column", "grid-row"].forEach((t) => A(e, t, "")));
 		},
 		setCollapsed(e) {
-			l.collapsed = e, localStorage.setItem(oy, String(e)), pt();
+			l.collapsed = e, localStorage.setItem(sy, String(e)), pt();
 		},
 		setSpacing(e) {
 			l.spacing = e, pt();
@@ -22338,7 +22351,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		try {
 			await navigator.clipboard.writeText(t);
 		} catch {
-			let e = Oy("textarea", { style: "position:fixed;opacity:0" });
+			let e = ky("textarea", { style: "position:fixed;opacity:0" });
 			e.value = t, p.append(e), e.select(), document.execCommand("copy"), e.remove();
 		}
 		l.copied = !0, setTimeout(() => {
@@ -22346,7 +22359,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		}, 1600), pt();
 	}
 	try {
-		h.dataset.corner = localStorage.getItem(ay) || "top-right";
+		h.dataset.corner = localStorage.getItem(oy) || "top-right";
 	} catch {
 		h.dataset.corner = "top-right";
 	}
@@ -22360,7 +22373,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		]) h.style.removeProperty(e);
 		h.dataset.corner = t;
 		try {
-			localStorage.setItem(ay, t);
+			localStorage.setItem(oy, t);
 		} catch {}
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		let n = h.getBoundingClientRect();
@@ -22374,8 +22387,8 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			y: e.clientY - n.top
 		}, i = !1, a = (e) => {
 			i = !0, Object.assign(h.style, {
-				left: `${sy(e.clientX - r.x, 0, innerWidth - n.width)}px`,
-				top: `${sy(e.clientY - r.y, 0, innerHeight - 40)}px`,
+				left: `${cy(e.clientX - r.x, 0, innerWidth - n.width)}px`,
+				top: `${cy(e.clientY - r.y, 0, innerHeight - 40)}px`,
 				right: "auto",
 				bottom: "auto",
 				translate: "",
@@ -22418,14 +22431,14 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		if (e.pointerType === "touch") return xt(e);
 		vt(e), p.activeElement?.blur();
 		let t = ve(e.target, e.clientX, e.clientY), n = t && l.selected.find((e) => e.contains(t));
-		vy(e) ? l.press = {
+		yy(e) ? l.press = {
 			box: !0,
 			x: e.clientX,
 			y: e.clientY,
 			toggle: t && (() => be(n ? l.selected.filter((e) => e !== n) : [...l.selected, ye(t)]))
 		} : t && (n || be([ye(t)]), l.press = {
 			element: n ?? l.selected[0],
-			inside: n && n !== t ? by(n, t) : null,
+			inside: n && n !== t ? xy(n, t) : null,
 			x: e.clientX,
 			y: e.clientY
 		});
@@ -22457,12 +22470,12 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		});
 	}
 	function St({ target: e, held: t }) {
-		l.zoom = !0, p.activeElement?.blur(), l.several ? be(t ? l.selected.filter((e) => e !== t) : [...l.selected, ye(e)]) : be(t ? [t === e ? t : by(t, e)] : [ye(e)]);
+		l.zoom = !0, p.activeElement?.blur(), l.several ? be(t ? l.selected.filter((e) => e !== t) : [...l.selected, ye(e)]) : be(t ? [t === e ? t : xy(t, e)] : [ye(e)]);
 	}
 	function Ct(e) {
 		if (!_t()) return;
 		if (l.drag) return l.drag.move(e);
-		if (l.press) return Math.hypot(e.clientX - l.press.x, e.clientY - l.press.y) < 4 ? void 0 : l.press.box ? (l.drag = yt(l.press), l.press = null, l.drag.move(e)) : (be([l.press.element]), l.drag = at(l.press), l.drag && (l.drag[wy(l.press.element.parentElement) ? "grid" : "flow"] = !0), l.press = l.drag ? l.press : null, l.drag?.move(e));
+		if (l.press) return Math.hypot(e.clientX - l.press.x, e.clientY - l.press.y) < 4 ? void 0 : l.press.box ? (l.drag = yt(l.press), l.press = null, l.drag.move(e)) : (be([l.press.element]), l.drag = at(l.press), l.drag && (l.drag[Ty(l.press.element.parentElement) ? "grid" : "flow"] = !0), l.press = l.drag ? l.press : null, l.drag?.move(e));
 		let t = S(e) || e.pointerType === "touch" ? null : ve(document.elementFromPoint(e.clientX, e.clientY), e.clientX, e.clientY);
 		l.hover = t && ye(t);
 	}
@@ -22509,7 +22522,7 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			try {
 				sessionStorage.setItem(i, e ? "1" : "");
 			} catch {}
-			s?.(e), yy();
+			s?.(e), by();
 		}
 	}
 	addEventListener("pointerdown", bt, !0), addEventListener("pointermove", Ct, !0), addEventListener("pointerup", wt, !0), addEventListener("pointercancel", wt, !0), addEventListener("touchmove", (e) => l.on && (l.press || l.drag) && e.cancelable && e.preventDefault(), {
@@ -22560,6 +22573,6 @@ function ky({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 			}] : []];
 		}
 	};
-	return yy(), Et;
+	return by(), Et;
 }
-export { ky as start };
+export { Ay as start };
