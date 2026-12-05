@@ -1,6 +1,6 @@
 {
   "name": "@parchment/grid",
-  "version": "0.17.6",
+  "version": "0.18.0",
   "description": "Rearrange a page’s layout in the browser, on its own CSS grid, and hand the changes to whoever writes the source",
   "type": "module",
   "files": [
