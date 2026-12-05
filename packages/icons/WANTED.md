@@ -68,8 +68,6 @@ The site's categories had four gaps, which are drawn now:
 | Prototyping | `cursorarrow-rays` |
 | Code | `chevron-left-forwardslash-chevron-right`, which leaves `terminal` for Terminal |
 
-`star-square` is the only icon in the site's sprites without a solid. The site doesn't use it, and its slot in Sketch is empty.
-
 ## For mcknny
 
 mcknny draws some icons from Lucide. These were the ones with no solid to swap to, and all are drawn now:
