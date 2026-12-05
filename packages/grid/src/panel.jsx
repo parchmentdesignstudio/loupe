@@ -230,13 +230,13 @@ export function Panel({ api }) {
               <Button variant="ghost" size="small" aria-label="Select its parent" isDisabled={!api.parentOf(primary)} onPress={() => api.select([api.parentOf(primary)])}>
                 <ArrowUp />
               </Button>
-              <Tooltip>Parent {key(`⇧↵`)}</Tooltip>
+              <Tooltip>Parent {key('↑')}</Tooltip>
             </TooltipTrigger>
             <TooltipTrigger>
               <Button variant="ghost" size="small" aria-label="Select its first child" isDisabled={!api.childOf(primary)} onPress={() => api.select([api.childOf(primary)])}>
                 <ArrowDown />
               </Button>
-              <Tooltip>First child {key('↵')}</Tooltip>
+              <Tooltip>First child {key('↓')}</Tooltip>
             </TooltipTrigger>
           </>
         )}

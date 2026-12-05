@@ -22,7 +22,6 @@ const isWholeNumber = (value) => /^-?\d+$/.test(value)
 const hasLooseText = (wrapper) => [...wrapper.childNodes].some((node) => node.nodeType === 3 && node.data.trim())
 const holdsText = (element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim())
 const innerWidthOf = (box) => box.clientWidth - px(getComputedStyle(box).paddingLeft) - px(getComputedStyle(box).paddingRight)
-const rectCentre = (rect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
 const parseFraction = (size) => /^(?:minmax\(0(?:px)?,\s*)?(\d*\.?\d+)fr\)?$/.exec(size ?? '')?.[1]
 const rectOf = (node) => node.getBoundingClientRect()
 const gripInset = (size) => Math.max(size / 2, 7)
@@ -907,23 +906,22 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
 
   // An arrow key selects the sibling that lies that way: the nearest one, counting distance to the side double so
   // one straight ahead wins over one that's closer but off to the side
+  // ↑ selects the parent and ↓ the first child, as the panel's arrows do. ← and → go to the sibling before or after,
+  // passing over what isn't drawn
   function walk(key) {
     const element = state.selected.at(-1)
-    if (!element?.parentElement || element === document.body) return
-    const [x, y] = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[key]
-    const from = rectCentre(element.getBoundingClientRect())
-    let nearest = null
-    let least = Infinity
-    for (const sibling of element.parentElement.children) {
-      if (sibling === element || sibling === host || !sibling.getClientRects().length) continue
-      const to = rectCentre(sibling.getBoundingClientRect())
-      const ahead = (to.x - from.x) * x + (to.y - from.y) * y
-      const aside = Math.abs((to.x - from.x) * y) + Math.abs((to.y - from.y) * x)
-      if (ahead > 1 && ahead + aside * 2 < least) [nearest, least] = [sibling, ahead + aside * 2]
+    if (!element) return
+    let next = null
+    if (key === 'arrowup') next = element === document.body ? null : element.parentElement
+    else if (key === 'arrowdown') next = element.firstElementChild
+    else {
+      const way = key === 'arrowleft' ? 'previousElementSibling' : 'nextElementSibling'
+      next = element === document.body ? null : element[way]
+      while (next && (next === host || !next.getClientRects().length)) next = next[way]
     }
-    if (!nearest) return
-    nearest.scrollIntoView({ block: 'nearest' })
-    select([nearest])
+    if (!next || next === host) return
+    next.scrollIntoView({ block: 'nearest' })
+    select([next])
   }
 
   // With Shift an arrow key moves a grid item by a track, and with Alt changes how many it spans. Outside a grid,
