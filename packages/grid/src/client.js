@@ -592,6 +592,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         const outer = geometry(parent)
         const inner = geometry(wrapper)
         const held = outer && linesIn(wrapper, outer)
+        // A group the grid placed for itself holds one cell, which its children would share, so they span every column
+        const loose = outer && ['gridColumnStart', 'gridColumnEnd'].every((side) => getComputedStyle(wrapper)[side] === 'auto')
         const places = children.map((child) => {
           if (!outer) return null
           const own = inner && linesIn(child, inner)
@@ -609,6 +611,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         children.forEach((child, index) => {
           for (const property of ['grid-column', 'grid-row']) write(child, property, '')
           if (places[index]) place(child, outer, places[index])
+          if (loose && !inner?.columns.subgrid) write(child, 'grid-column', '1 / -1')
         })
         push({
           undo: () => {
@@ -764,6 +767,20 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   }
 
   // Elements the grid places itself take one track each. Spread across all of them, they stay as wide as they were
+  // A grid item across every column of its grid, from the first line to the last
+  function spansAll(element) {
+    const grid = element !== document.body && element.parentElement && geometry(element.parentElement)
+    if (!grid) return false
+    const { columns } = linesIn(element, grid)
+    return columns.start === 1 && columns.end === grid.columns.tracks.length + 1
+  }
+
+  // Spans every column, or lets the grid place it again
+  function setSpansAll(element, on = !spansAll(element)) {
+    if (!element.parentElement || !geometry(element.parentElement)) return say('Only an item of a grid spans its columns')
+    change([element], () => write(element, 'grid-column', on ? '1 / -1' : ''))
+  }
+
   function spanUnplaced(element) {
     for (const child of element.children) {
       const style = getComputedStyle(child)
@@ -1401,6 +1418,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       const { columns, rows } = linesIn(element, outer)
       return `Column ${columns.start} / ${columns.end}, row ${rows.start} / ${rows.end}`
     },
+    spansAll: (element) => spansAll(element),
+    setSpansAll,
     clearPlace(element) {
       if (!composed(element, 'grid-column') && !composed(element, 'grid-row')) return say('The grid already places it')
       change([element], () => ['grid-column', 'grid-row'].forEach((property) => write(element, property, '')))
@@ -1645,6 +1664,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     else if (command && key === 'd') duplicate()
     else if (command || (event.altKey && !key.startsWith('arrow'))) return
     else if ((key === 'delete' || key === 'backspace') && primary) remove()
+    else if (key === 'f' && !event.shiftKey && primary) setSpansAll(primary)
     else if (key === 'escape' && state.selected.length) select([])
     else if (key === 'escape') toggle(false)
     else if (key === 'enter' && primary) {

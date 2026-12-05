@@ -23,6 +23,9 @@ function Fixture({ into }) {
           <article className="card" style={{ gridColumn: '5 / span 4', padding: 8 }}>
             <div className="media" style={{ height: 80 }} />
           </article>
+          <article className="card wide" style={{ gridColumn: '1 / -1', padding: 8 }}>
+            <div className="media" style={{ height: 80 }} />
+          </article>
         </section>
         <div className="masonry" data-display="grid-lanes" style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
           <div style={{ height: 40 }} />
@@ -56,11 +59,12 @@ function standIn({ selected = [], touch = false, collapsed = false, paused = fal
     written: (element, property) => (property === 'display' && element.dataset.display) || element.style.getPropertyValue(property),
     holdsText: (element) => [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()),
     fitted: () => false,
+    spansAll: (element) => element.style.gridColumn === '1 / -1',
     gapOf: (element) => getComputedStyle(element).gap.split(' ')[0],
     parentOf: (element) => element?.parentElement ?? null,
     childOf: (element) => element?.firstElementChild ?? null,
     ...Object.fromEntries(
-      ['select', 'toggle', 'setFrom', 'copy', 'group', 'ungroup', 'explode', 'duplicate', 'remove', 'reset', 'undo', 'redo', 'draw', 'clearPlace', 'setLayout', 'setCount', 'setValue', 'setGap', 'setSubgrid', 'setLanes', 'setFit', 'setPaused', 'setSeveral', 'setSpacing', 'setCollapsed', 'assign'].map((name) => [name, nothing]),
+      ['select', 'toggle', 'setFrom', 'copy', 'group', 'ungroup', 'explode', 'duplicate', 'remove', 'reset', 'undo', 'redo', 'draw', 'clearPlace', 'setSpansAll', 'setLayout', 'setCount', 'setValue', 'setGap', 'setSubgrid', 'setLanes', 'setFit', 'setPaused', 'setSeveral', 'setSpacing', 'setCollapsed', 'assign'].map((name) => [name, nothing]),
     ),
   }
 }
@@ -73,6 +77,7 @@ const states = (find) => [
   ['Grid', { selected: [find('.page')], count: 3 }],
   ['Subgrid', { selected: [find('.cards')] }],
   ['Grid item', { selected: [find('.card')] }],
+  ['Grid item, across every column', { selected: [find('.wide')] }],
   ['Masonry', { selected: [find('.masonry')] }],
   ['Flex', { selected: [find('.links')] }],
   ['Several selected', { selected: [find('.title'), find('.links')] }],

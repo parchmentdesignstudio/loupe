@@ -137,7 +137,7 @@ function Layout({ api, element }) {
           <Choice label="Down its rows" icon="arrow-up-and-down" options={SELF} value={SELF.includes(style.alignSelf) ? style.alignSelf : 'stretch'} onChange={(value) => api.assign(element, 'align-self', value)} />
         </Pair>
       )}
-      {(fills || spacing || mode === 'flex' || mode === 'grid') && (
+      {(fills || spacing || isItem || mode === 'flex' || mode === 'grid') && (
         <Toggles>
           {mode === 'flex' && (
             <Switch isSelected={style.flexWrap === 'wrap'} onChange={(on) => api.assign(element, 'flex-wrap', on ? 'wrap' : 'nowrap')}>
@@ -147,6 +147,11 @@ function Layout({ api, element }) {
           {mode === 'grid' && (
             <Switch isSelected={lanes} onChange={(on) => api.setLanes(element, on)}>
               Masonry
+            </Switch>
+          )}
+          {isItem && (
+            <Switch isSelected={api.spansAll(element)} onChange={(on) => api.setSpansAll(element, on)}>
+              Span every column
             </Switch>
           )}
           {mode === 'grid' && isItem && (
@@ -250,6 +255,7 @@ export function Panel({ api }) {
             <MenuItem onAction={api.ungroup}>Ungroup {key(`⇧${command}G`)}</MenuItem>
             <MenuItem onAction={api.explode}>Explode</MenuItem>
             <MenuItem onAction={api.duplicate}>Duplicate {key(`${command}D`)}</MenuItem>
+            {isPlaced && !api.spansAll(primary) && <MenuItem onAction={() => api.setSpansAll(primary, true)}>Span every column {key('F')}</MenuItem>}
             {isPlaced && <MenuItem onAction={() => api.clearPlace(primary)}>Let the grid place it</MenuItem>}
             {touch && <MenuItem onAction={api.draw}>Draw a box</MenuItem>}
             {touch && <MenuItem onAction={() => api.setSeveral(!several)}>{several ? 'Select one at a time' : 'Select several'}</MenuItem>}
