@@ -177,6 +177,7 @@ export default {
 	'rectangle-split-3x1': ['columns', 'layout', 'split'],
 	return: ['enter', 'submit', 'key'],
 	'return-right': ['enter', 'submit', 'key'],
+	'return-left': ['enter', 'submit', 'key', 'back'],
 	rocket: ['launch', 'ship', 'release', 'startup', 'deploy'],
 	ruler: ['measure', 'size', 'spacing'],
 	sailboat: ['boat', 'sail'],
