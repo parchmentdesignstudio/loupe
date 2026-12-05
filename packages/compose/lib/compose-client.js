@@ -21450,7 +21450,9 @@ function Sy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 		};
 		de(() => {
 			let s = ne([n, ...e]);
-			if (o(), i) {
+			o();
+			let c = !1;
+			if (i) {
 				let r = (e) => ({
 					start: Math.min(...a.map((t) => t[e].start)),
 					end: Math.max(...a.map((t) => t[e].end))
@@ -21460,7 +21462,7 @@ function Sy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 					rows: s
 				});
 				for (let t of e) A(t, "grid-column", ""), A(t, "grid-row", "");
-				if (o.end - o.start > 1) {
+				if (c = o.end - o.start > 1, c) {
 					let r = s && s.end - s.start > 1;
 					A(n, "display", "grid"), A(n, Xv, "subgrid"), r ? A(n, Zv, "subgrid") : $(getComputedStyle(t).rowGap) && A(n, "row-gap", getComputedStyle(t).rowGap);
 					let i = _y(n);
@@ -21472,7 +21474,7 @@ function Sy({ launcher: a = !0, shortcut: o = "alt+g", onToggle: s } = {}) {
 					});
 				}
 			}
-			ue({
+			c || (A(n, "display", "grid"), A(n, Xv, Qv)), ue({
 				undo: () => {
 					for (let n = e.length - 1; n >= 0; n--) t.insertBefore(e[n], r[n]);
 					n.remove(), u.groups.delete(n);

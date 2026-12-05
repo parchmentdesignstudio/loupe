@@ -502,6 +502,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       // In a grid the group takes the room its elements had between them, and they let go of their own places
       const before = snapshot([wrapper, ...elements])
       apply()
+      let subgrid = false
       if (outer) {
         const span = (axis) => ({ start: Math.min(...lines.map((line) => line[axis].start)), end: Math.max(...lines.map((line) => line[axis].end)) })
         const columns = span('columns')
@@ -513,7 +514,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         }
         // Across more than one column the group is a subgrid, so what's in it keeps the columns it had, and the rows
         // where it was placed on them. Its rows keep the grid's gap, so nothing moves
-        if (columns.end - columns.start > 1) {
+        subgrid = columns.end - columns.start > 1
+        if (subgrid) {
           const ownRows = rows && rows.end - rows.start > 1
           write(wrapper, 'display', 'grid')
           write(wrapper, COLUMNS, 'subgrid')
@@ -524,6 +526,11 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
             place(element, inner, { columns: fromLine(lines[index].columns, columns.start), rows: ownRows ? fromLine(lines[index].rows, rows.start) : null })
           })
         }
+      }
+      // Anywhere else it's a grid of one column and one row, a start with no bias that's laid out from there
+      if (!subgrid) {
+        write(wrapper, 'display', 'grid')
+        write(wrapper, COLUMNS, FRACTION)
       }
       push({
         undo: () => {
