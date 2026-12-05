@@ -35,6 +35,6 @@ export interface ChipProps extends AriaButtonProps {
 }
 export type ChipGroupProps = GroupProps;
 /** A suggestion to tap, such as a reply in the chat. Several sit in a ChipGroup */
-export declare function Chip({ size, variant, ...props }: ChipProps): import("react").JSX.Element;
+export declare function Chip({ size, variant, children, ...props }: ChipProps): import("react").JSX.Element;
 /** Chips that go together, under a name for screen readers: give it an aria-label, or aria-labelledby */
 export declare function ChipGroup(props: ChipGroupProps): import("react").JSX.Element;
