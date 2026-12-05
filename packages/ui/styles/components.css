@@ -44,6 +44,8 @@
 
 		/* The label's weight. Its size is text-control, which every control shares */
 		--button-font-weight: var(--weight-medium);
+		/* A small button's text, a step under a control's, as 13px sits large in a 28px button. Medium takes text-control */
+		--button-small-text: var(--text-label);
 
 		/* Space */
 

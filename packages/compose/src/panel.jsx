@@ -195,7 +195,7 @@ export function Panel({ api }) {
   return (
     // TRIAL: every size of type at 11px, a step under a control's 13px, or 16px on a touch screen. iOS zooms into a field
     // under 16px when it's tapped
-    <div className="relative flex max-h-full w-72 flex-col [--text-body:0.6875rem] [--text-control:0.6875rem] [--text-label:0.6875rem] rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]">
+    <div className="relative flex max-h-full w-72 flex-col [--text-body:0.6875rem] [--text-control:0.6875rem] [--text-label:0.6875rem] [--button-small-text:0.6875rem] rounded-xl bg-overlay text-control text-ink shadow-overlay [--bleed:var(--overlay-bleed)]">
       <header className="flex cursor-grab touch-none items-center gap-1 p-2 active:cursor-grabbing">
         {/* The parent gives way before the selected element's own name, and each is cut short rather than overlap. On a
             phone the arrow beside them takes the parent's place */}
