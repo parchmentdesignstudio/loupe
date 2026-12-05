@@ -1159,7 +1159,10 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       }
     }
     if (focus && (!state.drag || state.drag.line)) {
-      const badge = (axis, line, left, top) => parts.push({ kind: 'badge', left, top, axis, line, text: focus[axis].names[line - 1]?.join(' ') || `${line}` })
+      // On a touch screen an item's handles sit on the grid's lines, too close to tell apart under a finger, so with an
+      // item selected the lines are only numbers to read. With the grid itself selected they're dragged
+      const still = state.touch && focus === outer
+      const badge = (axis, line, left, top) => parts.push({ kind: still ? 'badge still' : 'badge', left, top, axis, line, text: focus[axis].names[line - 1]?.join(' ') || `${line}` })
       // Over the grid's top edge. Where that's been scrolled away or is under the panel, they keep to the edge of the
       // window the panel isn't at, within the grid, so a finger can still reach them
       const edge = focus.top > 28 ? focus.top - 12 : focus.top + 12
@@ -1170,7 +1173,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       const beside = focus.left > 28 ? focus.left - 14 : focus.left + 14
       for (let line = 1; line <= focus.columns.tracks.length + 1 && focus.columns.tracks.length; line++) badge('columns', line, linePosition(focus.columns.tracks, line), above)
       for (let line = 1; line <= focus.rows.tracks.length + 1 && focus.rows.tracks.length; line++) badge('rows', line, beside, linePosition(focus.rows.tracks, line))
-      if (focus.columns.tracks.length && !focus.columns.subgrid && !state.drag) parts.push({ kind: 'badge add', left: focus.columns.tracks.at(-1).end + 22, top: above, add: 'columns', text: '+' })
+      if (focus.columns.tracks.length && !focus.columns.subgrid && !state.drag && !still) parts.push({ kind: 'badge add', left: focus.columns.tracks.at(-1).end + 22, top: above, add: 'columns', text: '+' })
     }
     // Grips for the selected container's padding, a side each, and for the gaps between its tracks or children
     if (primary?.children.length && (!state.drag || state.drag.spacing)) {

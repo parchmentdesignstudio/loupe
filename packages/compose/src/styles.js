@@ -105,6 +105,8 @@ export const styles = `
 @media (pointer: coarse) {
   .handle { width: 18px; height: 18px; border-radius: 5px; }
   .badge { min-width: 22px; padding: 0 6px; font-size: 12px; line-height: 22px; border-radius: 6px; }
+  .badge.still { pointer-events: none; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; border-radius: 4px; opacity: 0.6; }
+  .badge.still::after { content: none; }
   .handle::after, .grip::after, .badge::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -50%; }
 }
 `
