@@ -395,7 +395,7 @@ export function Tokens({ tokens, detail, sample }: { tokens: ComponentToken[]; d
 	return (
 		<div className="flex flex-col gap-3">
 			{sample && (
-				// The Build one sample again, larger, staying in sight while the rows scroll under it
+				// The Preview sample again, larger, staying in sight while the rows scroll under it
 				<div ref={stage} className="sticky top-18 z-10 grid h-40 place-items-center overflow-hidden rounded-lg border border-bleed/8 bg-paper bg-[radial-gradient(var(--dot)_1px,transparent_1px)] bg-size-[12px_12px] [--dot:color-mix(in_oklab,var(--color-ink)_10%,transparent)]">
 					<div style={{ zoom }} inert>
 						{sample({ ...icon, ...(active ? propsFor(active, detail) : {}) })}

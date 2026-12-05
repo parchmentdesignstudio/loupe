@@ -124,7 +124,7 @@ export function StatPlayground() {
 		'--card-figure-title-gap': `${titleGap * 4}px`,
 		'--card-figure-gap': `${figureGap * 4}px`,
 	} as CSSProperties;
-	// Not a Playground, which would give the page's Component block this story's code over Build one's
+	// Not a Playground, which would give the page's Component block this story's code over Preview's
 	return (
 		<div className="flex w-full flex-col gap-4">
 			<div style={tokens} className="flex items-center justify-center rounded-lg bg-panel px-6 py-12 outline outline-ground">

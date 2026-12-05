@@ -137,7 +137,7 @@ const groups: Group[] = [
 				description: 'Text that changes with an effect. Ray crosses it as a band of light split into colours, wiping what it said for what it says now, and loops while something is being worked on. With reduced motion, the text just changes',
 				exports: ['TextEffect'],
 				stories: [
-					{ name: 'Build one', render: modules.textEffect('TextEffectPlayground') },
+					{ name: 'Preview', render: modules.textEffect('TextEffectPlayground') },
 					{ name: 'While it thinks', render: modules.textEffect('Thinking') },
 				],
 			},
@@ -167,7 +167,7 @@ const groups: Group[] = [
 				summary: 'Any action, in marigold, white or slate, outline or ghost, with or without an icon',
 				exports: ['Button'],
 				stories: [
-					{ name: 'Build one', render: modules.button('ButtonPlayground') },
+					{ name: 'Preview', render: modules.button('ButtonPlayground') },
 				],
 			},
 			{
@@ -176,7 +176,7 @@ const groups: Group[] = [
 				description: 'Suggestions to tap',
 				exports: ['Chip', 'ChipGroup'],
 				stories: [
-					{ name: 'Build one', render: modules.chip('ChipPlayground') },
+					{ name: 'Preview', render: modules.chip('ChipPlayground') },
 				],
 			},
 			{
@@ -185,7 +185,7 @@ const groups: Group[] = [
 				description: 'Controls in a row, such as an editor’s tools. It’s one Tab stop, with the arrow keys between its controls, and a Separator stands upright in it',
 				exports: ['Toolbar', 'Separator'],
 				stories: [
-					{ name: 'Build one', render: modules.toolbar('ToolbarPlayground') },
+					{ name: 'Preview', render: modules.toolbar('ToolbarPlayground') },
 					{ name: 'Tools, history and zoom', render: modules.toolbar('Editing') },
 				],
 			},
@@ -195,7 +195,7 @@ const groups: Group[] = [
 				description: 'A keyboard shortcut, in a sentence, a tooltip or at the end of a menu item',
 				exports: ['Keyboard'],
 				stories: [
-					{ name: 'Build one', render: modules.keyboard('KeyboardPlayground') },
+					{ name: 'Preview', render: modules.keyboard('KeyboardPlayground') },
 				],
 			},
 			{
@@ -204,7 +204,7 @@ const groups: Group[] = [
 				description: 'A block of code, highlighted by Shiki in Loupe’s theme, with a title and Copy. Its colours are tokens, so a site can restyle it, and iamsteve’s and mcknny’s come with it',
 				exports: ['Code'],
 				stories: [
-					{ name: 'Build one', render: modules.code('CodePlayground') },
+					{ name: 'Preview', render: modules.code('CodePlayground') },
 				],
 			},
 			{
@@ -224,7 +224,7 @@ const groups: Group[] = [
 				summary: 'Someone else’s words, as a pull quote or a testimonial',
 				exports: ['Quote'],
 				stories: [
-					{ name: 'Build one', render: modules.quote('QuotePlayground') },
+					{ name: 'Preview', render: modules.quote('QuotePlayground') },
 					{ name: 'A pull quote in prose', render: modules.quote('QuoteInProse'), box: 'justify-center' },
 					{ name: 'Testimonials side by side', render: modules.quote('Testimonials'), box: 'items-start' },
 				],
@@ -236,7 +236,7 @@ const groups: Group[] = [
 				summary: 'The writer’s signpost or afterthought beside the main text',
 				exports: ['Aside'],
 				stories: [
-					{ name: 'Build one', render: modules.aside('AsidePlayground') },
+					{ name: 'Preview', render: modules.aside('AsidePlayground') },
 					{ name: 'A signpost and an afterthought in a post', render: modules.aside('AsidesInProse'), box: 'justify-center' },
 				],
 			},
@@ -255,7 +255,7 @@ const groups: Group[] = [
 				),
 				exports: ['TextField'],
 				stories: [
-					{ name: 'Build one', render: modules.textField('TextFieldPlayground') },
+					{ name: 'Preview', render: modules.textField('TextFieldPlayground') },
 					{ name: 'In a row', render: modules.textField('FieldsInARow') },
 					{ name: 'With an icon', render: modules.textField('FieldsWithIcons') },
 				],
@@ -266,7 +266,7 @@ const groups: Group[] = [
 				description: 'A number, typed or stepped with the arrow keys and its buttons',
 				exports: ['NumberField'],
 				stories: [
-					{ name: 'Build one', render: modules.numberField('NumberFieldPlayground') },
+					{ name: 'Preview', render: modules.numberField('NumberFieldPlayground') },
 				],
 			},
 			{
@@ -275,7 +275,7 @@ const groups: Group[] = [
 				description: 'Searching, with a button that clears what’s typed. Escape clears it too',
 				exports: ['SearchField'],
 				stories: [
-					{ name: 'Build one', render: modules.searchField('SearchFieldPlayground') },
+					{ name: 'Preview', render: modules.searchField('SearchFieldPlayground') },
 					{ name: 'Filtering a list', render: modules.searchField('FindingTypefaces') },
 				],
 			},
@@ -285,7 +285,7 @@ const groups: Group[] = [
 				description: 'A number between two limits, dragged or moved with the arrow keys. Two values make a range',
 				exports: ['Slider'],
 				stories: [
-					{ name: 'Build one', render: modules.slider('SliderPlayground') },
+					{ name: 'Preview', render: modules.slider('SliderPlayground') },
 				],
 			},
 			{
@@ -294,7 +294,7 @@ const groups: Group[] = [
 				description: 'A message field with its send button',
 				exports: ['Composer'],
 				stories: [
-					{ name: 'Build one', render: modules.composer('ComposerPlayground') },
+					{ name: 'Preview', render: modules.composer('ComposerPlayground') },
 					{ name: 'Sending', render: modules.composer('Sending') },
 				],
 			},
@@ -314,7 +314,7 @@ const groups: Group[] = [
 				name: 'Message',
 				description: 'One message in a conversation. A person’s sits in a tinted bubble at the end of the row, and a reply is plain text across it. In a MessageList, a screen reader reads each out as it arrives',
 				exports: ['Message', 'MessageList'],
-				stories: [{ name: 'Build one', render: modules.message('MessagePlayground') }],
+				stories: [{ name: 'Preview', render: modules.message('MessagePlayground') }],
 			},
 			{
 				id: 'activity',
@@ -322,7 +322,7 @@ const groups: Group[] = [
 				description: 'One thing an assistant did on the way to a reply, such as a tool it called, as a line. A pen writes beside it while it’s under way, then a tick, or a cross when it failed or was stopped',
 				exports: ['Activity'],
 				stories: [
-					{ name: 'Build one', render: modules.activity('ActivityPlayground') },
+					{ name: 'Preview', render: modules.activity('ActivityPlayground') },
 					{ name: 'Steps', render: modules.activity('Steps') },
 				],
 			},
@@ -332,7 +332,7 @@ const groups: Group[] = [
 				description: 'A run of Activity lines, all in view while they’re under way, that fold into one line saying what came of them once they’re done',
 				exports: ['ActivityGroup'],
 				stories: [
-					{ name: 'Build one', render: modules.activityGroup('ActivityGroupPlayground') },
+					{ name: 'Preview', render: modules.activityGroup('ActivityGroupPlayground') },
 					{ name: 'Folding', render: modules.activityGroup('Folding') },
 				],
 			},
@@ -341,7 +341,7 @@ const groups: Group[] = [
 				name: 'Reasoning',
 				description: 'What a model thought before it answered, shut under a small heading that opens it, and quieter than the reply. Its line is marked as an activity’s is, with a pen that writes while it thinks',
 				exports: ['Reasoning'],
-				stories: [{ name: 'Build one', render: modules.reasoning('ReasoningPlayground') }],
+				stories: [{ name: 'Preview', render: modules.reasoning('ReasoningPlayground') }],
 			},
 			{
 				id: 'approval',
@@ -349,7 +349,7 @@ const groups: Group[] = [
 				description: 'A question an assistant asks before it does something that can’t be taken back, with a button for yes and one for no. Once answered it’s a line saying how it ended',
 				exports: ['Approval'],
 				stories: [
-					{ name: 'Build one', render: modules.approval('ApprovalPlayground') },
+					{ name: 'Preview', render: modules.approval('ApprovalPlayground') },
 					{ name: 'Answering', render: modules.approval('Answering') },
 					{ name: 'With details', render: modules.approval('WithDetails') },
 					{ name: 'Scenarios', render: modules.approval('Scenarios') },
@@ -360,14 +360,14 @@ const groups: Group[] = [
 				name: 'Sources',
 				description: 'The pages and sites a reply drew on, as a row of small links under it, so a reader can check them. It shows as many as fit on one line, and a chip shows the rest',
 				exports: ['Sources', 'Source'],
-				stories: [{ name: 'Build one', render: modules.sources('SourcesPlayground') }],
+				stories: [{ name: 'Preview', render: modules.sources('SourcesPlayground') }],
 			},
 			{
 				id: 'suggestions',
 				name: 'Suggestions',
 				description: 'Questions to press: raised starters for what to ask first, or plain follow-ups hung off a reply by an arrow. Each fades in after the last, and a ray crosses a question as it changes',
 				exports: ['Suggestions', 'Suggestion'],
-				stories: [{ name: 'Build one', render: modules.suggestions('SuggestionsPlayground') }],
+				stories: [{ name: 'Preview', render: modules.suggestions('SuggestionsPlayground') }],
 			},
 		],
 	},
@@ -380,7 +380,7 @@ const groups: Group[] = [
 				description: 'Ticking any number of options',
 				exports: ['Checkbox', 'CheckboxGroup'],
 				stories: [
-					{ name: 'Build one', render: modules.checkbox('CheckboxPlayground') },
+					{ name: 'Preview', render: modules.checkbox('CheckboxPlayground') },
 				],
 			},
 			{
@@ -389,7 +389,7 @@ const groups: Group[] = [
 				description: 'Choosing one option',
 				exports: ['RadioGroup', 'Radio'],
 				stories: [
-					{ name: 'Build one', render: modules.radioGroup('RadioGroupPlayground') },
+					{ name: 'Preview', render: modules.radioGroup('RadioGroupPlayground') },
 				],
 			},
 			{
@@ -399,7 +399,7 @@ const groups: Group[] = [
 				summary: 'A setting that takes effect straight away',
 				exports: ['Switch', 'SwitchGroup'],
 				stories: [
-					{ name: 'Build one', render: modules.switch('SwitchPlayground') },
+					{ name: 'Preview', render: modules.switch('SwitchPlayground') },
 					{ name: 'A group of settings', render: modules.switch('Notifications') },
 					{ name: 'With on/off labels', render: modules.switch('WithOnOffLabels') },
 				],
@@ -410,7 +410,7 @@ const groups: Group[] = [
 				description: 'A few options side by side, as a segmented control. A fill slides to the one you choose',
 				exports: ['ToggleButtonGroup', 'ToggleButton'],
 				stories: [
-					{ name: 'Build one', render: modules.toggleButtonGroup('ToggleButtonGroupPlayground') },
+					{ name: 'Preview', render: modules.toggleButtonGroup('ToggleButtonGroupPlayground') },
 					{ name: 'Ghost, in a column of tools', render: modules.toggleButtonGroup('ToolColumn') },
 				],
 			},
@@ -425,7 +425,7 @@ const groups: Group[] = [
 				description: 'Choosing one option from a list that opens',
 				exports: ['Select', 'ListBoxItem', 'ListBoxSection'],
 				stories: [
-					{ name: 'Build one', render: modules.select('SelectPlayground') },
+					{ name: 'Preview', render: modules.select('SelectPlayground') },
 				],
 			},
 			{
@@ -434,7 +434,7 @@ const groups: Group[] = [
 				description: 'Typing to filter a list of options',
 				exports: ['ComboBox', 'ListBoxItem'],
 				stories: [
-					{ name: 'Build one', render: modules.comboBox('ComboBoxPlayground') },
+					{ name: 'Preview', render: modules.comboBox('ComboBoxPlayground') },
 				],
 			},
 			{
@@ -443,7 +443,7 @@ const groups: Group[] = [
 				description: 'A date or time typed a part at a time, in the order the reader’s locale writes it',
 				exports: ['DateField', 'TimeField'],
 				stories: [
-					{ name: 'Build one', render: modules.dateField('DateFieldPlayground') },
+					{ name: 'Preview', render: modules.dateField('DateFieldPlayground') },
 				],
 			},
 			{
@@ -453,7 +453,7 @@ const groups: Group[] = [
 				summary: 'A date or a range, typed or picked from a calendar below the field',
 				exports: ['DatePicker', 'DateRangePicker'],
 				stories: [
-					{ name: 'Build one', render: modules.datePicker('DatePickerPlayground') },
+					{ name: 'Preview', render: modules.datePicker('DatePickerPlayground') },
 				],
 			},
 			{
@@ -462,7 +462,7 @@ const groups: Group[] = [
 				description: 'A month of days to pick a date or a range from, on its own or in a date picker',
 				exports: ['Calendar', 'RangeCalendar'],
 				stories: [
-					{ name: 'Build one', render: modules.calendar('CalendarPlayground') },
+					{ name: 'Preview', render: modules.calendar('CalendarPlayground') },
 				],
 			},
 		],
@@ -477,7 +477,7 @@ const groups: Group[] = [
 				summary: 'A colour as a swatch and its hex, opening an area, a hue slider and a field',
 				exports: ['ColorPicker'],
 				stories: [
-					{ name: 'Build one', render: modules.colorPicker('ColorPickerPlayground') },
+					{ name: 'Preview', render: modules.colorPicker('ColorPickerPlayground') },
 				],
 			},
 			{
@@ -486,7 +486,7 @@ const groups: Group[] = [
 				description: 'A colour picked from a few set ones',
 				exports: ['ColorSwatchPicker', 'ColorSwatchPickerItem', 'ColorSwatch'],
 				stories: [
-					{ name: 'Build one', render: modules.colorSwatchPicker('ColorSwatchPickerPlayground') },
+					{ name: 'Preview', render: modules.colorSwatchPicker('ColorSwatchPickerPlayground') },
 					{ name: 'With none', render: modules.colorSwatchPicker('WithNone') },
 					{ name: 'A swatch on its own', render: modules.colorSwatchPicker('SwatchesOnTheirOwn') },
 				],
@@ -497,7 +497,7 @@ const groups: Group[] = [
 				description: 'Two channels of a colour at once, such as saturation across and brightness up',
 				exports: ['ColorArea'],
 				stories: [
-					{ name: 'Build one', render: modules.colorArea('ColorAreaPlayground') },{ name: 'With a hue slider', render: modules.colorArea('AreaAndHue') }],
+					{ name: 'Preview', render: modules.colorArea('ColorAreaPlayground') },{ name: 'With a hue slider', render: modules.colorArea('AreaAndHue') }],
 			},
 			{
 				id: 'color-slider',
@@ -505,7 +505,7 @@ const groups: Group[] = [
 				description: 'One channel of a colour along a track, such as its hue or opacity',
 				exports: ['ColorSlider'],
 				stories: [
-					{ name: 'Build one', render: modules.colorSlider('ColorSliderPlayground') },
+					{ name: 'Preview', render: modules.colorSlider('ColorSliderPlayground') },
 				],
 			},
 			{
@@ -514,7 +514,7 @@ const groups: Group[] = [
 				description: 'A colour pasted or typed in any CSS format, with its opacity beside it',
 				exports: ['ColorField', 'parseAnyColor'],
 				stories: [
-					{ name: 'Build one', render: modules.colorField('ColorFieldPlayground') },
+					{ name: 'Preview', render: modules.colorField('ColorFieldPlayground') },
 					{ name: 'Paste any colour', render: modules.colorField('PasteAnyColour') },
 					{ name: 'Without opacity', render: modules.colorField('WithoutOpacity') },
 				],
@@ -530,7 +530,7 @@ const groups: Group[] = [
 				description: 'Items to choose or act on, as rows or as tiles, which can hold buttons of their own',
 				exports: ['GridList', 'GridListItem', 'GridListSection', 'GridListHeader'],
 				stories: [
-					{ name: 'Build one', render: modules.gridList('GridListPlayground') },
+					{ name: 'Preview', render: modules.gridList('GridListPlayground') },
 					{ name: 'Mixed sizes, in a row that wraps', render: modules.gridList('MixedSizes') },
 				],
 			},
@@ -541,7 +541,7 @@ const groups: Group[] = [
 				summary: 'Things to read, one under another, with an icon or a value at the end',
 				exports: ['List', 'ListItem'],
 				stories: [
-					{ name: 'Build one', render: modules.list('ListPlayground') },
+					{ name: 'Preview', render: modules.list('ListPlayground') },
 				],
 			},
 			{
@@ -551,7 +551,7 @@ const groups: Group[] = [
 				summary: 'A panel for one thing among others like it, with its buttons at the foot',
 				exports: ['Card'],
 				stories: [
-					{ name: 'Build one', render: modules.card('CardPlayground') },
+					{ name: 'Preview', render: modules.card('CardPlayground') },
 					{ name: 'Plans side by side', render: modules.card('PricingCards') },
 					{ name: 'Stats in a row', render: modules.card('StatCards') },
 					{ name: 'Tune a stat', render: modules.card('StatPlayground') },
@@ -564,7 +564,7 @@ const groups: Group[] = [
 				summary: 'Rows of records under sortable columns, to choose, open or act on',
 				exports: ['Table', 'TableHeader', 'Column', 'TableBody', 'Row', 'Cell', 'RowActions', 'TableLoadMoreItem'],
 				stories: [
-					{ name: 'Build one', render: modules.table('TablePlayground') },
+					{ name: 'Preview', render: modules.table('TablePlayground') },
 					{ name: 'Empty', render: modules.table('EmptyTable') },
 					{ name: 'Loading more as it scrolls', render: modules.table('LoadingMoreTable') },
 				],
@@ -588,7 +588,7 @@ const groups: Group[] = [
 				description: 'Short labels to choose from or remove, such as sizes or filters',
 				exports: ['TagGroup', 'Tag'],
 				stories: [
-					{ name: 'Build one', render: modules.tagGroup('TagGroupPlayground') },
+					{ name: 'Preview', render: modules.tagGroup('TagGroupPlayground') },
 				],
 			},
 			{
@@ -598,7 +598,7 @@ const groups: Group[] = [
 				summary: 'A person, organisation or project, as a photo or their initials',
 				exports: ['Avatar', 'AvatarGroup'],
 				stories: [
-					{ name: 'Build one', render: modules.avatar('AvatarPlayground') },
+					{ name: 'Preview', render: modules.avatar('AvatarPlayground') },
 					{ name: 'Beside text, on a 20px line', render: modules.avatar('AvatarsInText') },
 				],
 			},
@@ -608,7 +608,7 @@ const groups: Group[] = [
 				description: 'Where there’s nothing to show yet: what will be here, and the first step to fill it. Its title isn’t a heading, so it sits in a list or under a page’s own',
 				exports: ['EmptyState'],
 				stories: [
-					{ name: 'Build one', render: modules.emptyState('EmptyStatePlayground') },
+					{ name: 'Preview', render: modules.emptyState('EmptyStatePlayground') },
 				],
 			},
 		],
@@ -622,7 +622,7 @@ const groups: Group[] = [
 				description: 'Somewhere to drop files, or paste them, with a file trigger to choose them instead',
 				exports: ['DropZone', 'FileTrigger', 'FileList', 'FileListItem', 'isFileDropItem'],
 				stories: [
-					{ name: 'Build one', render: modules.dropZone('DropZonePlayground') },
+					{ name: 'Preview', render: modules.dropZone('DropZonePlayground') },
 					{ name: 'Each state of a file', render: modules.dropZone('FileStates') },
 				],
 			},
@@ -632,7 +632,7 @@ const groups: Group[] = [
 				description: 'Opens the file picker from the button inside it',
 				exports: ['FileTrigger'],
 				stories: [
-					{ name: 'Build one', render: modules.fileTrigger('FileTriggerPlayground') },{ name: 'Choosing artwork', render: modules.fileTrigger('ChoosingFiles') }],
+					{ name: 'Preview', render: modules.fileTrigger('FileTriggerPlayground') },{ name: 'Choosing artwork', render: modules.fileTrigger('ChoosingFiles') }],
 			},
 		],
 	},
@@ -646,7 +646,7 @@ const groups: Group[] = [
 				summary: 'Something to know, as a tinted alert or a quieter notice',
 				exports: ['Alert'],
 				stories: [
-					{ name: 'Build one', render: modules.alert('AlertPlayground') },
+					{ name: 'Preview', render: modules.alert('AlertPlayground') },
 					{ name: 'Every tone', render: modules.alert('EveryTone') },
 					{ name: 'Long text, actions and a dismiss button', render: modules.alert('NoticeInForm') },
 				],
@@ -657,7 +657,7 @@ const groups: Group[] = [
 				description: 'How far along something is, as a bar or a ring, or a spinner when there’s no telling. A meter shows a quantity within limits the same way',
 				exports: ['ProgressBar', 'ProgressCircle', 'Meter'],
 				stories: [
-					{ name: 'Build one', render: modules.progressBar('ProgressBarPlayground') },
+					{ name: 'Preview', render: modules.progressBar('ProgressBarPlayground') },
 					{ name: 'A button while it saves', render: modules.progressBar('Saving') },
 					{ name: 'A meter', render: modules.progressBar('StorageMeter') },
 				],
@@ -679,7 +679,7 @@ const groups: Group[] = [
 				summary: 'Where something is up to, as a coloured dot and a label',
 				exports: ['Status'],
 				stories: [
-					{ name: 'Build one', render: modules.status('StatusPlayground') },
+					{ name: 'Preview', render: modules.status('StatusPlayground') },
 				],
 			},
 		],
@@ -693,7 +693,7 @@ const groups: Group[] = [
 				description: 'A dialog over the page',
 				exports: ['DialogTrigger', 'Modal', 'Dialog', 'DialogHeading', 'DialogActions', 'DialogClose'],
 				stories: [
-					{ name: 'Build one', render: modules.dialog('DialogPlayground') },
+					{ name: 'Preview', render: modules.dialog('DialogPlayground') },
 				],
 			},
 			{
@@ -702,7 +702,7 @@ const groups: Group[] = [
 				description: 'A panel that slides in from an edge of the screen, and swipes back out',
 				exports: ['DrawerTrigger', 'Drawer'],
 				stories: [
-					{ name: 'Build one', render: modules.drawer('DrawerPlayground') },
+					{ name: 'Preview', render: modules.drawer('DrawerPlayground') },
 				],
 			},
 			{
@@ -711,7 +711,7 @@ const groups: Group[] = [
 				description: 'A dialog beside what opened it',
 				exports: ['DialogTrigger', 'Popover', 'Dialog', 'DialogHeading'],
 				stories: [
-					{ name: 'Build one', render: modules.popover('PopoverPlayground') },
+					{ name: 'Preview', render: modules.popover('PopoverPlayground') },
 				],
 			},
 			{
@@ -720,7 +720,7 @@ const groups: Group[] = [
 				description: 'Actions in a list that opens',
 				exports: ['MenuTrigger', 'Menu', 'MenuItem', 'MenuSection', 'MenuSeparator'],
 				stories: [
-					{ name: 'Build one', render: modules.menu('MenuPlayground') },
+					{ name: 'Preview', render: modules.menu('MenuPlayground') },
 				],
 			},
 			{
@@ -739,7 +739,7 @@ const groups: Group[] = [
 				description: 'A short label for a control, on hover and keyboard focus',
 				exports: ['TooltipTrigger', 'Tooltip'],
 				stories: [
-					{ name: 'Build one', render: modules.tooltip('TooltipPlayground') },
+					{ name: 'Preview', render: modules.tooltip('TooltipPlayground') },
 				],
 			},
 			{
@@ -749,7 +749,7 @@ const groups: Group[] = [
 				summary: 'A short message at the bottom of the screen that closes itself',
 				exports: ['ToastQueue', 'ToastRegion', 'Toast'],
 				stories: [
-					{ name: 'Build one', render: modules.toast('ToastPlayground') },
+					{ name: 'Preview', render: modules.toast('ToastPlayground') },
 				],
 			},
 		],
@@ -764,7 +764,7 @@ const groups: Group[] = [
 				summary: 'A page’s navigation, a sidebar on wide screens and a drawer on phones',
 				exports: ['Navigation'],
 				stories: [
-					{ name: 'Build one', render: modules.navigation('NavigationPlayground') },],
+					{ name: 'Preview', render: modules.navigation('NavigationPlayground') },],
 			},
 			{
 				id: 'breadcrumbs',
@@ -772,7 +772,7 @@ const groups: Group[] = [
 				description: 'Where a page sits in a site, as a trail of links up to it. When the trail won’t fit, the crumbs in the middle fold into an ellipsis that opens a menu of them. The bar above this page is one',
 				exports: ['Breadcrumbs', 'Breadcrumb'],
 				stories: [
-					{ name: 'Build one', render: modules.breadcrumbs('BreadcrumbsPlayground') },
+					{ name: 'Preview', render: modules.breadcrumbs('BreadcrumbsPlayground') },
 				],
 			},
 			{
@@ -781,7 +781,7 @@ const groups: Group[] = [
 				description: 'Buttons to move between the pages of a long table or list. Pages far from the current one fold into a gap, and the row stays the same length as you move through',
 				exports: ['Pagination'],
 				stories: [
-					{ name: 'Build one', render: modules.status('PaginationPlayground') },
+					{ name: 'Preview', render: modules.status('PaginationPlayground') },
 					{ name: 'Under a table', render: modules.status('PaginationUnderTable') },
 				],
 			},
@@ -791,7 +791,7 @@ const groups: Group[] = [
 				description: 'A link to another page, or a place on this one',
 				exports: ['Link'],
 				stories: [
-					{ name: 'Build one', render: modules.link('LinkPlayground') },
+					{ name: 'Preview', render: modules.link('LinkPlayground') },
 				],
 			},
 			{
@@ -800,7 +800,7 @@ const groups: Group[] = [
 				description: 'Links to the pages of a site or tool, in sections, with the current page marked',
 				exports: ['NavigationTree', 'NavigationTreeSection', 'NavigationTreeHeader', 'NavigationTreeItem', 'NavigationTreeItemContent'],
 				stories: [
-					{ name: 'Build one', render: modules.navigationTree('NavigationTreePlayground') },{ name: 'Current page', render: modules.navigationTree('CurrentPage') }],
+					{ name: 'Preview', render: modules.navigationTree('NavigationTreePlayground') },{ name: 'Current page', render: modules.navigationTree('CurrentPage') }],
 			},
 			{
 				id: 'disclosure',
@@ -808,7 +808,7 @@ const groups: Group[] = [
 				description: 'A heading that shows or hides what’s under it',
 				exports: ['DisclosureGroup', 'Disclosure', 'DisclosureHeader', 'DisclosurePanel'],
 				stories: [
-					{ name: 'Build one', render: modules.disclosure('DisclosurePlayground') },
+					{ name: 'Preview', render: modules.disclosure('DisclosurePlayground') },
 				],
 			},
 			{
@@ -817,7 +817,7 @@ const groups: Group[] = [
 				description: 'Panels of content, one shown at a time, picked from a row of tabs. A bar slides to the one you pick',
 				exports: ['Tabs', 'TabList', 'Tab', 'TabPanel'],
 				stories: [
-					{ name: 'Build one', render: modules.tabs('TabsPlayground') },
+					{ name: 'Preview', render: modules.tabs('TabsPlayground') },
 				],
 			},
 		],
@@ -855,7 +855,7 @@ export const blocks: Entry[] = [
 		name: 'Media card',
 		description: 'An image area, a title and a line under it, and a button or two, on a raised, quiet or brand fill. The image area’s corners are the card’s less its padding, so they stay concentric, and it can hold a component drawn live',
 		stories: [
-			{ name: 'Build one', render: modules.mediaCard('CardPlayground') },
+			{ name: 'Preview', render: modules.mediaCard('CardPlayground') },
 			{ name: 'A category', render: modules.mediaCard('Category', { name: 'Actions' }) },
 			{ name: 'A category, on pine', render: modules.mediaCard('Category', { name: 'Actions', fill: 'pine' }) },
 		],
@@ -865,7 +865,7 @@ export const blocks: Entry[] = [
 		name: 'Chat',
 		description: 'A conversation in a drawer that pushes the page aside, so what’s asked about stays in view. It opens on suggested questions, thinks with a ray over the word, and offers follow-ups after each reply, with Composer at the foot. With Claude, while the preview runs locally, it answers with views drawn from Loupe’s blocks',
 		stories: [
-			{ name: 'Build one', render: modules.chat('ChatPlayground') },
+			{ name: 'Preview', render: modules.chat('ChatPlayground') },
 			{ name: 'With Claude', render: modules.chat('ClaudeChatPlayground') },
 		],
 	},

@@ -7,6 +7,9 @@ import manifest from '../../../package.json?raw';
 import {
 	Button,
 	Code,
+	Disclosure,
+	DisclosureHeader,
+	DisclosurePanel,
 	Link,
 	NavigationTree,
 	NavigationTreeItem,
@@ -339,13 +342,22 @@ function Part({ name, children }: { name: string; children: ReactNode }) {
 }
 
 // What the page's playground builds: as the build highlighted it, for the page as it was drawn, and highlighted in the
-// browser once the playground's controls change it
+// browser once the playground's controls change it. Closed to start, as the preview's Copy code gives the same
 function Built() {
 	const code = useBuilt();
 	if (!code) return null;
 	const html = drawnHtml(code);
 	const props = { code, copyIcon: <Icon name="square-on-square" />, copiedIcon: <Icon name="checkmark" /> };
-	return <Part name="Component">{html ? <Code {...props} html={html} /> : <LiveCode {...props} highlight={{ language: 'tsx' }} />}</Part>;
+	return (
+		<Disclosure size="small" className="pt-6">
+			<DisclosureHeader level={2} indicator="triangle" variant="quiet">
+				Component
+			</DisclosureHeader>
+			<DisclosurePanel>
+				<div className="mt-3 border-t border-bleed/8 pt-4">{html ? <Code {...props} html={html} /> : <LiveCode {...props} highlight={{ language: 'tsx' }} />}</div>
+			</DisclosurePanel>
+		</Disclosure>
+	);
 }
 
 // The page's import line, or how to use what it shows, as a block like the Component one below it, highlighted as the
