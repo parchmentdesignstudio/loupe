@@ -11,7 +11,7 @@ import { Choice, ControlGroup, ControlRow } from './controls.js';
 export { Choice, ControlGroup, ControlRow, NumberControl, SliderControl, SwitchControl, TextControl, capitalise } from './controls.js';
 import { codeOf } from './code.js';
 
-// A kit for each component's "Build one" story: the component in a box, a row of controls under it, each named on the
+// A kit for each component's "Preview" story: the component in a box, a row of controls under it, each named on the
 // left, a ground to set it on, and a Random button to shake it up. Solid is the icon set in use while the line icons are
 // redrawn
 
