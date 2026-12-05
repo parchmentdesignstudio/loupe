@@ -29,7 +29,7 @@ export function fileKind(name: string): FileKind {
 // read in the light and light enough in the dark. The letters are small capitals on a 14px line, so the badge sits
 // inside a small chip's 16px line without growing it
 export const fileBadge = tv({
-	base: 'inline-block shrink-0 rounded-(--file-badge-radius) bg-[color-mix(in_oklab,var(--file-badge)_20%,transparent)] px-(--file-badge-padding-x) font-(family-name:--typeface-body) text-[0.625rem]/3.5 font-(--file-badge-font-weight) tracking-[0.03em] text-(color:--file-badge-text) uppercase',
+	base: 'inline-flex shrink-0 items-center justify-center rounded-(--file-badge-radius) bg-[color-mix(in_oklab,var(--file-badge)_20%,transparent)] px-(--file-badge-padding-x) font-(family-name:--typeface-body) text-(length:--file-badge-size,0.625rem) leading-(--file-badge-line-height,0.875rem) font-(--file-badge-font-weight) tracking-[0.03em] text-(color:--file-badge-text) uppercase',
 	variants: {
 		kind: {
 			text: '[--file-badge:var(--file-badge-text-fill,var(--color-file-text))] [--file-badge-text:var(--file-badge-text-mark,var(--color-file-text-mark))]',
@@ -56,11 +56,11 @@ export interface FileBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'c
  * extension, with no icon to draw. The colour only backs up the letters, which say it all
  */
 export function FileBadge({ name, kind, className, ...props }: FileBadgeProps) {
-	// Past five letters it would crowd out the name beside it, so a long one is cut to four
+	// Past six letters it would crowd out the name beside it, so a longer one is cut to four
 	const extension = fileExtension(name);
 	return (
-		<span {...props} className={fileBadge({ kind: kind ?? fileKind(name), className })}>
-			{extension.length > 5 ? extension.slice(0, 4) : extension}
+		<span {...props} data-file-badge="" className={fileBadge({ kind: kind ?? fileKind(name), className })}>
+			{extension.length > 6 ? extension.slice(0, 4) : extension}
 			{/* Read out between the letters and the name after them, which would otherwise run together */}
 			<span className="sr-only"> file: </span>
 		</span>

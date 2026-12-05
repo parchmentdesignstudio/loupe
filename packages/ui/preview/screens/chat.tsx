@@ -10,6 +10,7 @@ import {
 	Chip,
 	Code,
 	Composer,
+	FileBadge,
 	Header,
 	Link,
 	ListBoxItem,
@@ -33,6 +34,7 @@ import {
 	TooltipTrigger,
 } from '../../src/index.js';
 import { type Effort, ModelMenu } from '../blocks/chat.js';
+import { LiveCode } from '../code-block.js';
 import { models } from '../genui/models.mjs';
 import { ParchmentLogo } from '../logo.js';
 import { addressOf, navigate, useAddress } from '../router.js';
@@ -48,6 +50,8 @@ interface Sequence {
 	icon: IconName;
 	/** What each step shows, named for the bar's picker */
 	steps: string[];
+	/** Which step to open on; its last unless set */
+	initialStep?: number;
 	/** The conversation as it is at a step. Its parts keep their places from one step to the next, so a step forward
 	    adds what's new and changes what's moved on, as a live chat would */
 	render: (at: number, next: () => void) => ReactNode;
@@ -127,6 +131,7 @@ const sequences: Sequence[] = [
 		name: 'Save a view',
 		icon: 'list-bullet-rectangle-portrait',
 		steps: ['Asked', 'Working', 'Asking', 'Sending', 'Approved', 'Answered'],
+		initialStep: 2,
 		followUps: ['Pin it to the sidebar', 'Share it with Sam'],
 		render: (at, next) => (
 			<>
@@ -136,7 +141,7 @@ const sequences: Sequence[] = [
 						<Activity state={at === 1 ? 'working' : 'done'}>{at === 1 ? 'Drawing the view' : 'Drew the view'}</Activity>
 						{at >= 2 && (
 							<Approval
-								details={<Code title="overdue.json" code={overdueView} isCopyable={false} />}
+								details={<LiveCode title="overdue.json" code={overdueView} isCopyable={false} highlight={{ language: 'json' }} />}
 								isPending={at === 3}
 								outcome={at >= 4 ? 'approved' : undefined}
 								outcomeLabel="Saved the view"
@@ -290,24 +295,12 @@ const contextItems: { id: string; name: string; icon: IconName }[] = [
 	{ id: 'halden', name: 'Halden & Co', icon: 'briefcase' },
 ];
 
-// File-type badge colours from Loupe's roles, so each turns cleanly for dark mode
-const fileBadges: Record<string, string> = {
-	json: 'bg-primary text-on-primary',
-	csv: 'bg-quiet text-on-quiet',
-	pdf: 'bg-danger/16 text-danger',
-};
-
-function FileBadge({ name }: { name: string }) {
+function FileLabel({ name }: { name: string }) {
 	const dot = name.lastIndexOf('.');
-	const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
 	const stem = dot > 0 ? name.slice(0, dot) : name;
 	return (
 		<>
-			{ext && (
-				<span className={`inline-flex items-center rounded-sm px-1 font-mono text-label uppercase leading-4 ${fileBadges[ext] ?? 'bg-bleed/8 text-muted'}`}>
-					{ext}
-				</span>
-			)}
+			<FileBadge name={name} />
 			<span className="max-w-40 truncate">{stem}</span>
 		</>
 	);
@@ -374,7 +367,7 @@ function ChatComposer({ onSubmit }: { onSubmit: () => void }) {
 						{files.map((name) => (
 							<TooltipTrigger key={name}>
 								<Chip size="medium" variant="outline" aria-label={`Remove ${name}`} onPress={() => setFiles(files.filter((each) => each !== name))}>
-									<FileBadge name={name} />
+									<FileLabel name={name} />
 								</Chip>
 								<Tooltip placement="top">Remove</Tooltip>
 							</TooltipTrigger>
@@ -428,7 +421,7 @@ function ChatComposer({ onSubmit }: { onSubmit: () => void }) {
 // step under data-arriving — zero stale frames, zero follow-up fade-in flicker, and instant scroll positioning
 function Conversation({ isNew, sequence }: { isNew: boolean; sequence: Sequence }) {
 	const last = sequence.steps.length - 1;
-	const [at, setAt] = useState(isNew ? 0 : last);
+	const [at, setAt] = useState(isNew ? 0 : (sequence.initialStep ?? last));
 	const [isPlaying, setPlaying] = useState(false);
 	const arriving = useArriving<HTMLDivElement>();
 	const scroller = useRef<HTMLDivElement>(null);

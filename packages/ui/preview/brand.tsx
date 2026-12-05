@@ -1,8 +1,9 @@
 // A scratch page for trying colours with the mark. Nothing here is settled, and none of it is a token: delete this
 // file and its entry in stories.tsx to drop it
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { Icon } from '@parchment/icons/react';
-import { Button, Chip, ChipGroup, Switch, TextField } from '../src/index.js';
+import { Button as AriaButton } from 'react-aria-components/Button';
+import { Button, Chip, ChipGroup, ColorSwatch, Switch, TextField, Tooltip, TooltipTrigger } from '../src/index.js';
 import { Lockup, marks } from './logo.js';
 
 // The palette from Sketch's light-final. The brand first, from the idea frame: two grounds, slate and pine, claret, and
@@ -108,45 +109,74 @@ function Mark({ size, page, background, curl }: { size: number | string; page: s
 
 const tile = (background: string): CSSProperties => ({ background });
 
-const Swatch = ({ name, value, className = '' }: { name: string; value: string; className?: string }) => (
-	<div style={{ ...tile(value), color: textOn(value) }} className={`flex min-w-0 flex-col justify-end gap-0.5 overflow-hidden rounded-xl p-2 inset-ring inset-ring-[#0c2920]/8 ${className}`}>
-		<span className="truncate text-label font-medium">{name}</span>
-		<span className="truncate font-mono text-[0.625rem] opacity-80">{value}</span>
-	</div>
-);
+// A palette colour that copies its hex when pressed, with its name and value in the tooltip, matching foundations/colour
+function CopySwatch({ name, value, className = 'aspect-square' }: { name: string; value: string; className?: string }) {
+	const [isCopied, setCopied] = useState(false);
+	return (
+		<TooltipTrigger delay={300} shouldCloseOnPress={false} onOpenChange={(isOpen) => !isOpen && setCopied(false)}>
+			<AriaButton
+				aria-label={`${name}, ${value}, copy ${value}`}
+				onPress={() => void navigator.clipboard.writeText(value).then(() => setCopied(true))}
+				className="block w-full cursor-default rounded-md outline-offset-2 outline-ink focus-visible:outline-2"
+			>
+				<ColorSwatch color={value} size="fill" className={className} />
+			</AriaButton>
+			<Tooltip>
+				<span className="font-mono">{isCopied ? 'Copied' : `${name} ${value}`}</span>
+			</Tooltip>
+		</TooltipTrigger>
+	);
+}
 
-// The brand's columns as Sketch lays them out, light at the top, with a gap where a column has no step
-const brandColumns: (Name | null)[][] = [
-	['Chalk', 'Linen', null],
-	[null, 'Slate', 'Pine'],
-	['Claret light', 'Rose', 'Claret'],
-	['Marigold', 'Apricot', 'Olive'],
-];
+// A swatch with its name under it, matching Brand on foundations/colour
+function NamedSwatch({ name }: { name: Name }) {
+	const [word, ...rest] = name.split(' ');
+	return (
+		<div className="flex min-w-0 flex-col gap-1.5 text-center text-label">
+			<CopySwatch name={name} value={hex(name)} />
+			<p className="flex min-w-0 flex-col">
+				<span className="truncate">{word}</span>
+				{rest.length > 0 && <span className="truncate text-muted">{rest.join(' ')}</span>}
+			</p>
+		</div>
+	);
+}
 
-const Column = ({ steps, labels }: { steps: (Name | null)[]; labels?: string[] }) => (
-	<div className="flex flex-col gap-1">
-		{steps.map((name, i) => (name ? <Swatch key={name} name={labels?.[i] ?? name} value={hex(name)} className="aspect-square" /> : <div key={i} className="aspect-square" />))}
-	</div>
-);
+// The brand's own colours in a row, then the UI's ramps as hues across and light/base/dark down, matching foundations/colour
+const brandSwatches: Name[] = ['Chalk', 'Linen', 'Slate', 'Pine', 'Claret light', 'Rose', 'Claret', 'Marigold', 'Apricot', 'Olive'];
 
-/** The brand's colours, then below a rule the UI's ramps, each a column with light at the top, as they're laid out in Sketch */
+/** The brand's colours, then below a rule the UI's ramps, in the same swatch style as Foundations › Colour */
 export function Palette() {
 	const ui = hues.filter((hue) => hue !== 'Claret');
 	return (
-		<div className="flex w-full flex-col gap-4">
+		<div className="flex w-full flex-col gap-6">
 			<div className="flex flex-col gap-2">
 				<span className="text-label text-muted">Brand</span>
-				<div className="grid grid-cols-4 gap-2 @xl/page:grid-cols-9">
-					{brandColumns.map((steps, i) => (
-						<Column key={i} steps={steps} />
+				<div className="grid w-full grid-cols-5 gap-x-1.5 gap-y-4 @xl/page:grid-cols-10">
+					{brandSwatches.map((name) => (
+						<NamedSwatch key={name} name={name} />
 					))}
 				</div>
 			</div>
-			<div className="flex flex-col gap-2 border-t border-bleed/12 pt-4">
+			<div className="flex flex-col gap-2 border-t border-bleed/8 pt-6">
 				<span className="text-label text-muted">UI</span>
-				<div className="grid grid-cols-3 gap-2 @xl/page:grid-cols-9">
-					{ui.map((hue) => (
-						<Column key={hue} steps={names(hue)} labels={['Light', hue, 'Dark']} />
+				<div className="grid w-full grid-cols-[auto_repeat(9,minmax(0,1fr))] gap-1.5">
+					<div className="col-span-full grid grid-cols-subgrid text-center text-label font-medium text-muted">
+						<span />
+						{ui.map((hue) => (
+							<span key={hue} className="truncate">
+								{hue}
+							</span>
+						))}
+					</div>
+					{(['Light', 'Base', 'Dark'] as const).map((label, index) => (
+						<div key={label} className="col-span-full grid grid-cols-subgrid items-center">
+							<p className="pr-1.5 text-label font-medium">{label}</p>
+							{ui.map((hue) => {
+								const step = names(hue)[index]!;
+								return <CopySwatch key={step} name={step} value={hex(step)} />;
+							})}
+						</div>
 					))}
 				</div>
 			</div>
@@ -510,22 +540,22 @@ function SystemStep({ name, index }: { name: Name; index: number }) {
 	const { l, c, h } = oklch(value);
 	const text = textOn(value);
 	return (
-		<div className="flex flex-col gap-1">
-			<div style={{ ...tile(value), color: text }} className="flex h-16 flex-col justify-end rounded-xl p-2 inset-ring inset-ring-[#0c2920]/8">
-				<span className="text-label font-medium">
-					{stepNames[index]} <span className="font-normal opacity-80">· {contrast(value, text).toFixed(1)}:1</span>
+		<div className="flex min-w-0 flex-col gap-1.5">
+			<CopySwatch name={name} value={value} className="h-12" />
+			<div className="flex min-w-0 flex-col gap-0.5 text-label">
+				<span className="truncate font-medium text-ink">
+					{stepNames[index]} <span className="font-normal text-muted tabular-nums">· {contrast(value, text).toFixed(1)}:1</span>
 				</span>
-				<span className="font-mono text-[0.625rem] opacity-80">
+				<span className="truncate font-mono text-[0.625rem] text-muted tabular-nums">
 					{value} · {l.toFixed(2)} {c.toFixed(3)} {h.toFixed(0)}
 				</span>
+				<span className="truncate text-muted">{nearest[name]}</span>
 			</div>
-			<span className="text-label opacity-70">{nearest[name]}</span>
 		</div>
 	);
 }
 
-/** Each hue as a light, base and dark step, on the ground they were picked on, with the contrast of the text on each
-    and what each is closest to in the library today */
+/** Each hue as a light, base and dark step, with the contrast of the text on each and what each is closest to in the library today */
 export function System() {
 	const rows: { name: string; steps: (Name | null)[] }[] = [
 		{ name: 'Chalk', steps: [null, 'Chalk', null] },
@@ -537,8 +567,8 @@ export function System() {
 		...hues.map((hue) => ({ name: hue, steps: names(hue) })),
 	];
 	return (
-		<div style={tile('#fbfaf9')} className="flex w-full flex-col gap-3 rounded-2xl p-4 text-[#0c2920]">
-			<div className="hidden grid-cols-[6rem_repeat(3,minmax(0,1fr))] gap-2 text-label opacity-70 @xl/page:grid">
+		<div className="flex w-full flex-col gap-4">
+			<div className="hidden grid-cols-[6rem_repeat(3,minmax(0,1fr))] gap-2 text-label font-medium text-muted @xl/page:grid">
 				<span />
 				{stepNames.map((step) => (
 					<span key={step}>{step}</span>
@@ -546,7 +576,7 @@ export function System() {
 			</div>
 			{rows.map(({ name, steps }) => (
 				<div key={name} className="grid grid-cols-3 items-start gap-2 @xl/page:grid-cols-[6rem_repeat(3,minmax(0,1fr))]">
-					<span className="col-span-3 pt-1 font-medium @xl/page:col-span-1">{name}</span>
+					<span className="col-span-3 pt-1 text-label font-medium text-ink @xl/page:col-span-1">{name}</span>
 					{steps.map((step, i) => (step ? <SystemStep key={step} name={step} index={i} /> : <span key={stepNames[i]} />))}
 				</div>
 			))}

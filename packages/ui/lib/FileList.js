@@ -3,6 +3,7 @@ import { Children, useCallback } from 'react';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useLocale } from 'react-aria-components/I18nProvider';
 import { Button } from './Button.js';
+import { fileBadge, fileExtension, fileKind } from './FileBadge.js';
 import { GridList, GridListItem } from './GridList.js';
 import { Check, Cross } from './glyphs.js';
 import { ProgressBar } from './ProgressBar.js';
@@ -77,7 +78,18 @@ export function FileListItem({ file, name = file?.name ?? '', size = file?.size,
     const { locale } = useLocale();
     const attach = useObjectUrl(thumbnail ? undefined : file);
     const isImage = thumbnail != null || (file?.type.startsWith('image/') ?? false);
+    const dot = name.lastIndexOf('.');
+    const rawExt = dot > 0 ? fileExtension(name) : '';
+    const badgeText = rawExt.length > 6 ? rawExt.slice(0, 4) : rawExt;
     const slots = fileListItem({ status });
     const sizeText = size != null ? formatSize(size, locale) : undefined;
-    return (_jsxs(GridListItem, { ...props, textValue: name, className: composeRenderProps(props.className, (className) => slots.base({ className })), children: [_jsx("span", { className: slots.thumbnail(), children: isImage ? _jsx("img", { ref: thumbnail ? undefined : attach, src: thumbnail, alt: "", className: slots.image() }) : _jsx(Document, {}) }), _jsxs("span", { className: slots.body(), children: [_jsx("span", { className: slots.name(), title: name, children: _jsx(MiddleTruncated, { name: name }) }), _jsx("span", { className: slots.meta(), children: status === 'uploading' ? (_jsx(ProgressBar, { "aria-label": `Uploading ${name}`, value: progress, isIndeterminate: progress == null, className: "w-full max-w-64" })) : status === 'failed' ? (_jsx("span", { className: slots.error(), children: errorMessage ?? 'Couldn’t upload' })) : (sizeText) })] }), (status === 'done' || (status === 'failed' && onRetry) || onRemove) && (_jsxs("span", { className: slots.actions(), children: [status === 'failed' && onRetry && (_jsx(Button, { variant: "ghost", size: "small", onPress: onRetry, "aria-label": `Retry ${name}`, children: "Retry" })), status === 'done' && (_jsxs("span", { className: slots.done(), children: [_jsx(Check, {}), _jsx("span", { className: "sr-only", children: "Uploaded" })] })), onRemove && (_jsx(Button, { variant: "ghost", size: "small", onPress: onRemove, "aria-label": `Remove ${name}`, children: _jsx(Cross, {}) }))] }))] }));
+    return (_jsxs(GridListItem, { ...props, textValue: name, className: composeRenderProps(props.className, (className) => slots.base({ className })), children: [isImage ? (_jsx("span", { className: slots.thumbnail(), children: _jsx("img", { ref: thumbnail ? undefined : attach, src: thumbnail, alt: "", className: slots.image() }) })) : badgeText ? (_jsx("span", { "aria-hidden": "true", "data-file-badge": "", className: fileBadge({
+                    kind: fileKind(name),
+                    className: [
+                        'relative size-9 overflow-hidden [--file-badge-radius:var(--radius-md)] after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-bleed/8',
+                        badgeText.length > 4 && '[--file-badge-size:0.5rem]',
+                    ]
+                        .filter(Boolean)
+                        .join(' '),
+                }), children: badgeText })) : (_jsx("span", { className: slots.thumbnail(), children: _jsx(Document, {}) })), _jsxs("span", { className: slots.body(), children: [_jsx("span", { className: slots.name(), title: name, children: _jsx(MiddleTruncated, { name: name }) }), _jsx("span", { className: slots.meta(), children: status === 'uploading' ? (_jsx(ProgressBar, { "aria-label": `Uploading ${name}`, value: progress, isIndeterminate: progress == null, className: "w-full max-w-64" })) : status === 'failed' ? (_jsx("span", { className: slots.error(), children: errorMessage ?? 'Couldn’t upload' })) : (sizeText) })] }), (status === 'done' || (status === 'failed' && onRetry) || onRemove) && (_jsxs("span", { className: slots.actions(), children: [status === 'failed' && onRetry && (_jsx(Button, { variant: "ghost", size: "small", onPress: onRetry, "aria-label": `Retry ${name}`, children: "Retry" })), status === 'done' && (_jsxs("span", { className: slots.done(), children: [_jsx(Check, {}), _jsx("span", { className: "sr-only", children: "Uploaded" })] })), onRemove && (_jsx(Button, { variant: "ghost", size: "small", onPress: onRemove, "aria-label": `Remove ${name}`, children: _jsx(Cross, {}) }))] }))] }));
 }

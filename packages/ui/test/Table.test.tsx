@@ -107,6 +107,19 @@ describe('Table', () => {
 		for (const row of screen.getAllByRole('row').slice(1)) expect(row.getAttribute('aria-selected')).toBe('true');
 	});
 
+	it('fills the range when Shift-clicking a second row checkbox', async () => {
+		const user = userEvent.setup();
+		render(<Invoices selectionMode="multiple" />);
+		const [, acme, globex, initech] = screen.getAllByRole('row');
+		await user.click(within(acme).getByRole('checkbox'));
+		await user.keyboard('{Shift>}');
+		await user.click(within(initech).getByRole('checkbox'));
+		await user.keyboard('{/Shift}');
+		expect(acme.getAttribute('aria-selected')).toBe('true');
+		expect(globex.getAttribute('aria-selected')).toBe('true');
+		expect(initech.getAttribute('aria-selected')).toBe('true');
+	});
+
 	it('chooses one row at a time without checkboxes', async () => {
 		const user = userEvent.setup();
 		render(<Invoices selectionMode="single" />);
