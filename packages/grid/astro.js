@@ -1,8 +1,11 @@
 // Adds Grid to Astro's dev toolbar, which opens and closes it
 import { middleware } from './server.js'
 
-/** `shortcut` changes the keys that open and close it from alt+g, or is false for none */
-export default function grid({ shortcut = 'alt+g' } = {}) {
+/**
+ * `shortcut` changes the keys that open and close it from alt+g, or is false for none. `presets` is the address of a
+ * JSON file of the site's own presets for a new section, such as '/grid-presets.json' from its public folder
+ */
+export default function grid({ shortcut = 'alt+g', presets } = {}) {
   return {
     name: '@parchment/grid',
     hooks: {
@@ -11,7 +14,7 @@ export default function grid({ shortcut = 'alt+g' } = {}) {
       'astro:config:setup': ({ command, addDevToolbarApp, injectScript }) => {
         if (command !== 'dev') return
         injectScript('head-inline', `(${keepSources})()`)
-        injectScript('head-inline', `window.parchmentGridOptions = ${JSON.stringify({ shortcut })}`)
+        injectScript('head-inline', `window.parchmentGridOptions = ${JSON.stringify({ shortcut, presets })}`)
         addDevToolbarApp({
           id: 'parchment-grid',
           name: 'Grid',

@@ -60,14 +60,20 @@ const written = (values) =>
 
 /**
  * The changes as a numbered list. `record` holds what Grid has touched: `groups`, the wrappers it added,
- * `removed`, the wrappers it took away, each described as it was, `moved`, the neighbours each reordered element began between, and `styles`, what it set, in `layers` by the breakpoint each applies from
+ * `added`, the sections it put in and the cells in them, `removed`, the wrappers it took away, each described as it was, `moved`, the neighbours each reordered element began between, and `styles`, what it set, in `layers` by the breakpoint each applies from
  */
 export function summarise(record, { path = '/', width = 0, breakpoints = {} } = {}) {
   const groups = [...record.groups].filter((group) => group.isConnected).toSorted(inDocument)
   const copies = [...(record.copies ?? [])].filter(([copy]) => copy.isConnected).toSorted(([first], [second]) => inDocument(first, second))
-  const isNew = (element) => record.groups.has(element) || Boolean(record.copies?.has(element))
+  const added = record.added ?? new Map()
+  const sections = [...added].filter(([node, kind]) => kind === 'section' && node.isConnected).map(([node]) => node).toSorted(inDocument)
+  const cellsOf = (section) => [...section.children].filter((child) => added.get(child) === 'cell')
+  const isNew = (element) => record.groups.has(element) || Boolean(record.copies?.has(element)) || added.has(element)
   const name = (element) => {
     if (record.groups.has(element)) return `the new <div> from ${groups.indexOf(element) + 1}`
+    const section = sections.indexOf(element)
+    if (section >= 0) return `the new <section> from ${groups.length + copies.length + section + 1}`
+    if (added.get(element) === 'cell' && added.get(element.parentElement) === 'section') return `<div> ${cellsOf(element.parentElement).indexOf(element) + 1} of ${name(element.parentElement)}`
     const copy = copies.findIndex(([made]) => made === element)
     return copy < 0 ? describe(element, isNew) : `the copy from ${groups.length + copy + 1}`
   }
@@ -91,6 +97,17 @@ export function summarise(record, { path = '/', width = 0, breakpoints = {} } = 
     const next = copy.nextElementSibling
     items.push(`Duplicate ${source}, and put the copy ${next ? `before ${name(next)}` : `at the end of ${name(copy.parentElement)}`}`)
   }
+  for (const section of sections) {
+    const next = section.nextElementSibling
+    const cells = cellsOf(section)
+    const lines = [`Add a new <section> ${next ? `before ${name(next)}` : `at the end of ${name(section.parentElement)}`}`]
+    if (declarations(section)) lines.push(`   On it: ${declarations(section)}`)
+    // Cells set alike, as a modular grid's are, read as one line
+    const alike = new Set(cells.map(declarations))
+    if (cells.length > 1 && alike.size === 1) lines.push(`   In it, ${cells.length} new <div>s, each with: ${[...alike][0] || 'nothing set'}`)
+    else if (cells.length) lines.push(`   In it, a new <div> for each of these:`, ...cells.map((cell) => `   - ${declarations(cell) || 'nothing set'}`))
+    items.push(lines.join('\n'))
+  }
   for (const { element, parent, described } of record.deleted ?? []) {
     if (!element.isConnected && parent.isConnected) items.push(`Delete ${described}`)
   }
@@ -104,7 +121,7 @@ export function summarise(record, { path = '/', width = 0, breakpoints = {} } = 
     items.push(`Move ${name(element)} ${next ? `to before ${name(next)}` : `to the end of ${name(element.parentElement)}`}`)
   }
   // Siblings given the same thing, as the children of a new grid are, read as one change
-  const styled = [...record.styles.keys()].filter((element) => element.isConnected && !record.groups.has(element) && declarations(element)).toSorted(inDocument)
+  const styled = [...record.styles.keys()].filter((element) => element.isConnected && !record.groups.has(element) && !(added.has(element) && (added.get(element) === 'section' || added.get(element.parentElement) === 'section')) && declarations(element)).toSorted(inDocument)
   const alike = Map.groupBy(styled, (element) => element.parentElement)
   for (const [parent, siblings] of alike) {
     for (const [text, elements] of Map.groupBy(siblings, declarations)) {

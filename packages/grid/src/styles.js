@@ -18,7 +18,7 @@ export const styles = `
 }
 [hidden] { display: none !important; }
 
-.layer > * { position: fixed; pointer-events: none; }
+.layer > * { position: absolute; pointer-events: none; }
 .hover { border: 1px solid var(--select); opacity: 0.6; }
 .selected { border: 1.5px solid var(--select); }
 .strip { background: color-mix(in oklab, var(--grid) 5%, transparent); box-shadow: inset 1px 0 color-mix(in oklab, var(--grid) 55%, transparent), inset -1px 0 color-mix(in oklab, var(--grid) 55%, transparent); }
@@ -108,5 +108,18 @@ export const styles = `
   .badge.still { pointer-events: none; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; border-radius: 4px; opacity: 0.6; }
   .badge.still::after { content: none; }
   .handle::after, .grip::after, .badge::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+}
+`
+
+// The overlay's host sits on the document, at its top left, the size of the page, so what's drawn over the page
+// scrolls with it. It's under the panel's
+export const overlayStyles = `
+:host {
+  position: absolute;
+  inset: auto;
+  left: 0;
+  top: 0;
+  overflow: clip;
+  z-index: 2147483645;
 }
 `

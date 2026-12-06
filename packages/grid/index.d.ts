@@ -22,6 +22,8 @@ export interface GridOptions {
   launcher?: boolean
   /** The keys that open and close it, such as 'alt+g' or 'cmd+shift+l', or false for none */
   shortcut?: string | false
+  /** A JSON file of the site's own presets for a new section, such as '/grid-presets.json': an array of { name, cells }, each cell's width in twelfths of the row */
+  presets?: string
 }
 
 /** Puts Grid on the page: its shortcut straight away, and the tool itself when it’s first opened */
@@ -31,7 +33,7 @@ export function mount(options?: GridOptions & { onToggle?: (on: boolean) => void
 export function grid(options?: GridOptions): { name: string }
 
 /** Astro integration: Grid in the dev toolbar */
-export default function astro(options?: Pick<GridOptions, 'shortcut'>): { name: string; hooks: Record<string, unknown> }
+export default function astro(options?: Pick<GridOptions, 'shortcut' | 'presets'>): { name: string; hooks: Record<string, unknown> }
 
 declare global {
   interface Window {

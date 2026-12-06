@@ -1,11 +1,12 @@
 // Grid's panel and its opening button, drawn with Loupe's components. `api` is what client.js lets it read and do.
 // The panel has no names beside its controls: each one says what it is, by its options, its icon or its label,
 // and what's done less often is in the menu
-import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, ChevronDown, ChevronUp, Cursorarrow, Play, Line3Horizontal, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
-import { Button, Keyboard, ListBoxItem, Menu, MenuItem, MenuSeparator, MenuTrigger, NumberField, Select, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger } from '@parchment/ui'
+import { ArrowDown, ArrowLeftAndRight, ArrowLeftArrowRight, ArrowUp, ArrowUpAndDown, ChevronDown, ChevronUp, Cursorarrow, Play, Line3Horizontal, Plus, RectangleSplit3x1, Ruler, Xmark } from '@parchment/icons/react'
+import { Button, Dialog, DialogTrigger, Keyboard, ListBoxItem, Menu, MenuItem, MenuSeparator, MenuTrigger, NumberField, Popover, Select, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger, focusRing } from '@parchment/ui'
 import { useState } from 'react'
 import { UNSAFE_PortalProvider } from 'react-aria'
 import { createRoot } from 'react-dom/client'
+import { blocksOf, modulesOf } from './presets.js'
 import { enableShadowDOM } from 'react-stately/private/flags/flags'
 
 // React Aria looks for the element under a press or with focus in the page unless it's told it may be in a shadow root
@@ -197,6 +198,115 @@ function Layout({ api, element }) {
   )
 }
 
+// A preset as its cells, twelve columns wide, as many rows as they fill, or as its modules and blocks
+function Thumbnail({ preset }) {
+  // A compound grid as one of its grids over the other
+  if (preset.compound) {
+    return (
+      <span className="grid h-10 w-full grid-rows-2 gap-0.5">
+        {preset.compound.map((count, index) => (
+          <span key={index} className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
+            {Array.from({ length: count }, (_, at) => (
+              <span key={at} className={`rounded-xs ${index ? 'bg-ink/24' : 'bg-ink/14'}`} />
+            ))}
+          </span>
+        ))}
+      </span>
+    )
+  }
+  const modules = modulesOf(preset)
+  const cells = modules ? blocksOf(preset) : preset.cells.map((cell) => [cell, 1])
+  return (
+    <span
+      className={`grid h-10 grid-flow-row-dense auto-rows-fr gap-0.5 ${modules ? 'mx-auto' : 'w-full'}`}
+      style={{ gridTemplateColumns: `repeat(${modules ? modules[0] : 12}, minmax(0, 1fr))`, aspectRatio: modules && `${modules[0]} / ${modules[1]}` }}
+    >
+      {cells.map(([wide, tall], index) => (
+        <span key={index} className="rounded-xs bg-ink/14" style={{ gridColumn: `span ${wide}`, gridRow: `span ${tall}` }} />
+      ))}
+    </span>
+  )
+}
+
+// The grids a new section can start from: the site's, Grid's own columns, modules, blocks and compounds, and those saved here, a line
+// between each. The selected grid can be saved as one, by the columns its children span
+export function PresetGrids({ api, element, onPick }) {
+  const { site, builtIn, own } = api.presets()
+  const lists = [site, builtIn.filter((preset) => !modulesOf(preset) && !preset.compound), builtIn.filter((preset) => modulesOf(preset) && !preset.blocks), builtIn.filter((preset) => preset.blocks), builtIn.filter((preset) => preset.compound), own]
+  const cells = api.presetOf(element)
+  const tile = focusRing({ className: 'flex w-full rounded-md p-1.5 hover:bg-bleed/6' })
+  return (
+    <div className="flex flex-col gap-2 p-2">
+      <button
+        type="button"
+        aria-label="Empty section"
+        title={api.state.touch ? 'Empty section' : 'Empty section, S'}
+        className={tile}
+        onClick={() => {
+          api.insert()
+          onPick?.()
+        }}
+      >
+        <span className="flex h-10 w-full items-center justify-center rounded-xs border border-dashed border-ink/24 text-muted">
+          <Plus />
+        </span>
+      </button>
+      {lists
+        .map((presets, group) => [presets, group])
+        .filter(([presets]) => presets.length)
+        .map(([presets, group]) => (
+          <ul key={group} className="grid grid-cols-3 gap-1 border-t border-bleed/8 pt-2">
+            {presets.map((preset, at) => (
+              <li key={at} className="group relative">
+                <button
+                  type="button"
+                  aria-label={preset.name}
+                  title={preset.name}
+                  className={tile}
+                  onClick={() => {
+                    api.insert(preset)
+                    onPick?.()
+                  }}
+                >
+                  <Thumbnail preset={preset} />
+                </button>
+                {group === 5 && (
+                  <Button variant="secondary" shape="full" size="small" aria-label={`Forget ${preset.name}`} className="absolute -top-1 -right-1 scale-75 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100" onPress={() => api.forgetPreset(at)}>
+                    <Xmark />
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ))}
+      {cells && (
+        <Button variant="ghost" size="small" className="w-full" onPress={() => api.savePreset(cells)}>
+          Save the selected grid
+        </Button>
+      )}
+    </div>
+  )
+}
+
+// A section goes in the page's main, where the window is, empty or from a preset grid. S puts in an empty one
+function Presets({ api, element }) {
+  return (
+    <DialogTrigger>
+      <TooltipTrigger>
+        <Button variant="secondary" size="small" aria-label="Insert a section">
+          <Plus />
+        </Button>
+        <Tooltip>Insert a section</Tooltip>
+      </TooltipTrigger>
+      <Popover placement="top start" className="w-60">
+        <Dialog aria-label="Insert a section" className="p-0">
+          {({ close }) => <PresetGrids api={api} element={element} onPick={close} />}
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  )
+}
+
 export function Panel({ api }) {
   const { selected, touch, several, paused, from, copied, collapsed } = api.state
   const primary = selected.at(-1)
@@ -266,6 +376,8 @@ export function Panel({ api }) {
             Grid
           </Button>
           <Menu>
+            <MenuItem onAction={() => api.insert()}>Insert a section {key('S')}</MenuItem>
+            <MenuSeparator />
             <MenuItem onAction={api.group}>Group {key('G')}</MenuItem>
             <MenuItem onAction={api.ungroup}>Ungroup {key('⇧G')}</MenuItem>
             <MenuItem onAction={api.explode}>Explode {key('E')}</MenuItem>
@@ -301,13 +413,14 @@ export function Panel({ api }) {
           {/* Nothing in the foot changes size: the button has a set width, whatever it says, so the select keeps its own. The
               select's words say what it is, so it has no icon. Narrower than the first breakpoint, as on a phone, there's
               only every width to choose, so the button has the foot to itself */}
-          <footer className="flex shrink-0 items-center gap-2 border-t border-bleed/8 p-2">
+          <footer className="flex shrink-0 items-center gap-1 border-t border-bleed/8 p-2">
+            <Presets api={api} element={primary} />
             {froms.length > 1 && (
               <Select variant="filled" size="small" className="min-w-0 flex-1" aria-label="The width changes apply from" items={froms} value={froms.some(({ id }) => id === from) ? from : 'base'} onChange={(id) => id !== null && api.setFrom(String(id))}>
                 {(item) => <ListBoxItem>{item.name}</ListBoxItem>}
               </Select>
             )}
-            <Button variant={count ? 'primary' : 'secondary'} size="small" className={`${froms.length > 1 ? 'w-32 shrink-0' : 'flex-1'} tabular-nums`} onPress={api.copy}>
+            <Button variant={count ? 'primary' : 'secondary'} size="small" className={`${froms.length > 1 ? 'w-31 shrink-0' : 'flex-1'} whitespace-nowrap tabular-nums`} onPress={api.copy}>
               {copied ? 'Copied' : count ? `Copy ${count} ${count === 1 ? 'change' : 'changes'}` : 'Copy changes'}
             </Button>
           </footer>

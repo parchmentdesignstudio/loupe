@@ -6,8 +6,9 @@ import { formatTemplate, linePosition, linesOf, nearestLine, nearestTrack, parse
 import { gapSteps, gapValue } from './spacing.js'
 import sheet from 'virtual:grid-panel-styles'
 import { createPanel } from './panel.jsx'
+import { blocksOf, builtIn, compoundTracks, fetchSite, modulesOf, readSaved, spans, twelfths, writeSaved } from './presets.js'
 import { OPEN, isMac, page, readShortcut, storeKey } from './shared.js'
-import { styles } from './styles.js'
+import { overlayStyles, styles } from './styles.js'
 
 const COLUMNS = 'grid-template-columns'
 const ROWS = 'grid-template-rows'
@@ -173,6 +174,12 @@ function digest(text) {
   return `${text.length.toString(36)}-${hash.toString(36)}`
 }
 
+// The page's <main>: the outermost one that's shown, as only one should be, or the body where there's none
+function findMain() {
+  const shown = [...document.querySelectorAll('main')].filter((main) => !main.hidden && main.getClientRects().length)
+  return shown.find((main) => !shown.some((other) => other !== main && other.contains(main))) ?? document.body
+}
+
 function h(tag, properties = {}, ...children) {
   const node = document.createElement(tag)
   for (const [key, value] of Object.entries(properties)) {
@@ -188,25 +195,34 @@ function h(tag, properties = {}, ...children) {
  * The tool itself, which the loader fetches and starts once, when Grid is first wanted, and hands on from
  * window.parchmentGrid. It takes what `mount` was given
  */
-export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
+export function start({ launcher = true, shortcut = 'alt+g', presets, onToggle } = {}) {
   const keys = readShortcut(shortcut)
 
   const state = { on: false, selected: [], hover: null, press: null, drag: null, indicator: null, note: null, landing: null, tap: null, touch: matchMedia('(pointer: coarse)').matches, several: false, spacing: false, collapsed: localStorage.getItem(COLLAPSED) === 'true', paused: false, drawing: false, box: null, from: 'base', file: '' }
-  const record = { styles: new Map(), groups: new Set(), copies: new Map(), removed: [], deleted: [], moved: new Map() }
+  const record = { styles: new Map(), groups: new Set(), copies: new Map(), added: new Map(), removed: [], deleted: [], moved: new Map() }
   const history = { done: [], undone: [], batch: null }
 
   const host = h('div', { 'data-parchment-grid': true })
   const root = host.attachShadow({ mode: 'open' })
+  // What's drawn over the page is in a host of its own that sits on the document rather than the window, so it
+  // scrolls with the page, in step, with nothing to redraw. It's clipped to the page, so it adds no scrolling
+  const overlay = h('div', { 'data-parchment-grid-overlay': true })
+  const overlayRoot = overlay.attachShadow({ mode: 'open' })
+  const overlaySheet = new CSSStyleSheet()
+  overlaySheet.replaceSync(`${sheet}\n${styles}\n${overlayStyles}`)
+  overlayRoot.adoptedStyleSheets = [overlaySheet]
   const layer = h('div', { class: 'layer' })
+  overlayRoot.append(layer)
+  const isOurs = (node) => node === host || node === overlay
   const panel = h('div', { class: 'panel', hidden: true })
   const naming = h('input', { class: 'naming', hidden: true, 'aria-label': 'Line name', placeholder: 'Line name' })
   const open = h('div', { class: 'launcher', hidden: !launcher })
   const floats = h('div', { class: 'floats' })
   // Loupe's sheet, made ready for a shadow root as it's built (panel-css.js), so nothing of it goes on the page
-  root.append(h('style', {}, sheet), h('style', {}, styles), layer, naming, panel, open, floats)
+  root.append(h('style', {}, sheet), h('style', {}, styles), naming, panel, open, floats)
   const draw = createPanel({ panel, opener: open, floats })
 
-  const ours = (event) => event.composedPath().some((node) => node === host || /^(astro-dev-toolbar|vite-error-overlay)$/.test(node.localName ?? ''))
+  const ours = (event) => event.composedPath().some((node) => isOurs(node) || /^(astro-dev-toolbar|vite-error-overlay)$/.test(node.localName ?? ''))
 
   // ——— Styles: what Grid set on each element, and what its style attribute held before
 
@@ -355,7 +371,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   // ——— Selection
 
   function pick(node) {
-    if (!(node instanceof Element) || node === host || node.closest('astro-dev-toolbar, vite-error-overlay')) return null
+    if (!(node instanceof Element) || isOurs(node) || node.closest('astro-dev-toolbar, vite-error-overlay')) return null
     let element = node
     while (element.ownerSVGElement) element = element.ownerSVGElement
     while (element.parentElement && getComputedStyle(element).display === 'inline' && !REPLACED.test(element.localName)) element = element.parentElement
@@ -372,7 +388,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     while (element && element !== document.body && !holds(element, x, y)) element = element.parentElement
     if (!element) return picked
     for (;;) {
-      const inner = [...element.children].findLast((child) => child !== host && holds(child, x, y))
+      const inner = [...element.children].findLast((child) => !isOurs(child) && holds(child, x, y))
       if (!inner) break
       element = inner
     }
@@ -405,7 +421,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   function stamp() {
     if (origins.size) return
     const visit = (parent, path) => {
-      const children = [...parent.children].filter((child) => child !== host)
+      const children = [...parent.children].filter((child) => !isOurs(child))
       children.forEach((child, index) => {
         origins.set(child, { id: `${path}/${index}`, parent, next: children[index + 1] ?? null, previous: children[index - 1] ?? null })
         signature += child.localName + child.className
@@ -429,8 +445,8 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       if (!history.done.length || !count) sessionStorage.removeItem(storeKey())
       else {
         stamp()
-        const made = new Map([...[...record.groups].map((node) => [node, { kind: 'div' }]), ...[...record.copies].map(([node, source]) => [node, { kind: 'copy', source, html: node.outerHTML }])].filter(([node]) => node.isConnected))
-        const childrenOf = (parent) => [...parent.children].filter((child) => child !== host)
+        const made = new Map([...[...record.groups].map((node) => [node, { kind: 'div' }]), ...[...record.copies].map(([node, source]) => [node, { kind: 'copy', source, html: node.outerHTML }]), ...[...record.added].map(([node, kind]) => [node, { kind }])].filter(([node]) => node.isConnected))
+        const childrenOf = (parent) => [...parent.children].filter((child) => !isOurs(child))
         const parents = new Map([...origins].filter(([, origin]) => origin.parent).map(([, origin]) => [origin.parent, null]))
         for (const node of made.keys()) parents.set(node, null)
         const layouts = []
@@ -474,17 +490,18 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     const byId = new Map([...origins].map(([element, origin]) => [origin.id, element]))
     const made = saved.made.map(({ kind, html, source }, index) => {
       const holder = document.createElement('template')
-      holder.innerHTML = kind === 'copy' ? html : '<div></div>'
+      holder.innerHTML = kind === 'copy' ? html : kind === 'section' ? '<section data-grid-new></section>' : kind === 'cell' ? '<div data-grid-new></div>' : '<div></div>'
       const node = holder.content.firstElementChild
       byId.set(`n${index}`, node)
       return [node, kind, source]
     })
-    const began = saved.layouts.map(([id]) => [byId.get(id), [...(byId.get(id)?.children ?? [])].filter((child) => child !== host)])
+    const began = saved.layouts.map(([id]) => [byId.get(id), [...(byId.get(id)?.children ?? [])].filter((child) => !isOurs(child))])
     const out = (list) => list.map(({ id, described }) => ({ element: byId.get(id), parent: origins.get(byId.get(id)).parent, described }))
     const [removed, deleted] = [out(saved.removed), out(saved.deleted)]
     const redoResume = () => {
       for (const [node, kind, source] of made) {
         if (kind === 'copy') record.copies.set(node, source)
+        else if (kind === 'section' || kind === 'cell') record.added.set(node, kind)
         else record.groups.add(node)
       }
       for (const [id, children] of saved.layouts) byId.get(id).append(...children.map((child) => byId.get(child)))
@@ -500,6 +517,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       for (const [node, kind] of made) {
         node.remove()
         if (kind === 'copy') record.copies.delete(node)
+        else if (kind === 'section' || kind === 'cell') record.added.delete(node)
         else record.groups.delete(node)
       }
       for (const list of [record.removed, record.deleted]) list.length = 0
@@ -662,7 +680,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     })
   }
 
-  const isNew = (element) => record.groups.has(element) || record.copies.has(element)
+  const isNew = (element) => record.groups.has(element) || record.copies.has(element) || record.added.has(element)
 
   function duplicate() {
     const sources = state.selected.filter((element) => element !== document.body && element.parentElement)
@@ -690,6 +708,106 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     select(copies)
   }
 
+  // ——— New sections
+
+  // What to put a new section before: of the places between the container's children, and before and after them
+  // all, the one nearest the middle of the window. Null puts it at the end, as it does in an empty container
+  function spot(parent) {
+    const children = [...parent.children].filter((child) => !isOurs(child) && child.getClientRects().length && !/^(script|style|template|link)$/.test(child.localName))
+    if (!children.length) return null
+    const rects = children.map(rectOf)
+    const edges = [rects[0].top, ...rects.slice(1).map((rect, index) => (rects[index].bottom + rect.top) / 2), rects.at(-1).bottom]
+    const middle = innerHeight / 2
+    const nearest = edges.reduce((best, edge, index) => (Math.abs(edge - middle) < Math.abs(edges[best] - middle) ? index : best), 0)
+    return nearest < children.length ? children[nearest] : children.at(-1).nextSibling
+  }
+
+  // A new <section> in view, holding a <div> for each of a preset's cells. In a grid it spans every column as a
+  // subgrid, so what goes in it lines up with the rest of the page. Anywhere else it's a grid of its own, twelve
+  // columns for a preset's cells or one for an empty section, as a new group is. A modular grid is always its own,
+  // as its modules needn't fit the page's columns: square, with the page's gap each way, for what's put in to span.
+  // A block of several modules keeps their shape, near enough, as the gaps between them aren't counted. A compound
+  // grid is its own too, with no cells, as what goes in it is placed on its lines
+  function insert(preset = {}) {
+    const modules = modulesOf(preset)
+    const cells = modules || preset.compound ? [] : (preset.cells ?? [])
+    const parent = findMain()
+    const before = spot(parent)
+    const section = h('section', { 'data-grid-new': true })
+    const blocks = modules ? blocksOf(preset) : []
+    const made = Array.from({ length: modules ? blocks.length : cells.length }, () => h('div', { 'data-grid-new': true }))
+    const outer = geometry(parent)
+    const count = outer ? outer.columns.tracks.length : 0
+    stamp()
+    const apply = () => {
+      parent.insertBefore(section, before)
+      section.append(...made)
+      record.added.set(section, 'section')
+      for (const cell of made) record.added.set(cell, 'cell')
+    }
+    batch(() => {
+      const saved = snapshot([section, ...made])
+      apply()
+      if (outer) write(section, 'grid-column', '1 / -1')
+      write(section, 'display', 'grid')
+      if (preset.compound) {
+        write(section, COLUMNS, compoundTracks(preset.compound).map((track) => `minmax(0, ${track}fr)`).join(' '))
+      } else if (modules) {
+        write(section, COLUMNS, `repeat(${modules[0]}, minmax(0, 1fr))`)
+        const gap = getComputedStyle(parent).columnGap
+        if (px(gap)) write(section, 'gap', gap)
+        if (blocks.some(([wide, tall]) => wide > 1 || tall > 1)) write(section, 'grid-auto-flow', 'dense')
+        made.forEach((cell, index) => {
+          const [wide, tall] = blocks[index]
+          if (wide > 1) write(cell, 'grid-column', `span ${wide}`)
+          if (tall > 1) write(cell, 'grid-row', `span ${tall}`)
+          write(cell, 'aspect-ratio', wide === tall ? '1' : `${wide} / ${tall}`)
+        })
+      } else if (count > 1) {
+        write(section, COLUMNS, 'subgrid')
+        if (px(getComputedStyle(parent).rowGap)) write(section, 'row-gap', getComputedStyle(parent).rowGap)
+      } else write(section, COLUMNS, cells.length ? 'repeat(12, minmax(0, 1fr))' : FRACTION)
+      const widths = spans(cells, count > 1 ? count : 12)
+      if (!modules) made.forEach((cell, index) => write(cell, 'grid-column', `span ${widths[index]}`))
+      push({
+        undo: () => {
+          section.remove()
+          for (const node of [section, ...made]) record.added.delete(node)
+        },
+        redo: apply,
+      })
+      commit(saved)
+    })
+    section.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    select([section])
+  }
+
+  // The selected grid's children as a preset, by the columns each spans
+  function presetOf(element) {
+    const grid = element && geometry(element)
+    const children = grid ? [...element.children].filter((child) => child.getClientRects().length) : []
+    if (!children.length) return null
+    return twelfths(
+      children.map((child) => {
+        const { columns } = linesIn(child, grid)
+        return columns.end - columns.start
+      }),
+      grid.columns.tracks.length,
+    )
+  }
+
+  // A new section or cell holds nothing yet, so it's given room to be seen and chosen. It's Grid's, not a change
+  const placeholder = new CSSStyleSheet()
+  // While Grid has the page, a long press on a link or an image selects it rather than opening the phone's preview
+  placeholder.replaceSync('[data-grid-new]:empty { min-block-size: 6rem; background: color-mix(in oklab, currentColor 6%, transparent) } [data-grid-live] { -webkit-touch-callout: none }')
+  const holdPage = () => document.documentElement.toggleAttribute('data-grid-live', state.on && !state.paused)
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, placeholder]
+  const library = { site: [], own: readSaved() }
+  fetchSite(presets).then((list) => {
+    library.site = list
+    render()
+  })
+
   function remove() {
     const elements = state.selected.filter((element) => element !== document.body && element.parentElement)
     if (!elements.length) return say('Select something to delete')
@@ -700,10 +818,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
         const parent = element.parentElement
         const next = element.nextSibling
         const copied = record.copies.get(element)
+        const added = record.added.get(element)
         const deletion = { element, parent, described: describe(element, isNew) }
         const apply = () => {
           element.remove()
           if (copied) record.copies.delete(element)
+          else if (added) record.added.delete(element)
           else record.deleted.push(deletion)
         }
         apply()
@@ -711,6 +831,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
           undo: () => {
             parent.insertBefore(element, next)
             if (copied) record.copies.set(element, copied)
+            else if (added) record.added.set(element, added)
             else record.deleted.splice(record.deleted.indexOf(deletion), 1)
           },
           redo: apply,
@@ -917,9 +1038,9 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     else {
       const way = key === 'arrowleft' ? 'previousElementSibling' : 'nextElementSibling'
       next = element === document.body ? null : element[way]
-      while (next && (next === host || !next.getClientRects().length)) next = next[way]
+      while (next && (isOurs(next) || !next.getClientRects().length)) next = next[way]
     }
-    if (!next || next === host) return
+    if (!next || isOurs(next)) return
     next.scrollIntoView({ block: 'nearest' })
     select([next])
   }
@@ -1071,7 +1192,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   // another element as a pair. It can be anywhere on the page, not only in the parent it came from
   function aim(element, { clientX, clientY, altKey }) {
     state.indicator = state.landing = null
-    const under = document.elementsFromPoint(clientX, clientY).find((node) => node !== host && node !== document.documentElement && !element.contains(node))
+    const under = document.elementsFromPoint(clientX, clientY).find((node) => !isOurs(node) && node !== document.documentElement && !element.contains(node))
     const leaf = under && pick(under)
     if (!leaf || element.contains(leaf)) return null
     // Within a few pixels of a container's edge means beside it, not inside it. Not for a container the element is
@@ -1091,7 +1212,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     }
     const style = getComputedStyle(parent)
     const across = style.display.endsWith('flex') && style.flexDirection.startsWith('row')
-    const siblings = [...parent.children].filter((child) => child !== element && child !== host && child.getClientRects().length)
+    const siblings = [...parent.children].filter((child) => child !== element && !isOurs(child) && child.getClientRects().length)
     // In a stack, the left or right third of another element puts the two side by side, half each
     const within = sibling && !across && !altKey ? (clientX - rectOf(sibling).left) / rectOf(sibling).width : 0.5
     if (within < 1 / 3 || within > 2 / 3) {
@@ -1191,6 +1312,13 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       drawn = ''
       return
     }
+    // The page's size, which the overlay is clipped to
+    const bounds = document.documentElement.getBoundingClientRect()
+    const size = `${Math.max(bounds.width, innerWidth)}px ${Math.max(bounds.height, innerHeight)}px`
+    if (overlay.dataset.size !== size) {
+      overlay.dataset.size = size
+      ;[overlay.style.width, overlay.style.height] = size.split(' ')
+    }
     if (state.selected.some((element) => !element.isConnected)) select(state.selected.filter((element) => element.isConnected))
     const parts = []
     const box = (kind, rect, extra) => parts.push({ kind, left: rect.left, top: rect.top, width: rect.width, height: rect.height, ...extra })
@@ -1281,18 +1409,33 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     if (state.indicator) box('drop', state.indicator)
     if (state.box) box('marquee', state.box)
 
+    // Where each part is on the page rather than in the window, so scrolling changes none of them
+    for (const part of parts) {
+      part.left += scrollX
+      part.top += scrollY
+    }
+    layer.grid = focus
     const text = JSON.stringify(parts)
     if (text === drawn) return
     drawn = text
-    layer.replaceChildren(
-      ...parts.map(({ kind, left, top, width, height, text: labelText, ...data }) => {
-        const node = h('div', { class: kind, style: `left:${left}px;top:${top}px;${width === undefined ? '' : `width:${cssLength(width)};height:${cssLength(height)}`}` }, labelText ?? '')
-        if (kind === 'handle') node.style.cursor = `${data.y < 0 ? 'n' : data.y > 0 ? 's' : ''}${data.x < 0 ? 'w' : data.x > 0 ? 'e' : ''}-resize`
-        Object.assign(node.dataset, data)
-        return node
-      }),
-    )
-    layer.grid = focus
+    // Each part keeps the node it had, and only what's changed is written, so a drag moves a few nodes rather than
+    // drawing them all afresh each frame
+    const nodes = layer.children
+    parts.forEach(({ kind, left, top, width, height, text: labelText, ...data }, index) => {
+      let node = nodes[index]
+      if (!node || node.className !== kind) {
+        const made = h('div', { class: kind })
+        if (node) node.replaceWith(made)
+        else layer.append(made)
+        node = made
+      }
+      const style = `left:${left}px;top:${top}px;${width === undefined ? '' : `width:${cssLength(width)};height:${cssLength(height)};`}${kind === 'handle' ? `cursor:${data.y < 0 ? 'n' : data.y > 0 ? 's' : ''}${data.x < 0 ? 'w' : data.x > 0 ? 'e' : ''}-resize` : ''}`
+      if (node.getAttribute('style') !== style) node.setAttribute('style', style)
+      if (node.textContent !== (labelText ?? '')) node.textContent = labelText ?? ''
+      for (const key of Object.keys(node.dataset)) if (!(key in data)) delete node.dataset[key]
+      for (const [key, value] of Object.entries(data)) if (node.dataset[key] !== String(value)) node.dataset[key] = value
+    })
+    while (nodes.length > parts.length) nodes[nodes.length - 1].remove()
   }
 
   layer.addEventListener('pointerdown', (event) => {
@@ -1383,6 +1526,21 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     duplicate,
     remove,
     reset,
+    insert,
+    presetOf,
+    // The site's presets, Grid's own and those saved in this browser
+    presets: () => ({ site: library.site, builtIn, own: library.own }),
+    savePreset(cells) {
+      if (library.own.some((preset) => preset.cells.join() === cells.join())) return say('That one’s saved already')
+      library.own = [...library.own, { name: `Spans ${cells.join(', ')} of 12`, cells }]
+      writeSaved(library.own)
+      say('Saved')
+    },
+    forgetPreset(index) {
+      library.own = library.own.filter((_, at) => at !== index)
+      writeSaved(library.own)
+      render()
+    },
     copy,
     undo: () => (history.done.length ? undo() : say('Nothing to undo')),
     redo: () => (history.undone.length ? redo() : say('Nothing to redo')),
@@ -1403,6 +1561,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     // Hands the page back, to use its own menus and links, while the panel and what's selected stay
     setPaused: (on) => {
       state.paused = on
+      holdPage()
       state.hover = state.press = state.drag = state.box = null
       state.drawing = false
       render()
@@ -1554,7 +1713,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       end(event) {
         state.box = null
         state.drawing = false
-        const found = edges ? [...new Set(enclosed(document.body, edges, { skip: (element) => element === host }).map(pick).filter(Boolean))] : []
+        const found = edges ? [...new Set(enclosed(document.body, edges, { skip: isOurs }).map(pick).filter(Boolean))] : []
         if (!found.length) return say('Draw around whole elements')
         select(found)
         if (found.length > 1 && (event?.metaKey || event?.ctrlKey)) group()
@@ -1608,8 +1767,24 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     else select([resolve(target)])
   }
 
+  // A pointer can move several times a frame, at 120Hz or more, so only the last move of each frame is acted on.
+  // What's read of it is kept as it was, as an event's path is gone once it has been handled
+  let moved = null
   function onPointerMove(event) {
     if (!live()) return
+    const first = !moved
+    const { clientX, clientY, altKey, shiftKey, metaKey, ctrlKey, pointerType } = event
+    moved = { clientX, clientY, altKey, shiftKey, metaKey, ctrlKey, pointerType, ours: ours(event) }
+    if (first) requestAnimationFrame(flushMove)
+  }
+
+  function flushMove() {
+    const event = moved
+    moved = null
+    if (event && live()) handleMove(event)
+  }
+
+  function handleMove(event) {
     if (state.drag) return state.drag.move(event)
     if (state.press) {
       if (Math.hypot(event.clientX - state.press.x, event.clientY - state.press.y) < 4) return
@@ -1624,11 +1799,12 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       state.press = state.drag ? state.press : null
       return state.drag?.move(event)
     }
-    const target = ours(event) || event.pointerType === 'touch' ? null : pickAt(document.elementFromPoint(event.clientX, event.clientY), event.clientX, event.clientY)
+    const target = event.ours || event.pointerType === 'touch' ? null : pickAt(document.elementFromPoint(event.clientX, event.clientY), event.clientX, event.clientY)
     state.hover = target && resolve(target)
   }
 
   function onPointerUp(event) {
+    flushMove()
     const { tap } = state
     state.tap = null
     if (state.drag) {
@@ -1666,6 +1842,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     else if (key === 'e' && !event.shiftKey && primary) explode()
     else if ((key === 'delete' || key === 'backspace') && primary) remove()
     else if (key === 'f' && !event.shiftKey && primary) setSpansAll(primary)
+    else if (key === 's' && !event.shiftKey) insert()
     else if (key === 'escape' && state.selected.length) select([])
     else if (key === 'escape') toggle(false)
     else if (key === 'enter' && primary) {
@@ -1673,7 +1850,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
       if (next) select([next])
     } else if (key === 'tab' && primary) {
       const next = event.shiftKey ? primary.previousElementSibling : primary.nextElementSibling
-      if (next && next !== host) select([next])
+      if (next && !isOurs(next)) select([next])
     } else if (key.startsWith('arrow') && primary) {
       if (event.altKey) nudge(key, true)
       else if (event.shiftKey) nudge(key, false)
@@ -1687,6 +1864,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   function toggle(on = !state.on) {
     if (on === state.on) return
     state.on = on
+    holdPage()
     panel.hidden = !on
     open.hidden = on || !launcher
     state.hover = state.press = state.drag = null
@@ -1694,6 +1872,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
     layer.replaceChildren()
     if (on) {
       if (!host.isConnected) document.documentElement.append(host)
+      if (!overlay.isConnected) document.documentElement.append(overlay)
       render()
       if (!painting) requestAnimationFrame(paint)
     }
@@ -1720,7 +1899,7 @@ export function start({ launcher = true, shortcut = 'alt+g', onToggle } = {}) {
   )
   addEventListener('keydown', onKeyDown, true)
   for (const type of ['click', 'dblclick', 'auxclick', 'mousedown', 'mouseup', 'dragstart', 'submit']) addEventListener(type, swallow, true)
-  document.documentElement.append(host)
+  document.documentElement.append(host, overlay)
   render()
   // A dev server with Grid's plugin keeps the changes in a file as well, and says which
   fetch('/__grid')

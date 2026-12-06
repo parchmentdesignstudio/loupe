@@ -97,4 +97,25 @@ describe('summarise', () => {
     changes.removed.push({ element: document.createElement('div'), parent: document.querySelector('main'), described: '<div class="stack"> (src/pages/index.astro:8:3)' })
     expect(summarise(changes).text).toContain('1. Remove the wrapper <div class="stack"> (src/pages/index.astro:8:3), leaving what’s inside it in its place')
   })
+
+  it('lists a new section, what it holds, and refers to its cells afterwards', () => {
+    const changes = { ...record(), added: new Map() }
+    const main = document.querySelector('main')
+    const section = document.createElement('section')
+    const cells = [document.createElement('div'), document.createElement('div')]
+    section.append(...cells)
+    main.querySelector('img').before(section)
+    changes.added.set(section, 'section')
+    for (const cell of cells) changes.added.set(cell, 'cell')
+    styled(changes, section, { 'grid-column': '1 / -1', display: 'grid', 'grid-template-columns': 'subgrid' })
+    styled(changes, cells[0], { 'grid-column': 'span 8' })
+    styled(changes, cells[1], { 'grid-column': 'span 4' })
+    changes.moved.set(main.querySelector('img'), { next: main.querySelector('main > p:last-child'), previous: section })
+    cells[1].append(main.querySelector('img'))
+    const { count, text } = summarise(changes)
+    expect(count).toBe(2)
+    expect(text).toContain('1. Add a new <section> before <p> “Last”')
+    expect(text).toContain('   On it: grid-column: 1 / -1; display: grid; grid-template-columns: subgrid\n   In it, a new <div> for each of these:\n   - grid-column: span 8\n   - grid-column: span 4')
+    expect(text).toContain('2. Move <img> “The harbour” (/site/src/pages/index.astro:14:3) to the end of <div> 2 of the new <section> from 1')
+  })
 })
